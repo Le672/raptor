@@ -1,0 +1,13 @@
+import { regionalTracks } from "./rail-national-tracks";
+import type { MapBounds } from "./rail-national-tracks";
+
+let latest = 0;
+self.addEventListener("message", async ({ data }: MessageEvent<{ id: number; bounds: MapBounds }>) => {
+  latest = data.id;
+  try {
+    const { points, ends } = await regionalTracks(data.bounds);
+    if (latest === data.id) self.postMessage({ id: data.id, points, ends }, { transfer: [points.buffer, ends.buffer] });
+  } catch {
+    if (latest === data.id) self.postMessage({ id: data.id, error: true });
+  }
+});

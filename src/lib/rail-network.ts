@@ -2,6 +2,7 @@ import { distanceKm } from "./train-position";
 import type { Coordinate, RailwayMapData, RailwayRoute, TrainJourney } from "./train-position";
 
 export type NetworkAsset = { file: string; bytes: number; sha256: string };
+export type RailDisplayTile = NetworkAsset & { bounds: number[] };
 export type RailwayNetworkManifest = {
   schema: 1; version: string; coordinateSystem: "WGS84"; snapshotAt: string;
   source: string; license: string; counts: { ways: number; edges: number; officialStations: number; mappedStations: number; trackKm: number };
@@ -14,7 +15,7 @@ export type RailwayNetworkGraph = {
   edges: [number, number, number, number, number][];
   stations: Record<string, { name: string; coordinate: Coordinate; candidates: number[] }>;
 };
-type Overview = { schema: 1; version: string; lines: Coordinate[][]; tiles?: (NetworkAsset & { bounds: number[] })[] };
+type Overview = { schema: 1; version: string; lines: Coordinate[][]; tiles?: RailDisplayTile[] };
 type Geometry = Overview & { first: number };
 type GraphPart = NetworkAsset & { first: number; count: number };
 type SplitGraph = { schema: 1; version: string; nodeFiles: GraphPart[]; edgeFiles: GraphPart[]; stations: RailwayNetworkGraph["stations"] };
@@ -30,7 +31,7 @@ function assetUrl(file: string) {
   const native = typeof window !== "undefined" && window.location.protocol === "file:";
   return `${native ? "https://www.yukino.bond" : ""}/rail-network/${file}`;
 }
-async function readAsset(file: string, expected?: NetworkAsset): Promise<any> {
+async function readAsset(file: string, expected?: NetworkAsset, cacheLimit = 48): Promise<any> {
   if (assets.has(file)) return assets.get(file);
   if (pending.has(file)) return pending.get(file);
   const request = (async () => {
@@ -45,7 +46,7 @@ async function readAsset(file: string, expected?: NetworkAsset): Promise<any> {
     const value = JSON.parse(new TextDecoder().decode(bytes));
     if (value.schema !== 1) throw new Error("铁路缓存格式不支持");
     if (file !== "manifest.json") {
-      if (assets.size >= 48) assets.delete(assets.keys().next().value!);
+      while (assets.size >= cacheLimit) assets.delete(assets.keys().next().value!);
       assets.set(file, value);
     }
     return value;
@@ -75,16 +76,7 @@ export async function loadRailNetworkOverview(view?: { bounds: number[]; zoom: n
   if (overview.version !== manifest.version || !Array.isArray(overview.lines)) throw new Error("铁路网概览版本不一致");
   const overlaps = (bounds: number[]) => !view || bounds[0] <= view.bounds[2] && bounds[2] >= view.bounds[0] && bounds[1] <= view.bounds[3] && bounds[3] >= view.bounds[1];
   if (view && view.zoom >= 8 && overview.tiles) {
-    const tiles = overview.tiles.filter(tile => overlaps(tile.bounds));
-    const lines: Coordinate[][] = [];
-    for (let first = 0; first < tiles.length; first += 4) {
-      const loaded = await Promise.all(tiles.slice(first, first + 4).map(async tile => {
-        const value = await readAsset(tile.file, tile) as Overview;
-        if (value.version !== manifest.version || !Array.isArray(value.lines)) throw new Error("铁路地图片段不完整");
-        return value.lines;
-      }));
-      for (const rows of loaded) lines.push(...rows);
-    }
+    const lines = await loadRailDisplayTiles(overview.tiles.filter(tile => overlaps(tile.bounds)), manifest.version);
     return { manifest, lines };
   }
   const lines = view ? overview.lines.filter(line => {
@@ -93,6 +85,19 @@ export async function loadRailNetworkOverview(view?: { bounds: number[]; zoom: n
     return overlaps([left,bottom,right,top]);
   }) : overview.lines;
   return { manifest, lines };
+}
+
+export async function loadRailDisplayTiles(tiles: RailDisplayTile[], version: string, cacheLimit = 48) {
+  const lines: Coordinate[][] = [];
+  for (let first = 0; first < tiles.length; first += 4) {
+    const loaded = await Promise.all(tiles.slice(first, first + 4).map(async tile => {
+      const value = await readAsset(tile.file, tile, cacheLimit) as Overview;
+      if (value.version !== version || !Array.isArray(value.lines)) throw new Error("铁路地图片段不完整");
+      return value.lines;
+    }));
+    for (const rows of loaded) lines.push(...rows);
+  }
+  return lines;
 }
 
 async function loadGraph(manifest: RailwayNetworkManifest): Promise<RailwayNetworkGraph> {

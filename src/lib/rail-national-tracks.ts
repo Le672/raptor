@@ -1,0 +1,77 @@
+import { wgs84togcj02 } from "coordtransform";
+import { loadRailDisplayTiles } from "./rail-network";
+import type { RailDisplayTile } from "./rail-network";
+import type { Coordinate } from "./train-position";
+
+export const RAIL_OVERVIEW_URL = "/rail-network/20261004-v1/national-overview-v1";
+export type MapBounds = [west: number, south: number, east: number, north: number];
+type OverviewIndex = { version: string; tiles: string[]; detail: RailDisplayTile[] };
+let indexRequest: Promise<OverviewIndex> | undefined;
+export function loadNationalOverviewIndex() {
+  indexRequest ??= fetch(RAIL_OVERVIEW_URL + "/index.json", { signal: AbortSignal.timeout(15000) })
+    .then(async response => {
+      if (!response.ok) throw new Error("铁路瓦片索引暂不可用");
+      const index = await response.json() as OverviewIndex;
+      if (index.version !== "20261004-v1" || !Array.isArray(index.tiles) || !Array.isArray(index.detail)) {
+        throw new Error("铁路瓦片索引格式异常");
+      }
+      return index;
+    }).catch(error => {
+      indexRequest = undefined;
+      throw error;
+    });
+  return indexRequest;
+}
+
+export const containsBounds = (outer: MapBounds, inner: MapBounds) =>
+  outer[0] <= inner[0] && outer[1] <= inner[1] && outer[2] >= inner[2] && outer[3] >= inner[3];
+
+function overlaps(a: number[], b: MapBounds) {
+  return a[0] <= b[2] && a[1] <= b[3] && a[2] >= b[0] && a[3] >= b[1];
+}
+
+const extents = new WeakMap<Coordinate[], MapBounds>();
+function lineExtent(line: Coordinate[]) {
+  let bounds = extents.get(line);
+  if (bounds) return bounds;
+  bounds = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, y] of line) {
+    bounds[0] = Math.min(bounds[0], x); bounds[1] = Math.min(bounds[1], y);
+    bounds[2] = Math.max(bounds[2], x); bounds[3] = Math.max(bounds[3], y);
+  }
+  extents.set(line, bounds);
+  return bounds;
+}
+
+export function clipRegionalTracks(lines: Coordinate[][], bounds: MapBounds) {
+  const points: number[] = [], ends: number[] = [];
+  const [west, south, east, north] = bounds;
+  const append = ([lon, lat]: Coordinate) => {
+    const [x, y] = wgs84togcj02(lon, lat);
+    points.push(y, x);
+  };
+  for (const line of lines) {
+    if (line.length < 2 || !overlaps(lineExtent(line), bounds)) continue;
+    let connected = false;
+    for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1], b = line[i];
+      if (Math.min(a[0], b[0]) <= east && Math.max(a[0], b[0]) >= west
+        && Math.min(a[1], b[1]) <= north && Math.max(a[1], b[1]) >= south) {
+        if (!connected) append(a);
+        append(b);
+        connected = true;
+      } else if (connected) {
+        ends.push(points.length);
+        connected = false;
+      }
+    }
+    if (connected) ends.push(points.length);
+  }
+  return { points: new Float64Array(points), ends: new Uint32Array(ends) };
+}
+
+export async function regionalTracks(bounds: MapBounds) {
+  const index = await loadNationalOverviewIndex();
+  const lines = await loadRailDisplayTiles(index.detail.filter(tile => overlaps(tile.bounds, bounds)), index.version, 8);
+  return clipRegionalTracks(lines, bounds);
+}

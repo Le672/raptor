@@ -11,6 +11,7 @@ import "./rail-national.css";
 
 const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 const stopClock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const compareTrainCode = new Intl.Collator("zh-CN").compare;
 const PAGE_SIZE = 30;
 
 export default function NationalRail({ onPosition }: { onPosition: (train: string, date: string) => void }) {
@@ -29,7 +30,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [view, setView] = useState<RailViewport | null>(null);
 
   useEffect(() => {
-    const tick = () => setNow(Date.now());
+    const tick = () => { if (!document.hidden) setNow(Date.now()); };
     const timer = window.setInterval(tick, 2000);
     document.addEventListener("visibilitychange", tick);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
@@ -67,7 +68,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
     const key = query.trim().toUpperCase();
     return active.filter(train => (category === "all" || train.category === category)
       && (!key || [train.code, train.from, train.to, train.previous, train.next].some(value => value.includes(key))))
-      .sort((a, b) => a.nextAt - b.nextAt || a.code.localeCompare(b.code, "zh-CN"));
+      .sort((a, b) => a.nextAt - b.nextAt || compareTrainCode(a.code, b.code));
   }, [active, category, query]);
   const selected = filtered.find(train => train.id === selectedId);
   const { geometry, arrivals, equipment } = useNationalRailDetail(view, filtered, selected);

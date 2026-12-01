@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { wgs84togcj02 } from "coordtransform";
 import { gcjToWgs84 } from "../lib/rail-gps";
-import { loadRailNetworkOverview } from "../lib/rail-network";
+import { containsBounds, loadNationalOverviewIndex, regionalTracks, RAIL_OVERVIEW_URL } from "../lib/rail-national-tracks";
+import type { MapBounds } from "../lib/rail-national-tracks";
 import { nationalCategories } from "../lib/rail-national";
 import type { NationalStation, NationalTrain } from "../lib/rail-national";
 import { DETAIL_ZOOM, dwellForTrain, movingTrainBody, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
@@ -74,12 +75,14 @@ function stationLatLng(station: NationalStation) {
   return value;
 }
 
-function drawStations(instance: L.Map, context: CanvasRenderingContext2D, stations: NationalStation[], focus: string | null) {
-  if (instance.getZoom() < 6) return [];
+type ProjectionCache = { zoom: number; trains: WeakMap<Coordinate, L.Point>; stations: WeakMap<NationalStation, L.Point> };
+function drawStations(context: CanvasRenderingContext2D, stations: NationalStation[], focus: string | null, size: L.Point, zoom: number,
+  projection: (station: NationalStation) => L.Point, nearby: (x: number, y: number) => boolean) {
+  if (zoom < 6) return [];
   const dots: StopDot[] = [], labelCells = new Set<string>();
-  const size = instance.getSize();
   for (const station of stations) {
-    const point = instance.latLngToContainerPoint(stationLatLng(station));
+    if (!nearby(station[2], station[3])) continue;
+    const point = projection(station);
     const { x, y } = point;
     if (x < 0 || y < 0 || x > size.x || y > size.y) continue;
     const active = station[0] === focus;
@@ -88,7 +91,7 @@ function drawStations(instance: L.Map, context: CanvasRenderingContext2D, statio
     context.fillStyle = active ? "#ffd597" : "#b7cacf";
     context.fill();
     const key = `${Math.floor(x / 70)}/${Math.floor(y / 17)}`;
-    if (active || instance.getZoom() >= 9 && !labelCells.has(key)) {
+    if (active || zoom >= 9 && !labelCells.has(key)) {
       labelCells.add(key);
       context.font = active ? "700 13px system-ui" : "500 11px system-ui";
       railwayLabel(context, station[1], x, y + 11, active ? "#ffd597" : "#d3dce1");
@@ -100,7 +103,7 @@ function drawStations(instance: L.Map, context: CanvasRenderingContext2D, statio
 
 function drawDots(instance: L.Map, canvas: HTMLCanvasElement, trains: NationalTrain[], stations: NationalStation[],
   selected: string | undefined, geometry: StationGeometry | null | undefined, stationCode: string | null, arrivals: StationDwell[],
-  equipment: Record<string, TrainEquipment | null>): { dots: Dot[]; stops: StopDot[] } {
+  equipment: Record<string, TrainEquipment | null>, cache: ProjectionCache): { dots: Dot[]; stops: StopDot[] } {
   const { x: width, y: height } = instance.getSize();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
@@ -113,13 +116,31 @@ function drawDots(instance: L.Map, canvas: HTMLCanvasElement, trains: NationalTr
   context.clearRect(0, 0, width, height);
 
   const zoom = instance.getZoom(), size = zoom >= 10 ? 0 : zoom >= 7 ? 15 : 23;
-  const stops = drawStations(instance, context, stations, stationCode);
+  const origin = instance.getPixelOrigin().subtract(instance.layerPointToContainerPoint([0, 0]));
+  const bounds = zoom >= 8 ? instance.getBounds().pad(.35) : null;
+  const west = bounds ? bounds.getWest() - .015 : -Infinity, east = bounds ? bounds.getEast() + .015 : Infinity;
+  const south = bounds ? bounds.getSouth() - .015 : -Infinity, north = bounds ? bounds.getNorth() + .015 : Infinity;
+  const nearby = (x: number, y: number) => x >= west && x <= east && y >= south && y <= north;
+  const projectStation = (station: NationalStation) => {
+    let point = cache.stations.get(station);
+    if (!point) {
+      point = instance.project(stationLatLng(station), zoom).round();
+      cache.stations.set(station, point);
+    }
+    return point.subtract(origin);
+  };
+  const stops = drawStations(context, stations, stationCode, L.point(width, height), zoom, projectStation, nearby);
   const cells = new Map<string, Dot>();
   const dots: Dot[] = [];
   let focus: Dot | undefined;
   for (const train of trains) {
-    if (!train.point) continue;
-    const { x, y } = instance.latLngToContainerPoint(latLng(train.point));
+    if (!train.point || !nearby(train.point[0], train.point[1])) continue;
+    let position = cache.trains.get(train.point);
+    if (!position) {
+      position = instance.project(latLng(train.point), zoom).round();
+      cache.trains.set(train.point, position);
+    }
+    const x = position.x - origin.x, y = position.y - origin.y;
     const margin = zoom >= DETAIL_ZOOM.lengths ? 160 : 16;
     if (x < -margin || x > width + margin || y < -margin || y > height + margin) continue;
     const dot = { x, y, trains: [train] };
@@ -193,13 +214,10 @@ function drawDots(instance: L.Map, canvas: HTMLCanvasElement, trains: NationalTr
 
 const OSM_ATTRIBUTION = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>';
 
-function lineInBounds(line: Coordinate[], [west, south, east, north]: RailViewport["bounds"]) {
-  let lowX = Infinity, lowY = Infinity, highX = -Infinity, highY = -Infinity;
-  for (const [x, y] of line) {
-    lowX = Math.min(lowX, x); highX = Math.max(highX, x);
-    lowY = Math.min(lowY, y); highY = Math.max(highY, y);
-  }
-  return highX >= west && lowX <= east && highY >= south && lowY <= north;
+function railBounds(view: L.LatLngBounds): MapBounds {
+  const [west, south] = gcjToWgs84([view.getWest(), view.getSouth()]);
+  const [east, north] = gcjToWgs84([view.getEast(), view.getNorth()]);
+  return [west, south, east, north];
 }
 
 function pickDistance(dot: Dot, point: L.Point): number {
@@ -257,11 +275,14 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
     });
     basemapLayer.current = basemap;
     stationsLayer.current = L.layerGroup().addTo(instance);
-    const network = L.layerGroup().addTo(instance);
     let frame = 0, zooming = false, active = true, tilesLoaded = false, tilesFailed = false, networkFailed = false;
+    let raster: L.TileLayer | undefined, rasterFailed = false, regional: L.Polyline | undefined;
+    let trackWorker: Worker | undefined, workerUnavailable = false;
+    let cachedTracks: MapBounds | undefined, requested: { id: number; bounds: MapBounds } | undefined;
     let refreshId = 0, refreshTimer: number | undefined;
+    let projections: ProjectionCache;
     notifyMap.current = () => current.current.onMapNotice(
-      networkFailed ? "铁路图层加载失败，已保留可用线路。"
+      networkFailed || rasterFailed && instance.getZoom() < DETAIL_ZOOM.tracks ? "铁路图层加载失败，已保留可用线路。"
         : current.current.showBasemap && tilesFailed && !tilesLoaded ? "底图暂不可用，仍可查看铁路网和列车。" : "",
     );
     basemap.on("tileload", () => {
@@ -274,19 +295,71 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       frame = 0;
       if (zooming) return;
       const value = current.current;
+      const zoom = instance.getZoom();
+      if (projections?.zoom !== zoom) projections = { zoom, trains: new WeakMap(), stations: new WeakMap() };
       rendered.current = drawDots(instance, canvas, value.trains, value.stations, value.selected?.id, value.geometry,
-        stationCode.current, value.arrivals, value.equipment);
+        stationCode.current, value.arrivals, value.equipment, projections);
     };
     queueDraw.current = () => { if (!frame) frame = requestAnimationFrame(draw); };
     instance.on("move resize", queueDraw.current);
     instance.on("zoomstart", () => { zooming = true; canvas.style.visibility = "hidden"; });
     instance.on("zoomend", () => { zooming = false; canvas.style.visibility = ""; queueDraw.current(); });
+    const applyTracks = ({ id, points, ends }: { id: number; points?: Float64Array; ends?: Uint32Array }) => {
+      if (!active || requested?.id !== id) return;
+      const { bounds } = requested;
+      requested = undefined;
+      if (instance.getZoom() < DETAIL_ZOOM.tracks) return;
+      if (!points || !ends) {
+        networkFailed = true;
+        notifyMap.current();
+        return;
+      }
+      const lines: L.LatLngTuple[][] = [];
+      for (let from = 0, index = 0; index < ends.length; index++) {
+        const path: L.LatLngTuple[] = [];
+        for (; from < ends[index]; from += 2) path.push([points[from], points[from + 1]]);
+        lines.push(path);
+      }
+      regional?.remove();
+      regional = L.polyline(lines, { weight: 1.15, color: "#a2bac4", opacity: .73, interactive: false, attribution: OSM_ATTRIBUTION })
+        .addTo(instance).bringToBack();
+      raster?.setOpacity(0);
+      cachedTracks = bounds;
+      networkFailed = false;
+      notifyMap.current();
+    };
+    const fallbackTracks = ({ id, bounds }: { id: number; bounds: MapBounds }) => {
+      void regionalTracks(bounds).then(result => applyTracks({ id, ...result }), () => applyTracks({ id }));
+    };
+    const requestTracks = (view: MapBounds, padded: MapBounds) => {
+      if (cachedTracks && containsBounds(cachedTracks, view)) {
+        requested = undefined;
+        if (regional && !instance.hasLayer(regional)) regional.addTo(instance).bringToBack();
+        raster?.setOpacity(0);
+        if (networkFailed) { networkFailed = false; notifyMap.current(); }
+        return;
+      }
+      if (requested && containsBounds(requested.bounds, view)) return;
+      const job = { id: ++refreshId, bounds: padded };
+      requested = job;
+      if (!trackWorker && !workerUnavailable) {
+        try {
+          trackWorker = new Worker(new URL("../lib/rail-national-tracks.worker.ts", import.meta.url), { type: "module" });
+          trackWorker.onmessage = ({ data }) => applyTracks(data);
+          trackWorker.onerror = () => {
+            trackWorker?.terminate();
+            trackWorker = undefined;
+            workerUnavailable = true;
+            if (requested) fallbackTracks(requested);
+          };
+        } catch { workerUnavailable = true; }
+      }
+      if (trackWorker) trackWorker.postMessage(job);
+      else fallbackTracks(job);
+    };
     const refresh = () => {
-      const revision = ++refreshId;
       const bounds = instance.getBounds(), zoom = instance.getZoom();
-      const [west, south] = gcjToWgs84([bounds.getWest(), bounds.getSouth()]);
-      const [east, north] = gcjToWgs84([bounds.getEast(), bounds.getNorth()]);
-      const viewBounds: RailViewport["bounds"] = [west, south, east, north];
+      const viewBounds = railBounds(bounds);
       let closest: string | null = null, nearest = 2100;
       if (zoom >= DETAIL_ZOOM.station) {
         const center = instance.getCenter();
@@ -301,18 +374,13 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       stationCode.current = closest;
       current.current.onView({ zoom, bounds: viewBounds, station: closest });
       queueDraw.current();
-      const selection = zoom >= DETAIL_ZOOM.tracks ? { zoom, bounds: viewBounds } : undefined;
-      void loadRailNetworkOverview(selection).then(({ lines }) => {
-        if (!active || revision !== refreshId) return;
-        const visible = selection ? lines.filter(line => lineInBounds(line, viewBounds)) : lines;
-        network.clearLayers();
-        L.polyline(visible.map(points => points.map(latLng)), {
-          weight: selection ? 1.15 : 1, color: "#a2bac4", opacity: selection ? .73 : .48, interactive: false,
-          attribution: OSM_ATTRIBUTION,
-        }).addTo(network).bringToBack();
-        networkFailed = false;
-        notifyMap.current();
-      }).catch(() => { if (active && revision === refreshId) { networkFailed = true; notifyMap.current(); } });
+      if (zoom >= DETAIL_ZOOM.tracks) requestTracks(viewBounds, railBounds(bounds.pad(.35)));
+      else {
+        requested = undefined;
+        regional?.remove();
+        raster?.setOpacity(1);
+        if (networkFailed) { networkFailed = false; notifyMap.current(); }
+      }
     };
     const scheduleRefresh = () => {
       window.clearTimeout(refreshTimer);
@@ -338,6 +406,18 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       if (stop) instance.setView(stationLatLng(stop.station), Math.max(instance.getZoom(), DETAIL_ZOOM.station + 1));
     });
     instance.fitBounds(nationalBounds, { padding: [14, 14] });
+    void loadNationalOverviewIndex().then(({ tiles }) => {
+      if (!active) return;
+      const available = new Set(tiles);
+      raster = L.tileLayer("", { minZoom: 2, maxZoom: 11, maxNativeZoom: 9,
+        opacity: regional && instance.hasLayer(regional) ? 0 : 1,
+        noWrap: true, zIndex: 220, attribution: OSM_ATTRIBUTION, className: "rail-national-overview" });
+      raster.getTileUrl = ({ z, x, y }) => {
+        const key = `${z}-${x}-${y}`;
+        return available.has(key) ? `${RAIL_OVERVIEW_URL}/${key}.png` : L.Util.emptyImageUrl;
+      };
+      raster.addTo(instance);
+    }).catch(() => { if (active) { rasterFailed = true; notifyMap.current(); } });
     const resize = new ResizeObserver(() => { instance.invalidateSize({ pan: false }); queueDraw.current(); scheduleRefresh(); });
     resize.observe(host.current);
     scheduleRefresh();
@@ -346,6 +426,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       resize.disconnect();
       cancelAnimationFrame(frame);
       window.clearTimeout(refreshTimer);
+      trackWorker?.terminate();
       instance.remove();
       map.current = null;
       line.current = null;

@@ -6,6 +6,7 @@ import { railFeatureFromLocation } from "../lib/rail-navigation";
 import { movingTrainBody, platformTrainBody } from "../lib/rail-national-detail";
 import { distanceKm } from "../lib/train-position";
 import { parseOfficialEquipment } from "../lib/rail-equipment";
+import { clipRegionalTracks, containsBounds } from "../lib/rail-national-tracks";
 
 const data: NationalTimetable = {
   schema: 1, feedDate: "2026-11-26",
@@ -65,5 +66,17 @@ describe("nationwide timetable positions", () => {
     expect(aligned.track).toBe(true);
     expect(aligned.line[0][1]).toBeCloseTo(30.0001, 5);
     expect(platformTrainBody({ platforms, tracks: [] }, "9", 209)).toBeNull();
+  });
+
+  it("keeps tracks crossing a regional viewport and omits off-screen sections", () => {
+    const result = clipRegionalTracks([
+      [[109, 30], [111, 30]],
+      [[109, 31], [111, 31]],
+      [[108, 30], [109, 30], [110, 30], [110.05, 30], [111, 30], [112, 30]],
+    ], [109.95, 29.95, 110.1, 30.1]);
+    expect(Array.from(result.ends)).toEqual([4, 12]);
+    expect(result.points[0]).toBeCloseTo(30, 2);
+    expect(containsBounds([109.95, 29.95, 110.1, 30.1], [110, 30, 110.07, 30.07])).toBe(true);
+    expect(containsBounds([109.95, 29.95, 110.1, 30.1], [109.94, 30, 110.07, 30.07])).toBe(false);
   });
 });
