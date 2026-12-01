@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { nationalTrainsAt } from "../lib/rail-national";
 import type { NationalTimetable } from "../lib/rail-national";
 import { canonicalPageUrl } from "../../speed/src/site-routing.mjs";
@@ -78,5 +78,31 @@ describe("nationwide timetable positions", () => {
     expect(result.points[0]).toBeCloseTo(30, 2);
     expect(containsBounds([109.95, 29.95, 110.1, 30.1], [110, 30, 110.07, 30.07])).toBe(true);
     expect(containsBounds([109.95, 29.95, 110.1, 30.1], [109.94, 30, 110.07, 30.07])).toBe(false);
+  });
+
+  it("requests the track index and detail files by absolute URL in an object-URL worker", async () => {
+    const origin = "https://cr.yukino.bond";
+    const file = "20261004-v1/map-fixture.json";
+    const tile = JSON.stringify({ schema: 1, version: "20261004-v1", lines: [[[110, 30], [110.02, 30]]] });
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === `${origin}/rail-network/${file}`) return new Response(tile);
+      if (url === `${origin}/rail-network/20261004-v1/national-overview-v1/index.json`) return Response.json({
+        version: "20261004-v1", tiles: [],
+        detail: [{ file, bytes: new TextEncoder().encode(tile).length, sha256: "", bounds: [109, 29, 111, 31] }],
+      });
+      throw new Error(`Unexpected URL ${url}`);
+    });
+    vi.resetModules();
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("location", { origin, href: `blob:${origin}/fixture` });
+    vi.stubGlobal("crypto", {});
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const { regionalTracks } = await import("../lib/rail-national-tracks");
+      expect((await regionalTracks([109.9, 29.9, 110.1, 30.1])).ends).toHaveLength(1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

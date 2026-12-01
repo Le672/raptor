@@ -8,7 +8,10 @@ export type MapBounds = [west: number, south: number, east: number, north: numbe
 type OverviewIndex = { version: string; tiles: string[]; detail: RailDisplayTile[] };
 let indexRequest: Promise<OverviewIndex> | undefined;
 export function loadNationalOverviewIndex() {
-  indexRequest ??= fetch(RAIL_OVERVIEW_URL + "/index.json", { signal: AbortSignal.timeout(15000) })
+  const path = RAIL_OVERVIEW_URL + "/index.json";
+  const url = typeof window === "undefined" && globalThis.location?.origin
+    ? new URL(path, globalThis.location.origin).href : path;
+  indexRequest ??= fetch(url, { signal: AbortSignal.timeout(15000) })
     .then(async response => {
       if (!response.ok) throw new Error("铁路瓦片索引暂不可用");
       const index = await response.json() as OverviewIndex;

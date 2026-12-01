@@ -28,6 +28,10 @@ let indexCache: { version: string; value: IndexedGraph } | null = null;
 
 function assetUrl(file: string) {
   if (!/^[a-zA-Z0-9._/-]+\.json$/.test(file) || file.includes("..")) throw new Error("无效的铁路缓存文件");
+  if (typeof window === "undefined" && globalThis.location?.origin) {
+    // An object-URL worker has an origin but cannot resolve root-relative URLs.
+    return new URL(`/rail-network/${file}`, globalThis.location.origin).href;
+  }
   const native = typeof window !== "undefined" && window.location.protocol === "file:";
   return `${native ? "https://www.yukino.bond" : ""}/rail-network/${file}`;
 }

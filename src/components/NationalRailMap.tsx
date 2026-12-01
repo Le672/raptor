@@ -345,7 +345,11 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       if (!trackWorker && !workerUnavailable) {
         try {
           trackWorker = new Worker(new URL("../lib/rail-national-tracks.worker.ts", import.meta.url), { type: "module" });
-          trackWorker.onmessage = ({ data }) => applyTracks(data);
+          trackWorker.onmessage = ({ data }) => {
+            if (requested?.id !== data.id) return;
+            if (data.error) fallbackTracks(requested);
+            else applyTracks(data);
+          };
           trackWorker.onerror = () => {
             trackWorker?.terminate();
             trackWorker = undefined;
