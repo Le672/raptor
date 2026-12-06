@@ -37,6 +37,14 @@ export function TopNav() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [navigationHidden, setNavigationHidden] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return localStorage.getItem('yukino.sidebar.collapsed') === 'true'; } catch { return false; }
+  });
+  useEffect(() => {
+    document.documentElement.classList.toggle('yukino-sidebar-collapsed', sidebarCollapsed);
+    try { localStorage.setItem('yukino.sidebar.collapsed', String(sidebarCollapsed)); } catch { /* Storage may be disabled. */ }
+    return () => document.documentElement.classList.remove('yukino-sidebar-collapsed');
+  }, [sidebarCollapsed]);
   const headerRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const header = headerRef.current;
@@ -112,6 +120,7 @@ export function TopNav() {
             <span className="brand-wordmark">Yukino<span className="brand-dot">.</span><small>PERSONAL SPACE</small></span>
           </HomeLink>
         </div>
+        <button type="button" className="sidebar-toggle" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? '展开侧栏' : '收起侧栏'} title={sidebarCollapsed ? '展开侧栏' : '收起侧栏'} aria-expanded={!sidebarCollapsed} aria-controls="portal-navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m4-11 3 3-3 3"/></svg></button>
         <div className="collection-breadcrumb" aria-label="当前位置"><span>Yukino Portal</span><ChevronRight size={13} aria-hidden="true" /><strong>{currentPage}</strong></div>
         <div className="nav-tools">
           <button className="search-toggle" onClick={() => setSearchOpen(true)} aria-label="搜索站内内容">
@@ -128,12 +137,12 @@ export function TopNav() {
         </div>
         <div className="collection-navigation-area">
           <p className="collection-nav-label">探索小站 <span>EXPLORE</span></p>
-          <nav className="site-navigation" aria-label="主导航" aria-hidden={navigationHidden || undefined}>
+          <nav id="portal-navigation" className="site-navigation" aria-label="主导航" aria-hidden={navigationHidden || undefined}>
             {siteNavigation.map(item => {
               const Icon = navigationIcons[item.to] || Link2;
               const content = <><Icon className="nav-section-icon" size={17} strokeWidth={1.6} aria-hidden="true" /><span>{item.label}</span>{item.href && <ArrowUpRight className="nav-external-icon" size={11} aria-hidden="true" />}</>;
-              return item.href ? <a key={item.to} href={item.href} target="_blank" rel="noreferrer" tabIndex={navigationHidden ? -1 : undefined} title={`${item.description}，打开新标签页`}>{content}</a> :
-                <Link key={item.to} to={isRailHost() && item.to === "/cr" ? "/ticket" : item.to} tabIndex={navigationHidden ? -1 : undefined} title={item.description} className={isActive(item.to) ? "active" : undefined} aria-current={isActive(item.to) ? "page" : undefined}>{content}</Link>;
+              return item.href ? <a key={item.to} aria-label={item.label} href={item.href} target="_blank" rel="noreferrer" tabIndex={navigationHidden ? -1 : undefined} title={`${item.description}，打开新标签页`}>{content}</a> :
+                <Link key={item.to} aria-label={item.label} to={isRailHost() && item.to === "/cr" ? "/ticket" : item.to} tabIndex={navigationHidden ? -1 : undefined} title={item.description} className={isActive(item.to) ? "active" : undefined} aria-current={isActive(item.to) ? "page" : undefined}>{content}</Link>;
             })}
 
           </nav>

@@ -1,4 +1,18 @@
 /* Shared collection shell: one navigation moves from the desktop sidebar to the mobile header. */
+.sidebar-toggle{display:none}
+@media(min-width:901px){
+ html.yukino-sidebar-collapsed{--yukino-sidebar-width:72px}
+ .collection-header .sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:35px;height:35px;padding:0;border:1px solid #e5ebf1;border-radius:7px;background:#fff;color:#60758c;cursor:pointer}
+ .collection-header .sidebar-toggle:hover{background:#edf4fa;color:#416a93}
+ html.yukino-sidebar-collapsed .collection-header .brand-lockup{justify-content:center;padding:25px 0}
+ html.yukino-sidebar-collapsed .collection-header .brand-wordmark,
+ html.yukino-sidebar-collapsed .collection-header .collection-nav-label,
+ html.yukino-sidebar-collapsed .collection-header .collection-sidebar-note,
+ html.yukino-sidebar-collapsed .collection-header .site-navigation>a>span,
+ html.yukino-sidebar-collapsed .collection-header .site-navigation>a>.nav-external-icon{display:none}
+ html.yukino-sidebar-collapsed .collection-header .collection-navigation-area{padding-inline:10px}
+ html.yukino-sidebar-collapsed .collection-header .site-navigation>a{justify-content:center;padding:9px 0}
+}
 .site-shell .site-header.collection-header {
   position: sticky; top: 0; z-index: 40; border-bottom: 1px solid #e5ebf1;
   background: #fff; box-shadow: none; backdrop-filter: none; clip-path: none;
@@ -62,9 +76,9 @@
 .collection-footer a:focus-visible, .collection-footer button:focus-visible { outline: 2px solid #5b82a9; outline-offset: 4px; }
 
 @media (min-width: 901px) {
-  .site-shell { padding-left: 232px; }
-  .collection-header .brand-lockup { position: fixed; top: 0; left: 0; width: 232px; height: 110px; padding: 25px 22px 24px; border-right: 1px solid #e5ebf1; background: #fff; }
-  .collection-header .collection-navigation-area { position: fixed; top: 110px; bottom: 0; left: 0; width: 232px; overflow-y: auto; overscroll-behavior-y: contain; padding: 8px 18px 24px; border-right: 1px solid #e5ebf1; background: #fff; scrollbar-width: thin; scrollbar-color: #d5dfe9 transparent; }
+  .site-shell { padding-left: var(--yukino-sidebar-width,232px); }
+  .collection-header .brand-lockup { position: fixed; top: 0; left: 0; width: var(--yukino-sidebar-width,232px); height: 110px; padding: 25px 22px 24px; border-right: 1px solid #e5ebf1; background: #fff; }
+  .collection-header .collection-navigation-area { position: fixed; top: 110px; bottom: 0; left: 0; width: var(--yukino-sidebar-width,232px); overflow-y: auto; overscroll-behavior-y: contain; padding: 8px 18px 24px; border-right: 1px solid #e5ebf1; background: #fff; scrollbar-width: thin; scrollbar-color: #d5dfe9 transparent; }
   .site-shell .collection-header.is-navigation-hidden .site-navigation { visibility: visible; opacity: 1; transform: none; pointer-events: auto; }
 }
 @media (max-width: 1100px) and (min-width: 901px) {

@@ -17,11 +17,17 @@
     const inner=html('div','nav-inner',header),brandLock=html('div','brand-lockup',inner),brand=html('a','brand',brandLock);brand.href='https://www.yukino.bond/';brand.setAttribute('aria-label','Yukino.');
     const img=html('img','brand-mark',brand);img.src='/yukino-shell/avatar.png';img.alt='';img.width=40;img.height=40;
     const word=html('span','brand-wordmark',brand,'Yukino');html('span','brand-dot',word,'.');html('small','',word,'PERSONAL SPACE');
+    const toggle=html('button','sidebar-toggle',inner);toggle.type='button';toggle.setAttribute('aria-controls','portal-navigation');
+    toggle.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m4-11 3 3-3 3"/></svg>';
+    let collapsed=false;try{collapsed=localStorage.getItem('yukino.sidebar.collapsed')==='true';}catch{}
+    const updateSidebar=()=>{document.documentElement.classList.toggle('yukino-sidebar-collapsed',collapsed);toggle.setAttribute('aria-expanded',String(!collapsed));toggle.title=collapsed?'展开侧栏':'收起侧栏';toggle.setAttribute('aria-label',toggle.title);};
+    toggle.addEventListener('click',()=>{collapsed=!collapsed;updateSidebar();try{localStorage.setItem('yukino.sidebar.collapsed',String(collapsed));}catch{}});updateSidebar();
     const breadcrumb=html('div','collection-breadcrumb',inner);breadcrumb.setAttribute('aria-label','当前位置');html('span','',breadcrumb,'Yukino Portal');html('span','',breadcrumb,'›');html('strong','',breadcrumb,current?.label||'工具');
     const tools=html('div','nav-tools',inner),search=html('button','search-toggle',tools);search.type='button';search.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';html('span','nav-search-label',search,'搜索');search.setAttribute('aria-label','搜索站内入口');html('kbd','',search,'Ctrl K');
     const account=html('div','nav-account',tools),login=html('a','',account,site==='mail'?'邮箱账户':'主站账户 ↗');login.href=site==='mail'?'/':'https://www.yukino.bond/login';
     const area=html('div','collection-navigation-area',inner),label=html('p','collection-nav-label',area,'探索小站');html('span','',label,'EXPLORE');const nav=html('nav','site-navigation',area);nav.setAttribute('aria-label','主导航');
-    for(const item of entries){const a=html('a',current===item?'active':'',nav);a.href=item.href;a.title=item.description;if(current===item)a.setAttribute('aria-current','page');a.innerHTML=item.icon;html('span','',a,item.label);}
+    nav.id='portal-navigation';
+    for(const item of entries){const a=html('a',current===item?'active':'',nav);a.href=item.href;a.title=item.label+' · '+item.description;a.setAttribute('aria-label',item.label);if(current===item)a.setAttribute('aria-current','page');a.innerHTML=item.icon;html('span','',a,item.label);}
     const note=html('div','collection-sidebar-note',area);const text=html('span','',note,'保持好奇，慢慢记录。');html('small','',text,'CODE, NOTES & EVERYDAY LIFE');
     document.body.prepend(header);
     const measure=()=>document.body.style.setProperty('--yukino-shell-height',Math.ceil(header.getBoundingClientRect().height)+'px');
