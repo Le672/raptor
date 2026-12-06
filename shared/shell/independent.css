@@ -8,6 +8,11 @@
 .yukino-independent[data-yukino-site=mail] #loading-first{top:var(--yukino-shell-height,73px)!important;left:232px!important;width:calc(100% - 232px)!important;height:calc(100dvh - var(--yukino-shell-height,73px))!important}
 @media(max-width:900px){.yukino-independent[data-yukino-site=mail] #loading-first{left:0!important;width:100%!important}}
 
+/* The shared shell owns branding and global links; the mailbox owns folders and account actions.
+   App windows remove .yukino-independent, restoring the mailbox's standalone chrome. */
+.yukino-independent[data-yukino-site=mail] :is(.mail-brand,.mail-sidebar-caption,.mail-sidebar-footer,.mail-home-link){display:none!important}
+.yukino-independent[data-yukino-site=mail] #yukino-global-header .nav-account{display:none}
+
 /* A phone already has the reader's bottom navigation. */
 @media(max-width:760px){
  .yukino-independent #root:has(.mobile-nav) :is(.sidebar,.jm-sidebar){display:none!important}
