@@ -95,10 +95,11 @@ function cookiesFrom(response: Response): string {
   return values.map(value => value.split(';', 1)[0]).filter(Boolean).join('; ');
 }
 
-async function establishSession(env: Env): Promise<Session> {
+async function establishSession(env: Env, excluded = new Set<string>()): Promise<Session> {
   let lastError: unknown;
   const hosts = await discoverHosts(env);
   for (const origin of hosts.slice(0, 12)) {
+    if (excluded.has(origin.origin)) continue;
     try {
       const timestamp = Math.floor(Date.now() / 1000);
       const setting = await fetch(new URL('/setting', origin), {
@@ -248,9 +249,19 @@ async function book(env: Env, id: string): Promise<Response> {
 }
 
 async function chapter(env: Env, id: string): Promise<Response> {
-  const session = await getSession(env);
-  const raw = await upstreamJson(env, '/chapter', { id });
+  let session = await getSession(env);
+  let raw = await upstreamJson(env, '/chapter', { id });
+  const excluded = new Set<string>();
+  while (!asList(raw.images).length && excluded.size < 4) {
+    excluded.add(session.origin.origin);
+    try {
+      session = await establishSession(env, excluded);
+      liveSession = session;
+      raw = await upstreamJson(env, '/chapter', { id });
+    } catch { break; }
+  }
   const images = asList(raw.images).map(name => ({ name, url: `/v1/image/${id}/${encodeURIComponent(name)}` }));
+  if (!images.length) return json({ code: 'CHAPTER_UNAVAILABLE', error: '内容源暂未提供本章图片，请稍后重试。' }, 0, 503);
   const viewUrl = new URL('/chapter_view_template', session.origin);
   for (const [key, value] of Object.entries({ id, mode: 'vertical', page: '0', app_img_shunt: '1', express: 'off', v: String(Math.floor(Date.now() / 1000)) })) {
     viewUrl.searchParams.set(key, value);

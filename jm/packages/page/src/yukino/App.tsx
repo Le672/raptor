@@ -75,6 +75,7 @@ function BookTile({ item, onOpen, saved }: { item: BookCard; onOpen: () => void;
 }
 
 function Reader({ route, back, settings }: { route: Extract<Route, { kind: 'read' }>; back: () => void; settings: TranslationOptions }) {
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [book, setBook] = useState<Book | null>(null);
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [error, setError] = useState('');
@@ -98,7 +99,7 @@ function Reader({ route, back, settings }: { route: Extract<Route, { kind: 'read
       setPage(resumePage.current);
     }).catch(cause => { if (!cancelled) setError(message(cause)); });
     return () => { cancelled = true; };
-  }, [route.bookId, route.chapterId]);
+  }, [route.bookId, route.chapterId, loadAttempt]);
 
   useEffect(() => { if (chapter) saveProgress(route.bookId, { chapterId: chapter.id, page, updatedAt: Date.now() }); }, [chapter, page, route.bookId]);
   useEffect(() => { setTranslated(''); setSourceText(''); }, [page, chapter?.id]);
@@ -167,7 +168,7 @@ function Reader({ route, back, settings }: { route: Extract<Route, { kind: 'read
     </div>
     {error && <div className="jm-alert" role="alert">{error}</div>}
     {downloadBusy && <div className="jm-info">正在准备 {downloadBusy}</div>}
-    {!chapter ? <div className="jm-empty"><LoaderCircle className="spin" /> 正在读取章节…</div> : <>
+    {!chapter ? <div className="jm-empty">{error ? <><BookOpen /><p>本章暂时无法读取</p><button className="small-button" onClick={() => setLoadAttempt(value => value + 1)}>重新加载</button><button className="small-button" onClick={back}>返回作品</button></> : <><LoaderCircle className="spin" /> 正在读取章节…</>}</div> : <>
       <div className={`jm-reader-stage ${mode}`}>
         {mode === 'vertical' ? <div className="jm-vertical-pages" style={{ width: `${Math.round(Math.min(zoom, 1.5) * 100)}%` }}>{chapter.images.map((_, index) => <PageImage key={index} chapter={chapter} index={index} onVisible={markVisible} />)}</div>
           : <div className="jm-horizontal-page"><button onClick={() => changePage(-1)} aria-label="上一页"><ChevronLeft /></button><div style={{ width: `${Math.round(zoom * 100)}%` }}><PageImage key={`${chapter.id}-${page}`} chapter={chapter} index={page} /></div><button onClick={() => changePage(1)} aria-label="下一页"><ChevronRight /></button></div>}

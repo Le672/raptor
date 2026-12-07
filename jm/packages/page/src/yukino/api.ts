@@ -32,6 +32,10 @@ export function findBooks(query: string, page: number, category: string, order: 
 }
 
 export function getBook(id: string, signal?: AbortSignal) { return request<Book>(`/v1/books/${id}`, signal); }
-export function getChapter(id: string, signal?: AbortSignal) { return request<Chapter>(`/v1/chapters/${id}`, signal); }
+export async function getChapter(id: string, signal?: AbortSignal) {
+  const chapter = await request<Chapter>(`/v1/chapters/${id}`, signal);
+  if (!chapter.images.length) throw new Error('内容源暂未提供本章图片，请稍后重试。');
+  return chapter;
+}
 export function imageUrl(path: string) { return `${API_BASE}${path}`; }
 export function coverUrl(id: string) { return `${API_BASE}/v1/covers/${id}`; }
