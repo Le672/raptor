@@ -158,9 +158,15 @@ async function fetchImageSource(env: Env, path: string): Promise<Response> {
   const failures: string[] = [];
   const attempt = async (origin: URL): Promise<Response | null> => {
     try {
-      const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(15_000) });
-      if (response.ok && response.body) return response;
-      failures.push(`${origin.hostname}: ${response.status}`);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(15_000) });
+        if (response.ok && response.body) return response;
+        failures.push(`${origin.hostname}: ${response.status}`);
+        const retryable = response.status === 403 || response.status === 429 || response.status >= 500;
+        await response.body?.cancel();
+        if (!retryable || attempt === 2) break;
+        await new Promise(resolve => setTimeout(resolve, 200 * (attempt + 1)));
+      }
     } catch (error) {
       failures.push(`${origin.hostname}: ${error instanceof Error ? error.message : 'network error'}`);
     }
