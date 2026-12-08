@@ -1,5 +1,5 @@
 import type { Station } from "./rail-tickets";
-import { resolveStation } from "./rail-station-search";
+import { resolveStation, stationMatches, stationSearchHint } from "./rail-station-search";
 import { cityStations, cityTransferReserve, nationalHubRanking, sameOfficialCity } from "./rail-national-network";
 import type { UrbanRoute } from "./urban-rail-types";
 export type TransferLink = { from: Station; to: Station; kind: "same" | "walk" | "city" | "urban"; minimum: number; note: string; urban?: UrbanRoute };
@@ -18,7 +18,9 @@ export const WALK_GROUPS = [
 ] as const;
 export function findStation(stations: Station[], input: string) {
   const value = input.trim();
-  return resolveStation(stations, value) || (value === "新塘" ? stations.find(s => s.name === "广州新塘") : undefined);
+  const match = resolveStation(stations, value) || (value === "新塘" ? stations.find(s => s.name === "广州新塘") : undefined);
+  if (!match && stations.filter(station => stationMatches(station, value, true)).length > 1) throw new Error(stationSearchHint(stations, value));
+  return match;
 }
 export function stationVariants(station: Station, stations: Station[]) {
   const group = WALK_GROUPS.find(g => g.names.some(name => name === station.name));

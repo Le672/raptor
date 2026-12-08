@@ -57,3 +57,7 @@ export function resolveStation(stations: Station[], input: string) {
   const matches = stations.filter(station => stationMatches(station, input, true));
   return matches.length === 1 ? matches[0] : undefined;
 }
+export function stationSearchHint(stations: Station[], input: string) {
+  const matches = stations.filter(station => stationMatches(station, input, true));
+  return matches.length > 1 ? `“${input.trim()}”对应多个车站（${matches.slice(0, 8).map(station => station.name).join("、")}），请从候选中选择中文站名。` : `未找到车站“${input.trim()}”，请从候选中选择官方站名。`;
+}

@@ -8,7 +8,7 @@ import type { TrainJourney } from "../../src/lib/train-position";
 import { ticketDateError, ticketDateRange } from "../../src/lib/rail-ticket-date";
 import { getJourneyBoardStops, getStationBoard, getStationBoardRow, getStationDwell } from "../../src/lib/rail-board-service";
 import { officialStationCatalog, stationNames } from "../../src/lib/rail-official-stations";
-import { resolveStation } from "../../src/lib/rail-station-search";
+import { resolveStation, stationSearchHint } from "../../src/lib/rail-station-search";
 import type { PortalDatabase } from "../_utils/db";
 import { historicalEquipment, recordOfficialEquipment } from "../_utils/rail-equipment-history";
 
@@ -538,7 +538,8 @@ export async function onRequestGet(context: RailContext) {
     }
     const fromCode = resolveStation(stations, from)?.code;
     const toCode = resolveStation(stations, to)?.code;
-    if (!fromCode || !toCode || fromCode === toCode) return json({ error: "请选择两个不同的 12306 车站" }, 400);
+    if (!fromCode || !toCode) return json({ error: stationSearchHint(stations, !fromCode ? from : to) }, 400);
+    if (fromCode === toCode) return json({ error: "请选择两个不同的 12306 车站" }, 400);
 
     const data = await getTicketData(date, fromCode, toCode);
     const names = Object.fromEntries(stations.map(s => [s.code, s.name]));
