@@ -9,7 +9,6 @@ import type { TransferSettings, TransferResult, TransferProgress } from "../lib/
 import { DEFAULT_TRAIN_FILTERS, durationLabel, money, trainIdentity } from "../lib/rail-tickets";
 import type { Station, Train, TrainFilters } from "../lib/rail-tickets";
 import { RailResultControls, TrainFare } from "./RailResultControls";
-import { officialCityKey } from "../lib/rail-national-network";
 import { TrainIllustration } from "./TrainIllustration";
 import { loadUrbanRail } from "../lib/urban-rail";
 import { UrbanRailRoute } from "./UrbanRailRoute";
@@ -122,7 +121,6 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
   const pages = Math.max(1, Math.ceil(sorted.length / 20)), currentPage = Math.min(page, pages), shown = sorted.slice((currentPage - 1) * 20, currentPage * 20);
   const trains = useMemo(() => [...result?.trips || [], ...result?.alternatives || []].flatMap(t => t.legs), [result]);
   const filter = (value: TrainFilters) => { setFilters(value); setPage(1); };
-  const cityCount = new Set(stations.flatMap(s => officialCityKey(s) ? [officialCityKey(s)!] : [])).size;
   const endpointStations = useMemo(() => [...stations, ...(settings.allowUrban ? urbanStations : [])], [stations, settings.allowUrban, urbanStations]);
   const suggestions = (value: string, list = endpointStations) => {
     const tokens = value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -152,9 +150,7 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
       <div className="rail-transfer-options"><label><input type="checkbox" checked={settings.stationGroupEndpoints} onChange={e => update({ stationGroupEndpoints: e.target.checked })}/>起终点也纳入相邻站群</label><label><input type="checkbox" checked={settings.allowCity} onChange={e => update({ allowCity: e.target.checked })}/>允许全国同城异站换乘（需站外交通）</label></div>
       <div className="rail-transfer-options rail-urban-option"><label><input type="checkbox" checked={!!settings.allowUrban} onChange={e => update({ allowUrban: e.target.checked })}/>城市轨道交通（可选，默认关闭）</label><span>地铁、轻轨、有轨电车、单轨、磁浮、市域、APM 与轨道缆车，作为备选接驳</span></div>
       {settings.allowUrban && <div className="rail-urban-status" role="status">{urbanLoading ? "正在加载全国轨道线路与站点…" : urbanError ? urbanError : urbanStats ? <>已载入 {urbanStats.lines} 条方向／支线、{urbanStations.length} 个轨道站 · 数据快照 {urbanStats.sourceDate.slice(0, 10)}。输入城市或站名检索，展示前 80 个匹配候选；重复名称需选择完整站名。<br/>网络覆盖全国已收录线路，开放数据可能漏站或缺线；未录入的线路不会伪造接驳。班次、运营日期与票价缺失时标为待确认。</> : "轨道网络待加载"}</div>}
-      <p className="rail-transfer-help">已载入 {stations.length} 个官方车站、{cityCount} 个城市标识，全国车站均可作为中转候选。指定中转站的方案必须经过该站或已核实的相邻站群；同城其他车站不会替代指定站。开启城市轨道后，自动搜索起点到铁路、铁路之间及铁路到终点的轨道接驳，包含已收录网络中的跨城连接；两中转站之间可乘地铁，不要求中间再坐一趟铁路。</p>
-      <p className="rail-transfer-help">广州南／番禺、惠州北高铁／城际等已核对的相邻站群按方向至少预留 20–40 分钟，保留各自 12306 代码。其他同城异站按站外交通预留，不能视为同站通道；含未核实城区范围的站点至少预留 180 分钟。轨道耗时包含步行、候车、换线及衔接铁路进站预留。</p>
-      <div className="rail-transfer-actions"><button className="rail-transfer-primary" disabled={checking || !stations.length || !!settings.allowUrban && (urbanLoading || !!urbanError)} type="submit"><ArrowRightLeft size={16}/>{checking ? "正在规划" : result ? "重新查询 / 刷新余票" : "查询中转"}</button>{checking && <button type="button" onClick={() => { controller.current?.abort(); generation.current++; setChecking(false); setProgress(null); setDetails(null); }}><X size={15}/>取消查询</button>}<span>{!stations.length ? "正在加载官方车站表…" : progress ? `${progress.queryCount} 个区间 · ${progress.text}` : "铁路车次、时刻、余票及票价来自 12306"}</span></div>
+      <div className="rail-transfer-actions"><button className="rail-transfer-primary" disabled={checking || !stations.length || !!settings.allowUrban && (urbanLoading || !!urbanError)} type="submit"><ArrowRightLeft size={16}/>{checking ? "正在规划" : result ? "重新查询 / 刷新余票" : "查询中转"}</button>{checking && <button type="button" onClick={() => { controller.current?.abort(); generation.current++; setChecking(false); setProgress(null); setDetails(null); }}><X size={15}/>取消查询</button>}{(!stations.length || progress) && <span>{!stations.length ? "正在加载官方车站表…" : `${progress!.queryCount} 个区间 · ${progress!.text}`}</span>}</div>
     </form>
     {error && <div className="rail-error" role="alert">{error}</div>}
     {result && <div className="rail-transfer-results">
