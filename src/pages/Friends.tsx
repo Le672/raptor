@@ -66,7 +66,7 @@ export default function Friends() {
   return (
     <div className="portal-page mx-auto flex w-full max-w-4xl flex-col gap-10 px-6 py-10 lg:px-8">
       <div className="portal-heading">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <HomeLink
             className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/30 px-3 py-1.5 text-xs text-stone-600 backdrop-blur-xl transition hover:border-white/60 hover:text-stone-900"
           >
@@ -88,25 +88,25 @@ export default function Friends() {
       <SearchField value={query} onChange={setQuery} label="搜索友链或推荐站点" />
       <p className="text-xs text-stone-500" aria-live="polite">{filtered.length} 个站点</p>
       {!filtered.length && <p className="empty-notes">没有匹配的站点，试试其他关键词。</p>}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {filtered.map((friend) => (
           <a
             key={friend.name}
-            className="portal-card glass-panel group flex flex-col gap-4 rounded-[28px] p-6 transition hover:-translate-y-1"
+            className="portal-card glass-panel group flex min-w-0 flex-col gap-4 rounded-[28px] p-6 transition hover:-translate-y-1"
             href={friend.url}
             rel="noreferrer"
             target="_blank"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="inline-flex size-10 items-center justify-center rounded-2xl border border-white/40 bg-white/30 text-sm text-stone-500 backdrop-blur-xl">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/40 bg-white/30 text-sm text-stone-500 backdrop-blur-xl">
                   {friend.name.charAt(0)}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-display text-lg text-stone-900">
                     {friend.name}
                   </h3>
-                  <p className="text-xs text-stone-500">{friend.url}</p>
+                  <p className="text-xs text-stone-500 [overflow-wrap:anywhere]">{friend.url}</p>
                 </div>
               </div>
               <Heart className="size-4 shrink-0 text-stone-300 transition group-hover:text-red-400" />

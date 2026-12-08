@@ -222,9 +222,9 @@ export default function Links() {
       <p className="text-xs text-stone-500" aria-live="polite">{count} 个链接 · 收藏保存在当前浏览器</p>
       {!persistent && <p role="alert" className="text-xs text-amber-800">收藏暂时无法写入浏览器存储，请导出书签保存。</p>}
       {!count && <p className="empty-notes">没有匹配的链接。<button type="button" className="ml-3 underline" onClick={() => { setQuery(""); setCategory("全部"); setFavoritesOnly(false); }}>重置筛选</button></p>}
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {groups.map((group) => (
-          <div key={group.title} className="portal-card glass-panel rounded-[28px] p-6">
+          <div key={group.title} className="portal-card glass-panel min-w-0 rounded-[28px] p-6">
             <div className="mb-4 flex items-center gap-2">
               <group.icon className="size-4 text-stone-500" />
               <h2 className="text-sm uppercase tracking-[0.24em] text-stone-500">
@@ -233,7 +233,7 @@ export default function Links() {
             </div>
             <div className="space-y-2">
               {group.links.map((link) => (
-                <div key={link.url} className="flex items-center gap-2"><a
+                <div key={link.url} className="flex min-w-0 items-center gap-2"><a
                   className="min-w-0 flex-1 flex items-center justify-between gap-4 rounded-2xl border border-white/30 bg-white/20 px-4 py-3 backdrop-blur-xl transition hover:border-white/50 hover:bg-white/30"
                   href={link.url}
                   rel="noreferrer"
@@ -246,7 +246,7 @@ export default function Links() {
                     </p>
                   </div>
                   <ArrowUpRight className="size-4 shrink-0 text-stone-400" />
-                </a><button type="button" className="rounded-xl p-2 text-stone-500" aria-label={(favorites.includes(link.url) ? "取消收藏 " : "收藏 ") + link.label} aria-pressed={favorites.includes(link.url)} onClick={() => setFavorites(current => current.includes(link.url) ? current.filter(url => url !== link.url) : [...current, link.url])}><Star size={17} fill={favorites.includes(link.url) ? "currentColor" : "none"} /></button></div>
+                </a><button type="button" className="shrink-0 rounded-xl p-2 text-stone-500" aria-label={(favorites.includes(link.url) ? "取消收藏 " : "收藏 ") + link.label} aria-pressed={favorites.includes(link.url)} onClick={() => setFavorites(current => current.includes(link.url) ? current.filter(url => url !== link.url) : [...current, link.url])}><Star size={17} fill={favorites.includes(link.url) ? "currentColor" : "none"} /></button></div>
               ))}
             </div>
           </div>
