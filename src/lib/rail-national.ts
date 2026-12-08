@@ -13,9 +13,11 @@ export type NationalTimetable = {
   stations: NationalStation[];
   trains: Trip[];
   paths: Coordinate[][];
+  rosterCoverage?: { date: string; missingTimetableCount: number | null; missingTimetableSample: string[] }[];
+  officialSupplement?: { attempted: number; added: number; failed: number };
 };
 export const nationalCategories = {
-  high: { label: "高铁 G", color: "#71efbc" },
+  high: { label: "高铁 G／X", color: "#71efbc" },
   emu: { label: "动车／城际 D·C", color: "#65c8ff" },
   classic: { label: "普速及其他", color: "#ffc477" },
 } as const;
@@ -47,12 +49,14 @@ export function parseNationalTimetable(data: unknown): NationalTimetable {
     || !Array.isArray(value.days) || !value.days.length || value.days.length > 7
     || !value.days.every(day => Array.isArray(day) && /^\d{4}-\d{2}-\d{2}$/.test(day[0]) && Number.isInteger(day[1]))
     || !Array.isArray(value.trains) || !value.trains.length || value.trains.length > 25000
-    || !Array.isArray(value.stations) || !Array.isArray(value.paths)) throw new Error("全国时刻表格式异常");
+    || !Array.isArray(value.stations) || !Array.isArray(value.paths)
+    || value.rosterCoverage !== undefined && (!Array.isArray(value.rosterCoverage) || !value.rosterCoverage.every(day => day && typeof day.date === "string" && (day.missingTimetableCount === null || Number.isInteger(day.missingTimetableCount) && day.missingTimetableCount >= 0) && Array.isArray(day.missingTimetableSample) && day.missingTimetableSample.every(code => typeof code === "string")))
+    || value.officialSupplement !== undefined && (!value.officialSupplement || ![value.officialSupplement.attempted, value.officialSupplement.added, value.officialSupplement.failed].every(count => Number.isInteger(count) && count >= 0))) throw new Error("全国时刻表格式异常");
   return value;
 }
 
 export const beijingDay = (now: number) => new Date(now + 8 * 3600_000).toISOString().slice(0, 10);
-export const categoryOf = (code: string): NationalCategory => code.startsWith("G") ? "high" : /^[DC]/.test(code) ? "emu" : "classic";
+export const categoryOf = (code: string): NationalCategory => /^[GX]/.test(code) ? "high" : /^[DC]/.test(code) ? "emu" : "classic";
 const pointOf = (station?: NationalStation): Coordinate | null => station ? [station[2], station[3]] : null;
 
 function getPath(data: NationalTimetable, id: number) {

@@ -91,7 +91,7 @@ describe("route coordinates cannot change next stopping station", () => {
 
 describe("conventional trains without track geometry", () => {
   const conventional = parseJourney(k123, "K123", "2026-09-29");
-  it.each(["Z22", "T21", "K123", "1461"])("accepts %s", train => {
+  it.each(["Z22", "T21", "K123", "1461", "N3", "V6061", "X123"])("accepts %s", train => {
     expect(TRAIN_CODE.test(train)).toBe(true);
   });
   it("retains station coordinates when RailGo returns an empty train object", () => {

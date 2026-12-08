@@ -31,7 +31,7 @@ export type JourneyPosition = {
 };
 
 const DAY = 86_400_000;
-export const TRAIN_CODE = /^(?:[GDCZTKYS]\d{1,4}[A-Z]?|\d{4})$/;
+export const TRAIN_CODE = /^(?:[GDCZTKYSNVX]\d{1,4}[A-Z]?|\d{4})$/;
 export function chinaDateTime(at = Date.now()) { return new Date(at + 8 * 3_600_000).toISOString().slice(0, 16); }
 export function isJourneyDate(date: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;

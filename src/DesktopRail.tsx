@@ -1,3 +1,5 @@
+import { RailStationOptions } from "./components/RailStationOptions";
+import { resolveStation } from "./lib/rail-station-search";
 import { Bell, BellOff, MapPin, RefreshCw, Ticket, TrainFront, ExternalLink, ArrowRightLeft, Monitor } from "lucide-react";
 import { StationBoard } from "./components/StationBoard";
 import { RailPosition } from "./components/RailPosition";
@@ -9,7 +11,7 @@ import { equipmentLabel, equipmentTitle } from "./lib/rail-equipment";
 import { useRailMonitor, SEAT_OPTIONS, matchingSeats, formatCheckedAt } from "./hooks/useRailMonitor";
 
 export default function DesktopRail() {
-  const { desktop, desktopVersion, settings, dateRange, dateNotice, stations, knownStations, result, error, checking, matched, update, runCheck, toggleMonitor, feature, setFeature, positionSelection, setPositionSelection } = useRailMonitor();
+  const { desktop, desktopVersion, settings, dateRange, dateNotice, stations, result, error, checking, matched, update, runCheck, toggleMonitor, feature, setFeature, positionSelection, setPositionSelection } = useRailMonitor();
   const { filters, setFilters, visibleTrains } = useTrainListing(result?.trains, settings.seat);
   return <div className="desktop-app">
     <header className="desktop-header"><div className="desktop-brand"><img src="./rail-icon.png" width={34} height={34} alt="" aria-hidden="true" /><div><strong>Yukino Rail Watch</strong><span>Windows 余票与行程工具</span></div></div><span className="desktop-connection"><i />{desktop ? "已连接桌面服务" : "桌面界面预览"}</span></header>
@@ -23,11 +25,12 @@ export default function DesktopRail() {
             <form onSubmit={(event) => { event.preventDefault(); void runCheck(false); }}>
               <div className={`desktop-fields ${settings.queryMode === "route" ? "is-route" : ""}`}>
                 <label>出行日期<input type="date" required min={dateRange.min} max={dateRange.max} value={settings.date} onChange={(event) => update({ date: event.target.value })} /></label>
-                {settings.queryMode === "train" ? <label>车次<input placeholder="G101 / K123 / 1461" required value={settings.train} onChange={(event) => update({ train: event.target.value.toUpperCase() })} /></label> : <><label>出发站<input list="desktop-stations" required value={settings.from} placeholder="北京南" aria-invalid={!!settings.from && stations.length > 0 && !knownStations.has(settings.from)} onChange={(event) => update({ from: event.target.value })} /></label><label>到达站<input list="desktop-stations" required value={settings.to} placeholder="上海虹桥" aria-invalid={!!settings.to && stations.length > 0 && !knownStations.has(settings.to)} onChange={(event) => update({ to: event.target.value })} /></label></>}
+                {settings.queryMode === "train" ? <label>车次<input placeholder="G101 / K123 / 1461" required value={settings.train} onChange={(event) => update({ train: event.target.value.toUpperCase() })} /></label> : <><label>出发站<input list="desktop-from-stations" required value={settings.from} placeholder="北京南" aria-invalid={!!settings.from && stations.length > 0 && !resolveStation(stations, settings.from)} onChange={(event) => update({ from: event.target.value })} /></label><label>到达站<input list="desktop-to-stations" required value={settings.to} placeholder="上海虹桥" aria-invalid={!!settings.to && stations.length > 0 && !resolveStation(stations, settings.to)} onChange={(event) => update({ to: event.target.value })} /></label></>}
                 <label>关注席别<select value={settings.seat} onChange={(event) => update({ seat: event.target.value })}>{SEAT_OPTIONS.map((seat) => <option key={seat}>{seat}</option>)}</select></label>
                 <label>检查间隔（分钟）<input type="number" min="1" max="60" step="1" required value={settings.intervalMinutes} onChange={(event) => update({ intervalMinutes: Number(event.target.value) })} /></label>
               </div>
-              <datalist id="desktop-stations">{stations.map((station) => <option key={station.code} value={station.name}>{station.pinyin}</option>)}</datalist>
+            <datalist id="desktop-from-stations"><RailStationOptions stations={stations} value={settings.from}/></datalist>
+            <datalist id="desktop-to-stations"><RailStationOptions stations={stations} value={settings.to}/></datalist>
               <p className="rail-hint">余票查询范围：{dateRange.min} 至 {dateRange.max}（含当天 15 天）。</p>
               {dateNotice && <p className="rail-note" role="status">{dateNotice}</p>}
               <div className="desktop-query-actions"><button className="desktop-primary" disabled={checking} type="submit"><RefreshCw size={15} className={checking ? "rail-spin" : ""} />{checking ? "正在查询" : "立即查询"}</button><button className={settings.enabled ? "desktop-danger" : "desktop-secondary"} type="button" onClick={() => void toggleMonitor()}>{settings.enabled ? <BellOff size={15} /> : <Bell size={15} />}{settings.enabled ? "停止监控" : "开启监控"}</button><span>修改查询条件会停止当前监控</span></div>

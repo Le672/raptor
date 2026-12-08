@@ -60,7 +60,7 @@ function loadSettings(): { settings: Settings; notice: string | null } {
 
 function validSettings(settings: Settings) {
   const queryValid = settings.queryMode === "train"
-    ? /^(?:[GDCZTKYS]\d{1,4}[A-Z]?|\d{4})$/i.test(settings.train.trim())
+    ? /^(?:[GDCZTKYSNVX]\d{1,4}[A-Z]?|\d{4})$/i.test(settings.train.trim())
     : settings.queryMode === "route" && !!settings.from.trim() && !!settings.to.trim() && settings.from.trim() !== settings.to.trim();
   return /^\d{4}-\d{2}-\d{2}$/.test(settings.date) && queryValid &&
     Number.isInteger(settings.intervalMinutes) && settings.intervalMinutes >= 1 && settings.intervalMinutes <= 60;

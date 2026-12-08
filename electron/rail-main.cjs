@@ -25,7 +25,7 @@ let settingsNotice = null;
 const locationWatcher = createLocationWatcher(event => {
   if (window && !window.isDestroyed() && window.isVisible()) window.webContents.send("rail:location", event);
 });
-const TRAIN_CODE = /^(?:[GDCZTKYS]\d{1,4}[A-Z]?|\d{4})$/;
+const TRAIN_CODE = /^(?:[GDCZTKYSNVX]\d{1,4}[A-Z]?|\d{4})$/;
 
 function configPath() { return path.join(app.getPath("userData"), "rail-monitor.json"); }
 

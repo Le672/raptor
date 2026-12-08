@@ -33,8 +33,8 @@ export function motionPerformance(model: string | null, train: string): MotionPe
     return { label: `${maxKmh} km/h 级城际动车组`, maxKmh, braking: .6,
       acceleration: [{ untilKmh: 80, acceleration: .6 }, { untilKmh: 160, acceleration: .3 }, { untilKmh: 200, acceleration: .18 }] };
   }
-  if (/^[GDC]/.test(train)) return { ...highSpeed, label: "动车组参数参考 · 车型待明确" };
-  const maxKmh = train.startsWith("K") ? 120 : train.startsWith("T") ? 140 : 160;
+  if (/^[GXDC]/.test(train)) return { ...highSpeed, label: "动车组参数参考 · 车型待明确" };
+  const maxKmh = /^[KV]/.test(train) ? 120 : /^[TN]/.test(train) ? 140 : 160;
   return { ...conventional, maxKmh, label: "按车次等级估计牵引参数" };
 }
 

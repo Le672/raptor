@@ -188,7 +188,7 @@ export function routeRailwayLeg(indexed: IndexedGraph, origins: number[], destin
       // A normal 12306 train cannot use a non-standard gauge shortcut.
       if (flags & 8 || flags & 4) continue;
       const next = a === row.node ? b : a;
-      const factor = (flags & 2 ? 20 : 1) * (train.startsWith("G") && !(flags & 1) ? 1.8 : 1);
+      const factor = (flags & 2 ? 20 : 1) * (/^[GX]/.test(train) && !(flags & 1) ? 1.8 : 1);
       const cost = row.cost + meters * factor;
       if (cost >= costs[next]) continue;
       costs[next] = cost; previousNode[next] = row.node; previousEdge[next] = edgeIndex;

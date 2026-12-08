@@ -6,8 +6,9 @@ on:
     paths:
       - '.github/workflows/update-rail-national.yml'
       - 'scripts/build-rail-national.py'
+      - 'scripts/test_build_rail_national.py'
   schedule:
-    - cron: '23 18 * * *'
+    - cron: '23 0,6,12,18 * * *'
   workflow_dispatch:
 
 concurrency:
@@ -20,30 +21,33 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Test dated timetable discovery and transition safety
+        run: python -m unittest discover -s scripts -p test_build_rail_national.py
       - name: Download the open national timetable and dated 12306 roster
         env:
           GH_TOKEN: ${{ github.token }}
           TZ: Asia/Shanghai
         run: |
           mkdir -p .rail-national/rosters
+          today=$(date +%F)
           release=$(gh api repos/wensimehrp/chinese-railway-gtfs/releases/latest)
           asset=$(jq -er '.assets[] | select(.name == "output_gtfs.zip") | .browser_download_url' <<< "$release")
           feed_url=$(jq -er '.html_url' <<< "$release")
           curl --fail --silent --show-error --location --retry 2 --max-time 160 "$asset" -o .rail-national/feed.zip
           for offset in -4 -3 -2 -1 0 1 2; do
-            day=$(date -d "$offset days" +%F)
+            day=$(date -d "$today $offset days" +%F)
             if curl --fail --silent --show-error --max-time 18 "https://kyfw.12306.cn/otn/queryTrainInfo/getTrainName?date=$day" -o .rail-national/roster.tmp &&
                 jq -e '.status == true and ([.data[].train_no] | unique | length >= 4000)' .rail-national/roster.tmp >/dev/null; then
               mv .rail-national/roster.tmp ".rail-national/rosters/$day.json"
             else
-              echo "::warning::Official roster unavailable for $day. The calendar alone will be used for this date."
+              echo "::warning::Official roster unavailable for $day. Historical dates may use the calendar; current-date publication requires a roster and future dates without a roster are disabled."
             fi
             sleep 2
           done
-          python scripts/build-rail-national.py --feed .rail-national/feed.zip --feed-url "$feed_url" --rosters .rail-national/rosters --out .rail-national/schedule.json
+          python scripts/build-rail-national.py --feed .rail-national/feed.zip --feed-url "$feed_url" --rosters .rail-national/rosters --today "$today" --official-limit 60 --out .rail-national/schedule.json
       - name: Publish the validated snapshot
         run: |
           git config user.name 'github-actions[bot]'

@@ -108,9 +108,9 @@ export function boardDetectionReferences(boards: { board: StationBoardData; stat
   const references=new Map<string,{row:BoardRow;score:number}>();
   for (const {board,station} of boards) for (const row of board.rows) {
     if (!row.originDate || !row.train || !row.trainNo) continue;
-    if (fix.speed!==null && fix.speed>180/3.6 && !/^[GDC]/.test(row.train)) continue;
+    if (fix.speed!==null && fix.speed>180/3.6 && !/^[GXDC]/.test(row.train)) continue;
     const events=[row.arrivalAt,row.departureAt].filter((at):at is number=>at!==null && Number.isFinite(at));
-    const speed=fix.speed!==null && fix.speed>15 ? fix.speed*3.6 : /^[GDC]/.test(row.train)?220:90;
+    const speed=fix.speed!==null && fix.speed>15 ? fix.speed*3.6 : /^[GXDC]/.test(row.train)?220:90;
     const travelMinutes=station.distanceKm/speed*60;
     const score=Math.min(...events.map(at=>Math.abs(Math.abs(at-now)/MINUTE-travelMinutes)))+station.distanceKm/100;
     if (!events.some(at=>Math.abs(at-now)<=180*MINUTE)) continue;

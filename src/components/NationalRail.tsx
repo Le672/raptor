@@ -63,6 +63,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
 
   const today = beijingDay(now);
   const todayPlan = data?.days.find(([date]) => date === today);
+  const todayCoverage = data?.rosterCoverage?.find(day => day.date === today);
   const active = useMemo(() => data ? nationalTrainsAt(data, now) : [], [data, now]);
   const filtered = useMemo(() => {
     const key = query.trim().toUpperCase();
@@ -209,6 +210,8 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           <a href={data.feedUrl} target="_blank" rel="noreferrer">中国铁路 GTFS · wensimehrp</a>{" · "}
           <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>（数据经筛选和简化）
         </p>}
+        {!!todayCoverage?.missingTimetableCount && <p>官方当日名单中另有 {todayCoverage.missingTimetableCount} 条车次记录缺少可核实的停站时刻，本图暂未绘制。{todayCoverage.missingTimetableSample.length > 0 && `例如 ${todayCoverage.missingTimetableSample.join("、")}。`}</p>}
+        {!!data?.officialSupplement?.added && <p>本次按日期从 12306 补入 {data.officialSupplement.added} 条基础时刻表缺失的车次记录。</p>}
         <p>位置按时刻表估算，车身长度优先取 12306 编组资料，缺失时按类别画示意长度。地图无法反映临时停运、晚点或改线，乘车请核对 12306。</p>
       </footer>
     </section>

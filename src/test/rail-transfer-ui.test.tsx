@@ -7,6 +7,19 @@ const make = (code: string, fromCode: string, toCode: string, departure: string,
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-10-04T08:00:00+08:00")); });
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
+it("searches arrival and onward stations independently with mixed pinyin", () => {
+  const { container } = render(<RailTransfer stations={[...stations, { name: "广州新塘", code: "XWQ", pinyin: "guangzhouxintang" }]} onPosition={vi.fn()}/>);
+  const arrival = screen.getByLabelText("换乘 1 到达站（可选）"), departure = screen.getByLabelText("换乘 1 继续乘车站（可选）");
+  fireEvent.change(arrival, { target: { value: "gznan" } });
+  fireEvent.change(departure, { target: { value: "gzxt" } });
+  expect(arrival.getAttribute("list")).not.toBe(departure.getAttribute("list"));
+  expect(container.querySelector(`#${arrival.getAttribute("list")} option[value="广州南"]`)).not.toBeNull();
+  expect(container.querySelector(`#${departure.getAttribute("list")} option[value="广州新塘"]`)).not.toBeNull();
+  expect(departure).toHaveValue("gzxt");
+  fireEvent.change(screen.getByLabelText("最多中转"), { target: { value: "2" } });
+  expect(screen.getByLabelText("换乘 2 到达站（可选）").getAttribute("list")).not.toBe(screen.getByLabelText("换乘 2 继续乘车站（可选）").getAttribute("list"));
+});
+
 it("updates an expired saved date while preserving stations and transfer choices", () => {
   localStorage.setItem("yukino-rail-transfer-v1", JSON.stringify({ date: "2026-10-02", from: "深圳北", to: "西平西", via: "广州南", minimum: 35 }));
   render(<RailTransfer stations={stations} onPosition={vi.fn()}/>);

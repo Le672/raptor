@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize, Minimize, RefreshCw, TrainFront } from "lucide-react";
 import type { Station } from "../lib/rail-tickets";
+import { resolveStation } from "../lib/rail-station-search";
+import { RailStationOptions } from "./RailStationOptions";
 import { railApiUrl, readRailResponse } from "../lib/rail-api";
 import { chinaDateTime } from "../lib/train-position";
 import { boardRows, boardStatusText, CHECK_IN_TEXT } from "../lib/rail-board";
@@ -104,7 +106,7 @@ export function StationBoard({ stations, onPosition }: { stations: Station[]; on
     catch { setError("未能进入全屏，请使用浏览器全屏快捷键"); }
   };
   const submit = () => {
-    const match = stations.find(item => item.name === station.trim() || item.code === station.trim().toUpperCase());
+    const match = resolveStation(stations, station);
     if (!match) { setError("请从 12306 车站列表选择车站"); return; }
     const query = { station: match.code, date }; setStation(match.name); setTarget(query); void load(query);
   };
@@ -118,7 +120,7 @@ export function StationBoard({ stations, onPosition }: { stations: Station[]; on
   return <section className="station-board-section" aria-label="车站大屏">
     <form className="station-board-controls" onSubmit={event => { event.preventDefault(); submit(); }}>
       <label>车站<input list="station-board-stations" value={station} onChange={event => setStation(event.target.value)} required placeholder="输入车站名称" /></label>
-      <datalist id="station-board-stations">{stations.map(item => <option key={item.code} value={item.name}>{item.pinyin}</option>)}</datalist>
+      <datalist id="station-board-stations"><RailStationOptions stations={stations} value={station}/></datalist>
       <label>车站到发日期<input type="date" value={date} onChange={event => setDate(event.target.value)} min={chinaDateTime(now - 13 * 86400000).slice(0, 10)} max={chinaDateTime(now + 14 * 86400000).slice(0, 10)} required /></label>
       <button className="station-board-query" type="submit" disabled={loading || !stations.length}><RefreshCw size={16} className={loading ? "rail-spin" : ""}/>{loading ? "查询中" : "查询大屏"}</button>
       <label className="station-board-option"><input type="checkbox" checked={auto} onChange={event => setAuto(event.target.checked)}/>每分钟刷新</label>

@@ -7,6 +7,11 @@ beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new 
 afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("12306 result handling", () => {
+  it.each(["N3", "V6061", "X123"])("retains the officially returned new service %s", code => {
+    const fields = Array(56).fill("");
+    Object.assign(fields, { 2: "NEW123", 3: code, 6: "VAP", 7: "AOH", 8: "08:00", 9: "13:00", 10: "05:00", 30: "有" });
+    expect(parseTrains([fields.join("|")], { VAP: "北京北", AOH: "上海虹桥" }, code)[0].code).toBe(code);
+  });
   it("extracts station names and codes from the official station list format", () => {
     expect(parseStations("var station_names ='@bjb|北京北|VAP|beijingbei|bjb|0@shh|上海虹桥|AOH|shanghaihongqiao|shhq|1';"))
       .toMatchObject([{ name: "北京北", code: "VAP" }, { name: "上海虹桥", code: "AOH" }]);

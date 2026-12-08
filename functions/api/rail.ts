@@ -8,6 +8,7 @@ import type { TrainJourney } from "../../src/lib/train-position";
 import { ticketDateError, ticketDateRange } from "../../src/lib/rail-ticket-date";
 import { getJourneyBoardStops, getStationBoard, getStationBoardRow, getStationDwell } from "../../src/lib/rail-board-service";
 import { officialStationCatalog, stationNames } from "../../src/lib/rail-official-stations";
+import { resolveStation } from "../../src/lib/rail-station-search";
 import type { PortalDatabase } from "../_utils/db";
 import { historicalEquipment, recordOfficialEquipment } from "../_utils/rail-equipment-history";
 
@@ -31,7 +32,7 @@ const trainNamesPending = new Map<string, Promise<Map<string, TrainRoute[]>>>();
 const trainRoutePending = new Map<string, Promise<TrainRoute>>();
 const equipmentCache = new Map<string, { at: number; value: TrainEquipment }>();
 const equipmentPending = new Map<string, Promise<TrainEquipment>>();
-const TRAIN_CODE = /^(?:[GDCZTKYS]\d{1,4}[A-Z]?|\d{4})$/;
+const TRAIN_CODE = /^(?:[GDCZTKYSNVX]\d{1,4}[A-Z]?|\d{4})$/;
 const timetableCache = new Map<string, { at: number; payload: OfficialTimetable; journey: TrainJourney; trainNo: string }>();
 const timetablePending = new Map<string, Promise<{ at: number; payload: OfficialTimetable; journey: TrainJourney; trainNo: string }>>();
 const delayCache = new Map<string, { at: number; report: ReturnType<typeof officialDelayReport> }>();
@@ -491,19 +492,19 @@ export async function onRequestGet(context: RailContext) {
     const trainCode = (url.searchParams.get("train") || "").trim().toUpperCase();
     if (mode === "board" || mode === "board-row") {
       const stationValue = (url.searchParams.get("station") || "").trim();
-      const station = stations.find(item => item.code === stationValue || item.name === stationValue);
+      const station = resolveStation(stations, stationValue);
       const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
       const distance = (Date.parse(`${date}T00:00:00+08:00`) - Date.parse(`${today}T00:00:00+08:00`)) / 86400000;
       if (!isValidDate(date) || !station || distance < -13 || distance > 14) return json({ error: "请选择有效 12306 车站及前 13 天至后 14 天内的日期" }, 400);
       const direction = url.searchParams.get("direction") || "D", id = url.searchParams.get("id") || "";
-      if (mode === "board-row" && (!["D", "A"].includes(direction) || !/^[A-Za-z0-9]{1,32}\/\d{4}-\d{2}-\d{2}\/(?:[GDCZTKYS]\d{1,4}[A-Z]?|\d{4})$/.test(id))) return json({ error: "请提供有效的大屏车次及到发方向" }, 400);
+      if (mode === "board-row" && (!["D", "A"].includes(direction) || !/^[A-Za-z0-9]{1,32}\/\d{4}-\d{2}-\d{2}\/(?:[GDCZTKYSNVX]\d{1,4}[A-Z]?|\d{4})$/.test(id))) return json({ error: "请提供有效的大屏车次及到发方向" }, 400);
       const board = await getStationBoard(station, date);
       if (mode === "board") return json(board, 200, 15);
       if (!board.rows.some(row => row.id === id && (direction === "D" ? row.departureAt : row.arrivalAt) !== null)) return json({ error: "该车次不在所选车站的到发列表中" }, 404);
       return json(await getStationBoardRow(board, id, direction as "D" | "A"), 200, 15);
     }
     if (mode === "fare" || mode === "hubs") {
-      const fromStation = stations.find(s => s.name === from || s.code === from), toStation = stations.find(s => s.name === to || s.code === to);
+      const fromStation = resolveStation(stations, from), toStation = resolveStation(stations, to);
       if (!isValidDate(date) || !fromStation || !toStation || fromStation.code === toStation.code || (mode === "fare" && !TRAIN_CODE.test(trainCode))) return json({ error: "请填写有效日期、区间和车次" }, 400);
       if (mode === "hubs") return json({ source: "12306", hubs: await getHubs(date, fromStation, toStation, stations) }, 200, 60);
       return json({ source: "12306", date, train: trainCode, fromCode: fromStation.code, toCode: toStation.code, checkedAt: new Date().toISOString(), prices: await getFare(date, fromStation.code, toStation.code, trainCode) }, 200, 60);
@@ -535,9 +536,8 @@ export async function onRequestGet(context: RailContext) {
     } else if (!from || !to) {
       return json({ error: "按区间查询时请填写出发站和到达站，无需填写车次" }, 400);
     }
-    const byName = stationNames(stations);
-    const fromCode = byName.get(from) || (stations.some((s) => s.code === from) ? from : "");
-    const toCode = byName.get(to) || (stations.some((s) => s.code === to) ? to : "");
+    const fromCode = resolveStation(stations, from)?.code;
+    const toCode = resolveStation(stations, to)?.code;
     if (!fromCode || !toCode || fromCode === toCode) return json({ error: "请选择两个不同的 12306 车站" }, 400);
 
     const data = await getTicketData(date, fromCode, toCode);

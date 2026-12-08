@@ -1,3 +1,5 @@
+import { RailStationOptions } from "../components/RailStationOptions";
+import { resolveStation } from "../lib/rail-station-search";
 import { ArrowLeft, Bell, BellOff, Clock3, ExternalLink, RefreshCw, TrainFront } from "lucide-react";
 import { HomeLink } from "@/components/HomeLink";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
@@ -17,7 +19,7 @@ import { lazy, Suspense } from "react";
 const NationalRail = lazy(() => import("../components/NationalRail"));
 
 export default function Rail() {
-  const { desktop, settings, dateRange, dateNotice, stations, result, error, storageError, checking, feature, setFeature: setScreen, positionSelection, setPositionSelection, permission, knownStations, matched, update, runCheck, toggleMonitor } = useRailMonitor();
+  const { desktop, settings, dateRange, dateNotice, stations, result, error, storageError, checking, feature, setFeature: setScreen, positionSelection, setPositionSelection, permission, matched, update, runCheck, toggleMonitor } = useRailMonitor();
   useDocumentMeta(feature === "national" ? "全国铁路运行图" : "余票提醒", feature === "national"
     ? "按北京时间查看全国铁路客运列车的时刻表估算位置和下一站。"
     : "查询 12306 余票，按自定间隔监控意向车次并提醒。");
@@ -60,13 +62,14 @@ export default function Rail() {
               <label className={settings.queryMode === "route" ? "rail-date" : undefined}>出行日期<input type="date" min={dateRange.min} max={dateRange.max} required value={settings.date} onChange={(event) => update({ date: event.target.value })} /></label>
               {settings.queryMode === "train" ?
                 <label>车次<input type="text" placeholder="例如 G101 或 1461" value={settings.train} onChange={(event) => update({ train: event.target.value.toUpperCase() })} /></label> : <>
-                  <label>出发站<input list="rail-stations" placeholder="例如 北京南" value={settings.from} onChange={(event) => update({ from: event.target.value })} aria-invalid={!!settings.from && stations.length > 0 && !knownStations.has(settings.from)} /></label>
-                  <label>到达站<input list="rail-stations" placeholder="例如 上海虹桥" value={settings.to} onChange={(event) => update({ to: event.target.value })} aria-invalid={!!settings.to && stations.length > 0 && !knownStations.has(settings.to)} /></label>
+                  <label>出发站<input list="rail-from-stations" placeholder="例如 北京南" value={settings.from} onChange={(event) => update({ from: event.target.value })} aria-invalid={!!settings.from && stations.length > 0 && !resolveStation(stations, settings.from)} /></label>
+                  <label>到达站<input list="rail-to-stations" placeholder="例如 上海虹桥" value={settings.to} onChange={(event) => update({ to: event.target.value })} aria-invalid={!!settings.to && stations.length > 0 && !resolveStation(stations, settings.to)} /></label>
                 </>}
               <label>关注席别<select value={settings.seat} onChange={(event) => update({ seat: event.target.value })}>{SEAT_OPTIONS.map((seat) => <option key={seat}>{seat}</option>)}</select></label>
               <label><span className="rail-field-heading">检查间隔 <small>1–60 分钟</small></span><div className="rail-interval"><input type="number" min="1" max="60" step="1" value={settings.intervalMinutes} onChange={(event) => update({ intervalMinutes: Number(event.target.value) })} /><span>分钟</span></div></label>
             </div>
-            <datalist id="rail-stations">{stations.map((station) => <option key={station.code} value={station.name}>{station.pinyin}</option>)}</datalist>
+            <datalist id="rail-from-stations"><RailStationOptions stations={stations} value={settings.from}/></datalist>
+            <datalist id="rail-to-stations"><RailStationOptions stations={stations} value={settings.to}/></datalist>
             <p className="rail-hint">余票查询范围：{dateRange.min} 至 {dateRange.max}（含当天 15 天）。</p>
             {dateNotice && <p className="rail-note" role="status">{dateNotice}</p>}
             <div className="rail-actions">

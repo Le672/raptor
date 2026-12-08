@@ -23,6 +23,15 @@ function mock(encoded = "", additionalRows: string[] = []) {
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-10-04T08:00:00+08:00")); });
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 describe("official ticket price and transfer node gateway", () => {
+  it.each(["gzn", "guangzhounan", "gznan"])("accepts %s and sends the official telecode upstream", async from => {
+    vi.resetModules(); const fetchMock = mock("O032050001M051000002");
+    const { onRequestGet } = await import("../../functions/api/rail");
+    const response = await onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?date=${date}&search=route&from=${from}&to=csn`) });
+    expect(response.status).toBe(200);
+    expect((await response.json()).trains[0]).toMatchObject({ fromCode: "IZQ", toCode: "CWQ" });
+    const queries = fetchMock.mock.calls.map(([input]) => new URL(String(input))).filter(url => url.pathname.endsWith("leftTicket/queryA"));
+    expect(queries[0].searchParams.get("leftTicketDTO.from_station")).toBe("IZQ");
+  });
   it("returns the same official trains, fares and hubs through uncacheable read-only POST", async () => {
     vi.resetModules(); const fetchMock = mock("O032050001M051000002");
     const { onRequestGet, onRequestPost } = await import("../../functions/api/rail");

@@ -13,6 +13,7 @@ import { TrainIllustration } from "./TrainIllustration";
 import { loadUrbanRail } from "../lib/urban-rail";
 import { UrbanRailRoute } from "./UrbanRailRoute";
 import { CityTransferRoute } from "./CityTransferRoute";
+import { RailStationOptions } from "./RailStationOptions";
 import { equipmentLabel, equipmentTitle } from "../lib/rail-equipment";
 import "./rail-transfer.css";
 const STORAGE = "yukino-rail-transfer-v1";
@@ -151,10 +152,6 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
   const trains = useMemo(() => [...result?.trips || [], ...result?.alternatives || []].flatMap(t => t.legs), [result]);
   const filter = (value: TrainFilters) => { setFilters(value); setPage(1); };
   const endpointStations = useMemo(() => [...stations, ...(settings.allowUrban ? urbanStations : [])], [stations, settings.allowUrban, urbanStations]);
-  const suggestions = (value: string, list = endpointStations) => {
-    const tokens = value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    return list.filter(s => tokens.every(token => `${s.name} ${s.city || ""} ${s.pinyin}`.toLocaleLowerCase().includes(token))).slice(0, 80);
-  };
   return <section className="rail-transfer" aria-label="中转行程查询">
     <div className="rail-transfer-intro"><span className="rail-overline">NATIONWIDE TRANSFER / 12306</span><h2>中转行程</h2><p>全国铁路、高铁、普速与 12306 城际／市域列车一起规划，默认按价格比较，可选城市轨道接驳。</p></div>
     <form className="rail-transfer-form" onSubmit={event => { event.preventDefault(); void run(); }}>
@@ -166,18 +163,20 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
         <label>最多中转<select value={settings.maxChanges} onChange={e => update({ maxChanges: Number(e.target.value) as 1 | 2, via2: e.target.value === "1" ? "" : settings.via2, via2Departure: e.target.value === "1" ? "" : settings.via2Departure })}><option value={1}>1 次 · 最多 2 程</option><option value={2}>2 次 · 最多 3 程</option></select></label>
         <label>搜索范围<select value={settings.hubLimit ?? 64} onChange={e => update({ hubLimit: Number(e.target.value) })}><option value={64}>标准 · 64 个候选站</option><option value={128}>扩展 · 128 个候选站</option><option value={256}>深度 · 256 个候选站</option><option value={512}>广域 · 512 个候选站（耗时较长）</option></select></label>
         <label>换乘 1 到达站（可选）<input list="rail-transfer-via1" placeholder="上一程到达的 B 站，留空自动搜索" value={settings.via} onChange={e => update({ via: e.target.value })}/></label>
-        <label>换乘 1 继续乘车站（可选）<input list="rail-transfer-via1" placeholder="A–B，C–D：中转站填 B，此处填 C" value={settings.viaDeparture || ""} onChange={e => update({ viaDeparture: e.target.value })}/></label>
+        <label>换乘 1 继续乘车站（可选）<input list="rail-transfer-via1-departure" placeholder="A–B，C–D：中转站填 B，此处填 C" value={settings.viaDeparture || ""} onChange={e => update({ viaDeparture: e.target.value })}/></label>
         {settings.maxChanges === 2 && <label>换乘 2 到达站（可选）<input list="rail-transfer-via2" placeholder="第二次换乘前铁路到达站" value={settings.via2} onChange={e => update({ via2: e.target.value })}/></label>}
-        {settings.maxChanges === 2 && <label>换乘 2 继续乘车站（可选）<input list="rail-transfer-via2" placeholder="留空自动选择同站、相邻站或同城车站" value={settings.via2Departure || ""} onChange={e => update({ via2Departure: e.target.value })}/></label>}
+        {settings.maxChanges === 2 && <label>换乘 2 继续乘车站（可选）<input list="rail-transfer-via2-departure" placeholder="留空自动选择同站、相邻站或同城车站" value={settings.via2Departure || ""} onChange={e => update({ via2Departure: e.target.value })}/></label>}
         <label>同站最短预留（分钟）<input type="number" min={10} max={180} required value={settings.minimum} onChange={e => update({ minimum: Number(e.target.value) })}/></label>
         <label>单次最长等待（分钟）<input type="number" min={settings.minimum} max={1440} required value={settings.maximumWait} onChange={e => update({ maximumWait: Number(e.target.value) })}/></label>
         <label>站外预留（分钟）<input type="number" min={45} max={360} required value={settings.cityMinutes} onChange={e => update({ cityMinutes: Number(e.target.value) })}/></label>
       </div>
       <p className="rail-transfer-help" role={dateNotice ? "status" : undefined}>{dateNotice || `余票查询范围：${dateRange.min} 至 ${dateRange.max}（含当天 15 天）；已过期的保存日期会自动更新为今天。`}</p>
-      <datalist id="rail-transfer-origins">{suggestions(settings.from).map(s => <option key={s.code} value={s.name}>{s.city || s.pinyin}</option>)}</datalist>
-      <datalist id="rail-transfer-destinations">{suggestions(settings.to).map(s => <option key={s.code} value={s.name}>{s.city || s.pinyin}</option>)}</datalist>
-      <datalist id="rail-transfer-via1">{suggestions(settings.via, stations).map(s => <option key={s.code} value={s.name}>{s.city || s.pinyin}</option>)}</datalist>
-      <datalist id="rail-transfer-via2">{suggestions(settings.via2, stations).map(s => <option key={s.code} value={s.name}>{s.city || s.pinyin}</option>)}</datalist>
+      <datalist id="rail-transfer-origins"><RailStationOptions stations={endpointStations} value={settings.from}/></datalist>
+      <datalist id="rail-transfer-destinations"><RailStationOptions stations={endpointStations} value={settings.to}/></datalist>
+      <datalist id="rail-transfer-via1"><RailStationOptions stations={stations} value={settings.via}/></datalist>
+      <datalist id="rail-transfer-via2"><RailStationOptions stations={stations} value={settings.via2}/></datalist>
+      <datalist id="rail-transfer-via1-departure"><RailStationOptions stations={stations} value={settings.viaDeparture || ""}/></datalist>
+      <datalist id="rail-transfer-via2-departure"><RailStationOptions stations={stations} value={settings.via2Departure || ""}/></datalist>
       <div className="rail-transfer-options"><label><input type="checkbox" checked={settings.stationGroupEndpoints} onChange={e => update({ stationGroupEndpoints: e.target.checked })}/>起终点也纳入相邻站群</label><label><input type="checkbox" checked={settings.allowCity} onChange={e => update({ allowCity: e.target.checked })}/>允许全国同城异站换乘（需站外交通）</label></div>
       <div className="rail-transfer-options rail-urban-option"><label><input type="checkbox" checked={!!settings.allowUrban} onChange={e => update({ allowUrban: e.target.checked })}/>城市轨道交通（可选，默认关闭）</label><span>地铁、轻轨、有轨电车、单轨、磁浮、市域、APM 与轨道缆车，作为备选接驳</span></div>
       {settings.allowUrban && <div className="rail-urban-status" role="status">{urbanLoading ? "正在加载全国轨道线路与站点…" : urbanError ? urbanError : urbanStats ? <>已载入 {urbanStats.lines} 条方向／支线、{urbanStations.length} 个轨道站 · 数据快照 {urbanStats.sourceDate.slice(0, 10)}。输入城市或站名检索，展示前 80 个匹配候选；重复名称需选择完整站名。<br/>网络覆盖全国已收录线路，开放数据可能漏站或缺线；未录入的线路不会伪造接驳。班次、运营日期与票价缺失时标为待确认。</> : "轨道网络待加载"}</div>}

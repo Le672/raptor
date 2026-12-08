@@ -15,6 +15,12 @@ const route: RailwayRoute = { points: [[113, 28], [113, 26], [114, 25]], distanc
 const constant: MotionPerformance = { label: "test", maxKmh: 350, braking: .5, acceleration: [{ untilKmh: 350, acceleration: .4 }] };
 
 describe("distance-conserving instantaneous timetable motion", () => {
+  it("uses the new conventional prefixes while retaining equipment overrides", () => {
+    expect(motionPerformance(null, "N3").maxKmh).toBe(140);
+    expect(motionPerformance(null, "V6061").maxKmh).toBe(120);
+    expect(motionPerformance(null, "X123").maxKmh).toBe(350);
+    expect(motionPerformance("CR400AF", "T123").maxKmh).toBe(350);
+  });
   it("accelerates and brakes linearly rather than reporting the interval average", () => {
     const profile = buildMotionProfile(180000, 3600, constant)!;
     expect(sampleMotionProfile(profile, 10).kmh).toBeCloseTo(14.4);
