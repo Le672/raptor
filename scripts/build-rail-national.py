@@ -178,36 +178,80 @@ def fetch_official_timetable(day, train_id):
     return json.loads(content)
 
 
-def supplement_trains(trains, days, rosters, stations, directory, today, fetcher, limit):
-    report = {"attempted": 0, "added": 0, "failed": 0, "services": []}
-    if fetcher is None or limit <= 0:
-        return report
+def supplement_trains(trains, days, rosters, stations, directory, today, fetcher, limit, previous=None):
+    report = {"attempted": 0, "added": 0, "reused": 0, "failed": 0, "services": [], "attemptedServices": []}
     names = defaultdict(list)
     for index, station in enumerate(stations):
         names[station[1]].append(index)
     station_names = {name: indexes[0] for name, indexes in names.items() if len(indexes) == 1}
     known = [{(train[4], train[0]) for train in trains if train[1] & (1 << index)} for index in range(len(days))]
+    previous = previous if isinstance(previous, dict) and previous.get("schema") == 1 else {}
+    prior_report = previous.get("officialSupplement", {})
+    attempted = {(record.get("date"), record.get("trainNo"), record.get("code"))
+                 for record in prior_report.get("attemptedServices", []) if isinstance(record, dict)}
+    attempts = {key for key in attempted if key[0] in {day.isoformat() for day in days}}
+    routes_by_day = {index: official_routes(directory, day) for index, day in enumerate(days)
+                     if rosters[index] is not None and (previous or (fetcher is not None and limit > 0))}
+    for record in prior_report.get("services", []):
+        if not isinstance(record, dict):
+            continue
+        key = (record.get("trainNo"), record.get("code"))
+        index = next((index for index, day in enumerate(days) if day.isoformat() == record.get("date")), None)
+        if index is None or rosters[index] is None or key in known[index] or key[1] not in rosters[index].get(key[0], ()):
+            continue
+        route = routes_by_day[index].get(key)
+        if not route:
+            continue
+        try:
+            old_index = next(index for index, day in enumerate(previous["days"]) if day[0] == record["date"])
+            candidates = [train for train in previous["trains"] if len(train) == 5 and (train[4], train[0]) == key and train[1] & (1 << old_index)]
+            if len(candidates) != 1:
+                continue
+            old_stops = candidates[0][2]
+            stops = []
+            for station, arrive, leave in old_stops:
+                if not all(isinstance(value, int) for value in (station, arrive, leave)) or not 0 <= station < len(previous["stations"]):
+                    raise ValueError("Invalid cached stop")
+                name = previous["stations"][station][1]
+                if name not in station_names or arrive < (stops[-1][2] if stops else 0) or leave < arrive or leave >= 5 * 86400:
+                    raise ValueError("Invalid cached timetable")
+                stops.append([station_names[name], arrive, leave])
+            if not 2 <= len(stops) <= 250 or stops[0][2] >= min(86400, stops[-1][1]) or (stations[stops[0][0]][1], stations[stops[-1][0]][1]) != route:
+                continue
+        except (KeyError, ValueError, TypeError, IndexError, StopIteration):
+            continue
+        trains.append([key[1], 1 << index, stops, [], key[0]])
+        known[index].add(key)
+        report["reused"] += 1
+        report["services"].append({"date": days[index].isoformat(), "code": key[1], "trainNo": key[0]})
+    def finish():
+        report["attemptedServices"] = [{"date": day, "trainNo": train_id, "code": code} for day, train_id, code in sorted(attempts)]
+        return report
+    if fetcher is None or limit <= 0:
+        return finish()
     order = sorted(range(len(days)), key=lambda index: (days[index] != today, abs((days[index] - today).days), days[index]))
     for index in order:
         if rosters[index] is None:
             continue
-        missing = sorted((train_id, code) for train_id, codes in rosters[index].items() for code in codes if (train_id, code) not in known[index])
+        missing = sorted(((train_id, code) for train_id, codes in rosters[index].items() for code in codes if (train_id, code) not in known[index]),
+                         key=lambda item: (not item[1].startswith(("N", "V", "X")), (days[index].isoformat(), item[0], item[1]) in attempted, item))
         if not missing:
             continue
-        routes = official_routes(directory, days[index])
+        routes = routes_by_day[index]
         for train_id, code in missing:
             if report["attempted"] >= limit:
-                return report
+                return finish()
             route = routes.get((train_id, code))
             if not route:
                 continue
             report["attempted"] += 1
+            attempts.add((days[index].isoformat(), train_id, code))
             try:
                 stops = official_stops(fetcher(days[index], train_id), code, route, station_names)
             except HTTPError as error:
                 report["failed"] += 1
                 if error.code in (403, 429):
-                    return report
+                    return finish()
             except (ValueError, KeyError, TypeError, OSError):
                 report["failed"] += 1
             else:
@@ -215,14 +259,14 @@ def supplement_trains(trains, days, rosters, stations, directory, today, fetcher
                 report["added"] += 1
                 report["services"].append({"date": days[index].isoformat(), "code": code, "trainNo": train_id})
             time.sleep(.25)
-    return report
+    return finish()
 
 
-def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=None, official_limit=60):
+def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=None, official_limit=60, previous=None):
     info = next(rows(archive, "feed_info"))
     feed_date = date.fromisoformat(info["feed_version"])
     days = [today + timedelta(days=offset) for offset in range(-4, 3)]
-    if feed_date > today or today - feed_date > timedelta(days=2):
+    if feed_date > today:
         raise ValueError(f"Timetable snapshot is outside the accepted freshness window: {feed_date}")
     feed_start = datetime.strptime(info["feed_start_date"], "%Y%m%d").date() if info.get("feed_start_date") else None
     feed_end = datetime.strptime(info["feed_end_date"], "%Y%m%d").date() if info.get("feed_end_date") else None
@@ -293,7 +337,7 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
                             for line in shape_legs(points, train[2], stations))
 
     paths = list(path_index)
-    supplement = supplement_trains(trains, days, rosters, stations, roster_directory, today, official_fetcher, official_limit)
+    supplement = supplement_trains(trains, days, rosters, stations, roster_directory, today, official_fetcher, official_limit, previous)
     coverage = [0] * len(days)
     matched = [set() for _ in days]
     for code, mask, _, _, train_id in trains:
@@ -317,6 +361,9 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
         "schema": 1, "feedDate": feed_date.isoformat(), "feedUrl": feed_url,
         "rosterCoverage": roster_coverage,
         "officialSupplement": supplement,
+        "freshness": {"feedAgeDays": (today - feed_date).days, "feedOlderThanTwoDays": today - feed_date > timedelta(days=2),
+                      "feedStartDate": feed_start.isoformat() if feed_start else None,
+                      "feedEndDate": feed_end.isoformat() if feed_end else None},
         "days": [[day.isoformat(), coverage[i], len(rosters[i]) if rosters[i] is not None else None]
                  for i, day in enumerate(days)],
         "stations": stations, "trains": trains, "paths": paths,
@@ -332,10 +379,19 @@ def main():
                         default=datetime.now(timezone(timedelta(hours=8))).date())
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--official-limit", type=int, default=60)
+    parser.add_argument("--previous", type=Path)
     args = parser.parse_args()
+    previous = None
+    if args.previous and args.previous.exists():
+        try:
+            if args.previous.stat().st_size > 16 * 1024 * 1024:
+                raise ValueError("Previous snapshot too large")
+            previous = json.loads(args.previous.read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError) as error:
+            print(f"::warning::Previous snapshot could not be reused: {error}")
     with ZipFile(args.feed) as archive:
         snapshot = compile_feed(archive, args.rosters, args.today, args.feed_url,
-                                fetch_official_timetable, max(0, min(args.official_limit, 120)))
+                                fetch_official_timetable, max(0, min(args.official_limit, 120)), previous)
     packed = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     if len(packed) > 16 * 1024 * 1024:
         raise ValueError("Nationwide timetable exceeded the serving size limit")
@@ -344,6 +400,8 @@ def main():
     print(f"{len(snapshot['trains'])} timetable records, {len(snapshot['paths'])} paths, {len(packed):,} bytes")
     print(snapshot["days"])
     print("Official dated timetable supplement:", snapshot["officialSupplement"])
+    if snapshot.get("freshness", {}).get("feedOlderThanTwoDays"):
+        print(f"::warning::GTFS base timetable is older than two days; current roster validates identity, not unchanged stop times: {snapshot['freshness']}")
     for coverage in snapshot["rosterCoverage"]:
         if coverage["missingTimetableCount"]:
             print(f"::warning::Official services without a usable dated GTFS timetable: {coverage}")

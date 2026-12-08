@@ -33,6 +33,11 @@ jobs:
         run: |
           mkdir -p .rail-national/rosters
           today=$(date +%F)
+          previous=$(git ls-remote origin refs/heads/rail-national-data | cut -f1)
+          if [[ -n "$previous" ]]; then
+            git fetch --depth=1 origin "$previous"
+            git show "$previous:schedule.json" > .rail-national/previous.json
+          fi
           release=$(gh api repos/wensimehrp/chinese-railway-gtfs/releases/latest)
           asset=$(jq -er '.assets[] | select(.name == "output_gtfs.zip") | .browser_download_url' <<< "$release")
           feed_url=$(jq -er '.html_url' <<< "$release")
@@ -47,7 +52,7 @@ jobs:
             fi
             sleep 2
           done
-          python scripts/build-rail-national.py --feed .rail-national/feed.zip --feed-url "$feed_url" --rosters .rail-national/rosters --today "$today" --official-limit 60 --out .rail-national/schedule.json
+          python scripts/build-rail-national.py --feed .rail-national/feed.zip --feed-url "$feed_url" --rosters .rail-national/rosters --today "$today" --official-limit 60 --previous .rail-national/previous.json --out .rail-national/schedule.json
       - name: Publish the validated snapshot
         run: |
           git config user.name 'github-actions[bot]'

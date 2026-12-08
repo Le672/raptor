@@ -212,6 +212,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
         </p>}
         {!!todayCoverage?.missingTimetableCount && <p>官方当日名单中另有 {todayCoverage.missingTimetableCount} 条车次记录缺少可核实的停站时刻，本图暂未绘制。{todayCoverage.missingTimetableSample.length > 0 && `例如 ${todayCoverage.missingTimetableSample.join("、")}。`}</p>}
         {!!data?.officialSupplement?.added && <p>本次按日期从 12306 补入 {data.officialSupplement.added} 条基础时刻表缺失的车次记录。</p>}
+        {data?.freshness?.feedOlderThanTwoDays && <p>基础时刻表距今 {data.freshness.feedAgeDays} 天。官方日期名单核对车次身份，未补查的停站时刻仍来自基础文件，请进入车次详情核对最新时刻。</p>}
         <p>位置按时刻表估算，车身长度优先取 12306 编组资料，缺失时按类别画示意长度。地图无法反映临时停运、晚点或改线，乘车请核对 12306。</p>
       </footer>
     </section>

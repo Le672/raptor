@@ -50,7 +50,7 @@ class NationalFeedTests(unittest.TestCase):
     def test_new_services_are_discovered_without_inventing_missing_timetables(self):
         today = date(2026, 12, 8)
         tables = {
-            "feed_info": [{"feed_version": today.isoformat(), "feed_start_date": "20261204", "feed_end_date": "20261210"}],
+            "feed_info": [{"feed_version": "20261124", "feed_start_date": "20261109", "feed_end_date": "20270213"}],
             "calendar_dates": [{"service_id": "daily", "date": "20261208", "exception_type": "1"}],
             "stops": [{"stop_id": str(index), "stop_name": str(index), "stop_lon": "110", "stop_lat": "30"} for index in range(2500)],
             "trips": [{"trip_id": str(index), "trip_short_name": f"V{index + 1}", "service_id": "daily", "shape_id": ""} for index in range(6500)],
@@ -66,6 +66,8 @@ class NationalFeedTests(unittest.TestCase):
         self.assertEqual(result["trains"][0][0:2], ["V1", 16])
         self.assertEqual(result["rosterCoverage"][4]["missingTimetableCount"], 1)
         self.assertEqual(result["rosterCoverage"][4]["missingTimetableSample"], ["N9999"])
+        self.assertEqual(result["freshness"]["feedAgeDays"], 14)
+        self.assertTrue(result["freshness"]["feedOlderThanTwoDays"])
         fetcher = unittest.mock.Mock(return_value={"status": True, "data": {"data": [
             {"station_no": "01", "station_name": "0", "station_train_code": "N9999", "arrive_day_diff": "0", "arrive_time": "----", "start_time": "03:00"},
             {"station_no": "02", "station_name": "1", "station_train_code": "N9999", "arrive_day_diff": "0", "arrive_time": "04:00", "start_time": "----"},
@@ -78,9 +80,9 @@ class NationalFeedTests(unittest.TestCase):
         self.assertEqual(enriched["rosterCoverage"][4]["missingTimetableCount"], 0)
         self.assertEqual(enriched["officialSupplement"]["added"], 1)
 
-    def test_stale_feed_or_expired_validity_cannot_publish(self):
+    def test_future_feed_or_expired_validity_cannot_publish(self):
         today = date(2026, 12, 8)
-        for info in ({"feed_version": "2026-12-05"}, {"feed_version": "2026-12-08", "feed_end_date": "20261207"}):
+        for info in ({"feed_version": "2026-12-09"}, {"feed_version": "2026-12-08", "feed_end_date": "20261207"}):
             with self.subTest(info=info), patch.object(feed, "rows", return_value=iter([info])):
                 with self.assertRaisesRegex(ValueError, "freshness|validity"):
                     feed.compile_feed(None, Path("unused"), today, "fixture")
@@ -147,7 +149,7 @@ class NationalFeedTests(unittest.TestCase):
                 arguments = ["build-rail-national.py", "--feed", "fixture.zip", "--feed-url", "fixture", "--rosters", directory, "--today", "2026-12-08", "--official-limit", requested, "--out", str(output)]
                 with self.subTest(requested=requested), patch("sys.argv", arguments), patch.object(feed, "ZipFile"), patch.object(feed, "compile_feed", return_value=snapshot) as compiler, patch("builtins.print"):
                     feed.main()
-                self.assertEqual(compiler.call_args.args[-1], expected)
+                self.assertEqual(compiler.call_args.args[-2], expected)
                 self.assertEqual(compiler.call_args.args[2], date(2026, 12, 8))
                 self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["schema"], 1)
 
@@ -157,6 +159,50 @@ class NationalFeedTests(unittest.TestCase):
         self.assertIn('--today "$today" --official-limit 60', workflow)
         self.assertIn('date -d "$today $offset days"', workflow)
         self.assertIn("cron: '23 0,6,12,18 * * *'", workflow)
+
+    def test_reuse_exact_official_service_accumulates_beyond_first_request_limit(self):
+        today = date(2026, 12, 8)
+        stations = [["B", "乙", 111, 30], ["A", "甲", 110, 30]]
+        previous = {"schema": 1, "days": [["2026-12-08", 1, 2]],
+                    "stations": list(reversed(stations)), "trains": [["V123", 1, [[0, 10800, 10800], [1, 14400, 14400]], [], "new"]],
+                    "officialSupplement": {"services": [{"date": "2026-12-08", "code": "V123", "trainNo": "new"}]}}
+        roster = {"new": {"V123"}, "next": {"N123"}}
+        routes = {("new", "V123"): ("甲", "乙"), ("next", "N123"): ("甲", "乙")}
+        fetcher = unittest.mock.Mock(return_value={"status": True, "data": {"data": [
+            {"station_no": "01", "station_name": "甲", "station_train_code": "N123", "arrive_day_diff": "0", "arrive_time": "----", "start_time": "05:00"},
+            {"station_no": "02", "station_name": "乙", "station_train_code": "N123", "arrive_day_diff": "0", "arrive_time": "06:00", "start_time": "----"},
+        ]}})
+        trains = []
+        with patch.object(feed, "official_routes", return_value=routes), patch.object(feed.time, "sleep"):
+            report = feed.supplement_trains(trains, [today], [roster], stations, Path("unused"), today, fetcher, 1, previous)
+        fetcher.assert_called_once_with(today, "next")
+        self.assertEqual(report["reused"], 1)
+        self.assertEqual(report["added"], 1)
+        self.assertEqual(len(report["services"]), 2)
+        self.assertEqual(trains[0][2], [[1, 10800, 10800], [0, 14400, 14400]])
+
+    def test_previous_service_cannot_cross_dates_or_changed_identity(self):
+        today = date(2026, 12, 8)
+        stations = [["A", "甲", 110, 30], ["B", "乙", 111, 30]]
+        for service_day, code, train_id in (("2026-12-09", "V123", "new"), ("2026-12-08", "K123", "new"), ("2026-12-08", "V123", "old")):
+            previous = {"schema": 1, "days": [[service_day, 1, 1]], "stations": stations,
+                        "trains": [[code, 1, [[0, 10800, 10800], [1, 14400, 14400]], [], train_id]],
+                        "officialSupplement": {"services": [{"date": service_day, "code": code, "trainNo": train_id}]}}
+            with self.subTest(day=service_day, code=code, train_id=train_id), patch.object(feed, "official_routes", return_value={("new", "V123"): ("甲", "乙")}):
+                trains = []
+                report = feed.supplement_trains(trains, [today], [{"new": {"V123"}}], stations, Path("unused"), today, None, 0, previous)
+                self.assertEqual(report["reused"], 0)
+                self.assertEqual(trains, [])
+
+    def test_new_prefixes_and_untried_services_are_prioritized(self):
+        today = date(2026, 12, 8)
+        previous = {"schema": 1, "officialSupplement": {"attemptedServices": [{"date": "2026-12-08", "trainNo": "aaa", "code": "V123"}]}}
+        roster = {"aaa": {"V123"}, "bbb": {"G123"}, "zzz": {"N123"}}
+        routes = {(train_id, code): ("甲", "乙") for train_id, codes in roster.items() for code in codes}
+        fetcher = unittest.mock.Mock(return_value={})
+        with patch.object(feed, "official_routes", return_value=routes), patch.object(feed.time, "sleep"):
+            feed.supplement_trains([], [today], [roster], [], Path("unused"), today, fetcher, 1, previous)
+        fetcher.assert_called_once_with(today, "zzz")
 
 
 if __name__ == "__main__":

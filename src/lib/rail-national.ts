@@ -15,6 +15,7 @@ export type NationalTimetable = {
   paths: Coordinate[][];
   rosterCoverage?: { date: string; missingTimetableCount: number | null; missingTimetableSample: string[] }[];
   officialSupplement?: { attempted: number; added: number; failed: number };
+  freshness?: { feedAgeDays: number; feedOlderThanTwoDays: boolean };
 };
 export const nationalCategories = {
   high: { label: "高铁 G／X", color: "#71efbc" },
@@ -52,6 +53,7 @@ export function parseNationalTimetable(data: unknown): NationalTimetable {
     || !Array.isArray(value.stations) || !Array.isArray(value.paths)
     || value.rosterCoverage !== undefined && (!Array.isArray(value.rosterCoverage) || !value.rosterCoverage.every(day => day && typeof day.date === "string" && (day.missingTimetableCount === null || Number.isInteger(day.missingTimetableCount) && day.missingTimetableCount >= 0) && Array.isArray(day.missingTimetableSample) && day.missingTimetableSample.every(code => typeof code === "string")))
     || value.officialSupplement !== undefined && (!value.officialSupplement || ![value.officialSupplement.attempted, value.officialSupplement.added, value.officialSupplement.failed].every(count => Number.isInteger(count) && count >= 0))) throw new Error("全国时刻表格式异常");
+  if (value.freshness !== undefined && (!value.freshness || !Number.isInteger(value.freshness.feedAgeDays) || value.freshness.feedAgeDays < 0 || typeof value.freshness.feedOlderThanTwoDays !== "boolean")) throw new Error("全国时刻表日期信息异常");
   return value;
 }
 
