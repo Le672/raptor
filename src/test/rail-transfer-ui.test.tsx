@@ -12,11 +12,25 @@ it("updates an expired saved date while preserving stations and transfer choices
   render(<RailTransfer stations={stations} onPosition={vi.fn()}/>);
   expect(screen.getByLabelText("首程乘车日期")).toHaveValue("2026-10-04");
   expect(screen.getByLabelText("出发站")).toHaveValue("深圳北");
-  expect(screen.getByLabelText("中转站 1（可选）")).toHaveValue("广州南");
+  expect(screen.getByLabelText("换乘 1 到达站（可选）")).toHaveValue("广州南");
   expect(screen.getByLabelText("同站最短预留（分钟）")).toHaveValue(35);
   expect(screen.getByRole("status")).toHaveTextContent("2026-10-02 已过期，已更新为今天 2026-10-04");
   expect(screen.getByLabelText("首程乘车日期")).toHaveAttribute("min", "2026-10-04");
   expect(screen.getByLabelText("首程乘车日期")).toHaveAttribute("max", "2026-10-18");
+});
+
+it("hides a named-via transfer exceeding the available direct fare", async () => {
+  const services = [make("G9301", "IOQ", "EGQ", "09:00", "11:00", "02:00", 80, "CR400AF"), make("G9302", "IOQ", "IZQ", "09:00", "10:00", "01:00", 60, "CR400AF"), make("G9303", "IZQ", "EGQ", "10:30", "11:30", "01:00", 60, "CR400AF")];
+  vi.stubGlobal("fetch", vi.fn(async input => {
+    const params = new URL(String(input), "https://cr.yukino.bond").searchParams;
+    return Response.json({ source: "12306", checkedAt: new Date().toISOString(), trains: services.filter(train => train.fromCode === params.get("from") && train.toCode === params.get("to")) });
+  }));
+  render(<RailTransfer stations={stations} onPosition={vi.fn()}/>);
+  for (const [label, value] of [["首程乘车日期", "2026-10-06"], ["出发站", "深圳北"], ["到达站", "西平西"], ["换乘 1 到达站（可选）", "广州南"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  fireEvent.click(screen.getByRole("button", { name: "查询中转" }));
+  await screen.findByText(/同日有票直达最低 ¥80/);
+  expect(screen.queryByText("G9302")).not.toBeInTheDocument();
+  expect(screen.getByLabelText("排序")).toHaveValue("price");
 });
 
 it("retains a saved future travel date", () => {
@@ -38,7 +52,7 @@ it("makes the metro bridge discoverable and labels Panyu intercity alternatives 
     return Response.json({ source: "12306", checkedAt: new Date().toISOString(), trains: services.filter(t => t.fromCode === q.get("from") && t.toCode === q.get("to") && t.date === q.get("date")) });
   }));
   const { container } = render(<RailTransfer stations={all} onPosition={vi.fn()}/>);
-  for (const [label, value] of [["出发站", "深圳北"], ["到达站", "惠州北"], ["中转站 1（可选）", "广州南"], ["最多中转", "2"], ["中转站 2（可选）", "广州新塘"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  for (const [label, value] of [["出发站", "深圳北"], ["到达站", "惠州北"], ["换乘 1 到达站（可选）", "广州南"], ["最多中转", "2"], ["换乘 2 到达站（可选）", "广州新塘"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
   fireEvent.click(screen.getByLabelText("城市轨道交通（可选，默认关闭）"));
   await waitFor(() => expect(screen.getByRole("button", { name: "查询中转" })).toBeEnabled());
   fireEvent.click(screen.getByRole("button", { name: "查询中转" }));
@@ -60,7 +74,7 @@ it("makes the metro bridge discoverable and labels Panyu intercity alternatives 
   expect(within(trip).getByText("C9105")).toBeVisible();
   expect(within(trip).getByText("惠州北（城际）")).toBeVisible();
   expect(screen.queryByLabelText("城市轨道方案比较")).toBeNull();
-  expect(screen.getByLabelText("中转站 2（可选）")).toHaveValue("广州新塘");
+  expect(screen.getByLabelText("换乘 2 到达站（可选）")).toHaveValue("广州新塘");
 });
 it("shows the requested walking connection before slow city alternatives and retains it on cancellation", async () => {
   vi.setSystemTime(new Date("2026-10-05T08:00:00+08:00"));
@@ -76,7 +90,7 @@ it("shows the requested walking connection before slow city alternatives and ret
   });
   vi.stubGlobal("fetch", fetchMock);
   const { container } = render(<RailTransfer stations={[...stations, extra]} onPosition={vi.fn()}/>);
-  for (const [label, value] of [["出发站", "深圳北"], ["到达站", "西平西"], ["中转站 1（可选）", "广州南"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  for (const [label, value] of [["出发站", "深圳北"], ["到达站", "西平西"], ["换乘 1 到达站（可选）", "广州南"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
   fireEvent.click(screen.getByRole("button", { name: "查询中转" }));
   await screen.findByText("已确认的方案先行展示，其余区间及车型票价资料仍在查询中。");
   expect(container.querySelectorAll(".rail-trip")).toHaveLength(1);
@@ -97,9 +111,11 @@ it("shows each leg and physical walk transfer, sorts the summed price and filter
     return Response.json({ source: "12306", checkedAt: new Date().toISOString(), trains });
   }));
   const { container } = render(<RailTransfer stations={stations} onPosition={onPosition}/>);
-  for (const [label, value] of [["首程乘车日期", "2026-10-04"], ["出发站", "深圳北"], ["到达站", "西平西"], ["中转站 1（可选）", "广州南"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  for (const [label, value] of [["首程乘车日期", "2026-10-04"], ["出发站", "深圳北"], ["到达站", "西平西"], ["换乘 1 到达站（可选）", "广州南"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
   fireEvent.click(screen.getByRole("button", { name: "查询中转" }));
   await waitFor(() => expect(container.querySelectorAll(".rail-trip")).toHaveLength(3));
+  expect(screen.getByLabelText("排序")).toHaveValue("price");
+  fireEvent.change(screen.getByLabelText("排序"), { target: { value: "duration" } });
   let first = container.querySelector(".rail-trip") as HTMLElement;
   expect(within(first).getByText("G1")).toBeVisible();
   expect(within(first).getByText("C10")).toBeVisible();

@@ -15,7 +15,7 @@ type Target = { code: string; walk: number };
 type Arrival = { state: State; walk: number; minutes: number };
 export type UrbanGateway = { station: Station; route: UrbanRoute };
 // Assumptions for a planning estimate, not observed train speeds or a published timetable.
-const planningSpeed = { subway: 30, light_rail: 28, tram: 18, monorail: 25, maglev: 60, suburban: 45, funicular: 8, people_mover: 25 };
+const planningSpeed = { subway: 30, light_rail: 28, tram: 18, monorail: 25, maglev: 60, suburban: 45, funicular: 8, people_mover: 25, bus: 15 };
 class Heap {
   values: State[] = [];
   push(value: State) { this.values.push(value); let i = this.values.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (this.values[p].minutes <= value.minutes) break; this.values[i] = this.values[p]; i = p; } this.values[i] = value; }

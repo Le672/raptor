@@ -13,9 +13,9 @@ import { nationalHubRanking } from "./rail-national-network";
 import type { UrbanGateway } from "./urban-rail";
 export type Leg = Train & { date: string; departureAt: number; arrivalAt: number; fromCode: string; toCode: string };
 export type Trip = { id: string; legs: Leg[]; connections: TransferLink[]; access?: TransferLink; egress?: TransferLink; urbanOnly?: UrbanRoute; departureAt: number; arrivalAt: number; duration: number };
-export type TransferSettings = { date: string; from: string; to: string; via: string; via2: string; maxChanges: 1 | 2; minimum: number; maximumWait: number; cityMinutes: number; allowCity: boolean; stationGroupEndpoints: boolean; earliest: string; hubLimit?: number; allowUrban?: boolean };
+export type TransferSettings = { date: string; from: string; to: string; via: string; via2: string; viaDeparture?: string; via2Departure?: string; maxChanges: 1 | 2; minimum: number; maximumWait: number; cityMinutes: number; allowCity: boolean; stationGroupEndpoints: boolean; earliest: string; hubLimit?: number; allowUrban?: boolean };
 export type UrbanSearchCoverage = { limit: number; from: { reachable: number; selected: number }; to: { reachable: number; selected: number }; interchangePairs: number; selectedInterchangePairs: number };
-export type TransferResult = { date: string; from: string; to: string; checkedAt: string; trips: Trip[]; alternatives?: Trip[]; omittedVia?: string; hubs: Station[]; warnings: string[]; queryCount: number; candidateCount: number; hubLimit: number; serviceUnavailable?: boolean; incomplete?: boolean; urban?: { lines: number; stops: number; sourceDate: string; coverage?: UrbanSearchCoverage } };
+export type TransferResult = { date: string; from: string; to: string; checkedAt: string; trips: Trip[]; directTrains?: Leg[]; alternatives?: Trip[]; omittedVia?: string; hubs: Station[]; warnings: string[]; queryCount: number; candidateCount: number; hubLimit: number; serviceUnavailable?: boolean; incomplete?: boolean; urban?: { lines: number; stops: number; sourceDate: string; coverage?: UrbanSearchCoverage } };
 export type TransferProgress = { queryCount: number; text: string };
 export const DEFAULT_TRANSFER: TransferSettings = { date: chinaDateTime().slice(0, 10), from: "", to: "", via: "", via2: "", maxChanges: 1, minimum: 20, maximumWait: 240, cityMinutes: 90, allowCity: true, stationGroupEndpoints: true, earliest: "00:00", hubLimit: 64, allowUrban: false };
 function earliestDeparture(settings: TransferSettings) {
@@ -32,15 +32,30 @@ export function tripRailFare(trip: Trip, seat: string) {
 export function hasUrban(trip: Trip) { return !!trip.urbanOnly || [trip.access, ...trip.connections, trip.egress].some(link => link?.kind === "urban"); }
 export function tripFare(trip: Trip, seat: string) {
   if (trip.urbanOnly) return trip.urbanOnly.fare;
+  if ([trip.access, ...trip.connections, trip.egress].some(link => link?.kind === "city")) return null;
   const railway = tripRailFare(trip, seat), urban = [trip.access, ...trip.connections, trip.egress].flatMap(link => link?.urban ? [link.urban.fare] : []);
   return railway == null || urban.some(fare => fare == null) ? null : Math.round((railway + urban.reduce<number>((sum, fare) => sum + fare!, 0)) * 100) / 100;
 }
 export function tripSeats(trip: Trip, seat: string) { return trip.legs.length ? Math.min(...trip.legs.map(t => seatScore(t, seat))) : 0; }
+export function directFare(trains: Train[], seat: string) {
+  const prices = trains.filter(train => seatScore(train, seat) > 0).flatMap(train => {
+    const price = trainPrice(train, seat);
+    return price == null ? [] : [price];
+  });
+  return prices.length ? Math.min(...prices) : null;
+}
+export function economicalTrips(trips: Trip[], direct: Train[], seat: string) {
+  const ceiling = directFare(direct, seat);
+  return ceiling == null ? trips : trips.filter(trip => {
+    const price = tripFare(trip, seat) ?? tripRailFare(trip, seat);
+    return price == null || price <= ceiling;
+  });
+}
 export function sortTrips(trips: Trip[], filters: TrainFilters, requireEveryModel = false, railFirst = true) {
   return trips.filter(trip => (!filters.availableOnly || tripSeats(trip, filters.seat) > 0) && (!filters.model ||
     (requireEveryModel ? trip.legs.length > 0 && trip.legs.every(t => t.trainsetModel === filters.model) : trip.legs.some(t => t.trainsetModel === filters.model))))
     .sort((a, b) => {
-      if (railFirst && hasUrban(a) !== hasUrban(b)) return hasUrban(a) ? 1 : -1;
+      if (railFirst && !["price", "duration", "departure", "arrival"].includes(filters.sort) && hasUrban(a) !== hasUrban(b)) return hasUrban(a) ? 1 : -1;
       let order = 0;
       if (filters.sort === "price") order = compareNullable(tripFare(a, filters.seat), tripFare(b, filters.seat));
       else if (filters.sort === "seats") order = tripSeats(b, filters.seat) - tripSeats(a, filters.seat);
@@ -92,9 +107,13 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
       ![1, 2].includes(settings.maxChanges) || !Number.isInteger(settings.minimum) || settings.minimum < 10 || settings.minimum > 180 ||
       !Number.isInteger(settings.maximumWait) || settings.maximumWait < settings.minimum || settings.maximumWait > 1440 || !Number.isInteger(settings.cityMinutes) || settings.cityMinutes < 45 || settings.cityMinutes > 360 || !Number.isInteger(hubLimit) || hubLimit < 32 || hubLimit > 512) throw new Error("请选择两个不同车站、有效日期和时间；同站预留 10–180 分钟，最长等待不超过 1440 分钟，站外预留 45–360 分钟。");
   const manual = [settings.via, settings.via2].filter(Boolean).map(value => findStation(stations, value));
+  const departureNames = [settings.viaDeparture, settings.via2Departure];
+  const manualDepartures = departureNames.map(value => value?.trim() ? findStation(stations, value) : undefined);
+  if (departureNames.some((name, index) => name?.trim() && (!manual[index] || !manualDepartures[index]))) throw new Error("继续乘车站须使用官方站名，并填写对应的换乘到达站。");
   if (manual.some(s => !s) || (settings.via2 && !settings.via) || (settings.via2 && settings.maxChanges !== 2)) throw new Error("请使用官方站名填写中转站；第二中转站需要允许两次中转。");
   if (manual.some(s => s!.code === from.code || s!.code === to.code) || manual.length === 2 && manual[0]!.code === manual[1]!.code) throw new Error("中转站不能与起终点或另一中转站相同。");
   const warnings = new Set<string>(), local = new Map<string, Promise<Leg[]>>(), trips = new Map<string, Trip>(), alternatives = new Map<string, Trip>();
+  let directTrains: Leg[] = [];
   const required = manual.map(s => new Set(stationVariants(s!, stations).map(s => s.code)));
   const urbanLink = (a: Station, b: Station, enteringRail = true): TransferLink | null => {
     if (!urban || a.code === b.code) return null;
@@ -146,7 +165,7 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
   let queryCount = 0, active = 0, consecutiveFailures = 0, serviceUnavailable = false;
   let lastPartialAt = -Infinity;
   const snapshot = (incomplete = false): TransferResult => ({ date: settings.date, from: from.name, to: to.name, checkedAt: new Date().toISOString(),
-    trips: [...trips.values()], alternatives: manual[1] ? [...alternatives.values()].filter(t => !trips.has(t.id)) : undefined, omittedVia: manual[1]?.name,
+    trips: [...trips.values()], directTrains, alternatives: manual[1] ? [...alternatives.values()].filter(t => !trips.has(t.id)) : undefined, omittedVia: manual[1]?.name,
     hubs, warnings: [...warnings], queryCount, candidateCount, hubLimit, serviceUnavailable, incomplete,
     urban: urban ? { lines: urban.network.lines.length, stops: urban.stations().length, sourceDate: urban.network.sourceDate,
       coverage: { ...coverage, interchangePairs: discoveredPairs.size, selectedInterchangePairs: selectedPairs.size } } : undefined });
@@ -217,6 +236,7 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
   const station = (code: string) => stations.find(s => s.code === code)!;
   const firstLegs = new Map<string, Leg[]>();
   const add = (legs: Leg[], links: TransferLink[], alternative = false) => {
+    if (links.some((link, index) => manualDepartures[index] && link.to.code !== manualDepartures[index]!.code)) return;
     const access = legs[0].fromCode !== from.code ? accessLinks.get(legs[0].fromCode) || transferLink(from, station(legs[0].fromCode), 0) || undefined : undefined;
     const last = legs.at(-1)!, egress = last.toCode !== to.code ? egressLinks.get(last.toCode) || transferLink(station(last.toCode), to, 0) || undefined : undefined;
     if (legs[0].fromCode !== from.code && !access || last.toCode !== to.code && !egress) return;
@@ -225,6 +245,7 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
     if (trip && trips.size + alternatives.size < 50000) { target.set(trip.id, trip); publishPartial(); }
     else if (trip) warnings.add("方案组合超过 50000 个，请指定节点或缩短等待范围。");
   };
+  if (!isUrbanStation(from) && !isUrbanStation(to)) directTrains = (await route(from, to, settings.date)).filter(leg => leg.departureAt >= earliestDeparture(settings));
   if (!manual.length) {
     const directPairs = origins.flatMap(a => destinations.map(b => ({ a, b, minutes: (accessLinks.get(a.code)?.minimum || 0) + (egressLinks.get(b.code)?.minimum || 0) }))).sort((a, b) => a.minutes - b.minutes);
     for (const { a, b } of directPairs) for (const leg of await route(a, b, settings.date)) add([leg], []);
@@ -259,9 +280,9 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
     if (requiredCodes && !requiredCodes.has(a.code) && !requiredCodes.has(b.code)) return [];
     const link = transferLink(a, b, settings.minimum, settings.allowCity, settings.cityMinutes);
     const optional = a.code !== b.code && link?.kind !== "walk" ? urbanLink(a, b) : null;
-    return [link, optional].filter((value): value is TransferLink => !!value);
+    return (optional ? [optional] : [link]).filter((value): value is TransferLink => !!value);
   }); });
-  const manual1 = manual[0] ? interchangeVariants(manual[0]!, stations, settings.allowCity || !!settings.allowUrban) : hubs, manual2 = manual[1] ? interchangeVariants(manual[1]!, stations, settings.allowCity || !!settings.allowUrban) : hubs;
+  const manual1 = manualDepartures[0] ? [manualDepartures[0]] : manual[0] ? interchangeVariants(manual[0]!, stations, settings.allowCity || !!settings.allowUrban) : hubs, manual2 = manualDepartures[1] ? [manualDepartures[1]] : manual[1] ? interchangeVariants(manual[1]!, stations, settings.allowCity || !!settings.allowUrban) : hubs;
   const readSecond = async (links: TransferLink[], alternative = false) => Promise.all(links.map(async link => {
     const first = firstLegs.get(link.from.code) || [];
     if (!first.length) return;
@@ -315,7 +336,7 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
       await readThird(links1, linksFor(priority2, priority2));
       // Fewer-change alternatives are separate results: never silently drop via2.
       await readSecond(links1, true);
-    } else await readSecond(linksFor(priority1, manual1, required[0], true));
+    } else await readSecond(linksFor(priority1, manual1, required[0], !manualDepartures[0]));
   }
   // With named vias, the incoming railway must reach that physical station or
   // its verified adjacent group. Other city stations remain departure options,
@@ -327,10 +348,10 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
   for (let index = 0; index < arrivals1.length && !serviceUnavailable; index += 4) {
     const batch = arrivals1.slice(index, index + 4);
     await readFirst(batch);
-    if (manual.length < 2) await readSecond(linksFor(batch.filter(a => firstLegs.get(a.code)?.length), manual1, required[0], true));
+    if (manual.length < 2) await readSecond(linksFor(batch.filter(a => firstLegs.get(a.code)?.length), manual1, required[0], !manualDepartures[0]));
     if (queryCount >= queryLimit) { warnings.add("已达到本次区间查询范围，保留已确认方案；可扩大搜索范围或指定中转站继续查询。"); break; }
   }
-  if (settings.maxChanges === 2) await readThird(linksFor(arrivals1.filter(a => firstLegs.get(a.code)?.length), manual1, required[0], true), linksFor(arrivals2, manual2, required[1], true));
+  if (settings.maxChanges === 2) await readThird(linksFor(arrivals1.filter(a => firstLegs.get(a.code)?.length), manual1, required[0], !manualDepartures[0]), linksFor(arrivals2, manual2, required[1], !manualDepartures[1]));
   signal.throwIfAborted();
   if (!trips.size && warnings.size) warnings.add("部分区间尚未完成查询，暂无方案不代表没有可行中转。");
   return snapshot();

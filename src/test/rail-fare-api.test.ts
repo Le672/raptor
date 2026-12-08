@@ -80,6 +80,46 @@ describe("official ticket price and transfer node gateway", () => {
     const wrong = await onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?mode=fare&date=${date}&from=IZQ&to=CWQ&train=G10`) });
     expect(wrong.status).toBe(404);
   });
+  it("supplements partial encoded fares and keeps their verified values", async () => {
+    vi.resetModules(); const fetchMock = mock("O030000001");
+    const { onRequestGet } = await import("../../functions/api/rail");
+    const query = await (await onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?date=${date}&from=IZQ&to=CWQ&search=route`) })).json();
+    expect(query.trains[0].fareStatus).toBe("missing");
+    const fare = await (await onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?mode=fare&date=${date}&from=IZQ&to=CWQ&train=G101`) })).json();
+    expect(fare.prices).toMatchObject({ "二等座": { price: 300 }, "一等座": { price: 510 } });
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("queryTicketPrice"))).toHaveLength(1);
+  });
+  it.each(["O003100001", ""])("maps intercity standing fares from encoded or fallback prices (%s)", async encoded => {
+    vi.resetModules(); const fetchMock = mock();
+    const fields = row(encoded).split("|");
+    Object.assign(fields, { 3: "C4741", 26: "有", 30: "", 31: "", 35: "O" });
+    fetchMock.mockImplementation(async input => {
+      const url = String(input);
+      if (url.includes("station_name.js")) return new Response(`var station_names='${stationText}';`);
+      if (url.endsWith("leftTicket/init")) return new Response("public page", { headers: { "Set-Cookie": "PUBLIC_SESSION=test; Path=/" } });
+      if (url.includes("leftTicket/queryA")) return Response.json({ data: { result: [fields.join("|")], map: {} } });
+      if (url.includes("queryTicketPrice")) return Response.json({ status: true, data: { O: "¥31" } });
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    const { onRequestGet } = await import("../../functions/api/rail");
+    const response = await onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?mode=fare&date=${date}&from=IZQ&to=CWQ&train=C4741`) });
+    expect(response.status).toBe(200);
+    expect((await response.json()).prices["无座"]).toMatchObject({ price: 31 });
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("queryTicketPrice"))).toHaveLength(encoded ? 0 : 1);
+  });
+  it("does not cache partial fallback responses as complete fares", async () => {
+    vi.resetModules(); const fetchMock = mock("O030000001");
+    const original = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async input => String(input).includes("queryTicketPrice")
+      ? Response.json({ status: true, data: { O: "¥300" } }) : original(input));
+    const { onRequestGet } = await import("../../functions/api/rail");
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const response = await onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?mode=fare&date=${date}&from=IZQ&to=CWQ&train=G101`) });
+      expect(response.status).toBe(200);
+      expect((await response.json()).prices).not.toHaveProperty("一等座");
+    }
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("queryTicketPrice"))).toHaveLength(2);
+  });
   it("resolves recommended city-like labels by their official station code and retains official city metadata", async () => {
     vi.resetModules(); mock(); const { onRequestGet } = await import("../../functions/api/rail");
     const response = await onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?mode=hubs&date=${date}&from=IZQ&to=CWQ`) });

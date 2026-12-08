@@ -28,14 +28,14 @@ describe("optional urban rail routing", () => {
     expect(p.hasAccess({ name: "铁路站", code: "ABC", pinyin: "" })).toBe(false);
     expect(p.route(p.findStation("起点")!, p.findStation("另一城市 · 换线（轨道）")!)).toBeNull();
   });
-  it("retains national railway priority unless explicitly changed, and never presents railway subtotal as a complete fare", () => {
+  it("sorts explicit travel time across transport types and never presents railway subtotal as a complete fare", () => {
     const a: Station = { name: "甲", code: "AAA", pinyin: "" }, b: Station = { name: "乙", code: "BBB", pinyin: "" };
     const train: Train = { code: "G1", trainNo: "N1", from: a.name, to: b.name, fromCode: a.code, toCode: b.code, departure: "10:00", arrival: "11:00", duration: "01:00", saleStatus: "Y", trainsetModel: "CR400AF", seats: [{ label: "二等座", value: "有", available: true, price: 50 }] };
     const leg = timedLeg(train, date)!, rail = makeTrip([leg], [], { ...DEFAULT_TRANSFER, date })!;
     const p = new UrbanRailPlanner(base), route = p.route(p.findStation("起点")!, p.findStation("终点")!)!;
     const mixed = { ...rail, id: "mixed", duration: 10, access: { from: a, to: b, kind: "urban" as const, minimum: 30, note: route.note, urban: route } };
     expect(tripRailFare(mixed, "任意席别")).toBe(50); expect(tripFare(mixed, "任意席别")).toBeNull();
-    expect(sortTrips([mixed, rail], { ...DEFAULT_TRAIN_FILTERS, sort: "duration" })[0].id).toBe(rail.id);
+    expect(sortTrips([mixed, rail], { ...DEFAULT_TRAIN_FILTERS, sort: "duration" })[0].id).toBe("mixed");
     expect(sortTrips([mixed, rail], { ...DEFAULT_TRAIN_FILTERS, sort: "duration" }, false, false)[0].id).toBe("mixed");
     const only = { ...mixed, id: "only", legs: [], access: undefined, urbanOnly: route };
     expect(sortTrips([only], { ...DEFAULT_TRAIN_FILTERS, model: "CR400AF" }, true)).toHaveLength(0);

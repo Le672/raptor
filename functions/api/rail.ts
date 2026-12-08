@@ -1,5 +1,5 @@
 import type { Station, Seat } from "../../src/lib/rail-tickets";
-import { applyFares, intercityFares, parseEncodedFares, parsePriceResponse } from "../../src/lib/rail-fares";
+import { applyFares, hasMissingFares, intercityFares, parseEncodedFares, parsePriceResponse } from "../../src/lib/rail-fares";
 import { officialDelayReport, officialDelayTargets, parseOfficialDelay, parseOfficialJourney, parseOfficialTrainNames } from "../../src/lib/rail-official";
 import type { OfficialTimetable, OfficialTrainRoute } from "../../src/lib/rail-official";
 import { parseOfficialEquipment } from "../../src/lib/rail-equipment";
@@ -84,6 +84,7 @@ export function parseTrains(result: string[], names: Record<string, string>, tra
     const fields = row.split("|");
     const code = fields[3] || "";
     if (!TRAIN_CODE.test(code) || (trainCode && code !== trainCode && (!trainNo || fields[2] !== trainNo))) return null;
+    const seats = seatsFromFields(fields);
     return {
       code,
       from: names[fields[6]] || fields[6],
@@ -92,10 +93,10 @@ export function parseTrains(result: string[], names: Record<string, string>, tra
       arrival: fields[9] || "--",
       duration: fields[10] || "--",
       saleStatus: fields[11] || "",
-      seats: seatsFromFields(fields),
+      seats,
       fromCode: fields[6], toCode: fields[7], trainNo: fields[2], date,
       originDate: /^\d{8}$/.test(fields[13] || "") ? `${fields[13].slice(0, 4)}-${fields[13].slice(4, 6)}-${fields[13].slice(6)}` : date,
-      fareStatus: Object.keys(parseEncodedFares(fields[39])).length ? "available" as const : "missing" as const,
+      fareStatus: seats.some(seat => seat.value !== "--") && !hasMissingFares(seats) ? "available" as const : "missing" as const,
       // The left-ticket response does not identify the physical trainset.
       trainsetModel: null,
     };
@@ -415,8 +416,9 @@ async function getFare(date: string, fromCode: string, toCode: string, train: st
       .filter(fields => fields[3] === train && fields[6] === fromCode && fields[7] === toCode);
     if (rows.length !== 1) throw new QueryError("12306 未返回该车次在所选区间的唯一票价资料", 404);
     const fields = rows[0];
-    let prices = parseEncodedFares(fields[39]);
-    if (!Object.keys(prices).length) {
+    const seats = seatsFromFields(fields);
+    let prices = intercityFares(seats, parseEncodedFares(fields[39]), fields[3], fields[35]);
+    if (!Object.keys(prices).length || hasMissingFares(applyFares(seats, prices))) {
       if (!/^[A-Za-z0-9]{1,32}$/.test(fields[2]) || !/^\d{1,3}$/.test(fields[16]) || !/^\d{1,3}$/.test(fields[17]) || !/^[A-Za-z0-9]{1,32}$/.test(fields[35])) throw new Error("12306 票价查询参数不完整");
       const url = new URL(`${ORIGIN}/otn/leftTicket/queryTicketPrice`);
       for (const [name, value] of Object.entries({ train_no: fields[2], from_station_no: fields[16], to_station_no: fields[17], seat_types: fields[35], train_date: date })) url.searchParams.set(name, value);
@@ -424,12 +426,14 @@ async function getFare(date: string, fromCode: string, toCode: string, train: st
       if (!response.ok) throw new Error(`12306 票价接口返回 ${response.status}`);
       const payload = await response.json() as { status?: boolean; data?: unknown };
       if (payload.status !== true) throw new Error("12306 票价查询暂不可用");
-      prices = parsePriceResponse(payload.data);
+      prices = { ...parsePriceResponse(payload.data), ...prices };
     }
     if (!Object.keys(prices).length) throw new Error("12306 暂未返回可核实票价");
-    prices = intercityFares(seatsFromFields(fields), prices, fields[3], fields[35]);
-    if (fareCache.size >= 400) fareCache.delete(fareCache.keys().next().value!);
-    fareCache.set(key, { at: Date.now(), prices });
+    prices = intercityFares(seats, prices, fields[3], fields[35]);
+    if (!hasMissingFares(applyFares(seats, prices))) {
+      if (fareCache.size >= 400) fareCache.delete(fareCache.keys().next().value!);
+      fareCache.set(key, { at: Date.now(), prices });
+    }
     return prices;
   })();
   farePending.set(key, request);

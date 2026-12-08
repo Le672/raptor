@@ -34,7 +34,13 @@ export function parsePriceResponse(data: unknown): Record<string, Fare> {
   return labelledFares(prices);
 }
 export function applyFares(seats: Seat[], fares: Record<string, Fare>): Seat[] {
-  return seats.map(seat => fares[seat.label] ? { ...seat, ...fares[seat.label] } : seat);
+  return seats.map(seat => {
+    const fare = fares[seat.label];
+    return fare && Number.isFinite(fare.price) && fare.price > 0 ? { ...seat, ...fare } : seat;
+  });
+}
+export function hasMissingFares(seats: Seat[]) {
+  return seats.some(seat => seat.value !== "--" && (!Number.isFinite(seat.price) || seat.price! <= 0));
 }
 /** 12306 non-reserved C/S services expose availability in wz_num but fare in the O class. */
 export function intercityFares(seats: Seat[], fares: Record<string, Fare>, train: string, seatTypes: string) {

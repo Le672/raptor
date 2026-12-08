@@ -78,7 +78,7 @@ describe("nationwide actual-leg assembly", () => {
     expect(result.trips).toHaveLength(1);
     expect(result.trips[0].connections[0]).toMatchObject({ kind: "city", minimum: 90, from: { code: "VNP" }, to: { code: "QIP" } });
     expect(result.trips[0].legs.map(l => l.code)).toEqual(["G980", "S503"]);
-    expect(tripFare(result.trips[0], "任意席别")).toBe(212);
+    expect(tripFare(result.trips[0], "任意席别")).toBeNull();
   });
   it("reports incomplete nationwide coverage and checks previously omitted candidates when the scope is expanded", async () => {
     vi.useFakeTimers(); vi.setSystemTime(Date.now() + 180000);

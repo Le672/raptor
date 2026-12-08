@@ -84,6 +84,6 @@ describe("transfer gateway recovery", () => {
     expect(result.trips).toHaveLength(1); expect(result.trips[0].legs.map(leg => leg.code)).toEqual(["G91", "G92"]);
     expect(tripFare(result.trips[0], "任意席别")).toBe(100);
     expect(result.warnings).toEqual([]); expect(result.serviceUnavailable).toBe(false);
-    expect(result.queryCount).toBe(2); expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(result.queryCount).toBe(3); expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 });
