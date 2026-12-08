@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Activity, RefreshCw, ExternalLink } from "lucide-react";
 import { HomeLink } from "@/components/HomeLink";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { api } from "@/lib/api";
 import type { StatusReport } from "@/lib/status";
+
+const statusPriority = { error: 0, unknown: 1, reachable: 2 };
 
 export default function Status() {
   useDocumentMeta("服务状态", "根据最近一次 HTTPS 检测查看站点可访问性。");
@@ -33,6 +35,7 @@ export default function Status() {
     const timer = setInterval(() => { if (document.visibilityState === "visible" && navigator.onLine) void refresh(); }, 180000);
     return () => { mounted.current = false; clearInterval(clock); clearInterval(timer); clearInterval(historyTimer); };
   }, [refresh]);
+  const services = useMemo(() => report ? [...report.services].sort((a, b) => statusPriority[a.state] - statusPriority[b.state]) : [], [report]);
   const age = report ? Math.max(0, Math.floor((now - Date.parse(report.checkedAt)) / 1000)) : null;
   const count = (state: string) => report?.services.filter(service => service.state === state).length ?? 0;
   const labels = { reachable: "可访问", error: "返回错误", unknown: "暂未确认" };
@@ -43,7 +46,7 @@ export default function Status() {
     {loading && !report && <p role="status" className="text-sm text-stone-500">正在检测各服务，请稍候…</p>}
     {historyError && <p role="alert">{historyError}</p>}
     {selectedHour && <p role="status" className="rounded-xl border p-3 text-sm">{selectedHour}</p>}
-    <div className="status-timeline">{report?.services.map(service => <section key={service.url} className="portal-card glass-panel rounded-2xl p-5"><div className="flex flex-wrap items-center justify-between gap-2"><a href={service.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 break-all text-sm font-medium text-stone-800">{service.name}<ExternalLink size={13} /></a><span className={`rounded-full px-3 py-1 text-xs ${colors[service.state]}`}>{labels[service.state]}</span></div><p className="mt-4 text-xs text-stone-500">{service.detail}</p><p className="mt-2 font-mono text-xs text-stone-500">{service.code === null ? "无 HTTP 响应" : `HTTP ${service.code}`} · {service.latency} ms</p><div className="status-hours" aria-label={`${service.name}最近72小时检测记录`}>{Array.from({ length: 72 }, (_, index) => {
+    <div className="status-timeline">{services.map(service => <section key={service.url} className="portal-card glass-panel rounded-2xl p-5"><div className="flex flex-wrap items-center justify-between gap-2"><a href={service.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 break-all text-sm font-medium text-stone-800">{service.name}<ExternalLink size={13} /></a><span className={`rounded-full px-3 py-1 text-xs ${colors[service.state]}`}>{labels[service.state]}</span></div><p className="mt-4 text-xs text-stone-500">{service.detail}</p><p className="mt-2 font-mono text-xs text-stone-500">{service.code === null ? "无 HTTP 响应" : `HTTP ${service.code}`} · {service.latency} ms</p><div className="status-hours" aria-label={`${service.name}最近72小时检测记录`}>{Array.from({ length: 72 }, (_, index) => {
       const entry = history?.hours[index];
       const state = entry?.states[service.url] || 'missing';
       const end = history?.end ?? Math.floor(now / 3600000) * 3600000;
