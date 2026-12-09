@@ -13,6 +13,11 @@ import { TrainIllustration } from "./TrainIllustration";
 import { loadUrbanRail } from "../lib/urban-rail";
 import { UrbanRailRoute } from "./UrbanRailRoute";
 import { CityTransferRoute } from "./CityTransferRoute";
+import { TripPriceBreakdown } from "./TripPriceBreakdown";
+import type { TripFareQuote, TripFareQuotes } from "../lib/rail-trip-prices";
+import { officialTripQuotes } from "../lib/rail-trip-prices";
+import type { UrbanRoute } from "../lib/urban-rail-types";
+import type { TransferLink } from "../lib/rail-station-groups";
 import { RailStationOptions } from "./RailStationOptions";
 import { equipmentLabel, equipmentTitle } from "../lib/rail-equipment";
 import "./rail-transfer.css";
@@ -37,7 +42,9 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
   const [checking, setChecking] = useState(false), [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<TransferProgress | null>(null), [details, setDetails] = useState<{ done: number; total: number } | null>(null);
   const [urbanStations, setUrbanStations] = useState<Station[]>([]), [urbanLoading, setUrbanLoading] = useState(false), [urbanError, setUrbanError] = useState<string | null>(null);
-  const [urbanStats, setUrbanStats] = useState<{ lines: number; sourceDate: string } | null>(null), [railFirst, setRailFirst] = useState(true);
+  const [urbanStats, setUrbanStats] = useState<{ lines: number; sourceDate: string } | null>(null);
+  const [fareQuotes, setFareQuotes] = useState<Record<string, TripFareQuotes>>({});
+  const [resolvedRoutes, setResolvedRoutes] = useState<Record<string, UrbanRoute>>({});
   const [showAlternatives, setShowAlternatives] = useState(false), [journeyKind, setJourneyKind] = useState("all");
   const [missedConnections, setMissedConnections] = useState<Set<string>>(() => new Set());
   const controller = useRef<AbortController | null>(null), generation = useRef(0);
@@ -62,11 +69,15 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
     if (patch.date !== undefined) setDateNotice(null);
     setSettings(current => ({ ...current, ...patch })); setResult(null); setChecking(false); setProgress(null); setDetails(null); setError(null); setPage(1); setShowAlternatives(false); setJourneyKind("all");
     setMissedConnections(new Set());
+    setFareQuotes({});
+    setResolvedRoutes({});
   };
   const run = async (query = settings) => {
     controller.current?.abort(); const current = ++generation.current, abort = new AbortController(); controller.current = abort;
     setChecking(true); setError(null); setResult(null); setDetails(null); setPage(1); setShowAlternatives(false); setJourneyKind("all");
     setMissedConnections(new Set());
+    setFareQuotes({});
+    setResolvedRoutes({});
     // Enrich confirmed legs while slower route searches continue, and retain those
     // details when a later partial snapshot arrives. Limit each batch to three.
     const completed = new Map<string, Train>(), queued = new Set<string>(), queue: Train[] = [];
@@ -139,15 +150,26 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
     finally { if (current === generation.current) { setChecking(false); setProgress(null); } }
   };
   const currentFilters = useMemo(() => ({ ...filters, seat }), [filters, seat]);
-  const selectedTrips = economicalTrips(showAlternatives ? result?.alternatives || [] : result?.trips || [], result?.directTrains || [], seat).filter(trip => !missedConnections.has(trip.id));
+  const pricedTrips = useMemo(() => (showAlternatives ? result?.alternatives || [] : result?.trips || []).map(trip => {
+    const resolve = (link: TransferLink | undefined) => link && resolvedRoutes[`${link.from.code}/${link.to.code}`] ? { ...link, urban: resolvedRoutes[`${link.from.code}/${link.to.code}`] } : link;
+    const resolved = { ...trip, access: resolve(trip.access), egress: resolve(trip.egress), connections: trip.connections.map(link => resolve(link)!) };
+    return { ...resolved, fareQuotes: { ...officialTripQuotes(resolved, seat), ...fareQuotes[trip.id] } };
+  }), [result, showAlternatives, fareQuotes, resolvedRoutes, seat]);
+  const resolveRoute = (link: TransferLink, route: UrbanRoute) => setResolvedRoutes(previous => previous[`${link.from.code}/${link.to.code}`] ? previous : { ...previous, [`${link.from.code}/${link.to.code}`]: route });
+  const quote = (tripId: string, id: string, value: TripFareQuote | null) => setFareQuotes(previous => {
+    const next = { ...previous[tripId] };
+    if (value) next[id] = value; else delete next[id];
+    return { ...previous, [tripId]: next };
+  });
+  const selectedTrips = economicalTrips(pricedTrips, result?.directTrains || [], seat).filter(trip => !missedConnections.has(trip.id));
   const directPrice = directFare(result?.directTrains || [], seat);
   const urbanCount = selectedTrips.filter(hasUrban).length;
   const comparison = useMemo(() => {
-    const eligible = sortTrips(economicalTrips(showAlternatives ? result?.alternatives || [] : result?.trips || [], result?.directTrains || [], seat), currentFilters, everyModel, false);
+    const eligible = sortTrips(economicalTrips(pricedTrips, result?.directTrains || [], seat).filter(trip => !missedConnections.has(trip.id)), currentFilters, everyModel, false);
     const fastest = (urban: boolean) => eligible.filter(trip => hasUrban(trip) === urban).reduce<typeof eligible[number] | undefined>((best, trip) => !best || trip.duration < best.duration || trip.duration === best.duration && trip.arrivalAt < best.arrivalAt ? trip : best, undefined);
     return { urban: fastest(true), railway: fastest(false) };
-  }, [result, showAlternatives, currentFilters, everyModel]);
-  const sorted = useMemo(() => sortTrips(economicalTrips(showAlternatives ? result?.alternatives || [] : result?.trips || [], result?.directTrains || [], seat).filter(trip => !missedConnections.has(trip.id) && (journeyKind === "all" || (journeyKind === "urban" ? hasUrban(trip) : !hasUrban(trip)))), currentFilters, everyModel, railFirst), [result, showAlternatives, journeyKind, currentFilters, everyModel, railFirst, seat, missedConnections]);
+  }, [result, pricedTrips, currentFilters, everyModel, missedConnections, seat]);
+  const sorted = useMemo(() => sortTrips(economicalTrips(pricedTrips, result?.directTrains || [], seat).filter(trip => !missedConnections.has(trip.id) && (journeyKind === "all" || (journeyKind === "urban" ? hasUrban(trip) : !hasUrban(trip)))), currentFilters, everyModel, false), [result, pricedTrips, journeyKind, currentFilters, everyModel, seat, missedConnections]);
   const pages = Math.max(1, Math.ceil(sorted.length / 20)), currentPage = Math.min(page, pages), shown = sorted.slice((currentPage - 1) * 20, currentPage * 20);
   const trains = useMemo(() => [...result?.trips || [], ...result?.alternatives || []].flatMap(t => t.legs), [result]);
   const filter = (value: TrainFilters) => { setFilters(value); setPage(1); };
@@ -188,9 +210,10 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
       {!!result.alternatives?.length && <div className="rail-transfer-alternatives"><div className="rail-transfer-actions" role="group" aria-label="中转条件方案"><button type="button" aria-pressed={!showAlternatives} onClick={() => { setShowAlternatives(false); setJourneyKind("all"); setPage(1); }}>指定中转站方案（{result.trips.length}）</button><button type="button" aria-pressed={showAlternatives} onClick={() => { setShowAlternatives(true); setJourneyKind("all"); setPage(1); }}>减少中转备选（{result.alternatives.length}）</button></div><p className="rail-transfer-help">{showAlternatives ? `以下备选经过 ${settings.via} 或相邻站群，不限定第二中转站 ${result.omittedVia}，可直接衔接城际等后续铁路。` : `另找到 ${result.alternatives.length} 个经过第一中转站或相邻站群、无需经过 ${result.omittedVia} 的备选，可切换查看。`}</p></div>}
       {result.incomplete && <p className="rail-transfer-loading" role="status">{checking ? "已确认的方案先行展示，其余区间及车型票价资料仍在查询中。" : "查询已停止，以下保留已确认的部分方案；其余区间与缺失资料尚未完成。"}</p>}
       {!settings.via && result.hubs.length < result.candidateCount && result.hubLimit < 512 && <div className="rail-transfer-actions"><button type="button" onClick={() => { const next = { ...settings, hubLimit: Math.min(512, result.hubLimit * 2) }; setSettings(next); void run(next); }}>扩大范围重新查询</button><span>本次选取 {result.hubs.length} / {result.candidateCount} 个全国候选站；扩大范围需更多查询时间。</span></div>}
-      <div className="rail-transfer-seat-filter"><label>票价与余票席别<select value={seat} onChange={e => { setSeat(e.target.value); setPage(1); }}>{SEAT_OPTIONS.map(s => <option key={s}>{s}</option>)}</select></label><label className="rail-control-checkbox"><input type="checkbox" checked={everyModel} onChange={e => { setEveryModel(e.target.checked); setPage(1); }}/>车型筛选要求每程均匹配</label>{result.urban && <label>方案优先顺序<select value={railFirst ? "railway" : "sort"} onChange={e => { setRailFirst(e.target.value === "railway"); setPage(1); }}><option value="railway">铁路方案优先，轨道作为备选</option><option value="sort">按所选排序统一比较</option></select></label>}</div>
-      <RailResultControls filters={currentFilters} onChange={filter} trains={trains} count={sorted.length} multi railSegmentsOnly={!!result.urban}/>
-      <p className="rail-transfer-help">{directPrice == null ? "直达票价尚未核实，暂不能判定是否比直达便宜。" : `同日有票直达最低 ${money(directPrice)}，已隐藏票价超过直达的中转。`}价格与耗时按全部方案统一比较；接驳费用未确认时仅展示铁路小计，完整价格待核实。</p>
+      <RailResultControls filters={currentFilters} onChange={filter} trains={trains} count={sorted.length} multi railSegmentsOnly={!!result.urban}
+        leadingControl={<label>票价与余票席别<select value={seat} onChange={e => { setSeat(e.target.value); setPage(1); }}>{SEAT_OPTIONS.map(option => <option key={option}>{option}</option>)}</select></label>}
+        additionalFilters={<label className="rail-control-checkbox"><input type="checkbox" checked={everyModel} onChange={e => { setEveryModel(e.target.checked); setPage(1); }}/>车型筛选要求每程均匹配</label>}/>
+      <p className="rail-transfer-help">{directPrice == null ? "直达票价尚未核实。" : `同日有票直达最低 ${money(directPrice)}，已隐藏票价超过直达的中转。`}所有交通方案按所选时间或全程价格统一排序。费用明细可展开查看与补录。</p>
       {result.urban && <div className="rail-transfer-actions" role="group" aria-label="行程类型"><button type="button" aria-pressed={journeyKind === "all"} onClick={() => { setJourneyKind("all"); setPage(1); }}>全部（{selectedTrips.length}）</button><button type="button" aria-pressed={journeyKind === "railway"} onClick={() => { setJourneyKind("railway"); setPage(1); }}>铁路方案（{selectedTrips.length - urbanCount}）</button><button type="button" aria-pressed={journeyKind === "urban"} onClick={() => { setJourneyKind("urban"); setPage(1); }}>含地铁／城市轨道（{urbanCount}）</button></div>}
       {result.urban && comparison.urban && <aside className="rail-urban-comparison" aria-label="城市轨道方案比较"><div><strong>含城市轨道的最短方案 · {durationLabel(comparison.urban.duration)}</strong><span>{comparison.railway ? `当前筛选下铁路方案最短 ${durationLabel(comparison.railway.duration)}${comparison.railway.duration > comparison.urban.duration ? `；轨道备选预估少用 ${durationLabel(comparison.railway.duration - comparison.urban.duration)}` : ""}` : "当前筛选下已找到城市轨道接驳方案"}。轨道运营时间仍需确认。</span></div><button type="button" onClick={() => { setJourneyKind("urban"); setFilters(previous => ({ ...previous, sort: "duration" })); setPage(1); }}>查看最短轨道备选</button></aside>}
       {result.urban?.coverage && <p className="rail-transfer-help">额外可达铁路接驳站：出发纳入 {result.urban.coverage.from.selected} / {result.urban.coverage.from.reachable} 个，到达纳入 {result.urban.coverage.to.selected} / {result.urban.coverage.to.reachable} 个；铁路间轨道接驳纳入 {result.urban.coverage.selectedInterchangePairs} / {result.urban.coverage.interchangePairs} 组。可扩大搜索范围增加候选，实际完成区间与失败信息见下方。</p>}
@@ -198,21 +221,22 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
       {details && details.done < details.total && <p className="rail-transfer-loading" role="status"><RefreshCw size={13} className="rail-spin"/> 正在补充车型及缺失票价：{details.done} / {details.total}；筛选结果会随资料更新。</p>}
       {result.warnings.length > 0 && <details className="rail-transfer-warnings" open={!result.trips.length}><summary>查询范围与未完成区间（{result.warnings.length}）</summary><ul>{result.warnings.map(w => <li key={w}>{w}</li>)}</ul></details>}
       {!shown.length ? <div className="rail-transfer-empty">{selectedTrips.length ? "没有符合当前行程类型、车型或余票筛选的方案。" : result.serviceUnavailable ? "12306 暂时无法完成查询，请稍后重试；不能据此判断没有可行中转。" : "当前查询范围内暂无符合预留时间的方案，可调整时间或指定中转站。"}</div> : shown.map(trip => <article className="rail-trip" key={trip.id}>
-        <header className="rail-trip-header"><div><strong>{hasUrban(trip) ? "预估行程 · " : ""}{chinaDateTime(trip.departureAt).replace("T", " ")} → {chinaDateTime(trip.arrivalAt).replace("T", " ")}</strong><span>{durationLabel(trip.duration)} · {trip.urbanOnly ? "纯轨道备选" : trip.legs.length === 1 ? "1 程铁路" : `${trip.legs.length - 1} 次铁路中转`}{hasUrban(trip) ? " · 含城市轨道（运营待确认）" : trip.connections.some(c => c.kind === "city") ? " · 含站外换乘" : ""}</span></div><div className="rail-trip-total"><strong>{money(tripFare(trip, seat))}</strong>{hasUrban(trip) && trip.legs.length > 0 && <span>铁路小计 {money(tripRailFare(trip, seat))} · 轨道费用未计</span>}<span>{!trip.legs.length ? "轨道班次及余票暂无实时数据" : tripSeats(trip, seat) > 0 ? hasUrban(trip) ? "铁路段有关注席别余票 · 轨道段待确认" : "全程有关注席别余票" : "部分铁路车次暂无关注席别余票"}</span></div></header>
+        <header className="rail-trip-header"><div><strong>{hasUrban(trip) ? "预估行程 · " : ""}{chinaDateTime(trip.departureAt).replace("T", " ")} → {chinaDateTime(trip.arrivalAt).replace("T", " ")}</strong><span>{durationLabel(trip.duration)} · {trip.urbanOnly ? "纯轨道备选" : trip.legs.length === 1 ? "1 程铁路" : `${trip.legs.length - 1} 次铁路中转`}{hasUrban(trip) ? " · 含城市轨道（运营待确认）" : trip.connections.some(c => c.kind === "city") ? " · 含站外换乘" : ""}</span></div><div className="rail-trip-total"><strong>{money(tripFare(trip, seat))}</strong>{trip.legs.length > 0 && (hasUrban(trip) || trip.connections.some(link => link.kind === "city")) && <span>铁路小计 {money(tripRailFare(trip, seat))}{tripFare(trip, seat) == null ? " · 其余费用见明细" : " · 接驳费用已计入"}</span>}{Object.values(trip.fareQuotes || {}).some(value => value.kind === "entered") && <span>含手动核实金额</span>}<span>{!trip.legs.length ? "轨道班次及余票暂无实时数据" : tripSeats(trip, seat) > 0 ? hasUrban(trip) ? "铁路段有关注席别余票 · 轨道段待确认" : "全程有关注席别余票" : "部分铁路车次暂无关注席别余票"}</span></div></header>
         {trip.urbanOnly && <UrbanRailRoute route={trip.urbanOnly} title="城市轨道行程（备选）"/>}
-        {trip.access && <div className="rail-trip-connection"><b>{trip.access.urban ? "出发轨道接驳" : "出发站群"}：{trip.access.from.name} → {trip.access.to.name}</b><span>至少预留 {trip.access.minimum} 分钟（含进站）</span>{trip.access.urban ? <UrbanRailRoute route={trip.access.urban}/> : trip.access.kind === "city" ? <CityTransferRoute link={trip.access} availableMinutes={trip.access.minimum}/> : <small>{trip.access.note}</small>}</div>}
+        {trip.access && <div className="rail-trip-connection"><b>{trip.access.urban ? "出发轨道接驳" : "出发站群"}：{trip.access.from.name} → {trip.access.to.name}</b><span>至少预留 {trip.access.minimum} 分钟（含进站）</span>{trip.access.kind === "city" ? <CityTransferRoute link={trip.access} availableMinutes={trip.access.minimum} onResolved={route => resolveRoute(trip.access!, route)}/> : trip.access.urban ? <UrbanRailRoute route={trip.access.urban}/> : <small>{trip.access.note}</small>}</div>}
         {trip.legs.map((leg, index) => <div className="rail-trip-leg-block" key={trainIdentity(leg)}>
-          {index > 0 && <div className={`rail-trip-connection is-${trip.connections[index - 1].kind}`}><b>{trip.connections[index - 1].kind === "same" ? "同站换乘" : trip.connections[index - 1].kind === "walk" ? "相邻站群换乘" : trip.connections[index - 1].kind === "urban" ? "城市轨道接驳（备选）" : "站外换乘"}：{trip.connections[index - 1].from.name}{trip.connections[index - 1].from.code !== trip.connections[index - 1].to.code ? ` → ${trip.connections[index - 1].to.name}` : ""}</b><span>间隔 {(leg.departureAt - trip.legs[index - 1].arrivalAt) / 60000} 分钟 · 至少预留 {trip.connections[index - 1].minimum} 分钟</span>{trip.connections[index - 1].urban ? <UrbanRailRoute route={trip.connections[index - 1].urban!}/> : <small>{trip.connections[index - 1].note}</small>}</div>}
+          {index > 0 && <div className={`rail-trip-connection is-${trip.connections[index - 1].kind}`}><b>{trip.connections[index - 1].kind === "same" ? "同站换乘" : trip.connections[index - 1].kind === "walk" ? "相邻站群换乘" : trip.connections[index - 1].kind === "urban" ? "城市轨道接驳（备选）" : "站外换乘"}：{trip.connections[index - 1].from.name}{trip.connections[index - 1].from.code !== trip.connections[index - 1].to.code ? ` → ${trip.connections[index - 1].to.name}` : ""}</b><span>间隔 {(leg.departureAt - trip.legs[index - 1].arrivalAt) / 60000} 分钟 · 至少预留 {trip.connections[index - 1].minimum} 分钟</span>{trip.connections[index - 1].kind !== "city" && (trip.connections[index - 1].urban ? <UrbanRailRoute route={trip.connections[index - 1].urban!}/> : <small>{trip.connections[index - 1].note}</small>)}</div>}
           {index > 0 && trip.connections[index - 1].kind === "city" && <CityTransferRoute link={trip.connections[index - 1]} railwayReserveMinutes={settings.minimum} availableMinutes={(leg.departureAt - trip.legs[index - 1].arrivalAt) / 60000} onResolved={route => {
+            resolveRoute(trip.connections[index - 1], route);
             if (route.minutes + settings.minimum > (leg.departureAt - trip.legs[index - 1].arrivalAt) / 60000) setMissedConnections(previous => previous.has(trip.id) ? previous : new Set([...previous, trip.id]));
           }}/>}
           <div className="rail-trip-leg"><div className="rail-trip-leg-title"><span>第 {index + 1} 程 · {leg.date}</span><div><strong>{leg.code}</strong><TrainIllustration model={leg.trainsetModel}/></div><p title={equipmentTitle(leg)}>{equipmentLabel(leg)}</p></div>
           <div className="rail-trip-leg-times"><div><strong>{leg.departure}</strong><span>{leg.from}</span></div><div className="rail-trip-leg-duration">{durationLabel(Math.round((leg.arrivalAt - leg.departureAt) / 60000))}<span>→</span></div><div><strong>{leg.arrival}</strong><span>{leg.to}</span>{chinaDateTime(leg.arrivalAt).slice(0, 10) !== leg.date && <small>{chinaDateTime(leg.arrivalAt).slice(0, 10)} 到达</small>}</div></div>
           <TrainFare train={leg} seat={seat}/><div className="rail-trip-seats">{leg.seats.filter(s => s.value !== "--").map(s => <span key={s.label} className={s.available ? "is-available" : ""}>{s.label} <b>{s.value}</b><small>{money(s.price)}{s.priceMax && s.price && s.priceMax > s.price ? `–${money(s.priceMax)}` : ""}</small></span>)}</div><div className="rail-trip-leg-links"><button type="button" onClick={() => onPosition(leg.code, leg.originDate || leg.date)}>位置 / 下一站</button><a href="https://www.12306.cn/" target="_blank" rel="noreferrer">前往 12306 <ExternalLink size={12}/></a></div></div>
         </div>)}
-        {trip.egress && <div className="rail-trip-connection"><b>{trip.egress.urban ? "到达轨道接驳" : "到达站群"}：{trip.egress.from.name} → {trip.egress.to.name}</b><span>预估至少 {trip.egress.minimum} 分钟</span>{trip.egress.urban ? <UrbanRailRoute route={trip.egress.urban}/> : <small>{trip.egress.note}</small>}</div>}
-        {trip.egress?.kind === "city" && <CityTransferRoute link={trip.egress} railwayReserveMinutes={0} availableMinutes={trip.egress.minimum}/>}
-        {tripFare(trip, seat) == null && <p className="rail-transfer-help">价格待核实，尚不能确认比直达便宜。</p>}
+        {trip.egress && <div className="rail-trip-connection"><b>{trip.egress.urban ? "到达轨道接驳" : "到达站群"}：{trip.egress.from.name} → {trip.egress.to.name}</b><span>预估至少 {trip.egress.minimum} 分钟</span>{trip.egress.kind !== "city" && (trip.egress.urban ? <UrbanRailRoute route={trip.egress.urban}/> : <small>{trip.egress.note}</small>)}</div>}
+        {trip.egress?.kind === "city" && <CityTransferRoute link={trip.egress} railwayReserveMinutes={0} availableMinutes={trip.egress.minimum} onResolved={route => resolveRoute(trip.egress!, route)}/>}
+        <TripPriceBreakdown trip={trip} seat={seat} onQuote={(id, value) => quote(trip.id, id, value)}/>
       </article>)}
       {pages > 1 && <nav className="rail-trip-pagination" aria-label="中转结果分页"><button disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>上一页</button><span>{currentPage} / {pages} · 每页 20 个</span><button disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>下一页</button></nav>}
       <p className="rail-transfer-help">已请求 {result.queryCount} 个区间，本次选取 {result.hubs.length} / {result.candidateCount} 个全国候选站 · {new Date(result.checkedAt).toLocaleString("zh-CN", { hour12: false })}。未完成区间见上方提示；本次结果不保证穷尽所有组合，可扩大范围或指定任意官方中转站补查，余票与检票截止以 12306 和车站现场为准。</p>

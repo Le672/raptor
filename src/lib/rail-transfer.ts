@@ -11,8 +11,10 @@ import type { UrbanRailPlanner, UrbanRoute } from "./urban-rail";
 import { officialStationCatalog } from "./rail-official-stations";
 import { nationalHubRanking } from "./rail-national-network";
 import type { UrbanGateway } from "./urban-rail";
+import { quotedTripTotal } from "./rail-trip-prices";
+import type { TripFareQuotes } from "./rail-trip-prices";
 export type Leg = Train & { date: string; departureAt: number; arrivalAt: number; fromCode: string; toCode: string };
-export type Trip = { id: string; legs: Leg[]; connections: TransferLink[]; access?: TransferLink; egress?: TransferLink; urbanOnly?: UrbanRoute; departureAt: number; arrivalAt: number; duration: number };
+export type Trip = { id: string; legs: Leg[]; connections: TransferLink[]; access?: TransferLink; egress?: TransferLink; urbanOnly?: UrbanRoute; departureAt: number; arrivalAt: number; duration: number; fareQuotes?: TripFareQuotes };
 export type TransferSettings = { date: string; from: string; to: string; via: string; via2: string; viaDeparture?: string; via2Departure?: string; maxChanges: 1 | 2; minimum: number; maximumWait: number; cityMinutes: number; allowCity: boolean; stationGroupEndpoints: boolean; earliest: string; hubLimit?: number; allowUrban?: boolean };
 export type UrbanSearchCoverage = { limit: number; from: { reachable: number; selected: number }; to: { reachable: number; selected: number }; interchangePairs: number; selectedInterchangePairs: number };
 export type TransferResult = { date: string; from: string; to: string; checkedAt: string; trips: Trip[]; directTrains?: Leg[]; alternatives?: Trip[]; omittedVia?: string; hubs: Station[]; warnings: string[]; queryCount: number; candidateCount: number; hubLimit: number; serviceUnavailable?: boolean; incomplete?: boolean; urban?: { lines: number; stops: number; sourceDate: string; coverage?: UrbanSearchCoverage } };
@@ -31,6 +33,7 @@ export function tripRailFare(trip: Trip, seat: string) {
 }
 export function hasUrban(trip: Trip) { return !!trip.urbanOnly || [trip.access, ...trip.connections, trip.egress].some(link => link?.kind === "urban"); }
 export function tripFare(trip: Trip, seat: string) {
+  if (trip.fareQuotes) return quotedTripTotal(trip, seat);
   if (trip.urbanOnly) return trip.urbanOnly.fare;
   if ([trip.access, ...trip.connections, trip.egress].some(link => link?.kind === "city")) return null;
   const railway = tripRailFare(trip, seat), urban = [trip.access, ...trip.connections, trip.egress].flatMap(link => link?.urban ? [link.urban.fare] : []);

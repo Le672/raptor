@@ -81,6 +81,11 @@ describe("12306 result handling", () => {
     render(<App />);
     expect(await screen.findByRole("heading", { name: /余票提醒/ }, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "开启监控" })).toBeInTheDocument();
+    const footer = screen.getByRole("contentinfo");
+    expect(footer).toHaveClass("site-footer", "collection-footer");
+    expect(footer.querySelector(".footer-network")).not.toBeNull();
+    expect(screen.getByRole("link", { name: /RailGo Data Service/ })).toHaveAttribute("href", "https://api.railgo.dev/");
+    expect(document.querySelector(".rail-site-footer, .rail-attribution")).toBeNull();
   });
 });
 

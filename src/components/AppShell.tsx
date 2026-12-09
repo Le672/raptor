@@ -71,7 +71,7 @@ export function AppShell() {
       >
         <PageErrorBoundary resetKey={location.pathname + location.search}><Suspense fallback={<p className="game-notice mx-auto my-10 max-w-md" role="status">正在打开页面…</p>}>{authLoading && location.pathname.startsWith("/admin") ? <p className="game-notice mx-auto my-10 max-w-md" role="status">正在确认登录状态…</p> : <Outlet />}</Suspense></PageErrorBoundary>
       </main>
-      {!isRailPage && !isF1Page && <Footer liveInfo={!independentStatus} />}
+      {!isF1Page && <Footer liveInfo={!independentStatus} railAttribution={isRailPage || isRailHost()} />}
       <PageUtilities />
     </div>
   );

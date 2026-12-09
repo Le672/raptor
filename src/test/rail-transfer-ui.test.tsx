@@ -71,7 +71,8 @@ it("makes the metro bridge discoverable and labels Panyu intercity alternatives 
   fireEvent.click(screen.getByRole("button", { name: "查询中转" }));
   await screen.findByRole("button", { name: /^含地铁／城市轨道（[1-9]/ });
   expect(screen.getByLabelText("城市轨道方案比较")).toHaveTextContent("含城市轨道的最短方案");
-  expect(screen.getByLabelText("方案优先顺序")).toHaveValue("railway");
+  expect(screen.queryByLabelText("方案优先顺序")).not.toBeInTheDocument();
+  expect(screen.getByLabelText("排序")).toHaveValue("price");
   fireEvent.change(screen.getByLabelText("排序"), { target: { value: "price" } });
   fireEvent.click(screen.getByRole("button", { name: "查看最短轨道备选" }));
   expect(screen.getByLabelText("排序")).toHaveValue("duration");

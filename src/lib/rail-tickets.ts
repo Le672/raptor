@@ -33,7 +33,7 @@ export function minutes(value: string): number | null {
   return h * 60 + m;
 }
 export function money(price: number | null | undefined) {
-  return price == null || !Number.isFinite(price) ? "票价暂不可用" : `¥${price.toFixed(1).replace(/\.0$/, "")}`;
+  return price == null || !Number.isFinite(price) ? "票价暂不可用" : `¥${price.toFixed(2).replace(/\.?0+$/, "")}`;
 }
 export function durationLabel(value: number) {
   return `${Math.floor(value / 60)}小时${value % 60 ? ` ${value % 60}分` : ""}`;

@@ -64,6 +64,9 @@
 .collection-footer > nav > a:hover { color: #416a93; }
 .site-footer.collection-footer > .footer-bottom { display: block; width: 100%; padding: 0; border: 0; }
 .collection-footer .footer-network { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; min-width: 0; }
+.collection-footer .footer-rail-credit { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; width: fit-content; max-width: 100%; margin-top: 12px; color: #60758c; font-size: 10px; line-height: 1.7; }
+.collection-footer .footer-rail-credit span { color: #697b90; }
+.collection-footer .footer-rail-credit:hover { color: #416a93; }
 .site-footer.collection-footer .visitor-network-compact { flex-basis: auto; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; color: #697b90; font-size: 9px; }
 .site-footer.collection-footer .visitor-network-compact .visitor-network-data { flex: initial; min-width: 0; gap: 4px 10px; font-size: 9px; }
 .collection-footer .visitor-network-data strong { color: #536c85; }
