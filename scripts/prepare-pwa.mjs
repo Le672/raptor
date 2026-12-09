@@ -38,7 +38,9 @@ export async function preparePwa(directory, id = 'portal', options = {}) {
   const iconDir = resolve(root, 'yukino-app-assets'); await mkdir(iconDir, { recursive: true });
   const css = runtime.match(/<style>([\s\S]*?)<\/style>/);
   if (!css) throw new Error('PWA control stylesheet missing');
-  const cssPath = `/yukino-app-assets/control-${hash(css[1])}.css`;
+  // Rotate the URL once to escape old CDN entries that cached the HTML
+  // fallback under the original immutable CSS path.
+  const cssPath = `/yukino-app-assets/control-v2-${hash(css[1])}.css`;
   await writeFile(resolve(root, '.' + cssPath), css[1]);
   runtime = runtime.replace(css[0], `<link rel="stylesheet" href="${cssPath}">`);
   const configurations = {};
