@@ -34,3 +34,36 @@
   .rail-page .rail-transfer-fields :is(input, select) { min-height: 44px; }
   .rail-page .rail-transfer-form .rail-transfer-actions > button { flex: 1 1 100%; }
 }
+
+.rail-transfer-native-picker { display: contents; }
+/* Draw the field outside the native iOS date/time widget. Mobile WebKit
+   can otherwise add the widget's horizontal padding outside its width. */
+@media (max-width: 600px) {
+  .rail-transfer-fields .rail-transfer-native-picker {
+    display: block;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-inline: 12px;
+    border: 1px solid var(--rt-border);
+    border-radius: 9px;
+    background: var(--rt-bg);
+  }
+  .rail-transfer-fields .rail-transfer-native-picker:focus-within {
+    outline: 2px solid #83a468;
+    outline-offset: 2px;
+  }
+  .rail-transfer-fields .rail-transfer-native-picker input:is([type="date"], [type="time"]) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}

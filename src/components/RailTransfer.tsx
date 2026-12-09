@@ -204,10 +204,10 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
     <div className="rail-transfer-intro"><span className="rail-overline">NATIONWIDE TRANSFER / 12306</span><h2>中转行程</h2><p>全国铁路、高铁、普速与 12306 城际／市域列车一起规划，默认按价格比较，可选城市轨道接驳。</p></div>
     <form className="rail-transfer-form" onSubmit={event => { event.preventDefault(); void run(); }}>
       <div className="rail-transfer-fields">
-        <label>首程乘车日期<input type="date" required min={dateRange.min} max={dateRange.max} value={settings.date} onChange={e => update({ date: e.target.value })}/></label>
+        <label>首程乘车日期<span className="rail-transfer-native-picker"><input type="date" required min={dateRange.min} max={dateRange.max} value={settings.date} onChange={e => update({ date: e.target.value })}/></span></label>
         <label>出发站<input list="rail-transfer-origins" required placeholder={settings.allowUrban ? "输入城市／站名检索候选" : "例如 深圳北"} value={settings.from} onChange={e => update({ from: e.target.value })}/></label>
         <label>到达站<input list="rail-transfer-destinations" required placeholder={settings.allowUrban ? "输入城市／站名检索候选" : "例如 西平西 / 树木岭"} value={settings.to} onChange={e => update({ to: e.target.value })}/></label>
-        <label>最早出发<input type="time" required value={settings.earliest} onChange={e => update({ earliest: e.target.value })}/></label>
+        <label>最早出发<span className="rail-transfer-native-picker"><input type="time" required value={settings.earliest} onChange={e => update({ earliest: e.target.value })}/></span></label>
         <label>最多中转<select value={settings.maxChanges} onChange={e => update({ maxChanges: Number(e.target.value) as 1 | 2, via2: e.target.value === "1" ? "" : settings.via2, via2Departure: e.target.value === "1" ? "" : settings.via2Departure })}><option value={1}>1 次 · 最多 2 程</option><option value={2}>2 次 · 最多 3 程</option></select></label>
         <label>搜索范围<select value={settings.hubLimit ?? 64} onChange={e => update({ hubLimit: Number(e.target.value) })}><option value={64}>标准 · 64 个候选站</option><option value={128}>扩展 · 128 个候选站</option><option value={256}>深度 · 256 个候选站</option><option value={512}>广域 · 512 个候选站（耗时较长）</option></select></label>
         <label>换乘 1 到达站（可选）<input list="rail-transfer-via1" placeholder="上一程到达的 B 站，留空自动搜索" value={settings.via} onChange={e => update({ via: e.target.value })}/></label>

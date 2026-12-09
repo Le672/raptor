@@ -8,6 +8,7 @@ const base = process.env.CR_PREVIEW_URL || "http://127.0.0.1:4318";
 const buildDir = process.env.CR_BUILD_DIR ? resolve(process.env.CR_BUILD_DIR) : null;
 const live = process.env.CR_LIVE === "1";
 const standalone = process.env.CR_INSTALLED === "1";
+const transferOnly = process.env.CR_TRANSFER_ONLY === "1";
 const origin = "https://cr.yukino.bond";
 const routes = [
   ["/ticket", ".rail-form"],
@@ -45,10 +46,23 @@ try {
       }
       return route.fulfill({ response: await route.fetch({ url: base + url.pathname + url.search }) });
     });
-    for (const [path, selector] of routes) {
+    for (const [path, selector] of (transferOnly ? routes.filter(([name]) => name === "/transfer") : routes)) {
       await page.goto(origin + path, { waitUntil: "domcontentloaded" });
       try { await page.locator(selector).first().waitFor({ timeout: 18000 }); }
       catch (error) { console.error(path, page.url(), (await page.locator("body").textContent())?.slice(-950)); throw error; }
+      if (mobile && path === "/transfer") {
+        // Physical iOS paints date/time widgets wider when their padding and
+        // border are added outside the reported CSS width. Emulate that stress.
+        const stress = await page.addStyleTag({ content: ".rail-transfer-fields input:is([type=date],[type=time]) { box-sizing: content-box !important; }" });
+        const controls = await page.locator(".rail-transfer-fields input:is([type=date],[type=time])").evaluateAll(inputs => inputs.map(input => {
+          const label = input.closest("label");
+          const control = input.closest(".rail-transfer-native-picker") || input;
+          const bounds = control.getBoundingClientRect(), target = input.getBoundingClientRect(), field = label.getBoundingClientRect();
+          return { type: input.type, aligned: Math.abs(bounds.left - field.left) <= 1 && Math.abs(bounds.right - field.right) <= 1, contained: target.right <= bounds.right + 1 && target.left >= bounds.left - 1, tappable: target.height >= 44 };
+        }));
+        await stress.evaluate(style => style.remove());
+        assert.deepEqual(controls, ["date", "time"].map(type => ({ type, aligned: true, contained: true, tappable: true })), width + " transfer date/time paint bounds");
+      }
       const problems = await page.evaluate(({ mobile, path }) => {
         const visible = e => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden";
         const bad = [];
@@ -68,7 +82,7 @@ try {
       }, { mobile, path });
       assert.deepEqual(problems, [], width + " " + path);
     }
-    if (mobile && !standalone) {
+    if (mobile && !standalone && !transferOnly) {
       const nav = page.getByRole("navigation", { name: "主导航" });
       assert.equal(await nav.isVisible(), false, "collapsed portal navigation");
       const menu = page.getByRole("button", { name: "站点菜单" });
@@ -111,7 +125,7 @@ try {
       assert.equal(await page.locator("#yukino-install-app .launcher").isVisible(), false, "floating launcher hidden");
       await page.getByRole("button", { name: "关闭安装窗口" }).click();
     }
-    console.log(engine.name(), width, "all 5 CR views");
+    console.log(engine.name(), width, transferOnly ? "CR transfer" : "all 5 CR views");
     if (!live) await page.context().unrouteAll({ behavior: "ignoreErrors" });
     await page.close();
   }
