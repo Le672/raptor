@@ -37,7 +37,8 @@ jobs:
       - name: Bootstrap the first map snapshot when this workflow is installed
         if: github.event_name == 'push'
         run: |
-          if ! git cat-file -e HEAD^:scripts/refresh-rail-map.sh 2>/dev/null; then
+          if ! git cat-file -e HEAD^:scripts/refresh-rail-map.sh 2>/dev/null ||
+              ! git diff --quiet HEAD^ HEAD -- scripts/refresh-rail-map.sh; then
             echo "RAIL_MAP_REFRESH=true" >> "$GITHUB_ENV"
             echo "SNAPSHOT_REFRESH=true" >> "$GITHUB_ENV"
           fi
@@ -71,6 +72,7 @@ jobs:
 
       - name: Rebuild and validate the weekly railway map
         id: rail-map
+        continue-on-error: true # An independent F1 update can still be published.
         if: env.RAIL_MAP_REFRESH == 'true'
         run: bash scripts/refresh-rail-map.sh generate
 
@@ -334,3 +336,9 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Report a railway refresh that preserved the previous map
+        if: always() && steps.rail-map.outcome == 'failure'
+        run: |
+          echo "::error::Railway validation did not complete; the last validated railway snapshot was retained."
+          exit 1

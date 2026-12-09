@@ -26,13 +26,21 @@ generate)
   pids=()
   for region in china taiwan laos; do (
     set -e
-    base=https://download.geofabrik.de/asia
     name="$region-latest.osm.pbf"
-    curl -fsSL --retry 4 --connect-timeout 30 --max-time 1500 "$base/$name" -o "$dir/$name"
-    curl -fsSL --retry 4 --connect-timeout 30 --max-time 120 "$base/$name.md5" -o "$dir/$name.md5"
-    printf '%s  %s\n' "$(cut -d' ' -f1 "$dir/$name.md5")" "$dir/$name" | md5sum -c
-    if [[ "$region" != laos ]]; then
-      curl -fsSL --retry 4 --connect-timeout 30 --max-time 120 "$base/$region.poly" -o "$dir/$region.poly"
+    good=false
+    for base in https://download.geofabrik.de/asia https://download2.geofabrik.de/asia https://download-ext2.geofabrik.de/asia; do
+      if ! curl -4 -fsSL --retry 2 --retry-all-errors --connect-timeout 15 --max-time 35 "$base/$name.md5" -o "$dir/$name.md5"; then continue; fi
+      hash=$(awk 'NR==1 {print $1}' "$dir/$name.md5")
+      [[ "$hash" =~ ^[a-fA-F0-9]{32}$ ]] || continue
+      if ! curl -4 -fsSL --retry 2 --retry-all-errors --connect-timeout 30 --max-time 1500 "$base/$name" -o "$dir/$name"; then continue; fi
+      if ! printf '%s  %s\n' "$hash" "$dir/$name" | md5sum -c; then continue; fi
+      if [[ "$region" != laos ]] && ! curl -4 -fsSL --retry 2 --retry-all-errors --connect-timeout 15 --max-time 40 "$base/$region.poly" -o "$dir/$region.poly"; then continue; fi
+      good=true
+      break
+    done
+    if [[ "$good" != true ]]; then
+      echo "::error::Could not retrieve and verify Geofabrik extract: $region"
+      exit 1
     fi
   ) & pids+=("$!"); done
   download_failed=0
