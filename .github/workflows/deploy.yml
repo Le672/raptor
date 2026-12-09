@@ -28,6 +28,9 @@ jobs:
       - name: Check website behavior
         run: npm run test -- src/test
 
+      - name: Check official fare requests in the Workers runtime
+        run: node scripts/check-free-fare-runtime.mjs
+
       - name: Check Age of Nations rules, saves and AI
         run: npm run nations:test
 

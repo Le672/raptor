@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 
 await build({ entryPoints: ["functions/_lib/free-urban-fare.ts"], outfile: ".wrangler/free-fare-check.mjs", bundle: true, platform: "node", format: "esm", logLevel: "silent" });
 const { quoteFreeUrbanFare } = await import("../.wrangler/free-fare-check.mjs");
+const endpoint = process.argv[2];
+if (endpoint && endpoint !== "https://cr.yukino.bond/api/urban-fare") throw new Error("Unsupported verification endpoint");
 const index = JSON.parse(await readFile("functions/_data/urban-station-ids.json", "utf8"));
 const suzhou = index.networks.find(network => network.city === "苏州");
 const suzhouDestination = Object.entries(suzhou.codes).find(([, codes]) => codes.includes("0640"))?.[0];
@@ -18,7 +20,8 @@ const samples = [
 ];
 let failed = 0;
 for (const [city, from, to, expected] of samples) {
-  const result = await quoteFreeUrbanFare({ city, date, route: { id: `live/${city}/${from}/${to}`, rides: [{ lineId: "live", line: "官方样本", mode: "subway", from, to, stops: [from, to] }] } });
+  const query = { city, date, route: { id: `live/${city}/${from}/${to}`, rides: [{ lineId: "live", line: "官方样本", mode: "subway", from, to, stops: [from, to] }] } };
+  const result = endpoint ? await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(query), signal: AbortSignal.timeout(45000) }).then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); }) : await quoteFreeUrbanFare(query);
   const matched = result.quote?.amount === expected;
   console.log(JSON.stringify({ city, from, to, expected, amount: result.quote?.amount, currency: result.quote?.currency, matched, source: result.quote?.source, reason: result.reason }));
   if (!matched) failed++;

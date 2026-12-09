@@ -16,7 +16,7 @@ export function exactAmount(value: unknown): number | null {
   return Number.isFinite(amount) && amount >= 0 && amount <= 1000000 && Math.abs(Math.round(amount * 100) - amount * 100) < .00001 ? amount : null;
 }
 export async function officialText(url: URL, fetcher: typeof fetch, referer: string, init: RequestInit = {}): Promise<string> {
-  const response = await fetcher(url, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), Accept: "application/json, text/plain, */*", "User-Agent": "Mozilla/5.0", Referer: referer }, redirect: "error", signal: AbortSignal.timeout(10000) });
+  const response = await fetcher(url, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), Accept: "application/json, text/plain, */*", "User-Agent": "Mozilla/5.0", Referer: referer }, redirect: "manual", signal: AbortSignal.timeout(10000) });
   if (!response.ok || Number(response.headers.get("Content-Length")) > 2097152 || !response.body) throw new Error("官方票价接口暂不可用");
   const reader = response.body.getReader(), chunks: Uint8Array[] = [];
   let size = 0;

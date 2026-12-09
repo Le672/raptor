@@ -91,7 +91,7 @@ describe.each(fixtures)("$city name-based official fares", fixture => {
     expect(`${url.origin}${url.pathname}`).toBe(fixture.endpoint);
     expect(result?.url).toBe(url.href);
     expect(init?.method ?? "GET").toBe(fixture.method);
-    expect(init?.redirect).toBe("error");
+    expect(init?.redirect).toBe("manual");
     expect(init?.signal).toBeInstanceOf(AbortSignal);
     const headers = new Headers(init?.headers);
     expect(headers.get("Referer")).toBe(fixture.referer);
