@@ -144,7 +144,7 @@ for station in official:
     else:
         old = fallback['stations'].get(code)
         if old and old['name'] == name:
-            matched[code] = {**old, 'coordinateSnapshotAt': fallback.get('snapshotAt')}
+            matched[code] = {**old, 'coordinateSnapshotAt': old.get('coordinateSnapshotAt') or fallback.get('snapshotAt')}
         elif candidates:
             ambiguous.append({'code': code, 'name': name, 'osmNodes': [node['id'] for node in candidates]})
 

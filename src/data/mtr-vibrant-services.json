@@ -1,16 +1,18 @@
 {
   "checkedAt": "2026-09-30",
+  "publicationCheckedAt": "2026-12-09",
   "note": "Manually verified orange Vibrant Express dots on all three pages of both MTR editions. Both editions mark the same 77 services. G6585 and weekend-only G5679/G5680/G5865/G5866 are not marked. This list does not assert that a service runs on every date.",
   "editions": [
     {
       "validFrom": "2026-07-01",
       "validThrough": "2026-10-10",
-      "source": "https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable.pdf"
+      "source": null,
+      "historicalSourceNote": "The original operator URL now serves the October 11 edition."
     },
     {
       "validFrom": "2026-10-11",
       "validThrough": null,
-      "source": "https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable-new.pdf"
+      "source": "https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable.pdf"
     }
   ],
   "groups": [

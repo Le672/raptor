@@ -1,3 +1,4 @@
+import mapVersion from "../data/rail-map-version.json";
 import { distanceKm } from "./train-position";
 import type { Coordinate } from "./train-position";
 import type { TrainEquipment } from "./rail-equipment";
@@ -13,7 +14,7 @@ export type StationDwell = { train: string; trainNo: string; originDate: string;
 export type StationDwellResponse = { source: "12306"; station: string; rows: StationDwell[]; checkedAt: number; truncated: boolean };
 export type RailViewport = { zoom: number; bounds: [number, number, number, number]; station: string | null };
 
-const ROOT = "/rail-network/20261004-v1/station-details-v1/";
+const ROOT = `/rail-network/${mapVersion.version}/station-details-v1/`;
 let indexRequest: Promise<{ stations: Record<string, string> }> | undefined;
 const tiles = new Map<string, Promise<Record<string, StationGeometry>>>();
 async function fetchJson<T>(path: string): Promise<T> {

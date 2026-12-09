@@ -6,8 +6,8 @@
 
 逐页核对港铁官方短途时刻表的橙色圆点「港鐵動感號 / Vibrant Express」，读取两个方向及周末附页。核对的两版名单相同，共 77 个车次；可机读的逐项名单见 `src/data/mtr-vibrant-services.json`。
 
-- [2026-07-01 版，适用于 2026-10-11 前](https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable.pdf)：36 个 G5620 至 G5655 车次、28 个 G5805 至 G5832 车次、6 个 G5857 至 G5862 车次，以及 G6581、G6582、G6583、G6584、G6586、G6587、G6588。
-- [2026-10-11 起版](https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable-new.pdf)：同上。生效范围来自[港铁时刻表下载页](https://www.highspeed.mtr.com.hk/en/ticket/timetable.html)。
+- 2026-07-01 历史版，适用于 2026-10-11 前：36 个 G5620 至 G5655 车次、28 个 G5805 至 G5832 车次、6 个 G5857 至 G5862 车次，以及 G6581、G6582、G6583、G6584、G6586、G6587、G6588。
+- [2026-10-11 起版](https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable.pdf)：同上。2026-12-09 复查，港铁下载页仍发布该版；常规链接已替换为此版，原 `-new` 链接不再返回 PDF。生效范围来自[港铁时刻表下载页](https://www.highspeed.mtr.com.hk/en/ticket/timetable.html)。
 - G6585、周末附页 G5679、G5680、G5865、G5866 未标动感号，因此不加入名单。名单不证明每天开行；仅修正查询系统已返回的真实车次。
 
 查询先按日期、车次、出发时刻和站间区间匹配 RailGo 实际车型及配属。明确「港铁公司」等配属的 CRH380A 使用港铁涂装，不受静态名单限制，可覆盖另行加开的班次。明确的其他车型或配属、冲突的数据都不会被名单覆盖。

@@ -1,9 +1,10 @@
+import mapVersion from "../data/rail-map-version.json";
 import { wgs84togcj02 } from "coordtransform";
 import { loadRailDisplayTiles } from "./rail-network";
 import type { RailDisplayTile } from "./rail-network";
 import type { Coordinate } from "./train-position";
 
-export const RAIL_OVERVIEW_URL = "/rail-network/20261004-v1/national-overview-v1";
+export const RAIL_OVERVIEW_URL = `/rail-network/${mapVersion.version}/national-overview-v1`;
 export type MapBounds = [west: number, south: number, east: number, north: number];
 type OverviewIndex = { version: string; tiles: string[]; detail: RailDisplayTile[] };
 let indexRequest: Promise<OverviewIndex> | undefined;
@@ -15,7 +16,7 @@ export function loadNationalOverviewIndex() {
     .then(async response => {
       if (!response.ok) throw new Error("铁路瓦片索引暂不可用");
       const index = await response.json() as OverviewIndex;
-      if (index.version !== "20261004-v1" || !Array.isArray(index.tiles) || !Array.isArray(index.detail)) {
+      if (index.version !== mapVersion.version || !Array.isArray(index.tiles) || !Array.isArray(index.detail)) {
         throw new Error("铁路瓦片索引格式异常");
       }
       return index;

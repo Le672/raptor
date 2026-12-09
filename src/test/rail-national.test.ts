@@ -1,3 +1,4 @@
+import mapVersion from "../data/rail-map-version.json";
 import { describe, expect, it, vi } from "vitest";
 import { nationalTrainsAt } from "../lib/rail-national";
 import type { NationalTimetable } from "../lib/rail-national";
@@ -82,12 +83,12 @@ describe("nationwide timetable positions", () => {
 
   it("requests the track index and detail files by absolute URL in an object-URL worker", async () => {
     const origin = "https://cr.yukino.bond";
-    const file = "20261004-v1/map-fixture.json";
-    const tile = JSON.stringify({ schema: 1, version: "20261004-v1", lines: [[[110, 30], [110.02, 30]]] });
+    const file = `${mapVersion.version}/map-fixture.json`;
+    const tile = JSON.stringify({ schema: 1, version: mapVersion.version, lines: [[[110, 30], [110.02, 30]]] });
     const fetchMock = vi.fn(async (url: string) => {
       if (url === `${origin}/rail-network/${file}`) return new Response(tile);
-      if (url === `${origin}/rail-network/20261004-v1/national-overview-v1/index.json`) return Response.json({
-        version: "20261004-v1", tiles: [],
+      if (url === `${origin}/rail-network/${mapVersion.version}/national-overview-v1/index.json`) return Response.json({
+        version: mapVersion.version, tiles: [],
         detail: [{ file, bytes: new TextEncoder().encode(tile).length, sha256: "", bounds: [109, 29, 111, 31] }],
       });
       throw new Error(`Unexpected URL ${url}`);
