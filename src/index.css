@@ -1052,3 +1052,35 @@ svg {
 .status-hour { position:relative; }
 .status-hour:focus-visible { outline:2px solid #34465c; outline-offset:3px; }
 .status-timeline-axis { display:flex; justify-content:space-between; margin-top:8px; color:#697b90; font-size:11px; }
+
+/* The iOS date/time widgets have intrinsic content sizes. Keep their native
+   pickers, but constrain the painted value and its enclosing control. */
+.rail-page input:is([type="date"], [type="time"], [type="datetime-local"]) {
+  display: block; box-sizing: border-box; inline-size: 100%;
+  max-inline-size: 100%; min-inline-size: 0; min-block-size: 44px;
+}
+.rail-page input:is([type="date"], [type="time"], [type="datetime-local"])::-webkit-date-and-time-value {
+  min-inline-size: 0; margin: 0; text-align: start;
+}
+.rail-install-trigger { display: none; }
+@media (max-width: 760px) {
+  .site-refresh .rail-page { padding-top: 16px; }
+  .rail-page .rail-topline { margin-bottom: 18px; }
+  .rail-page .rail-hero { margin-bottom: 18px; }
+  .rail-page .rail-hero h1 { margin-block: 7px; }
+  .rail-page .rail-web-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .rail-page .rail-web-tabs button { overflow-wrap: anywhere; }
+  .site-refresh[data-page="rail"] .status-notice { padding: 7px 12px; gap: 8px; }
+  .site-refresh[data-page="rail"] .status-notice .status-notice-track { display: block; width: auto; animation: none !important; transform: none; }
+  .site-refresh[data-page="rail"] .status-notice-group { display: block; }
+  .site-refresh[data-page="rail"] .status-notice-group:not(:first-child),
+  .site-refresh[data-page="rail"] .status-notice-group > span:not(:first-child),
+  .site-refresh[data-page="rail"] .status-notice-pause { display: none; }
+  .site-refresh[data-page="rail"] .status-notice-group > span { padding: 0; white-space: normal; overflow-wrap: anywhere; }
+  html.yukino-install-ready .rail-topline .rail-domain { display: none; }
+  html.yukino-install-ready .rail-install-trigger {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px;
+    border: 1px solid #dfe7ef; border-radius: 999px; background: #fff; color: #547fa8; font-size: 12px; cursor: pointer;
+  }
+  body:has(.rail-install-trigger) #yukino-install-app { --yukino-install-launcher-display: none; }
+}

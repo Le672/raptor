@@ -26,7 +26,7 @@ export function LegacySpeedRecovery() {
     <span>旧测速记录暂未同步，本机记录仍保留。</span>
     <div className="legacy-sync-actions">
       <button type="button" className="text-link" onClick={() => setAttempt(value => value + 1)}>重试补报</button>
-      <SiteLink className="text-link" to="/speed">打开测速站 ↗</SiteLink>
+      <SiteLink className="text-link" to="/speed">打开测速站</SiteLink>
       <button type="button" className="legacy-sync-close" onClick={dismiss} aria-label="关闭测速同步提示" title="关闭提示"><X size={16} aria-hidden="true" /></button>
     </div>
   </aside>;

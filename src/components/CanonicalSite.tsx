@@ -13,7 +13,7 @@ function SpeedHandoff({ target }: { target: string }) {
     });
     return () => { active = false; };
   }, [target, attempt]);
-  return <section className="site-handoff" aria-label="测速地址迁移"><p className="eyebrow">YUKINO / SPEED</p><h1>测速有了统一的入口。</h1><p role={error ? 'alert' : 'status'}>{error || '正在补报这个旧地址保存的流量记录，随后进入 speed.yukino.bond…'}</p><p>补报保留原任务身份，已同步流量不会重复累计；本机历史仍保留在原域名。</p>{error && <button className="pill-button" onClick={() => setAttempt(value => value + 1)}>重试补报</button>}<a className="text-link" href={target}>{error ? '直接打开独立测速站 ↗' : '打开独立测速站 ↗'}</a></section>;
+  return <section className="site-handoff" aria-label="测速地址迁移"><p className="eyebrow">YUKINO / SPEED</p><h1>测速有了统一的入口。</h1><p role={error ? 'alert' : 'status'}>{error || '正在补报这个旧地址保存的流量记录，随后进入 speed.yukino.bond…'}</p><p>补报保留原任务身份，已同步流量不会重复累计；本机历史仍保留在原域名。</p>{error && <button className="pill-button" onClick={() => setAttempt(value => value + 1)}>重试补报</button>}<a className="text-link" href={target}>{error ? '直接打开独立测速站' : '打开独立测速站'}</a></section>;
 }
 export function CanonicalSite({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -23,7 +23,7 @@ export function CanonicalSite({ children }: { children: ReactNode }) {
   const legacySpeed = crossOrigin && new URL(target).hostname === 'speed.yukino.bond';
   useEffect(() => { if (crossOrigin && !legacySpeed) window.location.replace(target); }, [target, crossOrigin, legacySpeed]);
   if (legacySpeed) return <SpeedHandoff target={target} />;
-  if (crossOrigin) return <section className="site-handoff"><p role="status">正在打开正确的站点…</p><a href={target}>继续访问 ↗</a></section>;
+  if (crossOrigin) return <section className="site-handoff"><p role="status">正在打开正确的站点…</p><a href={target}>继续访问</a></section>;
   if (target && address && target !== address.href) {
     const url = new URL(target);
     return <Navigate to={url.pathname + url.search + url.hash} replace />;

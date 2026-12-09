@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Layers, LocateFixed, Search, TrainFront } from "lucide-react";
+import { ChevronLeft, ChevronRight, Layers, LocateFixed, Search, TrainFront } from "lucide-react";
 import { NationalRailMap } from "./NationalRailMap";
 import { beijingDay, categoryOf, nationalCategories, nationalTrainsAt, parseNationalTimetable } from "../lib/rail-national";
 import type { NationalCategory, NationalTimetable, NationalTrain } from "../lib/rail-national";
@@ -154,7 +154,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             {selectedLength && <p>{selectedLength.source === "12306" ? "" : "约 "}{selectedLength.meters} 米
               {selectedLength.coaches ? ` · ${selectedLength.coaches} 辆` : ""} · {selectedLength.source}</p>}
             <small>{selected.date} 始发 · {selected.stopped ? "按停站时刻推算" : selected.path ? "按铁路路径推算" : selected.point ? "站间直线粗估" : "缺少站点坐标"}</small>
-            <button type="button" onClick={() => onPosition(selected.code, selected.date)}>查看位置与停站表 <ArrowUpRight size={15} /></button>
+            <button type="button" onClick={() => onPosition(selected.code, selected.date)}>查看位置与停站表</button>
           </article>}
           <div className="rail-national-list-meta"><strong>当前车次</strong><span>{todayPlan ? `${filtered.length.toLocaleString("zh-CN")} 趟` : "—"}</span></div>
           <ul className="rail-national-trains">
@@ -196,7 +196,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               <button type="button" onClick={() => {
                 if (train && filtered.some(item => item.id === train.id)) setSelectedId(train.id);
                 else onPosition(row.train, row.originDate);
-              }}>{train && filtered.some(item => item.id === train.id) ? "选中车次" : "打开车次详情"} <ArrowUpRight size={14} /></button>
+              }}>{train && filtered.some(item => item.id === train.id) ? "选中车次" : "打开车次详情"}</button>
             </li>;
           })}
         </ul> : <p role="status">{arrivals?.failed ? "12306 站台数据暂不可用。" : arrivals?.data ? "暂无处于中途停站窗口的列车。" : "正在读取 12306 停站和站台…"}</p>}

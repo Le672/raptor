@@ -52,7 +52,7 @@ export function StatusNotice() {
       </div>
     </a>
     <div className="status-notice-actions">
-      <button type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? '播放故障滚动提示' : '暂停故障滚动提示'}>{paused ? '播放' : '暂停'}</button>
+      <button className="status-notice-pause" type="button" onClick={() => setPaused(value => !value)} aria-label={paused ? '播放故障滚动提示' : '暂停故障滚动提示'}>{paused ? '播放' : '暂停'}</button>
       <button type="button" onClick={() => { setDismissedMessage(visibleMessage); setPaused(false); }} aria-label="关闭故障滚动提示">关闭</button>
     </div>
   </div>;

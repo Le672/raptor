@@ -1,6 +1,6 @@
 import { RailStationOptions } from "../components/RailStationOptions";
 import { resolveStation } from "../lib/rail-station-search";
-import { ArrowLeft, Bell, BellOff, Clock3, ExternalLink, RefreshCw, TrainFront } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, Clock3, Download, ExternalLink, RefreshCw, TrainFront } from "lucide-react";
 import { HomeLink } from "@/components/HomeLink";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { TrainIllustration } from "@/components/TrainIllustration";
@@ -32,6 +32,7 @@ export default function Rail() {
         <div className="rail-topline">
           <HomeLink className="rail-home"><ArrowLeft size={15} /> 返回主页</HomeLink>
           <span className="rail-domain">cr.yukino.bond</span>
+          <button className="rail-install-trigger" type="button" data-yukino-app-launcher><Download size={15} aria-hidden="true" /> 安装应用</button>
         </div>
         <header className="rail-hero">
           <div>

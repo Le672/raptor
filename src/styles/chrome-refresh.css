@@ -143,3 +143,19 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
  .collection-header .search-toggle{flex:0 0 33px;overflow:hidden}
  .collection-header .nav-account>a{white-space:nowrap}
 }
+
+/* CR keeps the portal navigation available without using five rows on phones. */
+.collection-header .rail-menu-toggle { display: none; }
+@media (max-width: 760px) {
+  .collection-header.rail-compact-header .rail-menu-toggle {
+    display: inline-grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px;
+    padding: 0; border: 1px solid #e5ebf1; border-radius: 7px; background: #fff; color: #60758c;
+  }
+  .collection-header.rail-compact-header .rail-menu-toggle[aria-expanded="true"] { background: #edf4fa; color: #416a93; }
+  .collection-header.rail-compact-header .nav-inner { padding-inline: 12px; gap: 0 8px; }
+  .collection-header.rail-compact-header .nav-tools { gap: 6px; }
+  .collection-header.rail-compact-header:not(.is-rail-menu-open) .collection-navigation-area { display: none; }
+  .collection-header.rail-compact-header .collection-navigation-area { max-height: min(58dvh, 420px); overflow: auto; overscroll-behavior: contain; }
+  .collection-header.rail-compact-header .site-navigation { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .collection-header.rail-compact-header .site-navigation > a { min-height: 38px; font-size: 12px; }
+}

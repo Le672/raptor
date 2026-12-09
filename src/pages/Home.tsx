@@ -97,7 +97,7 @@ export default function Home() {
             <Link className="daily-focus" to="/focus">
               <span className="daily-focus-icon"><Timer size={23} strokeWidth={1.5} /></span>
               <div><span className="eyebrow">A MOMENT OF FOCUS</span><h3>给自己一段专注的时间。</h3></div>
-              <ArrowUpRight size={20} />
+
             </Link>
             <nav className="daily-shortcuts" aria-labelledby="daily-shortcuts-title">
               <header><span className="eyebrow">QUICK PICKS</span><h3 id="daily-shortcuts-title">随手打开</h3></header>
@@ -126,7 +126,7 @@ export default function Home() {
               读读我的笔记 <ArrowRight size={17} />
             </Link>
             <Link className="text-link" to="/about-me">
-              认识一下 <ArrowUpRight size={17} />
+              认识一下
             </Link>
           </div>
           <div className="hero-social">
@@ -134,7 +134,7 @@ export default function Home() {
               <Github size={16} /> GitHub <ArrowUpRight size={12} />
             </a>
             <a href={`mailto:${siteProfile.email}`}>
-              <Mail size={16} /> 打个招呼 <ArrowUpRight size={12} />
+              <Mail size={16} /> 打个招呼
             </a>
           </div>
         </div>
@@ -144,7 +144,7 @@ export default function Home() {
             <svg className="desk-art-orbit" viewBox="0 0 520 410" fill="none"><path d="M48 290C-1 154 167-24 356 66c156 75 139 257-53 301C106 412 50 239 205 173c142-61 274 42 236 125" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 8" /><path d="m424 287 17 12 12-17" stroke="currentColor" strokeWidth="1.5" /></svg>
             <div className="desk-code-window">
               <div className="desk-window-bar"><span><i /><i /><i /></span><small>little-things.ts</small><Code2 size={13} /></div>
-              <div className="desk-code-content"><span className="desk-code-comment">// make room for curiosity</span><p><span>const</span> life = &#123;</p><p className="desk-code-indent">create: <em>"something useful"</em>,</p><p className="desk-code-indent">keep: <em>"a little wonder"</em></p><p>&#125;;</p><div className="desk-code-footer"><span>hello, world<span className="desk-code-cursor">_</span></span><span>↗</span></div></div>
+              <div className="desk-code-content"><span className="desk-code-comment">// make room for curiosity</span><p><span>const</span> life = &#123;</p><p className="desk-code-indent">create: <em>"something useful"</em>,</p><p className="desk-code-indent">keep: <em>"a little wonder"</em></p><p>&#125;;</p><div className="desk-code-footer"><span>hello, world<span className="desk-code-cursor">_</span></span></div></div>
             </div>
             <div className="desk-journal"><span className="desk-journal-tape" /><div className="desk-journal-header"><NotebookPen size={19} /><span>NOTES TO KEEP</span></div><h2>拾起一个想法，<br />慢慢把它做出来。</h2><div className="desk-journal-lines"><i /><i /></div><span className="desk-journal-signature">Yukino.</span></div>
             <div className="desk-coffee"><Coffee size={24} strokeWidth={1.5} /><span>慢一点，也没关系。</span></div>
@@ -166,7 +166,7 @@ export default function Home() {
             </h2>
           </div>
           <Link className="text-link" to="/notes">
-            全部笔记 <ArrowUpRight size={17} />
+            全部笔记
           </Link>
         </div>
         <div className="writing-layout">
@@ -186,7 +186,7 @@ export default function Home() {
                   <h3>{post.title}</h3>
                   <p>{post.summary}</p>
                 </div>
-                <ArrowUpRight className="writing-arrow" size={21} />
+
               </Link>
             ))}
           </div>
@@ -206,7 +206,7 @@ export default function Home() {
             </p>
             <div className="note-signature">Yukino</div>
             <Link className="text-link" to="/changelog">
-              看看小站的变化 <ArrowUpRight size={16} />
+              看看小站的变化
             </Link>
           </aside>
         </div>
@@ -220,7 +220,7 @@ export default function Home() {
             </h2>
           </div>
           <Link className="text-link" to="/links">
-            更多入口 <ArrowUpRight size={17} />
+            更多入口
           </Link>
         </div>
         <div className="corner-grid">
@@ -228,7 +228,7 @@ export default function Home() {
             <Link to={item.to} key={item.to} className={`corner-card corner-tone-${index % 4}`} target={["/jm", "/novel"].includes(item.to) ? "_blank" : undefined} rel={["/jm", "/novel"].includes(item.to) ? "noreferrer" : undefined}>
               <div className="corner-top">
                 <span className="corner-icon"><item.icon size={23} strokeWidth={1.5} /></span>
-                <ArrowUpRight size={18} />
+                {["/jm", "/novel"].includes(item.to) && <ArrowUpRight size={18} aria-hidden="true" />}
               </div>
               <span className="eyebrow">{item.en}</span>
               <h3>{item.title}</h3>
@@ -239,7 +239,7 @@ export default function Home() {
         </div>
       </section>
       <section className="home-corners home-services" aria-labelledby="services-title">
-        <div className="section-top"><div><p className="eyebrow"><span className="section-index">04</span> WITHIN REACH</p><h2 id="services-title">顺手的在线工具<span> / Services</span></h2></div><Link className="text-link" to="/links">全部入口 <ArrowUpRight size={17} /></Link></div>
+        <div className="section-top"><div><p className="eyebrow"><span className="section-index">04</span> WITHIN REACH</p><h2 id="services-title">顺手的在线工具<span> / Services</span></h2></div><Link className="text-link" to="/links">全部入口 </Link></div>
         <div className="home-service-grid">{serviceDomainLinks.map(service => <DomainCard key={service.hostname} domain={service} />)}</div>
       </section>
       <section className="hello-strip">
@@ -249,7 +249,7 @@ export default function Home() {
           <p>如果有想交流的事，欢迎给我写封邮件。</p>
         </div>
         <a className="text-link" href={`mailto:${siteProfile.email}`}>
-          给我写信 <ArrowUpRight size={22} />
+          给我写信
         </a>
       </section>
     </div>

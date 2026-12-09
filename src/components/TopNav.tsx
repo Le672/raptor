@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, BookMarked, BookOpen, ChevronRight, CircleHelp, Clock3, Code2, Upload, PenTool, FileText, Film, Flag, FlaskConical, FolderDown, Gamepad2, Gauge, Globe2, Home, Laptop, LayoutGrid, Link2, Mail, Newspaper, Palette, Radio, Rss, Search, Settings2, ShieldCheck, TrainFront, Users, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BookMarked, BookOpen, ChevronRight, CircleHelp, Clock3, Code2, Upload, PenTool, FileText, Film, Flag, FlaskConical, FolderDown, Gamepad2, Gauge, Globe2, Home, Laptop, LayoutGrid, Link2, Mail, Menu, Newspaper, Palette, Radio, Rss, Search, Settings2, ShieldCheck, TrainFront, Users, type LucideIcon } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { SiteLink as Link } from "@/components/SiteLink";
 import { useSiteNavigate } from "@/hooks/useSiteNavigate";
@@ -37,6 +37,9 @@ export function TopNav() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [navigationHidden, setNavigationHidden] = useState(false);
+  const [railMenuOpen, setRailMenuOpen] = useState(false);
+  const railMenuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => setRailMenuOpen(false), [location.pathname, location.search]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try { return localStorage.getItem('yukino.sidebar.collapsed') === 'true'; } catch { return false; }
   });
@@ -110,7 +113,9 @@ export function TopNav() {
   };
   return (
     <>
-    <header ref={headerRef} className={`site-header collection-header${navigationHidden ? " is-navigation-hidden" : ""}`} onFocusCapture={event => {
+    <header ref={headerRef} className={`site-header collection-header${railActive ? " rail-compact-header" : ""}${railMenuOpen ? " is-rail-menu-open" : ""}${navigationHidden && !railMenuOpen ? " is-navigation-hidden" : ""}`} onKeyDown={event => {
+      if (event.key === "Escape" && railMenuOpen) { setRailMenuOpen(false); railMenuButton.current?.focus(); }
+    }} onFocusCapture={event => {
       if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) setNavigationHidden(false);
     }}>
       <div className="nav-inner">
@@ -123,6 +128,7 @@ export function TopNav() {
         <button type="button" className="sidebar-toggle" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? '展开侧栏' : '收起侧栏'} title={sidebarCollapsed ? '展开侧栏' : '收起侧栏'} aria-expanded={!sidebarCollapsed} aria-controls="portal-navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m4-11 3 3-3 3"/></svg></button>
         <div className="collection-breadcrumb" aria-label="当前位置"><span>Yukino Portal</span><ChevronRight size={13} aria-hidden="true" /><strong>{currentPage}</strong></div>
         <div className="nav-tools">
+          {railActive && <button ref={railMenuButton} className="rail-menu-toggle" type="button" aria-controls="portal-navigation" aria-expanded={railMenuOpen} aria-label="站点菜单" onClick={() => { setNavigationHidden(false); setRailMenuOpen(value => !value); }}><Menu size={17} aria-hidden="true" /></button>}
           <button className="search-toggle" onClick={() => setSearchOpen(true)} aria-label="搜索站内内容">
             <Search size={17} /><span>搜索</span><kbd>Ctrl K</kbd>
           </button>
@@ -132,17 +138,17 @@ export function TopNav() {
               <span className="account-name" title={user.name}>{user.name}</span>
               <button onClick={handleLogout} disabled={loggingOut}>{loggingOut ? "退出中…" : "退出"}</button>
               {logoutError && <span role="alert">{logoutError}</span>}
-            </> : <Link to="/login">登录 <ArrowUpRight size={14} /></Link>}
+            </> : <Link to="/login">登录</Link>}
           </div>
         </div>
         <div className="collection-navigation-area">
           <p className="collection-nav-label">探索小站 <span>EXPLORE</span></p>
-          <nav id="portal-navigation" className="site-navigation" aria-label="主导航" aria-hidden={navigationHidden || undefined}>
+          <nav id="portal-navigation" className="site-navigation" aria-label="主导航" aria-hidden={navigationHidden && !railMenuOpen || undefined}>
             {siteNavigation.map(item => {
               const Icon = navigationIcons[item.to] || Link2;
               const content = <><Icon className="nav-section-icon" size={17} strokeWidth={1.6} aria-hidden="true" /><span>{item.label}</span>{item.href && <ArrowUpRight className="nav-external-icon" size={11} aria-hidden="true" />}</>;
-              return item.href ? <a key={item.to} aria-label={item.label} href={item.href} target="_blank" rel="noreferrer" tabIndex={navigationHidden ? -1 : undefined} title={`${item.description}，打开新标签页`}>{content}</a> :
-                <Link key={item.to} aria-label={item.label} to={isRailHost() && item.to === "/cr" ? "/ticket" : item.to} tabIndex={navigationHidden ? -1 : undefined} title={item.description} className={isActive(item.to) ? "active" : undefined} aria-current={isActive(item.to) ? "page" : undefined}>{content}</Link>;
+              return item.href ? <a key={item.to} aria-label={item.label} href={item.href} target="_blank" rel="noreferrer" tabIndex={navigationHidden && !railMenuOpen ? -1 : undefined} onClick={() => setRailMenuOpen(false)} title={`${item.description}，打开新标签页`}>{content}</a> :
+                <Link key={item.to} aria-label={item.label} to={isRailHost() && item.to === "/cr" ? "/ticket" : item.to} tabIndex={navigationHidden && !railMenuOpen ? -1 : undefined} onClick={() => setRailMenuOpen(false)} title={item.description} className={isActive(item.to) ? "active" : undefined} aria-current={isActive(item.to) ? "page" : undefined}>{content}</Link>;
             })}
 
           </nav>

@@ -15,7 +15,7 @@ export function Footer({ liveInfo = true, railAttribution = false }: { liveInfo?
         <a href="https://github.com/Le672" target="_blank" rel="noreferrer">
           GitHub <ArrowUpRight size={13} aria-hidden="true" />
         </a>
-        <a href="mailto:Raptor@yukino.bond">邮件 <ArrowUpRight size={13} aria-hidden="true" /></a>
+        <a href="mailto:Raptor@yukino.bond">邮件</a>
         <Link to="/changelog">更新日志</Link>
         <Link to="/rss">订阅</Link>
       </nav>

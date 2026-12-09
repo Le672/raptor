@@ -24,7 +24,7 @@
     toggle.addEventListener('click',()=>{collapsed=!collapsed;updateSidebar();try{localStorage.setItem('yukino.sidebar.collapsed',String(collapsed));}catch{}});updateSidebar();
     const breadcrumb=html('div','collection-breadcrumb',inner);breadcrumb.setAttribute('aria-label','当前位置');html('span','',breadcrumb,'Yukino Portal');html('span','',breadcrumb,'›');html('strong','',breadcrumb,current?.label||'工具');
     const tools=html('div','nav-tools',inner),search=html('button','search-toggle',tools);search.type='button';search.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';html('span','nav-search-label',search,'搜索');search.setAttribute('aria-label','搜索站内入口');html('kbd','',search,'Ctrl K');
-    const account=html('div','nav-account',tools),login=html('a','',account,site==='mail'?'邮箱账户':'主站账户 ↗');login.href=site==='mail'?'/':'https://www.yukino.bond/login';
+    const account=html('div','nav-account',tools),login=html('a','',account,site==='mail'?'邮箱账户':'主站账户');login.href=site==='mail'?'/':'https://www.yukino.bond/login';
     const area=html('div','collection-navigation-area',inner),label=html('p','collection-nav-label',area,'探索小站');html('span','',label,'EXPLORE');const nav=html('nav','site-navigation',area);nav.setAttribute('aria-label','主导航');
     nav.id='portal-navigation';
     for(const item of entries){const a=html('a',current===item?'active':'',nav);a.href=item.href;a.title=item.label+' · '+item.description;a.setAttribute('aria-label',item.label);if(current===item)a.setAttribute('aria-current','page');a.innerHTML=item.icon;html('span','',a,item.label);}

@@ -121,7 +121,7 @@ export default function Box() {
                 <h3 className="font-display text-xl text-stone-900">
                   {item.title}
                 </h3>
-                <ExternalLink className="size-4 shrink-0 text-stone-400 transition group-hover:text-stone-600" />
+                {safeHttpUrl(item.url) && <ExternalLink className="size-4 shrink-0 text-stone-400 transition group-hover:text-stone-600" aria-hidden="true" />}
               </div>
               <p className="text-sm leading-6 text-stone-600">
                 {item.description}

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Globe2, RefreshCw } from "lucide-react";
+import { Globe2, RefreshCw } from "lucide-react";
 import { SiteLink as Link } from "@/components/SiteLink";
 import { CopyButton } from "@/components/CopyButton";
 import { useVisitorNetwork } from "@/hooks/useVisitorNetwork";
@@ -15,6 +15,6 @@ export function VisitorNetwork({ compact = false }: { compact?: boolean }) {
       <div className="visitor-network-data"><span>你的 IP <strong>{visitor.data.ip}</strong></span><span><strong>{visitor.data.asn || "ASN 未提供"}</strong> {visitor.data.organization || "网络组织未提供"}</span></div>
       {!compact && <CopyButton text={visitor.data.ip} label="复制 IP" />}
     </>}
-    <Link className="visitor-network-link" to="/ip">IP 纯净度 <ArrowUpRight size={13} /></Link>
+    <Link className="visitor-network-link" to="/ip">IP 纯净度</Link>
   </section>;
 }
