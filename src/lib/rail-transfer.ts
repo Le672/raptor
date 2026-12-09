@@ -14,7 +14,7 @@ import type { UrbanGateway } from "./urban-rail";
 import { quotedTripTotal } from "./rail-trip-prices";
 import type { TripFareQuotes } from "./rail-trip-prices";
 export type Leg = Train & { date: string; departureAt: number; arrivalAt: number; fromCode: string; toCode: string };
-export type Trip = { id: string; legs: Leg[]; connections: TransferLink[]; access?: TransferLink; egress?: TransferLink; urbanOnly?: UrbanRoute; departureAt: number; arrivalAt: number; duration: number; fareQuotes?: TripFareQuotes };
+export type Trip = { id: string; legs: Leg[]; connections: TransferLink[]; access?: TransferLink; egress?: TransferLink; urbanOnly?: UrbanRoute; departureAt: number; arrivalAt: number; duration: number; fareQuotes?: TripFareQuotes; fareNotes?: Record<string, string> };
 export type TransferSettings = { date: string; from: string; to: string; via: string; via2: string; viaDeparture?: string; via2Departure?: string; maxChanges: 1 | 2; minimum: number; maximumWait: number; cityMinutes: number; allowCity: boolean; stationGroupEndpoints: boolean; earliest: string; hubLimit?: number; allowUrban?: boolean };
 export type UrbanSearchCoverage = { limit: number; from: { reachable: number; selected: number }; to: { reachable: number; selected: number }; interchangePairs: number; selectedInterchangePairs: number };
 export type TransferResult = { date: string; from: string; to: string; checkedAt: string; trips: Trip[]; directTrains?: Leg[]; alternatives?: Trip[]; omittedVia?: string; hubs: Station[]; warnings: string[]; queryCount: number; candidateCount: number; hubLimit: number; serviceUnavailable?: boolean; incomplete?: boolean; urban?: { lines: number; stops: number; sourceDate: string; coverage?: UrbanSearchCoverage } };

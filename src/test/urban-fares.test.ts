@@ -61,7 +61,7 @@ describe("urban fare endpoint", () => {
     const response = await onRequestPost({ request: request(query) });
     expect(response.status).toBe(200);
     expect((await response.json()).quote.amount).toBe(6);
-    const missing = await onRequestPost({ request: request({ ...query, city: "北京" }) });
+    const missing = await onRequestPost({ request: request({ ...query, city: "尚未接入的测试城市" }) });
     expect(missing.status).toBe(200);
     expect((await missing.json()).quote).toBeNull();
   });

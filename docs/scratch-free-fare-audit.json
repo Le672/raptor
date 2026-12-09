@@ -1,0 +1,1201 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-12-09T02:05:32Z",
+  "scope": "只读审计37个城市轨道适配器，不覆盖全国全部公交、铁路、轮渡等；不修改SDK/北京适配、不提交。",
+  "upstream": {
+    "repository": "https://github.com/Naptie/openmetro",
+    "commit": "027535bc4977ed11637767039fbcea0de8acfd67",
+    "sourceUrlTemplate": "https://github.com/Naptie/openmetro/blob/027535bc4977ed11637767039fbcea0de8acfd67/packages/adapters/{networkId}/src/{file}",
+    "defaultSourceFiles": [
+      "fares.ts",
+      "fetch.ts"
+    ],
+    "snapshotUrlTemplate": "https://github.com/Naptie/openmetro/blob/027535bc4977ed11637767039fbcea0de8acfd67/data/{networkId}/fares.json",
+    "methodology": "逐城读fares.ts并追fetch/planner/距离来源；不采信QUALITY official标签。样本由curl.exe直连运营源，不经过OpenMetro代理、不关闭TLS。源代码存在不等于当前可用；liveStatus明确区分。"
+  },
+  "summary": {
+    "total": 37,
+    "officialNoUserKeySourceCandidates": 20,
+    "includesOdOrOriginOrStatic": true,
+    "credentialDependent": 1,
+    "other": 16,
+    "liveVerifiedHere": [
+      "cn-chengdu",
+      "cn-chongqing",
+      "cn-fuzhou",
+      "cn-hangzhou",
+      "cn-hongkong",
+      "cn-lanzhou",
+      "cn-nanchang",
+      "cn-ningbo",
+      "cn-qingdao",
+      "cn-shanghai",
+      "cn-shenzhen",
+      "cn-suzhou",
+      "cn-wuhan",
+      "cn-xiamen"
+    ],
+    "parentVerified": [
+      "cn-beijing"
+    ],
+    "notLiveVerified": [
+      "cn-nanjing",
+      "cn-zhengzhou",
+      "cn-guiyang",
+      "cn-xian",
+      "cn-xuzhou"
+    ],
+    "warning": "官方keyless分类只证明该接口协议不含key/签名，免费无SLA，不是开放许可承诺；未实测成功者不进入当前可用白名单。宁波HTTP另受传输完整性限制。"
+  },
+  "requestConventions": {
+    "GET": "params在query或URL伪路径",
+    "POST_FORM": "Content-Type: application/x-www-form-urlencoded; URLSearchParams UTF-8，南京例外双重编码在GET内",
+    "POST_JSON": "Content-Type: application/json",
+    "headersDefault": {
+      "User-Agent": "Mozilla/5.0",
+      "Accept": "application/json, text/plain, */*"
+    },
+    "currencyDefault": "CNY",
+    "amountUnitDefault": "major currency unit, not cents",
+    "responseSampleNote": "sample.response仅相关字段投影，不是完整原始响应。所有本任务成功样本HTTP 200。"
+  },
+  "networks": [
+    {
+      "networkId": "cn-beijing",
+      "classification": "official_od_keyless",
+      "url": "https://map.bjsubway.com/searchstartend",
+      "method": "GET",
+      "params": {
+        "start": "<中文站名>",
+        "end": "<中文站名>",
+        "mintype": "1",
+        "time": "12:00"
+      },
+      "stationIdSource": {
+        "url": "https://map.bjsubway.com/",
+        "method": "GET",
+        "params": {},
+        "field": "官方站名；不需要数字ID"
+      },
+      "responsePriceField": "price",
+      "liveStatus": "verified_by_parent_not_repeated",
+      "notes": "父任务已验证北京南站→北京西站4元并实现；本任务不重复实现。"
+    },
+    {
+      "networkId": "cn-changchun",
+      "classification": "rule_plus_non_billing_distance_not_exact",
+      "url": null,
+      "method": null,
+      "params": null,
+      "stationIdSource": null,
+      "responsePriceField": null,
+      "liveStatus": "no_official_od_in_audited_adapter",
+      "policyUrl": "http://www.ccqg.com/pwxx",
+      "distanceProvider": "Baidu (ak required for live harvesting)",
+      "notes": "Baidu区间里程最短路+票制+200m经验补偿；段距离允许haversine×1.25兜底。"
+    },
+    {
+      "networkId": "cn-changsha",
+      "classification": "rule_plus_non_billing_distance_not_exact",
+      "url": null,
+      "method": null,
+      "params": null,
+      "stationIdSource": null,
+      "responsePriceField": null,
+      "liveStatus": "no_official_od_in_audited_adapter",
+      "policyUrl": "https://www.hncsmtr.com/905/941/951/index.htm",
+      "distanceProvider": "Baidu (ak required for live harvesting)",
+      "notes": "Baidu逐相邻区间里程+Dijkstra+票制，haversine×1.25兜底；磁浮排除。"
+    },
+    {
+      "networkId": "cn-chengdu",
+      "classification": "official_od_keyless",
+      "url": "https://www.chengdurail.com/system/resource/cddt/getTravel.jsp",
+      "method": "POST_FORM",
+      "params": {
+        "startStation": "<中文站名>",
+        "endStation": "<中文站名>"
+      },
+      "stationIdSource": {
+        "url": "https://www.chengdurail.com/op/station-time",
+        "method": "GET",
+        "params": {},
+        "field": "官方站名，去源数据中的标注；不是坐标"
+      },
+      "responsePriceField": "data[0].price",
+      "liveStatus": "verified",
+      "referer": "https://www.chengdurail.com/xccxjgy.jsp?urltype=tree.TreeTempUrl&wbtreeid=2142",
+      "sample": {
+        "params": {
+          "startStation": "天府广场",
+          "endStation": "骡马市"
+        },
+        "response": {
+          "code": 0,
+          "data": [
+            {
+              "actStation": "天府广场",
+              "endStation": "骡马市",
+              "price": 2,
+              "dis": 1018
+            }
+          ]
+        }
+      },
+      "snapshotClassification": "estimated_not_exact",
+      "notes": "仓库data/cn-chengdu/fares.json是haversine×1.25公式bootstrap，不等于此实时报价。",
+      "guards": [
+        "code===0",
+        "data首末站名匹配请求"
+      ]
+    },
+    {
+      "networkId": "cn-chongqing",
+      "classification": "official_od_keyless",
+      "url": "https://www.cqmetro.cn/Front/html/TakeLine!queryYsTakeLine.action",
+      "method": "GET",
+      "params": {
+        "entity.startStaName": "<中文站名>",
+        "entity.endStaName": "<中文站名>"
+      },
+      "stationIdSource": {
+        "url": "https://www.cqmetro.cn/xcgh/script.js",
+        "method": "GET",
+        "params": {},
+        "field": "stationsByLine；也有xcgh/station.js坐标。用中文名称，不用AMap代码"
+      },
+      "responsePriceField": "result[0].price",
+      "liveStatus": "verified",
+      "referer": "https://www.cqmetro.cn/xcgh/",
+      "sample": {
+        "params": {
+          "entity.startStaName": "较场口",
+          "entity.endStaName": "小什字"
+        },
+        "response": {
+          "success": true,
+          "result": [
+            {
+              "startStaName": "较场口",
+              "endStaName": "小什字",
+              "price": 2,
+              "transferLines": "1号线"
+            }
+          ]
+        }
+      },
+      "notes": "市郊江跳/璧铜等可能空；不能把普通地铁报价当全国铁路/任意市郊联程票价。",
+      "guards": [
+        "success===true",
+        "result中起终站名匹配请求",
+        "确认票价适用所选交通产品/线路"
+      ]
+    },
+    {
+      "networkId": "cn-dalian",
+      "classification": "rule_plus_non_billing_distance_not_exact",
+      "url": null,
+      "method": null,
+      "params": null,
+      "stationIdSource": null,
+      "responsePriceField": null,
+      "liveStatus": "no_official_od_in_audited_adapter",
+      "policyUrl": "https://www.dltransgrp.com/",
+      "distanceProvider": "Baidu (ak required for live harvesting)",
+      "notes": "Baidu区间里程+Dijkstra+票制；允许haversine兜底。即使快照声称100%规划器里程，也非官方OD收费里程/报价。"
+    },
+    {
+      "networkId": "cn-fuzhou",
+      "classification": "official_od_keyless",
+      "url": "https://www.fzmtr.com/api/system/way/list",
+      "method": "GET",
+      "params": {
+        "startStation": "<中文站名>",
+        "endStation": "<中文站名>",
+        "pageNum": "1",
+        "pageSize": "10"
+      },
+      "stationIdSource": {
+        "url": "https://www.fzmtr.com/services/schedule",
+        "method": "GET",
+        "params": {},
+        "field": "astro-island Schedule的props解码后，siteLines[].stationList[].name；上游keyOf使用station.names.zh"
+      },
+      "responsePriceField": "data.rows[0].price",
+      "liveStatus": "verified",
+      "referer": "https://www.fzmtr.com/services/routeQuery",
+      "sample": {
+        "params": {
+          "startStation": "南门兜",
+          "endStation": "三叉街",
+          "pageNum": "1",
+          "pageSize": "10"
+        },
+        "response": {
+          "code": 200,
+          "data": {
+            "rows": [
+              {
+                "startStation": "南门兜",
+                "endStation": "三叉街",
+                "price": "3",
+                "wayType": "less"
+              },
+              {
+                "startStation": "南门兜",
+                "endStation": "三叉街",
+                "price": "3",
+                "wayType": "short"
+              }
+            ]
+          }
+        }
+      },
+      "guards": [
+        "code===200",
+        "rows起终站名匹配；多行区分路径/快慢服务"
+      ]
+    },
+    {
+      "networkId": "cn-guangzhou",
+      "classification": "official_od_embedded_credentials_not_strict_keyless",
+      "url": "https://apis.gzmtr.com/app-map/metroweb/route/{start}/{end}",
+      "method": "POST",
+      "params": {
+        "start": "<中文站名>",
+        "end": "<中文站名>",
+        "auto_type": "key",
+        "acccesskey": "<上游内置网页app凭据，注意3个c>"
+      },
+      "stationIdSource": {
+        "url": "https://www.gzmtr.com/",
+        "method": "GET",
+        "params": {},
+        "field": "中文站名"
+      },
+      "responsePriceField": "businessObject.price",
+      "liveStatus": "not_tested",
+      "headers": {
+        "Authorization": "Bearer <上游内置网页token>"
+      },
+      "notes": "无需用户申请key不等于请求无需key；源码硬编码accesskey+Bearer，严格无key白名单排除，不建议复制进公共SDK。"
+    },
+    {
+      "networkId": "cn-guiyang",
+      "classification": "official_embedded_planner_keyless",
+      "url": "https://cms.gyurt.com/external/interface/getSubwayLines",
+      "method": "GET",
+      "params": {
+        "origin": "<operator exact lat,lng string>",
+        "destination": "<operator exact lat,lng string>"
+      },
+      "stationIdSource": {
+        "url": "https://www.gyurt.com/subwayInquiry.html",
+        "method": "GET",
+        "params": {},
+        "field": "HTML li[index_origin][index_number]；index_origin原字符串，勿用AMap坐标替换"
+      },
+      "responsePriceField": "data.price",
+      "liveStatus": "station_source_tls_handshake_failed",
+      "extraSourceFiles": [
+        "planner.ts"
+      ],
+      "notes": "仅accept code===0、价格>=0且所有非步行腿name均含轨道交通；混合公交/步行结果或price=-1不合格。本次官方站源TLS失败，未实际取到OD响应。"
+    },
+    {
+      "networkId": "cn-hangzhou",
+      "classification": "official_od_keyless",
+      "url": "https://www.hzmetro.com/api/operation/fare",
+      "method": "POST_FORM",
+      "params": {
+        "startStationName": "<中文站名>",
+        "endStationName": "<中文站名>"
+      },
+      "stationIdSource": {
+        "url": "https://www.hzmetro.com/api/operation/all",
+        "method": "POST_FORM",
+        "params": {},
+        "field": "data.stationlist[].stationName"
+      },
+      "responsePriceField": "data",
+      "liveStatus": "verified",
+      "referer": "https://www.hzmetro.com/",
+      "responseGuard": "ok===true; data!='--' && data!='' && finite positive numeric",
+      "sample": {
+        "params": {
+          "startStationName": "武林广场",
+          "endStationName": "龙翔桥"
+        },
+        "response": {
+          "code": 0,
+          "level": null,
+          "msg": "操作成功",
+          "ok": true,
+          "data": "2",
+          "dataType": 1
+        }
+      }
+    },
+    {
+      "networkId": "cn-harbin",
+      "classification": "rule_plus_non_billing_distance_not_exact",
+      "url": null,
+      "method": null,
+      "params": null,
+      "stationIdSource": null,
+      "responsePriceField": null,
+      "liveStatus": "no_official_od_in_audited_adapter",
+      "policyUrl": "https://www.harbin-metro.com/html/piaojiachaxun/2021/0113/247.html",
+      "distanceProvider": "Baidu (ak required for live harvesting)",
+      "notes": "Baidu区间里程+票制，haversine×1.25兜底；快照注记12个抽样中2个差1元。"
+    },
+    {
+      "networkId": "cn-hefei",
+      "classification": "rule_plus_non_billing_distance_not_exact",
+      "url": null,
+      "method": null,
+      "params": null,
+      "stationIdSource": null,
+      "responsePriceField": null,
+      "liveStatus": "no_official_od_in_audited_adapter",
+      "policyUrl": "https://www.hefei.gov.cn/public/156407/108813653.html",
+      "distanceProvider": "Baidu (ak required for live harvesting)",
+      "notes": "Baidu区间里程最短路+票制；允许haversine×1.25，快照仅98.1%区间来自规划器。"
+    },
+    {
+      "networkId": "cn-hohhot",
+      "classification": "third_party_baidu_key_required",
+      "url": "https://api.map.baidu.com/direction/v2/transit",
+      "method": "GET",
+      "params": {
+        "ak": "<required-api-key>",
+        "origin": "<lat,lng>",
+        "destination": "<lat,lng>"
+      },
+      "stationIdSource": "坐标来自站点数据，不存在运营方OD station ID查询",
+      "responsePriceField": "result.routes[].price",
+      "liveStatus": "excluded_not_tested",
+      "notes": "Baidu OD报价优先，缺失用校准区间里程+官方票制推导；不是运营方接口。",
+      "strictKeyless": false
+    },
+    {
+      "networkId": "cn-hongkong",
+      "classification": "official_static_matrix_keyless",
+      "url": "https://opendata.mtr.com.hk/data/mtr_lines_fares.csv",
+      "method": "GET",
+      "params": {},
+      "stationIdSource": {
+        "url": "https://opendata.mtr.com.hk/data/mtr_lines_and_stations.csv",
+        "method": "GET",
+        "params": {},
+        "field": "Station ID/Station Code；票价表SRC_STATION_ID/DEST_STATION_ID；英文站名仅辅助匹配"
+      },
+      "responsePriceField": "SINGLE_ADT_FARE (成人单程票); OCT_ADT_FARE (成人八达通)",
+      "liveStatus": "verified",
+      "currency": "HKD",
+      "sample": {
+        "from": "Central",
+        "to": "Admiralty",
+        "SRC_STATION_ID": "1",
+        "DEST_STATION_ID": "2",
+        "SINGLE_ADT_FARE": 5,
+        "OCT_ADT_FARE": 4.9
+      },
+      "bulk": {
+        "url": "https://opendata.mtr.com.hk/data/airport_express_fares.csv",
+        "method": "GET",
+        "params": {},
+        "stationIdSource": "ST_FROM_ID/ST_TO_ID",
+        "responsePriceField": "SINGLE_ADT_FARE/OCT_ADT_FARE",
+        "liveStatus": "not_downloaded_in_this_audit"
+      },
+      "notes": "上游fares.ts默认写成人八达通，不是成人单程票；不能沿用CNY。机场快线是独立产品，轻铁/巴士覆盖不可由此推断。"
+    },
+    {
+      "networkId": "cn-jinan",
+      "classification": "rule_plus_non_billing_distance_not_exact",
+      "url": null,
+      "method": null,
+      "params": null,
+      "stationIdSource": null,
+      "responsePriceField": null,
+      "liveStatus": "no_official_od_in_audited_adapter",
+      "policyUrl": "https://www.jngdjt.cn/index.php?m=content&c=index&a=show&catid=108&id=4291",
+      "distanceProvider": "Baidu (ak required for live harvesting)",
+      "notes": "Baidu区间里程+Dijkstra+票制，haversine×1.25兜底；云巴/济阳附加规则不构成OD确价。"
+    },
+    {
+      "networkId": "cn-kunming",
+      "classification": "rule_plus_non_billing_distance_not_exact",
+      "url": null,
+      "method": null,
+      "params": null,
+      "stationIdSource": null,
+      "responsePriceField": null,
+      "liveStatus": "no_official_od_in_audited_adapter",
+      "policyUrl": "https://webapi.amap.com/subway/service/navigation/busExt",
+      "distanceProvider": "AMap",
+      "notes": "AMap driverlength区间里程最短路+拟合阶梯；fares.ts说明对公告文字的解释与111样本中41个不符后改拟合，不能当官方计费规则/确价。"
+    },
+    {
+      "networkId": "cn-lanzhou",
+      "classification": "official_static_matrix_keyless",
+      "url": "https://www.lzgdjt.com/lzgd/template/js/fareData.js",
+      "method": "GET",
+      "params": {},
+      "stationIdSource": {
+        "url": "https://www.lzgdjt.com/lzgd/template/js/fareData.js",
+        "method": "GET",
+        "params": {},
+        "field": "window.fareData的起终站中文名称键"
+      },
+      "responsePriceField": "window.fareData[fromName][toName]",
+      "liveStatus": "verified",
+      "referer": "https://www.lzgdjt.com/lzgd/serve.jsp",
+      "sample": {
+        "from": "陈官营",
+        "to": "奥体中心",
+        "price": 2
+      },
+      "notes": "客户端静态官方OD表，不是估算；不要执行远端JS，可提取对象字面量后严格解析。官网/tb/search废弃502不可代用。"
+    },
+    {
+      "networkId": "cn-macau",
+      "classification": "published_station_count_rule_no_distance_estimate",
+      "url": "https://www.mlm.com.mo/tc/general_ticket.html",
+      "method": "GET",
+      "params": {},
+      "stationIdSource": {
+        "url": "https://www.mlm.com.mo/tc/general_ticket.html",
+        "method": "GET",
+        "params": {},
+        "field": "无OD站号；按拓扑数站，跨海算2站、协和医院等仅端点计数"
+      },
+      "responsePriceField": null,
+      "liveStatus": "not_tested",
+      "currency": "MOP",
+      "notes": "官方HTML票制按站数可确定性计算，不能与Haversine估算混为一类；但不是OD报价API。应标kind=published_rule，维护现行线网、计站规则与票种证据。"
+    },
+    {
+      "networkId": "cn-nanchang",
+      "classification": "official_embedded_planner_keyless",
+      "url": "https://custproj00042-2.ceydz.com/guidao/apiNcdtFrontEnd/newselectByTowSiteName",
+      "method": "POST_FORM",
+      "params": {
+        "name1": "<官方站名，保留站后缀>",
+        "name2": "<官方站名，保留站后缀>",
+        "startLine": "<起站实际所属线路ID>",
+        "endLine": "<终站实际所属线路ID>"
+      },
+      "stationIdSource": {
+        "url": "https://custproj00042-2.ceydz.com/guidao/apiNcdtFrontEnd/AllLine",
+        "method": "GET",
+        "params": {},
+        "field": "data[lineId][].siteName；metroLine/siteLinkId供关联；查询保留站后缀，线路必须实际所属"
+      },
+      "responsePriceField": "Price",
+      "liveStatus": "verified",
+      "referer": "https://www.ncmtr.com/xlpj.html",
+      "sample": {
+        "params": {
+          "name1": "八一广场站",
+          "name2": "昌北机场站",
+          "startLine": "1",
+          "endLine": "1"
+        },
+        "response": {
+          "Price": 6,
+          "NumberOfStations": 20,
+          "TransferNumber": 0,
+          "time": 51
+        }
+      },
+      "notes": "外域运营网站嵌入规划器；线路号必须属于站点，否则500。换乘站尝试有效线组合，保留原始响应并绑定实际路径；勿假设任意组合同价。"
+    },
+    {
+      "networkId": "cn-nanjing",
+      "classification": "official_od_keyless",
+      "url": "https://www.njmetro.com.cn/njdtweb/mobileTicketAction/getPrice.do",
+      "method": "GET",
+      "params": {
+        "starts": "encodeURIComponent(encodeURIComponent(中文站名))",
+        "ends": "encodeURIComponent(encodeURIComponent(中文站名))"
+      },
+      "stationIdSource": {
+        "url": "https://www.njmetro.com.cn/njdtweb/portal/get-stationList.do",
+        "method": "GET",
+        "params": {
+          "reLineId": "L1|L2|LS1|..."
+        },
+        "field": "stationName；票价接口不用rowId"
+      },
+      "responsePriceField": "price",
+      "liveStatus": "tls_certificate_revoked",
+      "sample": {
+        "from": "南京南站",
+        "to": "新街口",
+        "curlError": "CRYPT_E_REVOKED (0x80092010)",
+        "http": 0
+      },
+      "notes": "源码接口候选，不是本机已验证可用；不关闭证书/吊销检查，不以HTTP明文降级规避。"
+    },
+    {
+      "networkId": "cn-nanning",
+      "classification": "third_party_baidu_key_required",
+      "url": "https://api.map.baidu.com/direction/v2/transit",
+      "method": "GET",
+      "params": {
+        "ak": "<required-api-key>",
+        "origin": "<lat,lng>",
+        "destination": "<lat,lng>"
+      },
+      "stationIdSource": "坐标来自站点数据，不存在运营方OD station ID查询",
+      "responsePriceField": "result.routes[].price",
+      "liveStatus": "excluded_not_tested",
+      "notes": "Baidu纯轨道OD报价优先，缺失用轨道距离+票制；不是运营方接口。",
+      "strictKeyless": false
+    },
+    {
+      "networkId": "cn-ningbo",
+      "classification": "official_od_keyless",
+      "url": "http://www.nbmetro.com/station.php?gostationTest/{from}/{to}/1",
+      "method": "GET",
+      "params": {
+        "from": "<official-station-id>",
+        "to": "<official-station-id>",
+        "strategy": "1"
+      },
+      "stationIdSource": {
+        "url": "http://www.nbmetro.com/station.php?stat",
+        "method": "GET",
+        "params": {},
+        "field": "线路条目station[].id/title；stops.source_id或extras.official_station_id"
+      },
+      "responsePriceField": "price",
+      "liveStatus": "verified",
+      "referer": "http://www.nbmetro.com/",
+      "sample": {
+        "params": {
+          "from": "99",
+          "to": "125"
+        },
+        "from": "矮柳",
+        "to": "盎孟港",
+        "response": {
+          "code": "200",
+          "data": [
+            "99",
+            "62",
+            "14",
+            "15",
+            "16",
+            "17",
+            "122",
+            "123",
+            "124",
+            "125"
+          ],
+          "price": "4"
+        }
+      },
+      "notes": "?后为伪路径，不是常规key=value。上游使用HTTP：可读但不具传输完整性，若要求防篡改则不能无条件称可信。",
+      "transportIntegrity": "http_only_in_upstream_not_https_verified",
+      "guards": [
+        "code==='200'",
+        "data首尾站号与请求一致"
+      ]
+    },
+    {
+      "networkId": "cn-qingdao",
+      "classification": "official_od_and_matrix_keyless",
+      "url": "https://www.qd-metro.com/data/execute.php",
+      "method": "POST_FORM",
+      "params": {
+        "act": "pjSearch",
+        "sfz": "<精确中文站名>",
+        "zdz": "<精确中文站名>"
+      },
+      "stationIdSource": {
+        "url": "https://www.qd-metro.com/data/execute.php",
+        "method": "POST_FORM",
+        "params": {
+          "act": "siteSearch",
+          "line": "<site-line-number>"
+        },
+        "field": "站列表[].value + [].text限定后缀；id是内部ID但票价接口按组合中文站名；站源Referer=https://www.qd-metro.com/operate.php；也可用官方XLSX行列站名"
+      },
+      "responsePriceField": "先JSON.parse响应为字符串，再取 /^(\\d+)\\|/ 第1组",
+      "liveStatus": "verified",
+      "referer": "https://www.qd-metro.com/",
+      "sample": {
+        "params": {
+          "act": "pjSearch",
+          "sfz": "青岛站",
+          "zdz": "青岛北站"
+        },
+        "response": "4|票价",
+        "price": 4
+      },
+      "bulk": {
+        "url": "https://www.qd-metro.com/uploadfile/file/20241217/1734432687501297.xlsx",
+        "method": "GET",
+        "params": {},
+        "stationIdSource": "首表头站名+每行B列站名；C列起价格",
+        "responsePriceField": "sheet1 row/column OD numeric cells",
+        "landingPage": "https://www.qd-metro.com/informationInfo.php?id=636",
+        "liveStatus": "not_downloaded_in_this_audit"
+      },
+      "notes": "源Excel按站名折叠；静态表必须校验新站覆盖和生效日期。"
+    },
+    {
+      "networkId": "cn-shanghai",
+      "classification": "official_od_keyless",
+      "url": "https://m.shmetro.com/interface/plantrip/pt.aspx",
+      "method": "GET",
+      "params": {
+        "func": "plantrip",
+        "startId": "<per-line-code>",
+        "endId": "<per-line-code>",
+        "planTime": "00:59",
+        "week": "1",
+        "ticket": "oneWay",
+        "type": "0"
+      },
+      "stationIdSource": {
+        "url": "https://m.shmetro.com/core/shmetro/mdstationinfoback_new.ashx",
+        "method": "POST_FORM",
+        "params": {
+          "act": "slsddl",
+          "ln": "<line-number>",
+          "sc": ""
+        },
+        "field": "HTML option.value；stops.source_id；不能以地图800-AGL编号代替"
+      },
+      "responsePriceField": "pathList[0].price",
+      "liveStatus": "verified",
+      "sample": {
+        "params": {
+          "startId": "0116",
+          "endId": "0120"
+        },
+        "from": "漕宝路",
+        "to": "常熟路",
+        "price": "4",
+        "topLevelPrice": "0"
+      },
+      "notes": "不要读顶层price。0101/0102返回{}，不能机械拼站号。父任务另查虹桥/上海站，不再重复。"
+    },
+    {
+      "networkId": "cn-shenyang",
+      "classification": "rule_plus_non_billing_distance_not_exact",
+      "url": null,
+      "method": null,
+      "params": null,
+      "stationIdSource": null,
+      "responsePriceField": null,
+      "liveStatus": "no_official_od_in_audited_adapter",
+      "policyUrl": "https://www.symtc.com/metro/passenger",
+      "distanceProvider": "Baidu (ak required for live harvesting)",
+      "notes": "Baidu里程最短路+票制+阈值附近Baidu报价修正；有haversine/表差里程兜底，第三方报价不能冒充运营方报价。"
+    },
+    {
+      "networkId": "cn-shenzhen",
+      "classification": "official_od_keyless",
+      "url": "https://www.szmc.net/algorithm/Ticketing/MinTimeJson.do",
+      "method": "GET",
+      "params": {
+        "departureStation": "<4-digit-code>",
+        "arriveStation": "<4-digit-code>",
+        "ridingType": "0"
+      },
+      "stationIdSource": {
+        "url": "https://www.szmc.net/styles/index/js/metroStationsList.js",
+        "method": "GET",
+        "params": {},
+        "field": "stationCode; stations.extras.official_codes[] / stops.source_id；辅助地图/styles/index/sz-subway/mcdata/shentie.json"
+      },
+      "responsePriceField": "ticketPrice",
+      "liveStatus": "verified",
+      "referer": "https://www.szmc.net/map/",
+      "sample": {
+        "params": {
+          "departureStation": "0101",
+          "arriveStation": "0102",
+          "ridingType": "0"
+        },
+        "from": "罗湖",
+        "to": "国贸",
+        "price": 2,
+        "adultSZT": 1.9
+      },
+      "guards": [
+        "qidiancode/zhondiancode等于请求站号",
+        "starStation/terminus匹配站名",
+        "普通票读取ticketPrice，不读adultSZT或ticketPricesw"
+      ]
+    },
+    {
+      "networkId": "cn-shijiazhuang",
+      "classification": "rule_plus_non_billing_distance_not_exact",
+      "url": null,
+      "method": null,
+      "params": null,
+      "stationIdSource": null,
+      "responsePriceField": null,
+      "liveStatus": "no_official_od_in_audited_adapter",
+      "policyUrl": "http://www.sjzmetro.cn/service/ticket.html",
+      "distanceProvider": "Baidu (ak required for live harvesting)",
+      "notes": "Baidu里程最短路+票制+haversine×1.25；阈值附近改Baidu报价；官网recommend票价恒2元被源码弃用。"
+    },
+    {
+      "networkId": "cn-suzhou",
+      "classification": "official_origin_matrix_keyless",
+      "url": "https://www.sz-mtr.com/admin/getTransTickets.do",
+      "method": "GET",
+      "params": {
+        "sid": "<4-digit-origin-code>"
+      },
+      "stationIdSource": {
+        "url": "https://www.sz-mtr.com/service/guide/map/javascript/stationInfo_zh.js",
+        "method": "GET",
+        "params": {},
+        "field": "结合szmtr.js；提取4位官方站号，地图节点s33_0747须解析成0747；extras.official_codes[] / stops.source_id"
+      },
+      "responsePriceField": "[].price, destination=[].id",
+      "liveStatus": "verified",
+      "referer": "https://www.sz-mtr.com/service/guide/map/index_zh.html",
+      "sample": {
+        "params": {
+          "sid": "0747"
+        },
+        "origin": "白荡北",
+        "selectedRows": [
+          {
+            "id": "0640",
+            "price": 3,
+            "time": 22
+          },
+          {
+            "id": "0845",
+            "price": 2,
+            "time": 11
+          },
+          {
+            "id": "1166",
+            "price": 10,
+            "time": 93
+          }
+        ]
+      },
+      "notes": "一源全目的地。换乘站保留全部站号，避免只取第一站号导致漏覆盖。"
+    },
+    {
+      "networkId": "cn-taiyuan",
+      "classification": "third_party_amap_not_operator_od",
+      "url": "https://webapi.amap.com/subway/service/navigation/busExt",
+      "method": "GET",
+      "params": {
+        "x1": "<origin-lon>",
+        "y1": "<origin-lat>",
+        "x2": "<dest-lon>",
+        "y2": "<dest-lat>",
+        "poiid1": "<AMap-poiid>",
+        "poiid2": "<AMap-poiid>",
+        "type": "6",
+        "Ver": "3"
+      },
+      "stationIdSource": {
+        "url": "https://webapi.amap.com/subway/data/1401_drw_taiyuan.json",
+        "method": "GET",
+        "params": {},
+        "field": "st[].poiid + 坐标；官方/api/lines是拓扑/时刻，不是该票价接口"
+      },
+      "responsePriceField": "buslist[0].expense",
+      "liveStatus": "not_tested",
+      "notes": "即使官网嵌入高德，响应仍为AMap第三方规划价；上游official标签/attribution不改变数据提供者。无显式key不代表官方票价或稳定开放API。"
+    },
+    {
+      "networkId": "cn-tianjin",
+      "classification": "station_count_rule_plus_baidu_zone_quotes",
+      "url": "https://api.map.baidu.com/direction/v2/transit",
+      "method": "GET",
+      "params": {
+        "ak": "<required-api-key>",
+        "origin": "<lat,lng>",
+        "destination": "<lat,lng>"
+      },
+      "stationIdSource": "本站区间数拓扑+中山门分区；滨海段第三方报价",
+      "responsePriceField": "result.routes[].price",
+      "liveStatus": "excluded_not_tested",
+      "notes": "普通城区按区间数规则可确定计算；9号线滨海段Baidu报价与跨区加总混合，不能将整张矩阵认定免费官方OD确价。",
+      "policyUrl": "https://www.tjgdjt.com/"
+    },
+    {
+      "networkId": "cn-urumqi",
+      "classification": "third_party_baidu_key_required",
+      "url": "https://api.map.baidu.com/direction/v2/transit",
+      "method": "GET",
+      "params": {
+        "ak": "<required-api-key>",
+        "origin": "<lat,lng>",
+        "destination": "<lat,lng>"
+      },
+      "stationIdSource": "坐标来自站点数据，不存在运营方OD station ID查询",
+      "responsePriceField": "result.routes[].price",
+      "liveStatus": "excluded_not_tested",
+      "notes": "直接Baidu OD报价，与若干官方图表锚点核对不使其成为官方免费API；机场APM不完整。",
+      "strictKeyless": false
+    },
+    {
+      "networkId": "cn-wuhan",
+      "classification": "official_od_keyless",
+      "url": "https://advh5.whrtmpay.com/lmap/route",
+      "method": "POST_JSON",
+      "params": {
+        "startStationName": "<中文站名>",
+        "endStationName": "<中文站名>",
+        "jsVersion": 3
+      },
+      "stationIdSource": {
+        "url": "https://www.wuhanrt.com/helios/api/rest/metroSite/queryAllList",
+        "method": "GET",
+        "params": {},
+        "field": "data[].siteName；接口按站名查询，不传helios id"
+      },
+      "responsePriceField": "rtData.buslist[0].amount",
+      "liveStatus": "verified",
+      "referer": "https://www.wuhanrt.com/",
+      "sample": {
+        "params": {
+          "startStationName": "循礼门",
+          "endStationName": "江汉路",
+          "jsVersion": 3
+        },
+        "response": {
+          "rtCode": "0000",
+          "success": true,
+          "rtData": {
+            "buslist": [
+              {
+                "amount": "2.0",
+                "mileage": "0.90",
+                "linedesc": "2号线",
+                "segmentBoList": [
+                  {
+                    "startname": "循礼门",
+                    "endname": "江汉路",
+                    "linecode": "02"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "snapshotClassification": "estimated_not_exact",
+      "notes": "该外域是上游记录的官网调用后端；本次实测有真实响应。仓库data/cn-wuhan/fares.json仍是haversine×1.25公式表，不能直接照用。",
+      "guards": [
+        "success===true && rtCode==='0000'",
+        "首末segmentBoList站名与请求一致",
+        "检查普通单程产品及所选线路适用性"
+      ]
+    },
+    {
+      "networkId": "cn-wuxi",
+      "classification": "rule_plus_non_billing_distance_not_exact",
+      "url": null,
+      "method": null,
+      "params": null,
+      "stationIdSource": null,
+      "responsePriceField": null,
+      "liveStatus": "no_official_od_in_audited_adapter",
+      "policyUrl": "https://www.wxmetro.net/wxmetro/enterMetro?id=wxmetro-ticketing-rules",
+      "distanceProvider": "Baidu (ak required for live harvesting)",
+      "notes": "Baidu区间里程最短路+票制；允许兜底，边界收费里程与测量值约2%差异会影响1元档。"
+    },
+    {
+      "networkId": "cn-xiamen",
+      "classification": "official_od_keyless",
+      "url": "https://www.xmgdjt.com.cn/api/transit/fare/route",
+      "method": "GET",
+      "params": {
+        "startStationId": "<CMS station-id>",
+        "endStationId": "<CMS station-id>",
+        "fareType": "1"
+      },
+      "stationIdSource": {
+        "url": "https://www.xmgdjt.com.cn/api/transit/lines",
+        "method": "GET",
+        "params": {
+          "pageNum": "1",
+          "pageSize": "50"
+        },
+        "field": "响应data.list或list中的id；再GET /api/transit/line-station/line/{CMS-line-id}，响应data.list或list中的stationId/stationName；stops.source_id"
+      },
+      "responsePriceField": "[0].fare",
+      "liveStatus": "verified",
+      "referer": "https://www.xmgdjt.com.cn/",
+      "sample": {
+        "params": {
+          "startStationId": "66",
+          "endStationId": "65",
+          "fareType": "1"
+        },
+        "response": [
+          {
+            "startStationId": "66",
+            "startStationName": "安兜站",
+            "endStationId": "65",
+            "endStationName": "坂尚站",
+            "fare": 2,
+            "distance": 0.9,
+            "stationCount": 1
+          }
+        ]
+      },
+      "notes": "上游注释：部分UUID站号（4/6号线及少数2号线站）返回空数组；这是覆盖限制，不得估算补价。",
+      "guards": [
+        "数组有记录",
+        "记录startStationId/endStationId精确匹配",
+        "fare正数且有效"
+      ]
+    },
+    {
+      "networkId": "cn-xian",
+      "classification": "official_od_keyless",
+      "url": "https://www.xianrail.com/pas-gateway-api/api-operational/ticketPrice/findByStartAndEnd",
+      "method": "POST_JSON",
+      "params": {
+        "startStationId": "<official-per-line-code>",
+        "endStationId": "<official-per-line-code>"
+      },
+      "stationIdSource": {
+        "url": "https://www.xianrail.com/pas-gateway-api/api-basicdata/lineStation/findLineAll",
+        "method": "POST_JSON",
+        "params": {},
+        "field": "[].stations[].stationId；extras.fare_station_code/official_codes[]/stops.source_id"
+      },
+      "responsePriceField": "privice",
+      "liveStatus": "http_405",
+      "sample": {
+        "params": {
+          "startStationId": "0157",
+          "endStationId": "0158"
+        },
+        "http": 405,
+        "body": "405 Not Allowed (openresty)"
+      },
+      "snapshotClassification": "mixed_official_and_estimated_not_exact",
+      "notes": "字段确实拼privice，不是price。data快照说明约14099官方对+16529公式剩余，缺少逐格证据时不能整表认定确价。"
+    },
+    {
+      "networkId": "cn-xuzhou",
+      "classification": "official_html_od_keyless",
+      "url": "https://www.xzdtjt.com/1/53/lineSearch",
+      "method": "GET",
+      "params": {
+        "start": "<official-station-id>",
+        "end": "<official-station-id>",
+        "sLine": "<0-based-line-index>",
+        "eLine": "<0-based-line-index>"
+      },
+      "stationIdSource": {
+        "url": "https://www.xzdtjt.com/",
+        "method": "GET",
+        "params": {},
+        "field": "首页dropBox线站树；官方站id。sLine/eLine为0=1号线,1=2号线,2=3号线,3=6号线"
+      },
+      "responsePriceField": "HTML文本 /票价：\\s*(\\d+)\\s*元/",
+      "liveStatus": "http_403",
+      "sample": {
+        "params": {
+          "start": "32",
+          "end": "53",
+          "sLine": "1",
+          "eLine": "2"
+        },
+        "http": 403
+      },
+      "notes": "这是HTML查询页，不是JSON；同站查询可能403，当前异站请求也403，不能称本机可用。"
+    },
+    {
+      "networkId": "cn-zhengzhou",
+      "classification": "official_od_keyless",
+      "url": "https://api.zzmetro.com/api/price",
+      "method": "GET",
+      "params": {
+        "begin": "<zid>",
+        "end": "<zid>",
+        "type": "distance"
+      },
+      "stationIdSource": {
+        "url": "https://api.zzmetro.com/api/stations",
+        "method": "GET",
+        "params": {
+          "with": "lines"
+        },
+        "field": "data.stations[lineId]的键为zid、值为stationName；extras.official_zids[] / stops.source_id，不要误用AMap poiid"
+      },
+      "responsePriceField": "data.price",
+      "liveStatus": "tls_handshake_failed",
+      "referer": "https://www.zzmetro.com/lines/query/ticket",
+      "sample": {
+        "params": {
+          "begin": "10646",
+          "end": "11729",
+          "type": "distance"
+        },
+        "http": 0,
+        "curlError": "schannel failed to receive handshake; default and forced TLS1.2 both failed"
+      },
+      "notes": "源码有真实OD协议，但当前出口未验成；不应对用户标成已验证可用。"
+    }
+  ],
+  "sdkRecommendations": {
+    "implementationScope": "父任务自行扩展functions/_lib/free-urban-fare.ts；本任务只提供研究结果，无SDK代码变更。",
+    "firstWave": [
+      "cn-shenzhen",
+      "cn-hangzhou",
+      "cn-suzhou",
+      "cn-chongqing",
+      "cn-wuhan",
+      "cn-xiamen",
+      "cn-chengdu",
+      "cn-fuzhou",
+      "cn-qingdao",
+      "cn-lanzhou"
+    ],
+    "conditional": [
+      "cn-ningbo: HTTP不可防篡改，需明确风险或另验HTTPS源",
+      "cn-hongkong: HKD、单程票/八达通分开",
+      "cn-shanghai: 父任务已处理站号"
+    ],
+    "defer": [
+      "cn-nanjing: certificate revoked",
+      "cn-zhengzhou: TLS handshake failed",
+      "cn-guiyang: station-source TLS handshake failed",
+      "cn-xian: POST 405",
+      "cn-xuzhou: GET 403",
+      "cn-guangzhou: embedded credentials"
+    ],
+    "clientChanges": [
+      "officialJson现为GET-only；支持白名单method及POST_FORM/POST_JSON，不允许前端传任意URL或headers。",
+      "苏州读一源全目的列表；青岛先JSON解码再解析竖线文本；徐州HTML需单独安全解析。",
+      "返回值缺失/空字符串/--/null不能Number()转成0；异站零价默认拒绝，按已验证官方免费产品另行明确放行。",
+      "每个网络专门response guards，验证站对/币种/票种；不能只查HTTP200。",
+      "保留响应来源、查询时间、站源版本、raw-response hash；不将估算表或第三方规划价回填为kind=operator。",
+      "普通地铁OD价并不必然匹配用户选择的任意绕路/机场快轨/商务车厢/市郊跨运营商行程；无同票区/票种证据拒绝确价。",
+      "API查现行票价：未来出行日期不能冒充该日锁定收费。",
+      "保留TLS、超时、大小上限、重定向限制；失败返回unavailable，不降级haversine。",
+      "缓存建议：站源版本化每日/拓扑更新；票价低频按站对+票种缓存，苏州按origin缓存；谨慎并发1-2，429/5xx指数退避，不整网暴力扫OD。",
+      "静态官方矩阵不是live quote：标kind=published_matrix/文档时间，不冒充当次运营方查询。"
+    ]
+  },
+  "stationIdIndexRecommendation": {
+    "existingParentIndex": "functions/_data/urban-station-ids.json（本轮已见父任务新增，勿覆盖；建议按以下provenance/providerKeys扩展，公开资产可由其派生）",
+    "suggestedPublicPath": "/data/urban/station-id-index.v1.json",
+    "status": "数据样式建议，未创建此公开资产",
+    "sourcePriority": [
+      "运营方当前站表/地图JS/查询下拉",
+      "已锁定提交的OpenMetro stops.source_id + station.extras仅作为可审计bootstrap；不是永久station ID权威",
+      "AMap poiid只用于明确的第三方接口，不跨网代替官方站号"
+    ],
+    "buildRules": [
+      "所有ID均字符串保留前导0；按networkId隔离命名空间。",
+      "一物理站多providerKeys，按lineId关联；中文重名/别名不可只按name全局合并。",
+      "name接口保留officialName；可建去空格/站后缀搜索别名，但发送时必须回到官方原名。",
+      "拒绝默认station.name作numeric ID兜底；映射缺失、歧义、未开通返回unavailable。",
+      "记录sourceUrl/sourceField/sourceVersion/fetchedAt；内容校验后发布，可复核hash与license。",
+      "标provider/operatorDomain；第三方AMap/Baidu不能标official=true。",
+      "多城市通用索引只发布非敏感站点数据，不嵌入accesskey/token。",
+      "不要覆盖父任务现有索引；以下示例仅说明结构。"
+    ],
+    "example": {
+      "schemaVersion": 1,
+      "generatedAt": "2026-12-09T02:05:32Z",
+      "networks": [
+        {
+          "networkId": "cn-shenzhen",
+          "provider": "szmc",
+          "currency": "CNY",
+          "keyType": "station_code",
+          "source": {
+            "url": "https://www.szmc.net/styles/index/js/metroStationsList.js",
+            "field": "stationCode",
+            "version": null,
+            "fetchedAt": null
+          },
+          "stations": [
+            {
+              "stationKey": "cn-shenzhen-luohu",
+              "officialName": "罗湖",
+              "aliases": [
+                "罗湖站"
+              ],
+              "providerKeys": [
+                {
+                  "id": "0101",
+                  "lineId": "01"
+                }
+              ],
+              "status": "operating",
+              "idVerifiedBy": "live OD qidiancode=0101"
+            },
+            {
+              "stationKey": "cn-shenzhen-guomao",
+              "officialName": "国贸",
+              "aliases": [
+                "国贸站"
+              ],
+              "providerKeys": [
+                {
+                  "id": "0102",
+                  "lineId": "01"
+                }
+              ],
+              "status": "operating",
+              "idVerifiedBy": "live OD zhondiancode=0102"
+            }
+          ]
+        },
+        {
+          "networkId": "cn-suzhou",
+          "provider": "sz-mtr",
+          "currency": "CNY",
+          "keyType": "station_code",
+          "source": {
+            "url": "https://www.sz-mtr.com/service/guide/map/javascript/stationInfo_zh.js",
+            "field": "map station id code suffix",
+            "version": "openmetro commit 027535bc4977ed11637767039fbcea0de8acfd67",
+            "fetchedAt": null
+          },
+          "stations": [
+            {
+              "stationKey": "cn-suzhou-baidang-north",
+              "officialName": "白荡北",
+              "aliases": [],
+              "providerKeys": [
+                {
+                  "id": "0747",
+                  "lineId": "7"
+                },
+                {
+                  "id": "0851",
+                  "lineId": "8"
+                }
+              ],
+              "status": "operating",
+              "idVerifiedBy": "0747 origin fare response verified; 0851 from pinned upstream stations/stops, not live-reverified"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "只审计该提交的37适配器，未发现接口不是证明该城市绝无其他官方接口。",
+    "数据产品官方性证据与当前可用性分开；外域后端通过上游记录关联官网，本次未逐一重新抓取运营方JS证明授权关系。",
+    "成功抽查少量OD不能证明全网/所有交通产品覆盖、所有日期都准确。",
+    "没有修改已有文件、没有提交或实现北京；唯一新增docs/scratch-free-fare-audit.json。"
+  ]
+}

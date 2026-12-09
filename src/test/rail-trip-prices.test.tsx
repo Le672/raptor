@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TripPriceBreakdown } from "../components/TripPriceBreakdown";
-import { officialTripQuotes, quotedTripTotal, tripCharges, validFareAmount } from "../lib/rail-trip-prices";
+import { officialTripQuotes, quotedTripTotal, tripCharges, validFareAmount, tripTotalLabel } from "../lib/rail-trip-prices";
 import { economicalTrips, sortTrips, timedLeg, tripFare } from "../lib/rail-transfer";
 import { DEFAULT_TRAIN_FILTERS, money } from "../lib/rail-tickets";
 import matrix from "../lib/urban-fares-guangzhou.json";
@@ -28,6 +28,11 @@ it("never silently fills an absent fare or accepts invalid precision", () => {
   expect(tripCharges({ ...known, departureAt: 2 }, "任意席别")[0].amount).toBeNull();
   expect(money(3.25)).toBe("¥3.25");
   expect(money(10)).toBe("¥10");
+});
+it("keeps Hong Kong dollar fares separate instead of falsely adding them as yuan", () => {
+  const priced = { ...trip, fareQuotes: { "urban/1/metro": { amount: 5, currency: "HKD" as const, source: "港铁官方", kind: "operator" as const } } };
+  expect(tripFare(priced, "任意席别")).toBeNull();
+  expect(tripTotalLabel(priced, "任意席别")).toBe("HK$5");
 });
 it("includes the actual metro ticket once and re-evaluates the direct fare ceiling", async () => {
   const date = matrix.checkedAt.slice(0, 10), planner = await loadUrbanRail();

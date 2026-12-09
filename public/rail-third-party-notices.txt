@@ -111,3 +111,13 @@ No urban subway, light rail, tram, monorail or funicular geometry is imported.
 Connectivity uses original OSM node identities. Train paths are inferred along
 the physical network in official stopping order; actual operational paths and
 live train positions are not supplied by OSM.
+
+Public urban-transport fare queries
+Fares are independently read from operator public endpoints and published tables.
+Public station identifier facts were extracted from Naptie/OpenMetro, not its fare estimates.
+Index source: https://github.com/Naptie/openmetro
+MPL-2.0 reference: https://github.com/Naptie/openmetro/blob/main/LICENSE
+Operator links, retrieval times, ticket products and amounts are retained with each quote.
+MTR open fare data: https://opendata.mtr.com.hk/data/mtr_lines_fares.csv
+MTR airport express fare data: https://opendata.mtr.com.hk/data/airport_express_fares.csv
+MTR amounts retain their HKD currency; adult single tickets are distinct from Octopus fares.

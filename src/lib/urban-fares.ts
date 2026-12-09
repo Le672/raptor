@@ -3,11 +3,11 @@ import matrix from "./urban-fares-guangzhou.json";
 
 export type UrbanFareRoute = Pick<UrbanRoute, "id" | "rides">;
 export type UrbanFareQuery = { city: string; date: string; route: UrbanFareRoute };
-export type UrbanFareEvidence = { url: string; documentUrl: string; sheet: string; cell: string; reverseCell: string; sha256: string; applicability: string };
+export type UrbanFareEvidence = { url: string; documentUrl: string; sheet?: string; cell?: string; reverseCell?: string; sha256?: string; applicability: string };
 export type UrbanFareQuote = {
-  amount: number; currency: "CNY"; kind: "operator"; source: string; url: string; checkedAt: string;
+  amount: number; currency: "CNY" | "HKD" | "MOP"; kind: "operator" | "provider"; source: string; url: string; checkedAt: string;
   city: string; from: string; to: string; operator: string; routeId: string; routeDate: string;
-  lineIds: string[]; lines: string[]; stops: string[]; ticket: string; live: false; evidence: UrbanFareEvidence[];
+  lineIds: string[]; lines: string[]; stops: string[]; ticket: string; live: boolean; evidence: UrbanFareEvidence[];
 };
 export type UrbanFareResult = { quote: UrbanFareQuote | null; reason: string; coverage: typeof urbanFareCoverage };
 
