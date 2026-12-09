@@ -100,7 +100,7 @@ describe("official data gateway", () => {
     expect(query.searchParams.get("leftTicketDTO.train_date")).toBe(date);
     expect(query.searchParams.get("leftTicketDTO.train_no")).toBe("TEST6003");
   });
-  it("queries at most two official stations in range, coalesces refreshes, and preserves the report timestamp", async () => {
+  it("queries at most two stations per independent request and caches the completed report timestamp", async () => {
     vi.resetModules(); vi.useFakeTimers(); vi.setSystemTime(at("10:01"));
     const fetchMock = officialFetch(); vi.stubGlobal("fetch", fetchMock);
     const { onRequestGet } = await import("../../functions/api/rail");
@@ -109,10 +109,10 @@ describe("official data gateway", () => {
     const first = await a.json(), second = await b.json();
     expect(first.source).toBe("12306"); expect(first.checkedAt).toBe(second.checkedAt);
     expect(first.rows.find((row: { station: string }) => row.station === "广州南")).toMatchObject({ code: "DELAY_PREDICTION", minutes: 10 });
-    expect(fetchMock.mock.calls.filter(([input]) => String(input).includes("trainTime/query"))).toHaveLength(2);
+    expect(fetchMock.mock.calls.filter(([input]) => String(input).includes("trainTime/query"))).toHaveLength(4);
     vi.advanceTimersByTime(30000);
     expect((await (await request()).json()).checkedAt).toBe(first.checkedAt);
-    expect(fetchMock.mock.calls.filter(([input]) => String(input).includes("trainTime/query"))).toHaveLength(2);
+    expect(fetchMock.mock.calls.filter(([input]) => String(input).includes("trainTime/query"))).toHaveLength(4);
   });
   it("returns an official error without RailGo fallback when the timetable cannot be read", async () => {
     vi.resetModules(); const normal = officialFetch();

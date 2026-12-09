@@ -45,13 +45,15 @@ describe("official ticket price and transfer node gateway", () => {
     }
     expect(fetchMock.mock.calls.every(([input]) => new URL(String(input)).hostname.endsWith(".12306.cn"))).toBe(true);
   });
-  it("shares initialization across concurrent distinct ticket routes", async () => {
+  it("isolates pending initialization across requests and shares only completed sessions", async () => {
     vi.resetModules(); const fetchMock = mock();
     const { onRequestGet } = await import("../../functions/api/rail");
     const responses = await Promise.all([date, "2026-10-05"].map(day => onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?date=${day}&from=IZQ&to=CWQ&search=route`) })));
     expect(responses.map(response => response.status)).toEqual([200, 200]);
-    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("leftTicket/init"))).toHaveLength(1);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("leftTicket/init"))).toHaveLength(2);
     expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("leftTicket/queryA"))).toHaveLength(2);
+    await onRequestGet({ request: new Request("https://cr.yukino.bond/api/rail?date=2026-10-06&from=IZQ&to=CWQ&search=route") });
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("leftTicket/init"))).toHaveLength(2);
   });
   it("rejects same-city alternative station rows instead of treating different telecodes as the requested route", async () => {
     vi.resetModules();
@@ -83,7 +85,9 @@ describe("official ticket price and transfer node gateway", () => {
     const [a, b] = await Promise.all([request(), request()]);
     expect((await a.json()).prices["二等座"].price).toBe(320.5); expect(b.status).toBe(200);
     const calls = fetchMock.mock.calls.filter(([url]) => String(url).includes("queryTicketPrice"));
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(2);
+    expect((await request()).status).toBe(200);
+    expect(fetchMock.mock.calls.filter(([input]) => String(input).includes("queryTicketPrice"))).toHaveLength(2);
     const url = new URL(String(calls[0][0]));
     expect(Object.fromEntries(url.searchParams)).toEqual({ train_no: "TRAIN101", from_station_no: "01", to_station_no: "05", seat_types: "OM", train_date: date });
     const wrong = await onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?mode=fare&date=${date}&from=IZQ&to=CWQ&train=G10`) });

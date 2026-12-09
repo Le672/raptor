@@ -24,7 +24,7 @@ describe("persistent official model history", () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
     } finally { fixture.sqlite.close(); }
   });
-  it("returns inferred equipment only when the date-scoped official model is missing, with coalesced history fetches", async () => {
+  it("returns inferred equipment only when the official model is missing and caches only completed history", async () => {
     vi.resetModules(); vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(at);
     const fetchMock = vi.fn(async (input: string | URL) => {
       const url = new URL(String(input));
@@ -44,6 +44,8 @@ describe("persistent official model history", () => {
     expect(first).toMatchObject({ model: "CRH380A", train: "G3762", date: "2026-10-18", source: "rail.re", scope: "inferred", number: null,
       history: { lastSeen: "2026-10-16", samples: 1, changed: true } });
     expect(await replies[1].json()).toEqual(first);
-    expect(fetchMock.mock.calls.filter(([input]) => String(input).includes("api.rail.re"))).toHaveLength(1);
+    expect(fetchMock.mock.calls.filter(([input]) => String(input).includes("api.rail.re"))).toHaveLength(2);
+    expect(await (await request()).json()).toEqual(first);
+    expect(fetchMock.mock.calls.filter(([input]) => String(input).includes("api.rail.re"))).toHaveLength(2);
   });
 });

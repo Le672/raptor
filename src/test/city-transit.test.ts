@@ -71,7 +71,7 @@ describe("concrete city transport", () => {
     expect(transitBounds({ lat: 30, lon: 120 }, { lat: 35, lon: 120 })).toBeNull();
     expect(transitBounds({ lat: NaN, lon: 120 }, { lat: 30, lon: 120 })).toBeNull();
   });
-  it("deduplicates and TTL-caches bounded server requests, preserves unknown fares and refuses bursts", async () => {
+  it("TTL-caches completed requests, preserves unknown fares and refuses concurrent bursts", async () => {
     vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-08T09:00:00Z"));
     vi.spyOn(cityTransit, "cityCoordinateSources").mockResolvedValue({ anchors, coordinates: {} });
     const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(payload)));
@@ -79,7 +79,7 @@ describe("concrete city transport", () => {
     const params = new URLSearchParams({ from: "AAA", fromName: from.name, to: "BBB", toName: to.name, city: "测试市" });
     const request = () => new Request(`https://www.yukino.bond/api/city-transit?${params}`);
     const responses = await Promise.all([onRequestGet({ request: request() }), onRequestGet({ request: request() })]);
-    expect(responses.every(response => response.status === 200)).toBe(true);
+    expect(responses.map(response => response.status)).toEqual([200, 429]);
     const result = await responses[0].json();
     expect(result.route.fare).toBeNull(); expect(result.route.operationVerified).toBe(false);
     expect(result.route.rides[0].stops).toEqual(["站1", "站2", "站3", "站4", "站5"]);

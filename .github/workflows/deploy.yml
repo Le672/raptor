@@ -31,6 +31,9 @@ jobs:
       - name: Check official fare requests in the Workers runtime
         run: node scripts/check-free-fare-runtime.mjs
 
+      - name: Check retry after an abandoned railway request
+        run: node scripts/check-rail-request-lifetime.mjs
+
       - name: Check Age of Nations rules, saves and AI
         run: npm run nations:test
 

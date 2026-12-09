@@ -1,10 +1,11 @@
 import { isUrbanFareQuery, lookupUrbanFare } from "../../src/lib/urban-fares";
 import { quoteFreeUrbanFare } from "../_lib/free-urban-fare";
 import type { UrbanFareQuote } from "../../src/lib/urban-fares";
+import { requestSlots } from "../_utils/request-slots";
 
 const maximumBytes = 16384;
 const cached = new Map<string, { until: number; value: { quote: UrbanFareQuote | null; reason: string } }>();
-const pending = new Map<string, Promise<{ quote: UrbanFareQuote | null; reason: string }>>();
+const slots = requestSlots(4, 35000);
 const clients = new Map<string, { minute: number; count: number }>();
 function reply(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Access-Control-Allow-Origin": "*", ...(status === 429 ? { "Retry-After": "30" } : {}) } });
@@ -42,18 +43,16 @@ export async function onRequestPost({ request }: { request: Request }) {
     if (clients.size > 1000) for (const [address, entry] of clients) if (entry.minute !== minute) clients.delete(address);
     if (clients.size >= 1000 && !clients.has(client)) return reply({ quote: null, reason: "官方票价查询繁忙，请稍后重试" }, 429);
     const usage = clients.get(client);
-    if (usage?.minute === minute && usage.count >= 60 || pending.size >= 4 && !pending.has(key)) return reply({ quote: null, reason: "官方票价查询繁忙，请稍后重试" }, 429);
+    if (usage?.minute === minute && usage.count >= 60) return reply({ quote: null, reason: "官方票价查询繁忙，请稍后重试" }, 429);
+    const slot = slots.acquire();
+    if (!slot) return reply({ quote: null, reason: "官方票价查询繁忙，请稍后重试" }, 429);
     clients.set(client, { minute, count: usage?.minute === minute ? usage.count + 1 : 1 });
-    let task = pending.get(key);
-    if (!task) {
-      task = quoteFreeUrbanFare(value).then(result => {
-        if (cached.size >= 500) cached.delete(cached.keys().next().value!);
-        cached.set(key, { until: Date.now() + (result.quote ? 6 * 3600000 : 60000), value: result });
-        return result;
-      }).finally(() => pending.delete(key));
-      pending.set(key, task);
-    }
-    return reply({ ...local, ...await task });
+    try {
+      const result = await quoteFreeUrbanFare(value);
+      if (cached.size >= 500) cached.delete(cached.keys().next().value!);
+      cached.set(key, { until: Date.now() + (result.quote ? 6 * 3600000 : 60000), value: result });
+      return reply({ ...local, ...result });
+    } finally { slots.release(slot); }
   } catch { return reply({ error: "票价请求不是有效JSON或读取失败。" }, 400); }
   finally { reader.releaseLock(); }
 }

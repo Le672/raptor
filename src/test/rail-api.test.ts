@@ -31,5 +31,6 @@ describe("rail gateway error feedback", () => {
     expect(railQueryError(new SyntaxError("Unexpected token '<'"))).toBe("12306 暂未返回可用资料，请稍后重试或前往官网查询");
     expect(railQueryError(new DOMException("aborted", "TimeoutError"))).toBe("12306 查询超时，请稍后重试");
     expect(railQueryError(new Error("请选择两个不同的 12306 车站"))).toBe("请选择两个不同的 12306 车站");
+    expect(railQueryError(new Error("This promise was created by a request that has since ended, so it can never settle."))).toBe("查询任务已结束，请重新查询；已获取的方案不会丢失");
   });
 });

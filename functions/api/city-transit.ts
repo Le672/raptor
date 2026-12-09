@@ -2,13 +2,14 @@ import { busNetwork, cityCoordinateSources, resolveCityPoint } from "../../src/l
 import type { CityTransitResult } from "../../src/lib/city-transit";
 import { metres, UrbanRailPlanner } from "../../src/lib/urban-rail";
 import type { Station } from "../../src/lib/rail-tickets";
+import { requestSlots } from "../_utils/request-slots";
 
 const OVERPASS = "https://overpass-api.de/api/interpreter";
 const MAX_BYTES = 4 * 1024 * 1024;
 const cache = new Map<string, { until: number; result: CityTransitResult }>();
-const pending = new Map<string, Promise<CityTransitResult>>();
 const clients = new Map<string, { at: number; count: number }>();
-let active = 0, nextStart = 0;
+const slots = requestSlots(2, 30000);
+let nextStart = 0;
 
 function reply(body: unknown, status = 200, ttl = 0) {
   return Response.json(body, { status, headers: { "Cache-Control": ttl ? `public, max-age=${ttl}` : "no-store", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", ...(status === 429 ? { "Retry-After": "15" } : {}) } });
@@ -65,21 +66,20 @@ export async function onRequestGet({ request }: { request: Request }) {
   const key = JSON.stringify([from.code, from.name, to.code, to.name, from.city]);
   const cached = cache.get(key);
   if (cached && cached.until > Date.now()) return reply(cached.result, 200, Math.max(1, Math.floor((cached.until - Date.now()) / 1000)));
-  const existing = pending.get(key);
-  if (existing) { try { return reply(await existing, 200, 60); } catch { return reply({ error: "公交来源暂不可用，请稍后在地图核实。" }, 503); } }
   const ip = request.headers.get("CF-Connecting-IP") || "unknown", now = Date.now();
   const client = clients.get(ip);
   const budget = client && now - client.at < 60000 ? client : { at: now, count: 0 };
-  if (budget.count >= 10 || active >= 2 || now < nextStart) return reply({ error: "公交查询繁忙或频率过高，请稍后重试或打开地图。" }, 429);
+  if (budget.count >= 10 || now < nextStart) return reply({ error: "公交查询繁忙或频率过高，请稍后重试或打开地图。" }, 429);
+  const slot = slots.acquire(now);
+  if (!slot) return reply({ error: "公交查询繁忙或频率过高，请稍后重试或打开地图。" }, 429);
   budget.count++; clients.set(ip, budget);
   if (clients.size > 512) clients.delete(clients.keys().next().value!);
-  active++; nextStart = now + 1000;
-  const task = queryBus(from, to); pending.set(key, task);
+  nextStart = now + 1000;
   try {
-    const result = await task, ttl = result.route ? 21600 : 900;
+    const result = await queryBus(from, to), ttl = result.route ? 21600 : 900;
     if (cache.size >= 64) cache.delete(cache.keys().next().value!);
     cache.set(key, { until: Date.now() + ttl * 1000, result });
     return reply(result, 200, ttl);
   } catch { return reply({ error: "公交开放数据超时、不完整或暂不可用；未生成路线，请打开地图核实。" }, 503); }
-  finally { active--; pending.delete(key); }
+  finally { slots.release(slot); }
 }

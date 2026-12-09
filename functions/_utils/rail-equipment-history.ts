@@ -4,21 +4,17 @@ import type { EquipmentObservation } from "../../src/lib/rail-equipment-history"
 import type { TrainEquipment } from "../../src/lib/rail-equipment";
 import type { OfficialTrainRoute } from "../../src/lib/rail-official";
 
-const ready = new WeakMap<object, Promise<void>>();
+const ready = new WeakSet<object>();
 const pruned = new WeakMap<object, string>();
 async function ensureSchema(db: PortalDatabase) {
-  let pending = ready.get(db);
-  if (!pending) {
-    pending = (async () => {
-      await db.prepare(`CREATE TABLE IF NOT EXISTS rail_equipment_observations (
+  if (!ready.has(db)) {
+    await db.prepare(`CREATE TABLE IF NOT EXISTS rail_equipment_observations (
       train TEXT NOT NULL, day TEXT NOT NULL, route TEXT NOT NULL, model TEXT NOT NULL,
       checked_at INTEGER NOT NULL, PRIMARY KEY (train, day, route)
       )`).run();
-      await db.prepare("CREATE INDEX IF NOT EXISTS rail_equipment_observations_day ON rail_equipment_observations(day)").run();
-    })();
-    ready.set(db, pending);
+    await db.prepare("CREATE INDEX IF NOT EXISTS rail_equipment_observations_day ON rail_equipment_observations(day)").run();
+    ready.add(db);
   }
-  try { await pending; } catch (error) { ready.delete(db); throw error; }
 }
 const identity = (route: OfficialTrainRoute) => `${route.trainNo}/${route.from}/${route.to}`;
 export async function recordOfficialEquipment(db: PortalDatabase | undefined, train: string, route: OfficialTrainRoute, item: TrainEquipment) {
@@ -38,13 +34,11 @@ export async function recordOfficialEquipment(db: PortalDatabase | undefined, tr
   } catch { /* Optional history storage must not block today's official model. */ }
 }
 const historyCache = new Map<string, { until: number; rows: EquipmentObservation[] }>();
-const pending = new Map<string, Promise<EquipmentObservation[]>>();
 async function historicalUnits(train: string) {
   // rail.re covers EMU/intercity service identities, not locomotive-hauled K/T/Z.
   if (!/^[GDC]\d{1,4}$/.test(train)) return [];
   const cached = historyCache.get(train);
   if (cached && cached.until > Date.now()) return cached.rows;
-  if (pending.has(train)) return pending.get(train)!;
   const request = (async () => {
     let rows: EquipmentObservation[] = [];
     try {
@@ -55,8 +49,7 @@ async function historicalUnits(train: string) {
     historyCache.set(train, { rows, until: Date.now() + (rows.length ? 6 * 3600000 : 5 * 60000) });
     return rows;
   })();
-  pending.set(train, request);
-  try { return await request; } finally { pending.delete(train); }
+  return request;
 }
 export async function historicalEquipment(db: PortalDatabase | undefined, train: string, date: string, route?: OfficialTrainRoute) {
   if (db && route) {

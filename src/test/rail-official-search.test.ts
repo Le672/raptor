@@ -44,7 +44,7 @@ describe("official service list and model gateway", () => {
       expect(response.status).toBe(status);
     }
   });
-  it("coalesces official model requests, exposes metadata only, and does not fetch third-party ownership", async () => {
+  it("isolates pending model requests, caches completed metadata, and does not fetch third-party ownership", async () => {
     vi.resetModules(); const fetchMock = upstream();
     const { onRequestGet } = await import("../../functions/api/rail");
     const request = () => onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?mode=equipment&date=${date}&train=C206`) });
@@ -52,7 +52,9 @@ describe("official service list and model gateway", () => {
     expect(a.status).toBe(200); const payload = await a.json();
     expect(payload).toMatchObject({ train: "C206", date, source: "12306", model: "CR200J1-C", owner: null, operator: "广州局 · 广州客运段", scope: "dated" });
     expect(await b.json()).toEqual(payload);
-    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("getCarDetail"))).toHaveLength(1);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("getCarDetail"))).toHaveLength(2);
+    expect(await (await request()).json()).toEqual(payload);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("getCarDetail"))).toHaveLength(2);
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("station_name.js"))).toBe(false);
     expect(payload).not.toHaveProperty("carInfo"); expect(payload).not.toHaveProperty("coachPicList");
   });

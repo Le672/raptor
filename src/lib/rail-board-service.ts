@@ -8,18 +8,20 @@ import type { BoardDirection, BoardRow, BoardRowDetail, JourneyBoardData, Statio
 const MOBILE = "https://mobile.12306.cn";
 const HEADERS = { "User-Agent": "Mozilla/5.0", Referer: `${MOBILE}/`, "Content-Type": "application/x-www-form-urlencoded" };
 const boards = new Map<string, { at: number; data: StationBoardData }>();
-const boardPending = new Map<string, Promise<StationBoardData>>();
 const details = new Map<string, BoardRowDetail>();
-const detailPending = new Map<string, Promise<BoardRowDetail>>();
 const screens = new Map<string, { at: number; value: unknown; available: boolean }>();
-const screenPending = new Map<string, Promise<unknown>>();
 const exits = new Map<string, { at: number; data: ReturnType<typeof parseBoardExit> }>();
-const exitPending = new Map<string, Promise<ReturnType<typeof parseBoardExit>>>();
 const operating = new Map<string, { at: number; value: boolean | null }>();
-const operatingPending = new Map<string, Promise<boolean | null>>();
 function prune<T>(cache: Map<string, T>, max: number) { if (cache.size >= max) cache.delete(cache.keys().next().value!); }
 
-export async function getBoardPlatform(board: StationBoardData, row: BoardRow, direction: BoardDirection) {
+export function createRailBoardService() {
+const boardPending = new Map<string, Promise<StationBoardData>>();
+const detailPending = new Map<string, Promise<BoardRowDetail>>();
+const screenPending = new Map<string, Promise<unknown>>();
+const exitPending = new Map<string, Promise<ReturnType<typeof parseBoardExit>>>();
+const operatingPending = new Map<string, Promise<boolean | null>>();
+
+async function getBoardPlatform(board: StationBoardData, row: BoardRow, direction: BoardDirection) {
   const key = `${board.stationCode}/${board.date}/${row.trainNo}/${row.train}/${direction}`, cached = exits.get(key);
   if (cached && Date.now() - cached.at < 5 * 60000) return cached.data;
   const existing = exitPending.get(key);
@@ -41,7 +43,7 @@ export async function getBoardPlatform(board: StationBoardData, row: BoardRow, d
   try { return await work; } finally { exitPending.delete(key); }
 }
 
-export async function getStationBoard(station: Station, date: string): Promise<StationBoardData> {
+async function getStationBoard(station: Station, date: string): Promise<StationBoardData> {
   const key = `${station.code}/${date}`, cached = boards.get(key);
   if (cached && Date.now() - cached.at < 60000) return cached.data;
   if (boardPending.has(key)) return boardPending.get(key)!;
@@ -56,7 +58,7 @@ export async function getStationBoard(station: Station, date: string): Promise<S
   try { return await request; } finally { boardPending.delete(key); }
 }
 
-export async function getStationDwell(station: Station, now: number) {
+async function getStationDwell(station: Station, now: number) {
   const today = chinaDateTime(now).slice(0, 10);
   const board = await getStationBoard(station, today);
   const boards = [board];
@@ -129,7 +131,7 @@ async function runningDay(row: BoardRow): Promise<boolean | null> {
   try { return await request; } finally { operatingPending.delete(key); }
 }
 
-export async function getStationBoardRow(board: StationBoardData, id: string, direction: BoardDirection, options: { realtime?: boolean; nearbyOnly?: boolean } = {}): Promise<BoardRowDetail> {
+async function getStationBoardRow(board: StationBoardData, id: string, direction: BoardDirection, options: { realtime?: boolean; nearbyOnly?: boolean } = {}): Promise<BoardRowDetail> {
   const row = board.rows.find(item => item.id === id);
   const plannedAt = row && (direction === "D" ? row.departureAt : row.arrivalAt);
   if (!row || plannedAt === null || plannedAt === undefined) throw new Error("该车次不在所选车站的到发列表中");
@@ -169,7 +171,7 @@ export async function getStationBoardRow(board: StationBoardData, id: string, di
 }
 
 /** Stops and service identity come from the validated official timetable, never client-supplied station names. */
-export async function getJourneyBoardStops(journey: TrainJourney, trainNo: string, indices: number[], realtime: boolean): Promise<JourneyBoardData> {
+async function getJourneyBoardStops(journey: TrainJourney, trainNo: string, indices: number[], realtime: boolean): Promise<JourneyBoardData> {
   const first = journey.stops[0], last = journey.stops.at(-1)!;
   const rows: JourneyBoardData["rows"] = [];
   const queue = indices.slice();
@@ -192,3 +194,13 @@ export async function getJourneyBoardStops(journey: TrainJourney, trainNo: strin
   await Promise.all([worker(), worker()]);
   return { source: "12306", train: journey.train, date: journey.date, checkedAt: Date.now(), rows: rows.sort((a, b) => a.index - b.index) };
 }
+
+return { getBoardPlatform, getStationBoard, getStationDwell, getStationBoardRow, getJourneyBoardStops };
+}
+
+type BoardService = ReturnType<typeof createRailBoardService>;
+export const getBoardPlatform = (...args: Parameters<BoardService["getBoardPlatform"]>) => createRailBoardService().getBoardPlatform(...args);
+export const getStationBoard = (...args: Parameters<BoardService["getStationBoard"]>) => createRailBoardService().getStationBoard(...args);
+export const getStationDwell = (...args: Parameters<BoardService["getStationDwell"]>) => createRailBoardService().getStationDwell(...args);
+export const getStationBoardRow = (...args: Parameters<BoardService["getStationBoardRow"]>) => createRailBoardService().getStationBoardRow(...args);
+export const getJourneyBoardStops = (...args: Parameters<BoardService["getJourneyBoardStops"]>) => createRailBoardService().getJourneyBoardStops(...args);

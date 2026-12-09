@@ -6,7 +6,7 @@ import { parseOfficialEquipment } from "../../src/lib/rail-equipment";
 import type { TrainEquipment } from "../../src/lib/rail-equipment";
 import type { TrainJourney } from "../../src/lib/train-position";
 import { ticketDateError, ticketDateRange } from "../../src/lib/rail-ticket-date";
-import { getJourneyBoardStops, getStationBoard, getStationBoardRow, getStationDwell } from "../../src/lib/rail-board-service";
+import { createRailBoardService } from "../../src/lib/rail-board-service";
 import { officialStationCatalog, stationNames } from "../../src/lib/rail-official-stations";
 import { resolveStation, stationSearchHint } from "../../src/lib/rail-station-search";
 import type { PortalDatabase } from "../_utils/db";
@@ -22,26 +22,18 @@ const REQUEST_HEADERS = {
 
 let stationCache: { at: number; stations: Station[] } | undefined;
 let sessionCache: { at: number; cookie: string; queryPath: string } | undefined;
-let sessionPending: Promise<string> | undefined;
 let nextTicketRequestAt = 0;
 let nextEquipmentRequestAt = 0;
 type TrainRoute = OfficialTrainRoute;
 const trainRouteCache = new Map<string, { at: number; route: TrainRoute }>();
 const trainNamesCache = new Map<string, { at: number; routes: Map<string, TrainRoute[]> }>();
-const trainNamesPending = new Map<string, Promise<Map<string, TrainRoute[]>>>();
-const trainRoutePending = new Map<string, Promise<TrainRoute>>();
 const equipmentCache = new Map<string, { at: number; value: TrainEquipment }>();
-const equipmentPending = new Map<string, Promise<TrainEquipment>>();
 const TRAIN_CODE = /^(?:[GDCZTKYSNVX]\d{1,4}[A-Z]?|\d{4})$/;
 const timetableCache = new Map<string, { at: number; payload: OfficialTimetable; journey: TrainJourney; trainNo: string }>();
-const timetablePending = new Map<string, Promise<{ at: number; payload: OfficialTimetable; journey: TrainJourney; trainNo: string }>>();
 const delayCache = new Map<string, { at: number; report: ReturnType<typeof officialDelayReport> }>();
-const delayPending = new Map<string, Promise<ReturnType<typeof officialDelayReport>>>();
 type TicketData = { result: string[]; map: Record<string, string> };
 const ticketCache = new Map<string, { at: number; data: TicketData }>();
-const ticketPending = new Map<string, Promise<TicketData>>();
 const fareCache = new Map<string, { at: number; prices: ReturnType<typeof parseEncodedFares> }>();
-const farePending = new Map<string, Promise<ReturnType<typeof parseEncodedFares>>>();
 const hubCache = new Map<string, { at: number; hubs: Station[] }>();
 
 class QueryError extends Error {
@@ -116,6 +108,19 @@ function json(data: unknown, status = 200, cacheSeconds = 0) {
     },
   });
 }
+
+type RailContext = { request: Request; env?: { DB?: PortalDatabase }; waitUntil?: (promise: Promise<unknown>) => void };
+
+function createRailRequest() {
+let sessionPending: Promise<string> | undefined;
+const trainNamesPending = new Map<string, Promise<Map<string, TrainRoute[]>>>();
+const trainRoutePending = new Map<string, Promise<TrainRoute>>();
+const equipmentPending = new Map<string, Promise<TrainEquipment>>();
+const timetablePending = new Map<string, Promise<{ at: number; payload: OfficialTimetable; journey: TrainJourney; trainNo: string }>>();
+const delayPending = new Map<string, Promise<ReturnType<typeof officialDelayReport>>>();
+const ticketPending = new Map<string, Promise<TicketData>>();
+const farePending = new Map<string, Promise<ReturnType<typeof parseEncodedFares>>>();
+const { getJourneyBoardStops, getStationBoard, getStationBoardRow, getStationDwell } = createRailBoardService();
 
 async function getStations(): Promise<Station[]> {
   if (stationCache && Date.now() - stationCache.at < 24 * 60 * 60 * 1000) return stationCache.stations;
@@ -459,8 +464,7 @@ async function getHubs(date: string, from: Station, to: Station, stations: Stati
   return hubs;
 }
 
-type RailContext = { request: Request; env?: { DB?: PortalDatabase }; waitUntil?: (promise: Promise<unknown>) => void };
-export async function onRequestGet(context: RailContext) {
+async function handleRequest(context: RailContext) {
   const url = new URL(context.request.url);
   const mode = url.searchParams.get("mode") || "query";
   if (!["stations", "query", "journey", "delays", "fare", "hubs", "equipment", "board", "board-row", "journey-board", "national-station"].includes(mode)) return json({ error: "未知查询类型" }, 400);
@@ -566,6 +570,13 @@ export async function onRequestGet(context: RailContext) {
   }
 }
 
+return handleRequest;
+}
+
+export async function onRequestGet(context: RailContext) {
+  return createRailRequest()(context);
+}
+
 /** Public, read-only queries use an uncacheable transport at the edge. */
 export async function onRequestPost(context: RailContext) {
   const mode = new URL(context.request.url).searchParams.get("mode") || "query";
@@ -580,5 +591,6 @@ export function railQueryError(error: unknown) {
   const name = error && typeof error === "object" && "name" in error ? error.name : "";
   if (name === "SyntaxError") return "12306 暂未返回可用资料，请稍后重试或前往官网查询";
   if (name === "AbortError" || name === "TimeoutError") return "12306 查询超时，请稍后重试";
+  if (error instanceof Error && /(?:request that has since ended|cross.request.promise|promise can only settle)/i.test(error.message)) return "查询任务已结束，请重新查询；已获取的方案不会丢失";
   return error instanceof Error ? error.message : "查询 12306 失败，请稍后重试";
 }

@@ -46,7 +46,7 @@ describe("station board service-day and status boundaries", () => {
 });
 
 describe("official station board gateway", () => {
-  it("coalesces the station snapshot, uses compact station-day dates, and enriches only validated rows", async () => {
+  it("isolates concurrent snapshots, reuses completed data, uses compact dates, and enriches only validated rows", async () => {
     vi.resetModules(); vi.useFakeTimers(); vi.setSystemTime(at("09:50"));
     const names = `@x|广州南|IZQ|guangzhounan|x|1` + Array.from({ length: 101 }, (_, i) => `@x|站${i}|A${String.fromCharCode(65 + Math.floor(i / 26))}${String.fromCharCode(65 + i % 26)}|station|x|0`).join("");
     const fetchMock = vi.fn(async (input: string | URL, init?: RequestInit) => {
@@ -64,7 +64,9 @@ describe("official station board gateway", () => {
     const request = (extra = "") => onRequestGet({ request: new Request(`https://cr.yukino.bond/api/rail?station=IZQ&date=${date}&${extra || "mode=board"}`) });
     const [first, second] = await Promise.all([request(), request()]);
     const board = await first.json(); expect(await second.json()).toEqual(board);
-    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("queryTrainByStation"))).toHaveLength(1);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("queryTrainByStation"))).toHaveLength(2);
+    await request();
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).includes("queryTrainByStation"))).toHaveLength(2);
     const params = new URLSearchParams({ mode: "board-row", id: board.rows[0].id, direction: "D" });
     const detail = await (await request(String(params))).json();
     expect(detail).toMatchObject({ platform: "6站台", wicket: "A6,B6", status: "late", minutes: 3, checkIn: "unknown", predicted: true });
