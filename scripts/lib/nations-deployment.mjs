@@ -9,7 +9,7 @@ export function withoutGameStorage(config){
   return result;
 }
 
-export async function ensureGameStorage({token,account,allowUnavailable=false,fetcher=fetch}){
+export async function ensureGameStorage({token,account,allowUnavailable=false,readOnly=false,fetcher=fetch}){
   if(!token||!account)throw new Error('Cloudflare deployment credentials are required');
   const endpoint=`https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets`;
   const headers={Authorization:`Bearer ${token}`,'Content-Type':'application/json'};
@@ -29,6 +29,7 @@ export async function ensureGameStorage({token,account,allowUnavailable=false,fe
   if(existing.response.ok&&existing.data.success)return{ready:true,created:false};
   const missing=existing.response.status===404||existing.data.errors?.some(error=>Number(error.code)===10006);
   if(!missing)return failure('inspect',existing);
+  if(readOnly)return{ready:false,reason:'R2_NOT_PRESENT'};
   const created=await request(endpoint,{method:'POST',body:JSON.stringify({name:'yukino-games-saves'})});
   if(!created.response.ok||!created.data.success)return failure('create',created);
   return{ready:true,created:true};

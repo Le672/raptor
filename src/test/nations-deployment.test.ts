@@ -20,6 +20,12 @@ describe('optional game storage during website releases',()=>{
       await expect(ensureGameStorage({...base,fetcher})).rejects.toThrow('R2 is not enabled');
     }
   });
+  it('leaves a missing optional bucket untouched during a snapshot-only release',async()=>{
+    const fetcher=vi.fn(async()=>response(404,{errors:[{code:10006}]}));
+    await expect(ensureGameStorage({...base,allowUnavailable:true,readOnly:true,fetcher}))
+      .resolves.toEqual({ready:false,reason:'R2_NOT_PRESENT'});
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it('handles an activation error during bucket creation',async()=>{
     const fetcher=vi.fn().mockResolvedValueOnce(response(404,{})).mockResolvedValueOnce(response(400,{errors:[{code:10042}]}));
     await expect(ensureGameStorage({...base,allowUnavailable:true,fetcher})).resolves.toEqual({ready:false,reason:'R2_NOT_ENABLED'});

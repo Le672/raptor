@@ -159,10 +159,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Ensure optional legacy and mystery game object storage
-        if: env.SNAPSHOT_REFRESH != 'true'
+      - name: Prepare optional legacy save binding for Pages
         id: game-storage
-        run: node scripts/ensure-nations-cloud.mjs --allow-unavailable
+        run: |
+          args=(--allow-unavailable)
+          if [[ "$SNAPSHOT_REFRESH" == true ]]; then args+=(--read-only); fi
+          node scripts/ensure-nations-cloud.mjs "${args[@]}"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -183,6 +185,17 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config games/age-of-nations/cloud/wrangler.jsonc
 
+      - name: Compare the F1 fallback with the deployed fingerprint
+        id: f1-version
+        run: |
+          hash=$(sha256sum functions/_data/f1-snapshots.json | cut -d ' ' -f 1)
+          printf '{"sha256":"%s"}\n' "$hash" > dist/f1-data-version.json
+          online=$(curl -fsSL --max-time 15 "https://f1.yukino.bond/f1-data-version.json?v=$hash" |
+            jq -er '.sha256' || true)
+          if [[ "$hash" != "$online" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Archive the verified railway data for subsequent deployments
         if: steps.rail-map.outputs.generated == 'true'
         run: |
@@ -201,7 +214,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - name: Deploy to Cloudflare Pages
-        if: env.SNAPSHOT_REFRESH != 'true' || steps.rail-map.outputs.generated == 'true' || steps.f1-snapshot.outputs.generated == 'true'
+        if: env.SNAPSHOT_REFRESH != 'true' || steps.rail-map.outputs.generated == 'true' || steps.f1-version.outputs.changed == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
