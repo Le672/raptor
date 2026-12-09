@@ -4,6 +4,7 @@ on:
     branches: [master]
     paths:
       - 'shared/shell/**'
+      - 'shared/pwa/**'
       - 'src/styles/chrome-refresh.css'
       - 'scripts/prepare-site-shell.mjs'
       - 'scripts/prepare-pwa.mjs'

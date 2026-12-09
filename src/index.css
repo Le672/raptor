@@ -1077,10 +1077,15 @@ svg {
   .site-refresh[data-page="rail"] .status-notice-group > span:not(:first-child),
   .site-refresh[data-page="rail"] .status-notice-pause { display: none; }
   .site-refresh[data-page="rail"] .status-notice-group > span { padding: 0; white-space: normal; overflow-wrap: anywhere; }
-  html.yukino-install-ready .rail-topline .rail-domain { display: none; }
-  html.yukino-install-ready .rail-install-trigger {
+  html.yukino-install-ready:not(.yukino-app-window) .rail-topline .rail-domain { display: none; }
+  html.yukino-install-ready:not(.yukino-app-window) .rail-install-trigger {
     display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px;
     border: 1px solid #dfe7ef; border-radius: 999px; background: #fff; color: #547fa8; font-size: 12px; cursor: pointer;
   }
-  body:has(.rail-install-trigger) #yukino-install-app { --yukino-install-launcher-display: none; }
+  html:not(.yukino-app-window) body:has(.rail-install-trigger) #yukino-install-app { --yukino-install-launcher-display: none; }
+}
+
+@media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen) {
+  .rail-page .rail-install-trigger { display: none !important; }
+  #yukino-install-app { --yukino-install-launcher-display: flex; }
 }

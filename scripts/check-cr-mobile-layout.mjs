@@ -7,6 +7,7 @@ const { chromium, webkit, devices } = await import(process.env.PLAYWRIGHT_MODULE
 const base = process.env.CR_PREVIEW_URL || "http://127.0.0.1:4318";
 const buildDir = process.env.CR_BUILD_DIR ? resolve(process.env.CR_BUILD_DIR) : null;
 const live = process.env.CR_LIVE === "1";
+const standalone = process.env.CR_INSTALLED === "1";
 const origin = "https://cr.yukino.bond";
 const routes = [
   ["/ticket", ".rail-form"],
@@ -25,6 +26,7 @@ try {
       ...(mobile ? devices["iPhone 13"] : {}),
       viewport: { width, height: mobile ? 844 : 900 },
     });
+    if (standalone) await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
     if (!live) await page.context().route("**/*", async route => {
       const url = new URL(route.request().url());
       if (url.hostname === "status.yukino.bond" && url.pathname === "/api/status") return route.fulfill({ json: { checkedAt: new Date().toISOString(), services: [{ name: "示例服务与存储", state: "error" }] }, headers: { "Access-Control-Allow-Origin": "*" } });
@@ -66,7 +68,7 @@ try {
       }, { mobile, path });
       assert.deepEqual(problems, [], width + " " + path);
     }
-    if (mobile) {
+    if (mobile && !standalone) {
       const nav = page.getByRole("navigation", { name: "主导航" });
       assert.equal(await nav.isVisible(), false, "collapsed portal navigation");
       const menu = page.getByRole("button", { name: "站点菜单" });
@@ -93,7 +95,16 @@ try {
         assert.equal(await page.locator(".status-notice-track").evaluate(e => getComputedStyle(e).animationName), "none", "no clipped mobile ticker");
       }
     }
-    if (mobile && process.env.CR_EXPECT_PWA === "1") {
+    if (mobile && standalone) {
+      assert.equal(await page.locator(".rail-install-trigger").isVisible(), false, "installed CR does not offer installation");
+      const appCenter = page.getByRole("button", { name: "应用与更新", exact: true });
+      await appCenter.click();
+      const dialog = page.getByRole("dialog", { name: "应用与更新", exact: true });
+      await dialog.waitFor();
+      assert.equal(await dialog.locator("ol").isVisible(), false, "installed CR hides setup steps");
+      await dialog.getByRole("button", { name: "关闭应用窗口" }).click();
+    }
+    if (mobile && !standalone && process.env.CR_EXPECT_PWA === "1") {
       const launcher = page.getByRole("button", { name: "安装应用", exact: true });
       await launcher.click();
       await page.getByRole("dialog", { name: "安装与应用" }).waitFor({ state: "visible" });

@@ -26,7 +26,7 @@ test('app packaging preserves its source, versions updates, caches landing depen
     assert.equal(result.version, again.version);
     const html = await readFile(join(directory, 'index.html'), 'utf8'); assert.equal((html.match(/data-yukino-app/g) || []).length, 1);assert.match(html, /name="apple-mobile-web-app-capable" content="yes"/);assert.match(html, /rel="manifest"/);
     const app = result.sites['focus.yukino.bond']; assert.ok(app.assets.includes('/assets/Focus-1.js')); assert.ok(app.assets.includes('/assets/common-1.js')); assert.ok(!app.assets.includes('/assets/private-1.js'));
-    const client = await readFile(join(directory, result.client), 'utf8'); assert.ok(!client.includes('<style>')); assert.match(client, /control-[a-f0-9]+\.css/);
+    const client = await readFile(join(directory, result.client), 'utf8'); assert.ok(!client.includes('<style>')); assert.match(client, /control-(?:v2-)?[a-f0-9]+\.css/);
     const manifest = JSON.parse(await readFile(join(directory, app.manifest), 'utf8')); assert.equal(manifest.name, 'Yukino 专注'); assert.equal(manifest.scope, '/'); assert.equal(manifest.display, 'standalone');
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
