@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import Status from '../pages/Status';
@@ -38,4 +38,32 @@ it('puts current errors first, then unconfirmed services, preserving order withi
   await screen.findByRole('heading', { name: '3 项可访问 · 1 项返回错误 · 2 项暂未确认' });
   expect(visibleOrder()).toEqual(['错误戊', '待确认乙', '待确认己', '正常甲', '错误丙', '正常丁']);
   expect(JSON.parse(localStorage.getItem('yukino-status:last-report')!).services.map((service: { name: string }) => service.name)).toEqual(names);
+});
+
+it('shows hour details in a floating notification and replaces or dismisses it', async () => {
+  const checkedAt = new Date().toISOString();
+  const services = ['上方服务', '底部服务'].map(name => ({ name, url: 'https://example.com/'+encodeURIComponent(name), state: 'reachable' as const, code: 200, latency: 40, checkedAt, detail: name }));
+  vi.mocked(api.getStatus).mockResolvedValue({ checkedAt, services });
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) }));
+  const {container} = render(<MemoryRouter><Status /></MemoryRouter>);
+  const history = await screen.findByRole('group', {name:'底部服务 最近72小时双节点检测'});
+  const cell = within(history).getAllByRole('button');
+  expect(cell).toHaveLength(72);
+  expect(cell.every(button=>button.children.length===2)).toBe(true);
+  const local = screen.getByRole('button', {name:/^底部服务 · 本机测速/});
+  fireEvent.click(local);
+  expect(within(screen.getByRole('region', {name:'小时检测详情'})).getByText('尚未测速，可点击「一键测速全部」')).toBeTruthy();
+  fireEvent.click(cell[0]);
+  const card = screen.getByRole('region', { name: '小时检测详情' });
+  expect(container.contains(card)).toBe(false);
+  expect(within(card).getByText('底部服务')).toBeTruthy();
+  for (const region of ['新加坡', '加拿大']) expect(within(card).getByText(region)).toBeTruthy();
+  fireEvent.click(screen.getAllByRole('button', {name: /^上方服务 · /})[1]);
+  expect(screen.getAllByRole('region', {name: '小时检测详情'})).toHaveLength(1);
+  expect(within(card).getByText('上方服务')).toBeTruthy();
+  fireEvent.keyDown(window, {key:'Escape'});
+  expect(screen.queryByRole('region', {name:'小时检测详情'})).toBeNull();
+  fireEvent.click(cell[0]);
+  fireEvent.click(screen.getByRole('button', {name:'关闭小时检测详情'}));
+  expect(screen.queryByRole('region', {name:'小时检测详情'})).toBeNull();
 });

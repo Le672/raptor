@@ -9,7 +9,7 @@ const statusPriority = { error: 0, unknown: 1, reachable: 2 };
 
 import { RegionalCheckBadges, StatusNodesPanel, useStatusNodes } from '@/components/StatusNodes';
 
-import { StatusThreeLane, StatusTimelineLegend, useLocalStatus, useRegionalHistory } from '@/components/StatusThreeLane';
+import { StatusHourNotification, type StatusHourDetail, StatusTimeline, StatusTimelineLegend, useLocalStatus, useRegionalHistory } from '@/components/StatusThreeLane';
 
 export default function Status() {
   const local=useLocalStatus();
@@ -22,7 +22,16 @@ export default function Status() {
   const mounted = useRef(true), pending = useRef(false);
   const [history, setHistory] = useState<{ end: number; hours: ({ hour: number; states: Record<string, string> } | null)[] } | null>(null);
   const [historyError, setHistoryError] = useState("");
-  const [selectedHour, setSelectedHour] = useState("");
+  const [selectedHour, setSelectedHour] = useState<StatusHourDetail|null>(null);
+  const selectedTrigger=useRef<HTMLButtonElement|null>(null);
+  const selectHour=useCallback((detail:StatusHourDetail, trigger:HTMLButtonElement)=>{
+    selectedTrigger.current=trigger;
+    setSelectedHour(detail);
+  },[]);
+  const closeHour=useCallback(()=>{
+    setSelectedHour(null);
+    selectedTrigger.current?.focus({preventScroll:true});
+  },[]);
   const refresh = useCallback(async () => {
     if (pending.current) return;
     pending.current = true; setLoading(true); setError("");
@@ -58,13 +67,13 @@ export default function Status() {
         </button>
         {local.progress.total>0&&<span role="status" className="text-xs">{local.progress.done}/{local.progress.total} 已测</span>}
       </div>
-      <p className="mt-2 text-xs leading-6 text-stone-500">本机耗时为当前浏览器发起 HTTPS 请求到响应的时间，不是 ICMP Ping 或带宽。跨域响应可能只能测耗时；本机历史仅保存在这个浏览器。</p>
+      <p className="mt-2 text-xs leading-6 text-stone-500">本机耗时为当前浏览器发起 HTTPS 请求到响应的时间，不是 ICMP Ping 或带宽。跨域响应可能只能测耗时；本机仅显示最近一次测速，结果只保存在这个浏览器。</p>
       <StatusTimelineLegend />
     </section>
     {loading && !report && <p role="status" className="text-sm text-stone-500">正在检测各服务，请稍候…</p>}
     {historyError && <p role="alert">{historyError}</p>}
-    {selectedHour && <p role="status" className="rounded-xl border p-3 text-sm">{selectedHour}</p>}
-    <div className="status-timeline">{services.map(service => <section key={service.url} className="portal-card glass-panel rounded-2xl p-5"><div className="flex flex-wrap items-center justify-between gap-2"><a href={service.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 break-all text-sm font-medium text-stone-800">{service.name}<ExternalLink size={13} /></a><span className={`rounded-full px-3 py-1 text-xs ${colors[service.state]}`}>{labels[service.state]}</span></div><p className="mt-4 text-xs text-stone-500">{service.detail}</p><p className="mt-2 font-mono text-xs text-stone-500">{service.code === null ? "无 HTTP 响应" : `HTTP ${service.code}`} · {service.latency} ms</p><RegionalCheckBadges result={nodeResults} url={service.url} /><StatusThreeLane name={service.name} url={service.url} now={Math.floor(now / 3600000) * 3600000} history={regionalHistory} legacy={history} local={local.points} onSelect={setSelectedHour} /><div className="status-timeline-axis"><span>71 小时前</span><span>每格 1 小时 · 点击查看</span><span>当前小时</span></div></section>)}</div>
-    <p className="rounded-2xl border border-stone-200 p-5 text-xs leading-7 text-stone-500">服务端每小时保留最严重状态，同时汇总该小时成功响应的平均耗时。新加坡历史和延迟从本次接入开始积累，本机只显示你实际测过的时段。业务检测通过公开样本检查搜索、详情和目录；正文、播放或原图等登录后操作及其他作品不能由单次样本保证，具体范围见各项说明。</p>
+    {selectedHour && <StatusHourNotification detail={selectedHour} onClose={closeHour} />}
+    <div className="status-timeline">{services.map(service => <section key={service.url} className="portal-card glass-panel rounded-2xl p-5"><div className="flex flex-wrap items-center justify-between gap-2"><a href={service.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 break-all text-sm font-medium text-stone-800">{service.name}<ExternalLink size={13} /></a><span className={`rounded-full px-3 py-1 text-xs ${colors[service.state]}`}>{labels[service.state]}</span></div><p className="mt-4 text-xs text-stone-500">{service.detail}</p><p className="mt-2 font-mono text-xs text-stone-500">{service.code === null ? "无 HTTP 响应" : `HTTP ${service.code}`} · {service.latency} ms</p><RegionalCheckBadges result={nodeResults} url={service.url} /><StatusTimeline name={service.name} url={service.url} now={Math.floor(now / 3600000) * 3600000} history={regionalHistory} legacy={history} local={local.points[service.url]} onSelect={selectHour} /></section>)}</div>
+    <p className="rounded-2xl border border-stone-200 p-5 text-xs leading-7 text-stone-500">服务端每小时保留最严重状态，同时汇总该小时成功响应的平均耗时。新加坡历史和延迟从本次接入开始积累，本机结果由你在当前浏览器手动发起。业务检测通过公开样本检查搜索、详情和目录；正文、播放或原图等登录后操作及其他作品不能由单次样本保证，具体范围见各项说明。</p>
   </div>;
 }

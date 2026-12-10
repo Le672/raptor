@@ -1090,10 +1090,18 @@ svg {
   #yukino-install-app { --yukino-install-launcher-display: flex; }
 }
 
-/* Three aligned observations per hour without duplicating the time axis. */
-.status-timeline .status-hours-three {height:36px;gap:3px}
-.status-hour.status-hour-three {display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:1px;overflow:hidden;background:transparent;border-radius:3px}
-.status-hour-three span {display:block;min-width:0}
+/* Keep the optional browser measurement visually separate from the history axis. */
+.status-timeline-strip {display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:10px;min-width:0;margin-top:18px}
+.status-hours-scroll {overflow-x:auto;scrollbar-width:thin;min-width:0}
+.status-timeline .status-hours-dual {margin-top:0;min-width:285px}
+.status-local-column {display:grid;grid-template-rows:30px auto;gap:8px;text-align:center;min-width:49px}
+.status-local-cell {display:flex;align-items:center;justify-content:center;gap:4px;padding-inline:5px;font-size:10px;border:1px solid #d5deea;border-radius:7px;color:#435a73;font-variant-numeric:tabular-nums}
+.status-local-cell i {width:8px;height:8px;flex:none;border-radius:3px}
+.status-local-cell:hover,.status-local-cell:focus-visible {background:#eaf0f7}
+.status-local-label {color:#697b90;font-size:11px}
+.status-timeline .status-hours-dual {height:30px;gap:3px}
+.status-hour.status-hour-dual {display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:1px;overflow:hidden;background:transparent;border-radius:3px}
+.status-hour-dual span {display:block;min-width:0}
 .status-latency-legend {display:flex;gap:.35rem .65rem;align-items:center;flex-wrap:wrap;font-size:.75rem;margin-block:.65rem}
 .status-latency-legend span {display:inline-flex;gap:.25rem;align-items:center}
 .status-latency-legend i {width:.6rem;height:.6rem;border-radius:.15rem;display:inline-block}
@@ -1101,4 +1109,37 @@ svg {
 .status-latency-slow{background:#e88330}.status-latency-very-slow{background:#8c65c5}
 .status-latency-error{background:#e36770}.status-latency-unknown{background:repeating-linear-gradient(135deg,#8b98a9 0 2px,#c1c9d4 2px 4px)}
 .status-latency-missing{background:#e8edf3}.status-latency-no-latency{background:#6fb2b5}
-@media(max-width:640px){.status-timeline .status-hours-three{height:30px;gap:1px}.status-hour.status-hour-three{border-radius:1px}}
+@media(max-width:640px){.status-timeline .status-hours-dual{height:30px;gap:1px}.status-timeline-axis{min-width:285px}.status-timeline-strip{gap:7px}.status-hour.status-hour-dual{border-radius:1px}}
+
+/* A fixed, non-modal banner: the user keeps their place in the service list. */
+.status-hour-notification {
+  position: fixed;
+  z-index: 1100;
+  inset: max(12px, env(safe-area-inset-top, 0px)) 0 auto;
+  margin-inline: auto;
+  width: min(420px, calc(100% - 24px));
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-top, 0px)) - 8px);
+  overflow: auto;
+  padding: 8px 16px 14px;
+  border: 1px solid #d5deea;
+  border-radius: 24px;
+  background: #f8fafc;
+  background: rgb(248 250 252 / .95);
+  color: #172437;
+  box-shadow: 0 12px 36px rgb(22 35 56 / .2);
+  backdrop-filter: blur(16px);
+  animation: status-hour-slide-in 220ms cubic-bezier(.2,.7,.25,1) both;
+  overflow-wrap: anywhere;
+}
+.status-hour-notification-head {display:flex;align-items:center;gap:7px;color:#50657e;font-size:.75rem;font-weight:600}
+.status-hour-notification-head button {width:44px;height:44px;margin-left:auto;margin-right:-6px;border-radius:100%;display:grid;place-items:center;background:transparent;color:inherit}
+.status-hour-notification-head button:hover,.status-hour-notification-head button:focus-visible {background:#e3eaf3}
+.status-hour-notification h2 {font-size:.98rem;font-weight:700}
+.status-hour-notification p {font-size:.75rem;color:#50657e}
+.status-hour-notification dl {margin-block:8px 0;display:grid;gap:5px;font-size:.8rem}
+.status-hour-notification dl div {display:grid;grid-template-columns:3.7em 1fr;gap:5px}
+.status-hour-notification dt {display:flex;align-items:center;gap:5px;font-weight:600}
+.status-hour-notification dt i {width:8px;height:8px;border-radius:3px;flex:none}
+.status-hour-notification dd {margin:0}
+@keyframes status-hour-slide-in {from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion: reduce) {.status-hour-notification{animation:none}}
