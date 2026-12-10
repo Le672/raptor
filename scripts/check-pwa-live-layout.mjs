@@ -1,17 +1,21 @@
 // Uses public pages and controlled platform signals; no account or saved data is changed.
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const {chromium}=await import(pathToFileURL(resolve('.wrangler/pwa-check/node_modules/playwright/index.mjs')).href);
+const {chromium,devices}=await import(process.env.PWA_PLAYWRIGHT_MODULE||pathToFileURL(resolve('.wrangler/pwa-check/node_modules/playwright/index.mjs')).href);
 const out=resolve('.wrangler/pwa-live-layout');await mkdir(out,{recursive:true});
-const browser=await chromium.launch({channel:'chrome',headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.PWA_CHROME_BINARY?{executablePath:process.env.PWA_CHROME_BINARY,args:['--no-sandbox','--disable-gpu']}:{channel:'chrome'})});
 try {
-  for(const site of ['ln','novel']) for(const mode of ['browser','ios-standalone']) {
-    const context=await browser.newContext({viewport:{width:393,height:852},deviceScaleFactor:1});
+  for(const site of ['ln','novel']) for(const device of ['iPhone 15','iPhone SE']) for(const mode of ['browser','ios-standalone']) {
+    const html=await readFile(resolve(site==='ln'?'ln':'fiction','dist','index.html'),'utf8');
+    const expected=html.match(/<link rel="stylesheet" href="(\/yukino-shell\/[^"]+\.css)" data-yukino-shell>/)?.[1];
+    assert.ok(expected,'Built reader must have a versioned stylesheet');
+    const context=await browser.newContext({...devices[device],serviceWorkers:'block'});
     if(mode==='ios-standalone')await context.addInitScript(()=>Object.defineProperty(navigator,'standalone',{get:()=>true}));
     const page=await context.newPage();
-    await page.goto(`https://${site}.yukino.bond/`,{waitUntil:'networkidle'});
+    await page.goto(`https://${site}.yukino.bond/?layout-check=${expected.split('/').at(-1)}`,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(path=>[...document.styleSheets].some(sheet=>sheet.href&&new URL(sheet.href).pathname===path),expected,{timeout:20000});
     await page.locator('.mobile-nav').waitFor({state:'visible'});
     await page.locator('#yukino-global-header').waitFor({state:'attached'});
     const state=await page.evaluate(()=>{
@@ -25,24 +29,28 @@ try {
         searchHeight:search.getBoundingClientRect().height,
         label:getComputedStyle(search.querySelector('.nav-search-label')).display};
     });
-    await page.screenshot({path:resolve(out,`${site}-${mode}.png`)});
+    await page.screenshot({path:resolve(out,`${site}-${device.replace(/ /g,"-")}-${mode}.png`)});
     if(mode==='ios-standalone') {
       await page.getByRole('button',{name:'切换深色主题',exact:true}).click();
-      await page.screenshot({path:resolve(out,`${site}-${mode}-dark.png`)});
+      await page.screenshot({path:resolve(out,`${site}-${device.replace(/ /g,"-")}-${mode}-dark.png`)});
       const book=page.locator('.book-title').first();
       if(await book.count()) {
         const color=await book.evaluate(node=>getComputedStyle(node).color);
         assert.ok(color.match(/\d+/g).slice(0,3).map(Number).every(n=>n>120),color);
       }
     }
-    console.log(site,mode,JSON.stringify(state));
-    assert.equal(state.sidebar,'none');assert.ok(state.width<=393,JSON.stringify(state));
+    console.log(site,device,mode,JSON.stringify(state));
+    assert.equal(state.sidebar,'none');assert.ok(state.width<=devices[device].viewport.width,JSON.stringify(state));
     if(mode==='ios-standalone') {
       assert.equal(state.app,true);assert.equal(state.header,'none');
       assert.equal(state.independent,false);assert.ok(state.top<65,JSON.stringify(state));
     } else {
       assert.notEqual(state.header,'none');assert.equal(state.label,'none');assert.ok(state.brandAlignment<=2,JSON.stringify(state));
-      assert.ok(state.searchWidth>=32&&state.searchHeight<=40,JSON.stringify(state));
+      assert.ok(state.searchWidth>=44&&state.searchHeight>=44,JSON.stringify(state));
+    }
+    for(const input of ['.search-form input','.selects select']) {
+      const field=page.locator(input).first();
+      assert.ok(await field.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16),site+' '+device+' '+input);
     }
     await context.close();
   }

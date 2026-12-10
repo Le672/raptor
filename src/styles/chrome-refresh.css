@@ -98,10 +98,10 @@
   .collection-header .brand-mark { width: 34px; height: 34px; }
   .collection-header .brand-wordmark small, .collection-breadcrumb, .collection-nav-label, .collection-sidebar-note { display: none; }
   .collection-header .nav-tools { gap: 9px; margin: 0; }
-  .collection-header .search-toggle { justify-content: center; width: 33px; min-height: 33px; padding: 0; }
+  .collection-header .search-toggle { justify-content: center; width: 44px; min-height: 44px; padding: 0; }
   .collection-header .search-toggle > span, .collection-header .search-toggle kbd { display: none; }
   .collection-header .nav-account { gap: 6px; font-size: 11px; }
-  .collection-header .nav-account > a { gap: 4px; min-height: 33px; padding: 6px 9px; }
+  .collection-header .nav-account > a, .collection-header .nav-account > button { gap: 4px; min-height: 44px; padding: 6px 9px; }
   .collection-header .account-name { display: none; }
   .collection-header .collection-navigation-area { grid-column: 1 / -1; min-width: 0; margin-top: 9px; padding-top: 4px; border-top: 1px solid #e5ebf1; }
   .collection-header .site-navigation {
@@ -147,7 +147,7 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
 .collection-header .search-toggle svg{flex-shrink:0;width:16px;height:16px}
 @media(max-width:900px){
  .collection-header .nav-tools{flex-shrink:0;min-width:max-content}
- .collection-header .search-toggle{flex:0 0 33px;overflow:hidden}
+ .collection-header .search-toggle{flex:0 0 44px;overflow:hidden}
  .collection-header .nav-account>a{white-space:nowrap}
 }
 
@@ -155,7 +155,7 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
 .collection-header .rail-menu-toggle { display: none; }
 @media (max-width: 760px) {
   .collection-header.rail-compact-header .rail-menu-toggle {
-    display: inline-grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px;
+    display: inline-grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px;
     padding: 0; border: 1px solid #e5ebf1; border-radius: 7px; background: #fff; color: #60758c;
   }
   .collection-header.rail-compact-header .rail-menu-toggle[aria-expanded="true"] { background: #edf4fa; color: #416a93; }

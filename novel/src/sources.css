@@ -3,3 +3,14 @@
 @media(max-width:1200px){.selects{flex-wrap:wrap}.selects select{max-width:130px}.source-cards{gap:14px}.provider-card{padding:20px}.provider-heading h2{font-size:18px}.provider-state{font-size:8px;padding:4px}.provider-heading .source-logo{width:35px;height:41px}.provider-card dl{font-size:9px}}
 @media(max-width:900px){.source-cards{grid-template-columns:1fr}.provider-card dl{font-size:10px}.provider-heading h2{font-size:21px}.provider-state{font-size:9px;padding:5px 7px}.provider-card>p{min-height:0}.catalog-tools{flex-wrap:wrap}.selects{max-width:100%}}
 @media(max-width:760px){.source-badge{font-size:8px;top:5px;left:5px;padding:3px 5px;max-width:calc(100% - 35px)}.source-badge.inline{font-size:9px;margin-bottom:12px}.selects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.selects select{max-width:none;font-size:9px;padding-left:7px;padding-right:17px}.selects .clear-filter{position:absolute;right:22px;margin-top:-67px}.source-state{font-size:8px;padding:5px 6px;gap:4px}.source-state>small{font-size:7px;margin-left:0}.source-state-strip{gap:5px}.source-query-warning{font-size:9px}.source-switch-panel{padding:15px}.source-switch-panel>.panel-heading strong{font-size:11px}.source-match{gap:8px}.source-match .source-badge{max-width:85px;font-size:8px}.source-match strong{font-size:10px}.source-match small{font-size:8px}.source-switch-panel>p{font-size:9px}.multi-source-heading strong{font-size:21px}.multi-source-heading span{font-size:9px}.multi-source-heading .button{font-size:10px;padding:10px}.provider-card{padding:21px}.provider-card>p{font-size:10px}.provider-card dl{font-size:10px}.provider-heading h2{font-size:21px}.source-update-note{padding:14px}.source-update-note p{font-size:9px}.restricted-chapter:after{font-size:8px}.source-state-wrapper{margin-top:11px}.reader-article>header>.source-badge.inline{font-size:8px}}
+
+/* The native phone picker and keyboard need legible text without focus zoom. */
+@media (max-width: 760px) {
+  .app .search-form input, .app .chapter-search input, .app .reader-toc > select,
+  .app .selects select { font-size: 16px; }
+  .app .selects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .selects > label { min-width: 0; }
+  .app .selects > .source-select { grid-column: 1 / -1; }
+  .app .selects select { min-height: 44px; }
+  .app .selects .clear-filter { position: static; grid-column: 1 / -1; justify-self: end; margin-top: 0; min-width: 44px; min-height: 44px; }
+}
