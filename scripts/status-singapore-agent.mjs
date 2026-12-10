@@ -1,15 +1,18 @@
 import { STATUS_TARGETS } from '../src/lib/status.ts';
 import { checkService } from '../functions/api/status.ts';
-import { checkSnapshots, signSample } from '../vps-content/status-regional.mjs';
+import { checkSnapshots, signReport, signSample } from '../vps-content/status-regional.mjs';
+import { readFileSync } from 'node:fs';
 
 const key=process.env.STATUS_SINGAPORE_KEY;
-if(!key||key.length<32) throw new Error('Missing STATUS_SINGAPORE_KEY');
+const identity=process.env.STATUS_SINGAPORE_IDENTITY
+  ? readFileSync(process.env.STATUS_SINGAPORE_IDENTITY,'utf8') : null;
+if(!identity&&(!key||key.length<32)) throw new Error('Missing Singapore probe identity');
 const endpoint='https://status.yukino.bond/api/nodes/singapore/report';
 const targets=[...STATUS_TARGETS,{name:'状态页外部访问',url:'https://status.yukino.bond/'}];
 let lastFreshness=0, snapshots={};
 async function run() {
   const checkedAt=new Date().toISOString();
-  const queue=targets.slice(), services=[];
+  const queue=[...new Map(targets.map(t=>[t.url,t])).values()], services=[];
   const freshness=Date.now()-lastFreshness>=3600000
     ? checkSnapshots().then(x=>{snapshots=x;lastFreshness=Date.now();})
     : Promise.resolve();
@@ -19,7 +22,7 @@ async function run() {
   }}),freshness]);
   const body=JSON.stringify({checkedAt,services,snapshots});
   const time=Date.now();
-  const signature=await signSample(key,time,body);
+  const signature=identity ? signReport(identity,time,body) : await signSample(key,time,body);
   const response=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json','x-probe-time':String(time),'x-probe-signature':signature},body,redirect:'error',signal:AbortSignal.timeout(15000)});
   await response.body?.cancel();
   if(!response.ok) throw new Error('Receiver HTTP '+response.status);

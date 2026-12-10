@@ -82,7 +82,10 @@ export async function start({ root, data, port = 18780, schedule = true, network
     const storage = new ContentStorage(resolve(data, name === 'ln' ? 'novel' : name === 'novel' ? 'fiction' : name));
     const worker = (await import(pathToFileURL(resolve(root, name, 'worker.mjs')))).default;
     const env = { [binding]: name === 'speed' ? storage.databaseBinding() : storage, ASSETS: assets(resolve(root, name, 'dist')), READER_CACHE_ORIGIN: `https://${name}.yukino.bond` };
-    if (name === 'status') env.STATUS_SINGAPORE_KEY = process.env.STATUS_SINGAPORE_KEY;
+    if (name === 'status') {
+      env.STATUS_SINGAPORE_KEY = process.env.STATUS_SINGAPORE_KEY;
+      env.STATUS_SINGAPORE_PUBLIC_KEY = process.env.STATUS_SINGAPORE_PUBLIC_KEY;
+    }
     if (name === 'ln') servePreview = createPreviewGateway(previewReservations(storage.db));
     if (['ln', 'novel'].includes(name)) env.READER_PREVIEW = { serve: servePreview, readEnv: { READER_CACHE_ORIGIN: env.READER_CACHE_ORIGIN, READER_PREVIEW_MODE: true } };
     if (['cinema','comic'].includes(name) && !await storage.get('private:media-key')) await storage.put('private:media-key', crypto.randomUUID() + crypto.randomUUID());

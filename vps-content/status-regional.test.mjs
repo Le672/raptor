@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { signSample, verifySample, nextIncident, nodeHealth, classifySnapshot } from './status-regional.mjs';
+import { generateKeyPairSync } from 'node:crypto';
+import { signReport, verifyReport, signSample, verifySample, nextIncident, nodeHealth, classifySnapshot } from './status-regional.mjs';
 
 test('samples require a matching signature and recent timestamp', async () => {
   const now = 1796900000000;
@@ -31,4 +32,13 @@ test('snapshot freshness uses its data version, not the inspection time', () => 
   assert.equal(classifySnapshot('rail-national', {days:[['2026-12-10',5509],['2026-12-11',5530]]}, now).state,'current');
   assert.equal(classifySnapshot('rail-national', {days:[['2026-12-10',5469]]}, now).state,'stale');
   assert.equal(classifySnapshot('f1', {fetchedAt:'2026-12-10T11:00:00Z',races:[{}],stale:true}, now).state,'stale');
+});
+test('Ed25519 uses only a public key on the receiving server',()=>{
+  const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+  const key=privateKey.export({format:'pem',type:'pkcs8'});
+  const pub=publicKey.export({format:'der',type:'spki'}).toString('base64');
+  const t=Date.now(); const signed=signReport(key,t,'a');
+  assert.equal(verifyReport(pub,t,'a',signed,t),true);
+  assert.equal(verifyReport(pub,t,'b',signed,t),false);
+  assert.equal(verifyReport(pub,t,'a',signed,t+600000),false);
 });

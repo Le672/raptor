@@ -1,18 +1,21 @@
 import { canonicalPageUrl } from '../speed/src/site-routing.mjs';
 import { checkService, onRequestGet } from '../functions/api/status.ts';
 import { STATUS_TARGETS } from '../src/lib/status.ts';
-import { checkSnapshots, MAX_SAMPLE, nextIncident, nodeHealth, readBounded, validateReport, verifySample } from './status-regional.mjs';
+import { checkSnapshots, MAX_SAMPLE, nextIncident, nodeHealth, readBounded, validateReport, verifyReport, verifySample } from './status-regional.mjs';
 const regionTargets=[...STATUS_TARGETS,{name:'状态页外部访问',url:'https://status.yukino.bond/'}];
 const keyFor = node => 'status:node:' + node;
 let singaporeWrites=Promise.resolve();
 async function ingest(request, env) {
-  if(typeof env.STATUS_SINGAPORE_KEY!=='string') return new Response(null,{status:503});
+  if(!env.STATUS_SINGAPORE_PUBLIC_KEY && typeof env.STATUS_SINGAPORE_KEY!=='string') return new Response(null,{status:503});
   const time=Number(request.headers.get('x-probe-time'));
   const signature=request.headers.get('x-probe-signature');
   if(!Number.isSafeInteger(time)||Math.abs(Date.now()-time)>300000||!signature) return new Response(null,{status:401});
   let text;
   try { text=await readBounded(request.body,MAX_SAMPLE); } catch {return new Response(null,{status:413});}
-  if(!await verifySample(env.STATUS_SINGAPORE_KEY,time,text,signature)) return new Response(null,{status:401});
+  const signed=env.STATUS_SINGAPORE_PUBLIC_KEY
+    ? verifyReport(env.STATUS_SINGAPORE_PUBLIC_KEY,time,text,signature)
+    : await verifySample(env.STATUS_SINGAPORE_KEY,time,text,signature);
+  if(!signed) return new Response(null,{status:401});
   let body;
   try {body=validateReport(JSON.parse(text),regionTargets);} catch {body=null;}
   if(!body) return new Response(null,{status:400});

@@ -1,4 +1,15 @@
+import { createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
 const enc = new TextEncoder();
+export function signReport(privatePem,time,body){
+  return sign(null,Buffer.from(time+'\n'+body),createPrivateKey(privatePem)).toString('hex');
+}
+export function verifyReport(publicDer,time,body,signature,now=Date.now()){
+  if(!Number.isSafeInteger(time)||Math.abs(now-time)>300000||!/^[0-9a-f]{128}$/.test(signature||'')) return false;
+  try {
+    const key=createPublicKey({key:Buffer.from(publicDer,'base64'),format:'der',type:'spki'});
+    return key.asymmetricKeyType==='ed25519'&&verify(null,Buffer.from(time+'\n'+body),key,Buffer.from(signature,'hex'));
+  }catch{return false;}
+}
 export const MAX_SAMPLE = 32768;
 const DAY = 86400000;
 const allowed = ['reachable','error','unknown'];
