@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="识别视频分享链接，使用原平台播放器，查找可用的公开直链。">
+<title>VideoDL · Yukino</title>
+<link rel="icon" href="/yukino-shell/avatar.png">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<main class="video-main">
+<header class="intro"><p class="eyebrow">YUKINO / MEDIA TOOLS</p><h1>VideoDL<span>.</span></h1><p>贴一个视频链接，能预览就用原平台播放器；有开放直链，就从源站直接下载。</p></header>
+<section class="video-panel" aria-labelledby="form-title">
+<h2 id="form-title">解析视频链接</h2>
+<form id="resolve"><label for="share-url">链接或分享文案</label><div class="input-row"><input id="share-url" type="text" inputmode="url" placeholder="https://…" maxlength="4096" autocomplete="off" required><button type="submit">解析</button></div></form>
+<p class="muted">支持 B 站、YouTube、TikTok、Vimeo 等常见链接。抖音、快手和主流长视频平台可回原站。</p>
+</section>
+<section id="result" class="video-panel" aria-labelledby="result-title" hidden>
+<div class="result-head"><h2 id="result-title">解析结果</h2><span id="kind"></span></div>
+<p id="message" role="status"></p>
+<div id="actions"></div>
+<div id="player"></div>
+</section>
+<footer>不存视频、不转发媒体，不承诺获得所有平台的下载地址。仅下载有权保存的内容。</footer>
+</main>
+</body>
+</html>
