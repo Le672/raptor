@@ -2,10 +2,13 @@
 import json
 import os
 import re
+import socket
+import ssl
 import subprocess
 import sys
 import time
 import urllib.request
+from urllib.error import HTTPError, URLError
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -81,21 +84,49 @@ def api(path, token, data=None):
         return json.loads(response.read(26000))
 
 
+def failure_type(error):
+    # Do not log URLs, credentials, response bodies or extracted links.
+    if isinstance(error, HTTPError):
+        return "HTTP " + str(error.code)
+    reason = error.reason if isinstance(error, URLError) else error
+    if isinstance(reason, socket.gaierror):
+        return "DNS lookup"
+    if isinstance(reason, TimeoutError):
+        return "timeout"
+    if isinstance(reason, ssl.SSLError):
+        return "TLS handshake"
+    if isinstance(reason, (ValueError, TypeError)):
+        return "invalid response"
+    return "network/IO"
+
+
 def main():
     # The credential is presented via systemd, never a public config or command argument.
     token = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / "agent-token").read_text().strip()
+    last_error, last_log = None, 0
     while True:
+        phase = "claim"
         try:
             job = api("/api/agent/take", token)
+            if last_error is not None and last_error[0] == phase:
+                print("VideoDL queue connection restored", file=sys.stderr, flush=True)
+                last_error = None
             if job and isinstance(job.get("id"), str) and VALID_ID.fullmatch(job["id"]):
                 platform = job.get("platform")
                 formats = extract(platform, job.get("url"))
+                phase = "report"
                 api("/api/agent/result?id=" + job["id"], token,
                     json.dumps({"platform": platform, "formats": formats}, separators=(",", ":")).encode())
+                if last_error is not None and last_error[0] == phase:
+                    print("VideoDL queue reporting restored", file=sys.stderr, flush=True)
+                    last_error = None
                 continue
-        except (OSError, ValueError, TypeError):
-            # Do not log URLs, credentials, headers, or media links.
-            pass
+        except (OSError, ValueError, TypeError) as error:
+            now = time.monotonic()
+            failure = (phase, failure_type(error))
+            if failure != last_error or now - last_log >= 60:
+                print(f"VideoDL queue {phase} failed: {failure[1]}", file=sys.stderr, flush=True)
+                last_error, last_log = failure, now
         time.sleep(16)
 
 

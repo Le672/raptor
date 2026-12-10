@@ -30,13 +30,36 @@ test('public submits and reads work, but only the authenticated outbound agent c
  const env={AGENT_HASH:await hash(token),VIDEO_QUEUE:{getByName:()=>({fetch:(u,o)=>core.fetch(new Request(u,o))})},
    MEDIA_PROBE:async()=>new Response(null,{headers:{'Content-Type':'video/mp4'}})};
  const api=(path,opt)=>bridge(new Request('https://videodl.yukino.bond'+path,opt),env);
- const submitted=await api('/api/resolve',{method:'POST',body:JSON.stringify({url:'https://www.tiktok.com/@scout2015/video/6718335390845095173'})});
+ const submit=()=>api('/api/resolve',{method:'POST',body:JSON.stringify({url:'https://www.tiktok.com/@scout2015/video/6718335390845095173'})});
+ assert.equal((await submit()).status,503,'an unconnected agent must not add a stranded job');
+ assert.equal((await api('/api/agent/take')).status,401);
+ assert.equal((await submit()).status,503,'unauthenticated requests cannot make the resolver look online');
+ const headers={Authorization:'Bearer '+token};
+ assert.equal((await api('/api/agent/take',{headers})).status,204);
+ const submitted=await submit();
  assert.equal(submitted.status,202);
  const {id}=await submitted.json();
- assert.equal((await api('/api/agent/take')).status,401);
- const headers={Authorization:'Bearer '+token};
  assert.equal((await (await api('/api/agent/take',{headers})).json()).id,id);
  assert.equal((await (await api('/api/job?id='+id)).json()).state,'running');
  await api('/api/agent/result?id='+id,{method:'POST',headers,body:JSON.stringify({platform:'TikTok',formats:[{url:'https://v16-webapp-prime.tiktok.com/one',ext:'mp4'}]})});
  assert.equal((await (await api('/api/job?id='+id)).json()).state,'ready');
+});
+
+
+test('stale resolver heartbeat returns a clear terminal state and frees queued slots',async t=>{
+ let now=1000, stored;
+ t.mock.method(Date,'now',()=>now);
+ const db={get:async()=>structuredClone(stored),put:async(k,v)=>{stored=structuredClone(v)}};
+ const core=new QueueCore({transaction:fn=>fn(db)});
+ const api=(path,data)=>core.fetch(new Request('https://queue.internal'+path,data?{method:'POST',body:JSON.stringify(data)}:{}));
+ assert.equal((await api('/take')).status,204);
+ const source={platform:'TikTok',url:'https://www.tiktok.com/@scout2015/video/6718335390845095173'};
+ const {id}=await (await api('/submit',{source,key:'1'})).json();
+ now+=74000;
+ const response=await (await api('/job?id='+id)).json();
+ assert.equal(response.state,'unavailable');
+ assert.equal(response.reason,'resolver_offline');
+ assert.equal((await api('/submit',{source,key:'2'})).status,503);
+ assert.equal((await api('/take')).status,204);
+ assert.equal((await api('/submit',{source,key:'2'})).status,202);
 });

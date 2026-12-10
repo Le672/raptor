@@ -38,7 +38,11 @@ function directLookup(data){
          for(const file of result.formats)action((file.height?file.height+'p ':'')+file.ext.toUpperCase()+' 直链',file.url);
          button.remove();return;
        }
-       if(result.state==='unavailable')throw Error('这次没有找到可直接下载的完整文件。可能是原站需要登录、限制访问，或把音视频拆开了。');
+       if(result.state==='unavailable'){
+         if(result.reason==='resolver_offline')throw Error('直链解析服务暂未连接。仍可打开原站或加载官方预览。');
+         if(result.reason==='resolver_timeout')throw Error('直链解析没有及时完成，可以重试或打开原站。');
+         throw Error('这次没有找到可直接下载的完整文件。可能是原站需要登录、限制访问，或把音视频拆开了。');
+       }
      }
      throw Error('解析等候超时，可以重试或打开原站。');
    }catch(e){

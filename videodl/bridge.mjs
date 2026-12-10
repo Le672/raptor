@@ -67,6 +67,8 @@ export async function verifyPublicLinks(platform,formats,probe=fetch){
 const noStore={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const json=(data,status=200)=>Response.json(data,{status,headers:noStore});
 const jobId=/^[0-9a-f-]{36}$/;
+const agentHeartbeatWindow=72000, agentHeartbeatWrite=24000;
+const resolverOffline='直链解析服务暂未连接。仍可打开原站或加载官方预览。';
 
 export class QueueCore {
  constructor(storage){this.storage=storage;}
@@ -80,19 +82,32 @@ export class QueueCore {
      state.recent=Object.fromEntries(Object.entries(state.recent).filter(([,at])=>now-at<45000));
      const day=new Date(now).toISOString().slice(0,10);
      if(state.day!==day){state.day=day;state.count=0;}
+     const online=Number.isFinite(state.lastAgentAt)&&now-state.lastAgentAt<agentHeartbeatWindow;
+     const wasClaim= u.pathname==='/take';
+     let changed=previousLength!==jobs.length;
+     if(wasClaim&&(!online||now-state.lastAgentAt>=agentHeartbeatWrite)){
+       state.lastAgentAt=now;
+       changed=true;
+     }
+     for(const j of jobs){
+       if(j.state==='pending'&&!online&&!wasClaim){
+         j.state='unavailable';j.reason='resolver_offline';changed=true;
+       }else if(j.state==='running'&&now-j.started>42000){
+         j.state='unavailable';j.reason='resolver_timeout';changed=true;
+       }
+     }
      const save=()=>txn.put('state',state);
      if(u.pathname==='/submit'){
        if(!payload?.source||!payload?.key)return json({error:'无效请求'},400);
        const duplicate=jobs.find(j=>j.source.url===payload.source.url&&j.state!=='unavailable');
        if(duplicate)return json({id:duplicate.id},202);
+       if(!online){if(changed)await save();return json({error:resolverOffline,reason:'resolver_offline'},503);}
        if(state.recent[payload.key]||jobs.filter(j=>j.state==='running'||j.state==='pending').length>=4||state.count>=180)return json({error:'请求较多，请稍后再试；可以先打开原站。'},429);
        const id=crypto.randomUUID();jobs.push({id,time:now,state:'pending',source:payload.source});
        state.recent[payload.key]=now;state.count++;
        await save();return json({id},202);
      }
-     if(u.pathname==='/take'){
-       let changed=previousLength!==jobs.length;
-       for(const j of jobs)if(j.state==='running'&&now-j.started>42000){j.state='unavailable';changed=true;}
+     if(wasClaim){
        const job=jobs.find(j=>j.state==='pending');
        if(!job){if(changed)await save();return new Response(null,{status:204,headers:noStore});}
        job.state='running';job.started=now;await save();return json({id:job.id,...job.source});
@@ -100,7 +115,10 @@ export class QueueCore {
      const id=u.searchParams.get('id')??'';
      const job=jobId.test(id)?jobs.find(j=>j.id===id):null;
      if(!job)return json({error:'解析请求已过期'},404);
-     if(u.pathname==='/job')return json({state:job.state,formats:job.formats??[]});
+     if(u.pathname==='/job'){
+       if(changed)await save();
+       return json({state:job.state,formats:job.formats??[],...(job.reason?{reason:job.reason}:{})});
+     }
      if(u.pathname==='/result'&&job.state==='running'){
        job.formats=Array.isArray(payload?.formats)?payload.formats:[];
        job.state=job.formats.length?'ready':'unavailable';await save();return json({ok:true});
