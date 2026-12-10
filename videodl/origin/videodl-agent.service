@@ -1,0 +1,31 @@
+[Unit]
+Description=VideoDL metadata-only resolver
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+LoadCredential=agent-token:/etc/yukino-videodl/agent-token
+ExecStart=/usr/bin/python3 /opt/yukino-videodl/agent.py
+Environment=PYTHONPATH=/opt/yukino-videodl/engine.whl
+Environment=PYTHONDONTWRITEBYTECODE=1
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=localhost link-local
+IPAddressAllow=127.0.0.53/32 127.0.0.54/32
+MemoryMax=200M
+TasksMax=20
+
+[Install]
+WantedBy=multi-user.target

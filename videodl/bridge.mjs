@@ -1,0 +1,158 @@
+import {parseVideo} from './public/resolve.mjs';
+
+const source = {
+  '哔哩哔哩':['bilivideo.com','bilivideo.cn'],
+  'YouTube':['googlevideo.com'],
+  'TikTok':['tiktok.com','tiktokcdn.com','tiktokv.com'],
+  '抖音':['douyinvod.com','douyinpic.com','douyinvod.com.cn'],
+  'Vimeo':['akamaized.net','vimeocdn.com','vimeo.com'],
+  'Dailymotion':['dmcdn.net'],
+};
+const handlers = [
+  ['哔哩哔哩','bilibili.com',/^\/video\/(?:BV[\w]{10}|av\d{1,18})\/?$/i],
+  ['YouTube','youtube.com',/^\/(?:watch|shorts\/[\w-]{11}|live\/[\w-]{11})\/?$/],
+  ['TikTok','tiktok.com',/^\/@[\w.]+\/video\/\d{8,24}\/?$/],
+  ['抖音','douyin.com',/^\/video\/\d{10,24}\/?$/],
+  ['Vimeo','vimeo.com',/^\/\d{1,15}\/?$/],
+  ['Dailymotion','dailymotion.com',/^\/video\/[A-Za-z0-9]+\/?$/],
+];
+const onDomain=(hostname,domain)=>hostname===domain||hostname.endsWith('.'+domain);
+
+export function engineRequest(input){
+  const parsed=parseVideo(input), url=new URL(parsed.original);
+  if(parsed.platform==='YouTube'&&url.hostname==='youtu.be'&&parsed.embed)return {platform:parsed.platform,url:'https://www.youtube.com/watch?v='+url.pathname.slice(1)};
+  if(parsed.platform==='Dailymotion'&&url.hostname==='dai.ly'&&parsed.embed)return {platform:parsed.platform,url:'https://www.dailymotion.com/video/'+url.pathname.slice(1)};
+  if(parsed.platform==='Vimeo'&&url.hostname==='player.vimeo.com'&&parsed.embed)return {platform:parsed.platform,url:'https://vimeo.com/'+url.pathname.split('/')[2]};
+  if(!handlers.some(([title,domain,path])=>parsed.platform===title&&onDomain(url.hostname,domain)&&path.test(url.pathname)))return null;
+  const keep=parsed.platform==='YouTube'?['v']:parsed.platform==='哔哩哔哩'?['p']:[];
+  for(const key of [...url.searchParams.keys()])if(!keep.includes(key))url.searchParams.delete(key);
+  if(parsed.platform==='YouTube'&&!parsed.embed)return null;
+  if(parsed.platform==='Vimeo'&&!parsed.embed)return null;
+  url.hash='';
+  return {platform:parsed.platform,url:url.href};
+}
+export function mediaURL(platform,input){
+  try{
+    const u=new URL(input);
+    return typeof input==='string'&&input.length<=6000&&u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&
+      !/\.(?:m3u8|mpd)(?:$|\/)/i.test(u.pathname)&&source[platform]?.some(domain=>onDomain(u.hostname,domain))?u:null;
+  }catch{return null;}
+}
+export async function verifyPublicLinks(platform,formats,probe=fetch){
+  if(!Array.isArray(formats))return [];
+  const used=new Set(), links=[];
+  for(const f of formats.slice(0,3)){
+    let u=mediaURL(platform,f?.url);
+    if(!u||used.has(u.href))continue;
+    try{
+      const signal=AbortSignal.timeout(3000);
+      let response;
+      for(let hop=0;hop<3;hop++){
+        response=await probe(u.href,{method:'HEAD',redirect:'manual',signal});
+        if(response.status<300||response.status>=400)break;
+        const next=response.headers.get('Location');
+        if(!next)break;
+        u=mediaURL(platform,new URL(next,u).href);
+        if(!u)break;
+      }
+      if(!u||!response?.ok||!/^video\/(?:mp4|webm)(?:$|;)/i.test(response.headers.get('Content-Type')??''))continue;
+      if(used.has(u.href))continue;
+      used.add(u.href);
+      links.push({url:u.href,height:Number.isSafeInteger(f.height)&&f.height>0&&f.height<=10000?f.height:null,ext:f.ext==='webm'?'webm':'mp4'});
+    }catch{/* Never relay or retry with browser credentials. */}
+  }
+  return links;
+}
+
+const noStore={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+const json=(data,status=200)=>Response.json(data,{status,headers:noStore});
+const jobId=/^[0-9a-f-]{36}$/;
+
+export class QueueCore {
+ constructor(storage){this.storage=storage;}
+ async fetch(req){
+   const u=new URL(req.url), now=Date.now();
+   const payload=req.method==='POST'?await req.json().catch(()=>null):null;
+   return this.storage.transaction(async txn=>{
+     const state=await txn.get('state')??{jobs:[],recent:{},day:'',count:0};
+     const previousLength=state.jobs.length;
+     const jobs=state.jobs=state.jobs.filter(j=>now-j.time<180000);
+     state.recent=Object.fromEntries(Object.entries(state.recent).filter(([,at])=>now-at<45000));
+     const day=new Date(now).toISOString().slice(0,10);
+     if(state.day!==day){state.day=day;state.count=0;}
+     const save=()=>txn.put('state',state);
+     if(u.pathname==='/submit'){
+       if(!payload?.source||!payload?.key)return json({error:'无效请求'},400);
+       const duplicate=jobs.find(j=>j.source.url===payload.source.url&&j.state!=='unavailable');
+       if(duplicate)return json({id:duplicate.id},202);
+       if(state.recent[payload.key]||jobs.filter(j=>j.state==='running'||j.state==='pending').length>=4||state.count>=180)return json({error:'请求较多，请稍后再试；可以先打开原站。'},429);
+       const id=crypto.randomUUID();jobs.push({id,time:now,state:'pending',source:payload.source});
+       state.recent[payload.key]=now;state.count++;
+       await save();return json({id},202);
+     }
+     if(u.pathname==='/take'){
+       let changed=previousLength!==jobs.length;
+       for(const j of jobs)if(j.state==='running'&&now-j.started>42000){j.state='unavailable';changed=true;}
+       const job=jobs.find(j=>j.state==='pending');
+       if(!job){if(changed)await save();return new Response(null,{status:204,headers:noStore});}
+       job.state='running';job.started=now;await save();return json({id:job.id,...job.source});
+     }
+     const id=u.searchParams.get('id')??'';
+     const job=jobId.test(id)?jobs.find(j=>j.id===id):null;
+     if(!job)return json({error:'解析请求已过期'},404);
+     if(u.pathname==='/job')return json({state:job.state,formats:job.formats??[]});
+     if(u.pathname==='/result'&&job.state==='running'){
+       job.formats=Array.isArray(payload?.formats)?payload.formats:[];
+       job.state=job.formats.length?'ready':'unavailable';await save();return json({ok:true});
+     }
+     return json({error:'无效步骤'},409);
+   });
+ }
+}
+export async function hash(value){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function auth(req,env){
+ const token=req.headers.get('Authorization')?.match(/^Bearer ([\w-]{40,100})$/)?.[1];
+ if(!token||!/^[a-f0-9]{64}$/.test(env.AGENT_HASH??''))return false;
+ const computed=await hash(token);
+ let wrong=0;
+ for(let i=0;i<64;i++)wrong|=computed.charCodeAt(i)^env.AGENT_HASH.charCodeAt(i);
+ return wrong===0;
+}
+async function limitedJson(req){
+ const reader=req.body?.getReader();if(!reader)return null;
+ let size=0;const decoder=new TextDecoder();let text='';
+ try{
+   while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>26000)return null;text+=decoder.decode(value,{stream:true});}
+   return JSON.parse(text+decoder.decode());
+ }catch{return null;}finally{await reader.cancel().catch(()=>{});}
+}
+export async function bridge(req,env){
+ const u=new URL(req.url);
+ const steps={'/api/resolve':'/submit','/api/job':'/job','/api/agent/take':'/take','/api/agent/result':'/result'};
+ if(!Object.hasOwn(steps,u.pathname))return null;
+ const method=u.pathname==='/api/job'||u.pathname.endsWith('/take')?'GET':'POST';
+ if(req.method!==method)return json({error:'请求方法不支持'},405);
+ if(u.pathname.startsWith('/api/agent/')&&!(await auth(req,env)))return json({error:'Unauthorized'},401);
+ if(u.pathname==='/api/resolve'&&req.headers.has('Origin')&&req.headers.get('Origin')!==u.origin)return json({error:'来源不受支持'},403);
+ if(!env.VIDEO_QUEUE)return json({error:'解析服务暂不可用'},503);
+ const stub=env.VIDEO_QUEUE.getByName('jobs-v1');
+ const forward=(path,data)=>stub.fetch('https://queue.internal'+path,{method:data?'POST':'GET',...(data?{body:JSON.stringify(data)}:{})});
+ if(u.pathname==='/api/resolve'){
+   const p=await limitedJson(req);
+   let parsed;try{parsed=engineRequest(p?.url);}catch{}
+   if(!parsed)return json({error:'这条链接目前只支持原站打开或官方预览。'},422);
+   const key=await hash((req.headers.get('CF-Connecting-IP')??'local')+new Date().toISOString().slice(0,10));
+   return forward('/submit',{source:parsed,key});
+ }
+ if(u.pathname==='/api/agent/take')return forward('/take');
+ const id=u.searchParams.get('id')??'';
+ if(!jobId.test(id))return json({error:'无效解析请求'},400);
+ if(u.pathname==='/api/job')return forward('/job?id='+id);
+ const p=await limitedJson(req);
+ if(!p||!Object.hasOwn(source,p.platform))return json({error:'Invalid result'},400);
+ const formats=await verifyPublicLinks(p.platform,p.formats,env.MEDIA_PROBE??fetch);
+ return forward('/result?id='+id,{formats});
+}

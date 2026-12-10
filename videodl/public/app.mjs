@@ -14,6 +14,39 @@ function preview(data){
  };
  actions.append(button);
 }
+const engines=new Set(['哔哩哔哩','YouTube','TikTok','Vimeo','Dailymotion','抖音']);
+function directLookup(data){
+ const button=document.createElement('button');
+ button.type='button';button.textContent='查找视频直链';
+ actions.append(button);
+ button.onclick=async()=>{
+   request?.abort();const active=new AbortController();request=active;button.disabled=true;
+   message.textContent='正在检查来源是否有可直接下载的完整视频。';
+   try{
+     const submit=await fetch('/api/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:data.original}),signal:active.signal});
+     const job=await submit.json();
+     if(!submit.ok)throw Error(job.error||'暂时无法解析');
+     for(let attempt=0;attempt<22&&!active.signal.aborted;attempt++){
+       await new Promise(r=>setTimeout(r,3000));
+       if(active.signal.aborted)return;
+       const status=await fetch('/api/job?id='+encodeURIComponent(job.id),{signal:active.signal});
+       const result=await status.json();
+       if(!status.ok)throw Error(result.error||'暂时无法读取解析结果');
+       if(result.state==='ready'){
+         kind.textContent='源站直链';
+         message.textContent='已确认源站返回视频文件，点击可直接打开。链接可能过期；如果浏览器先播放，可用播放器的保存选项。';
+         for(const file of result.formats)action((file.height?file.height+'p ':'')+file.ext.toUpperCase()+' 直链',file.url);
+         button.remove();return;
+       }
+       if(result.state==='unavailable')throw Error('这次没有找到可直接下载的完整文件。可能是原站需要登录、限制访问，或把音视频拆开了。');
+     }
+     throw Error('解析等候超时，可以重试或打开原站。');
+   }catch(e){
+     if(!active.signal.aborted)message.textContent=e.message||'暂时无法找到直链，可以打开原站。';
+   }finally{if(!active.signal.aborted)button.disabled=false;}
+ };
+}
+
 get('resolve').addEventListener('submit',async event=>{
  event.preventDefault();request?.abort();request=undefined;
  result.hidden=false;actions.replaceChildren();player.replaceChildren();kind.textContent='';title.textContent='解析结果';
@@ -22,13 +55,14 @@ get('resolve').addEventListener('submit',async event=>{
  title.textContent=data.platform;
  action('打开原站',data.original);
  if(data.embed)preview(data);
+ if(engines.has(data.platform)&&(data.embed||(data.platform==='抖音'&&new URL(data.original).pathname.startsWith('/video/'))))directLookup(data);
  if(data.kind==='direct'){
    kind.textContent='源站直链';message.textContent='视频由原站提供；浏览器也可能先打开视频，再让你保存。';
    action('打开视频直链',data.direct);return;
  }
  if(data.kind!=='archive'){
    kind.textContent=data.embed?'官方预览':'仅原站打开';
-   message.textContent=data.embed?'点击加载官方播放器。此链接未提供可用直链。':'此平台的链接已识别，当前不提供站内播放或直链。';
+   message.textContent=data.embed?'可加载官方播放器，也可单独检查是否有可用直链。':'此平台的链接已识别。可打开原站；若有「查找视频直链」按钮，可检查此链接。';
    return;
  }
  kind.textContent='查询公开文件';message.textContent='正在向 Internet Archive 查询资料，不拉取视频。';

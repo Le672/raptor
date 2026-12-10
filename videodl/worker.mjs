@@ -1,3 +1,4 @@
+import {bridge} from './bridge.mjs';
 import {archiveLinks,slug} from './public/resolve.mjs';
 
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
@@ -20,12 +21,14 @@ async function readLimited(response){
 }
 export default {async fetch(req,env){
   const url=new URL(req.url);
+  const routed=await bridge(req,env);if(routed)return routed;
   if(req.method!=='GET'&&req.method!=='HEAD')return json({error:'仅支持读取'},405);
   if(url.pathname==='/api/health')return json({ok:true,service:'VideoDL',relay:false});
   if(url.pathname==='/api/archive'){
     const id=url.searchParams.get('id')??'';
     if(!slug.test(id))return json({error:'无效条目'},400);
-    if(req.method==='HEAD')return new Response(null,{headers});
+    const routed=await bridge(req,env);if(routed)return routed;
+  if(req.method==='HEAD')return new Response(null,{headers});
     try{
       const get=env.FETCH??fetch;
       const response=await get('https://archive.org/metadata/'+encodeURIComponent(id),{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(6000)});
