@@ -7,7 +7,7 @@ import {isAppWindow,observeAppWindow,applyAppWindowLayout} from '../shared/pwa/d
 import {siteNavigation} from '../shared/shell/navigation.mjs';
 const {chromium}=await import(process.env.PWA_PLAYWRIGHT_MODULE||pathToFileURL(resolve('.wrangler/pwa-check/node_modules/playwright/index.mjs')).href);
 const root=process.cwd(),out=resolve('.wrangler/pwa-layout');await mkdir(out,{recursive:true});
-const entries=siteNavigation.map(n=>({...n,href:n.href||'https://www.yukino.bond'+n.to,icon:''}));
+const entries=siteNavigation.map(n=>({...n,href:n.href||'https://www.yukino.bond'+n.to,icon:'<svg class="nav-section-icon" width="17" height="17" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>'}));
 const runtime=(await readFile('shared/shell/client.js','utf8')).replace('__YUKINO_NAVIGATION__',JSON.stringify(entries)).replace('__YUKINO_SITE__','"ln"').replace('__YUKINO_APP_WINDOW__',`const isAppWindow=${isAppWindow.toString()};const observeAppWindow=${observeAppWindow.toString()};const applyAppWindowLayout=${applyAppWindowLayout.toString()};`);
 const html=`<!doctype html><html data-theme="dark"><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/novel/src/style.css"><link rel="stylesheet" href="/src/styles/chrome-refresh.css"><link rel="stylesheet" href="/shared/shell/independent.css"></head><body><div id="root"><div class="app"><aside class="sidebar"><nav><a href="/">发现故事</a><a href="/shelf">我的书架</a></nav></aside><div class="main"><header class="topbar"><span class="mobile-brand">轻小说书房</span></header><main class="content"><h2 class="book-title">测试书目</h2><p>书房内容</p></main></div><nav class="mobile-nav"><a href="/">发现</a><a href="/shelf">书架</a></nav></div></div><script src="/shell.js"></script></body></html>`;
 const files=new Map([['/',{type:'text/html',body:html}],['/shell.js',{type:'text/javascript',body:runtime}]]);
@@ -28,6 +28,16 @@ try{
   else{assert.equal(state.header,'none');assert.equal(state.sidebar,'none');assert.equal(state.padding,'0px');assert.equal(state.independent,false);assert.ok(state.contentTop<150,JSON.stringify(state));const channels=state.bookColor.match(/\d+/g).map(Number);assert.ok(channels.slice(0,3).every(n=>n>120),'Dark book text must remain readable: '+state.bookColor);}
   assert.ok(state.bodyWidth<=393,JSON.stringify(state));
   if(mode==='browser'||mode==='reduced-motion'){
+    const nav=page.locator('#portal-navigation');
+    const strip=await nav.evaluate(el=>{
+      const links=[...el.querySelectorAll('a')],first=links[0].getBoundingClientRect().top;
+      const scrollable=el.scrollWidth>el.clientWidth;
+      el.scrollLeft=el.scrollWidth;
+      return {scrollable,offset:el.scrollLeft,oneRow:links.every(a=>Math.abs(a.getBoundingClientRect().top-first)<1),
+        allIcons:links.every(a=>getComputedStyle(a.querySelector('.nav-section-icon')).display!=='none'),
+        touchSize:links.every(a=>a.getBoundingClientRect().height>=44)};
+    });
+    assert.ok(strip.scrollable&&strip.offset>0&&strip.oneRow&&strip.allIcons&&strip.touchSize,JSON.stringify(strip));
     await page.locator('#yukino-global-header .search-toggle').click({timeout:6000});
     const dialog=page.locator('.yukino-navigation-search');
     await dialog.waitFor({state:'visible'});

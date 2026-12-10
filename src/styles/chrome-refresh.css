@@ -103,11 +103,20 @@
   .collection-header .nav-account { gap: 6px; font-size: 11px; }
   .collection-header .nav-account > a { gap: 4px; min-height: 33px; padding: 6px 9px; }
   .collection-header .account-name { display: none; }
-  .collection-header .collection-navigation-area { grid-column: 1 / -1; margin-top: 11px; padding-top: 7px; border-top: 1px solid #e5ebf1; }
-  .collection-header .site-navigation { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px 2px; border: 0; font-size: 11px; }
-  .collection-header .site-navigation > a { justify-content: center; gap: 3px; min-height: 32px; padding: 6px 2px; border-radius: 5px; }
-  .collection-header .site-navigation > a > .nav-section-icon { display: none; }
-  .collection-header .site-navigation > a > .nav-external-icon { width: 9px; margin-left: 0; }
+  .collection-header .collection-navigation-area { grid-column: 1 / -1; min-width: 0; margin-top: 9px; padding-top: 4px; border-top: 1px solid #e5ebf1; }
+  .collection-header .site-navigation {
+    display: flex; flex-flow: row nowrap; justify-content: flex-start; gap: 4px;
+    min-width: 0; max-width: 100%; padding: 2px 4px 5px; overflow-x: auto; overflow-y: hidden;
+    overscroll-behavior-x: contain; scroll-padding-inline: 4px; scrollbar-width: thin;
+    scrollbar-color: #cbd7e4 transparent; font-size: 12px;
+  }
+  .collection-header .site-navigation > a {
+    flex: 0 0 auto; justify-content: center; gap: 6px; min-height: 44px;
+    padding: 7px 9px; border-radius: 8px; white-space: nowrap;
+  }
+  .collection-header .site-navigation > a:focus-visible { outline-offset: -2px; }
+  .collection-header .site-navigation > a > .nav-section-icon { display: block; flex: none; width: 16px; height: 16px; }
+  .collection-header .site-navigation > a > .nav-external-icon { flex: none; width: 10px; margin-left: 0; }
   .collection-header .collection-navigation-area { opacity: 1; transition: opacity var(--yukino-motion-panel) var(--yukino-motion-ease); }
   .collection-header.is-navigation-hidden .collection-navigation-area { opacity: 0; pointer-events: none; }
   .site-footer.collection-footer { gap: 16px; margin: 25px auto 0; padding: 21px 23px; }
@@ -117,8 +126,6 @@
   .collection-header .nav-inner { padding-inline: 17px; }
   .collection-header .brand { font-size: 22px; }
   .collection-header .brand-mark { width: 32px; height: 32px; }
-  .collection-header .site-navigation { grid-template-columns: repeat(6, minmax(0, 1fr)); font-size: 10px; }
-  .collection-header .site-navigation > a { min-height: 31px; }
   .collection-header .nav-account > a > svg { display: none; }
   .site-footer.collection-footer { padding-inline: 20px; }
   .collection-footer .footer-identity { gap: 9px; }
@@ -144,7 +151,7 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
  .collection-header .nav-account>a{white-space:nowrap}
 }
 
-/* CR keeps the portal navigation available without using five rows on phones. */
+/* CR keeps the compact menu; the opened menu uses the shared horizontal strip. */
 .collection-header .rail-menu-toggle { display: none; }
 @media (max-width: 760px) {
   .collection-header.rail-compact-header .rail-menu-toggle {
@@ -155,9 +162,6 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
   .collection-header.rail-compact-header .nav-inner { padding-inline: 12px; gap: 0 8px; }
   .collection-header.rail-compact-header .nav-tools { gap: 6px; }
   .collection-header.rail-compact-header:not(.is-rail-menu-open) .collection-navigation-area { display: none; }
-  .collection-header.rail-compact-header .collection-navigation-area { max-height: min(58dvh, 420px); overflow: auto; overscroll-behavior: contain; }
-  .collection-header.rail-compact-header .site-navigation { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .collection-header.rail-compact-header .site-navigation > a { min-height: 38px; font-size: 12px; }
 }
 
 /* Interaction timing shared by the portal and the injected subsite shell. */
