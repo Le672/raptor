@@ -40,7 +40,7 @@
 .collection-nav-label { display: flex; justify-content: space-between; gap: 8px; margin: 0 12px 13px; color: #697b90; font-size: 10px; letter-spacing: .08em; }
 .collection-nav-label > span { color: #78889b; font-size: 8px; letter-spacing: .14em; }
 .collection-header .site-navigation { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; justify-content: stretch; gap: 3px; margin: 0; padding: 0; border: 0; color: #65778d; font-size: 12px; }
-.collection-header .site-navigation > a { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 38px; padding: 9px 12px; border: 1px solid transparent; border-radius: 7px; transition: background 150ms ease, color 150ms ease; }
+.collection-header .site-navigation > a { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 38px; padding: 9px 12px; border: 1px solid transparent; border-radius: 7px; transition: background-color var(--yukino-motion-feedback) ease, color var(--yukino-motion-feedback) ease; }
 .collection-header .site-navigation > a::before { content: none; }
 .collection-header .site-navigation > a:hover { background: #f8fafc; color: #416a93; }
 .collection-header .site-navigation > a.active { border-color: #e4edf5; background: #edf4fa; color: #416a93; box-shadow: none; font-weight: 600; }
@@ -91,7 +91,7 @@
 }
 @media (max-width: 900px) {
   .site-shell { padding-left: 0; }
-  .site-shell .site-header.collection-header { clip-path: inset(0); transition: clip-path 200ms ease; }
+  .site-shell .site-header.collection-header { clip-path: inset(0); transition: clip-path var(--yukino-motion-panel) var(--yukino-motion-ease); }
   .site-shell .site-header.collection-header.is-navigation-hidden { clip-path: inset(0 0 max(0px, calc(100% - var(--brand-row-height, 61px))) 0); }
   .collection-header .nav-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; gap: 0 12px; padding: 11px 20px 8px; }
   .collection-header .brand { gap: 8px; font-size: 23px; }
@@ -108,7 +108,7 @@
   .collection-header .site-navigation > a { justify-content: center; gap: 3px; min-height: 32px; padding: 6px 2px; border-radius: 5px; }
   .collection-header .site-navigation > a > .nav-section-icon { display: none; }
   .collection-header .site-navigation > a > .nav-external-icon { width: 9px; margin-left: 0; }
-  .collection-header .collection-navigation-area { opacity: 1; transition: opacity 180ms ease; }
+  .collection-header .collection-navigation-area { opacity: 1; transition: opacity var(--yukino-motion-panel) var(--yukino-motion-ease); }
   .collection-header.is-navigation-hidden .collection-navigation-area { opacity: 0; pointer-events: none; }
   .site-footer.collection-footer { gap: 16px; margin: 25px auto 0; padding: 21px 23px; }
   .site-footer.collection-footer > nav { gap: 16px; margin-left: 0; }
@@ -158,4 +158,37 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
   .collection-header.rail-compact-header .collection-navigation-area { max-height: min(58dvh, 420px); overflow: auto; overscroll-behavior: contain; }
   .collection-header.rail-compact-header .site-navigation { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .collection-header.rail-compact-header .site-navigation > a { min-height: 38px; font-size: 12px; }
+}
+
+/* Interaction timing shared by the portal and the injected subsite shell. */
+:root {
+  --yukino-motion-feedback: 140ms;
+  --yukino-motion-panel: 200ms;
+  --yukino-motion-banner: 220ms;
+  --yukino-motion-ease: cubic-bezier(.2,.7,.25,1);
+}
+.collection-header :is(.search-toggle,.sidebar-toggle,.rail-menu-toggle) {
+  transition: background-color var(--yukino-motion-feedback) ease,
+    border-color var(--yukino-motion-feedback) ease, color var(--yukino-motion-feedback) ease;
+}
+:is(.quick-search,.yukino-navigation-search[open]),
+.collection-header.rail-compact-header.is-rail-menu-open .collection-navigation-area {
+  animation: yukino-motion-enter var(--yukino-motion-panel) var(--yukino-motion-ease) both;
+}
+.quick-search-backdrop,.yukino-navigation-search[open]::backdrop {
+  animation: yukino-motion-backdrop var(--yukino-motion-feedback) ease-out both;
+}
+@keyframes yukino-motion-enter {
+  from { opacity: .55; transform: translateY(-7px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes yukino-motion-backdrop {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --yukino-motion-feedback: 0ms; --yukino-motion-panel: 0ms; --yukino-motion-banner: 0ms; }
+  :is(.quick-search,.quick-search-backdrop,.yukino-navigation-search[open]),
+  .yukino-navigation-search[open]::backdrop,
+  .collection-header.rail-compact-header.is-rail-menu-open .collection-navigation-area { animation: none; }
 }

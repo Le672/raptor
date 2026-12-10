@@ -1128,7 +1128,7 @@ svg {
   color: #172437;
   box-shadow: 0 12px 36px rgb(22 35 56 / .2);
   backdrop-filter: blur(16px);
-  animation: status-hour-slide-in 220ms cubic-bezier(.2,.7,.25,1) both;
+  animation: status-hour-slide-in var(--yukino-motion-banner, 220ms) var(--yukino-motion-ease, cubic-bezier(.2,.7,.25,1)) both;
   overflow-wrap: anywhere;
 }
 .status-hour-notification-head {display:flex;align-items:center;gap:7px;color:#50657e;font-size:.75rem;font-weight:600}
