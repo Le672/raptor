@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { TimelineSample } from '@/lib/status-timeline';
 type TargetCheck = {url:string; name:string; state:'reachable'|'error'|'unknown'; latency:number; code:number|null; incident?:{open:boolean; recoveredAt:number|null}};
 type Snapshot = {state:'current'|'stale'|'unknown'; version:string|null; checkedAt:string};
 type ProbeNode = {id:'singapore'|'canada'; health:'current'|'stale'|'missing'; checkedAt:string|null; services:TargetCheck[]; snapshots:Record<string,Snapshot>};
@@ -25,19 +26,55 @@ export function useStatusNodes() {
   },[]);
   return {result,unavailable};
 }
-export function countNodeServices(services:readonly TargetCheck[]){
+const severity={reachable:0,opaque:0,unknown:1,error:2} as const;
+const delay=(sample:TimelineSample)=>typeof sample.latency==='number'&&Number.isFinite(sample.latency)&&sample.latency>=0?sample.latency:-1;
+const worstFirst=(a:TimelineSample,b:TimelineSample)=>severity[b.state]-severity[a.state]||delay(b)-delay(a);
+
+function nodeServices(services:readonly TargetCheck[]){
   const distinct=new Map<string,TargetCheck>();
-  const severity={reachable:0,unknown:1,error:2};
   const incidents=new Set<string>();
   for(const service of services){
     const prior=distinct.get(service.url);
-    if(!prior||severity[service.state]>severity[prior.state]) distinct.set(service.url,service);
+    if(!prior||worstFirst(service,prior)<0) distinct.set(service.url,service);
     if(service.incident?.open) incidents.add(service.url);
   }
+  return {distinct,incidents};
+}
+
+export function sortServicesByResult<T extends TimelineSample&{url:string}>(services:readonly T[],local:Readonly<Record<string,{sample:TimelineSample}>>,regions:readonly ProbeNode[]){
+  const regionalChecks=new Map<string,TargetCheck>();
+  for(const {health,services:checks} of regions){
+    if(health!=='current') continue;
+    for(const check of checks){
+      const prior=regionalChecks.get(check.url);
+      if(!prior||worstFirst(check,prior)<0) regionalChecks.set(check.url,check);
+    }
+  }
+  const result=(service:T)=>local[service.url]?.sample ?? regionalChecks.get(service.url) ?? service;
+  return [...services].sort((a,b)=>worstFirst(result(a),result(b)));
+}
+
+export function countNodeServices(services:readonly TargetCheck[]){
+  const {distinct,incidents}=nodeServices(services);
   const counts={total:distinct.size,reachable:0,error:0,unknown:0,incidents:incidents.size};
   for(const check of distinct.values()) counts[check.state]++;
   return counts;
 }
+
+function NodeIssues({nodeName,services,stale}:{nodeName:string;services:readonly TargetCheck[];stale:boolean}){
+  const {distinct,incidents}=nodeServices(services);
+  const issues=[...distinct.values()].filter(service=>service.state!=='reachable'||incidents.has(service.url)).sort(worstFirst);
+  if(!issues.length) return null;
+  return <details className="min-w-0 rounded-xl border border-stone-200/60 px-3 py-2 sm:col-span-3">
+    <summary className="cursor-pointer text-xs font-medium">查看{nodeName}的问题（{issues.length} 项）</summary>
+    {stale&&<p className="mt-2 text-xs text-amber-700">这份记录已过期，仅供参考。</p>}
+    <ul className="mt-2 divide-y divide-stone-200/60">{issues.map(service=><li key={service.url} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-2 text-xs">
+      <span className="min-w-0 break-words font-medium">{service.name}</span>
+      <span className={style[service.state]}>{label[service.state]}{incidents.has(service.url)?' · 持续异常':''}{delay(service)>=0?' · '+service.latency+' ms':''}</span>
+    </li>)}</ul>
+  </details>;
+}
+
 export function StatusNodesPanel({result,unavailable}:{result:ProbeNode[]; unavailable:boolean}) {
   return <section aria-label="全站检测摘要" className="portal-card glass-panel rounded-3xl p-5">
     <h2 className="text-xl font-semibold">全站检测摘要</h2>
@@ -59,6 +96,7 @@ export function StatusNodesPanel({result,unavailable}:{result:ProbeNode[]; unava
             {region.health==='stale'&&<span className={style.stale}>结果已过期</span>}
           </div>:<span className="text-stone-500">等待首次上报</span>}
           {region?.checkedAt&&<time className="text-xs text-stone-500" dateTime={region.checkedAt}>{new Date(region.checkedAt).toLocaleString('zh-CN')}</time>}
+          {have&&<NodeIssues nodeName={name} services={region.services} stale={region.health!=='current'} />}
         </article>;
       })}
     </div>
