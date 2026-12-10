@@ -32,14 +32,15 @@ export default function Status() {
     setSelectedHour(null);
     selectedTrigger.current?.focus({preventScroll:true});
   },[]);
-  const refresh = useCallback(async () => {
-    if (pending.current) return;
+  const refresh = useCallback(async (): Promise<StatusReport|null> => {
+    if (pending.current) return null;
     pending.current = true; setLoading(true); setError("");
     try {
       const data = await api.getStatus();
       if (!Array.isArray(data.services) || !Number.isFinite(Date.parse(data.checkedAt))) throw new Error("检测结果格式错误");
       if (mounted.current) { setReport(data); setNow(Date.now()); try { localStorage.setItem('yukino-status:last-report', JSON.stringify(data)); } catch { /* Unavailable storage must not hide live checks. */ } }
-    } catch (error) { if (mounted.current) setError(error instanceof Error ? error.message : "检测失败"); }
+      return data;
+    } catch (error) { if (mounted.current) setError(error instanceof Error ? error.message : "检测失败"); return null; }
     finally { pending.current = false; if (mounted.current) setLoading(false); }
   }, []);
   useEffect(() => {
@@ -52,21 +53,21 @@ export default function Status() {
     return () => { mounted.current = false; clearInterval(clock); clearInterval(timer); clearInterval(historyTimer); };
   }, [refresh]);
   const services = useMemo(() => report ? [...report.services].sort((a, b) => statusPriority[a.state] - statusPriority[b.state]) : [], [report]);
+  const checkAgain = async () => {
+    if (pending.current || local.progress.running) return;
+    const latest = await refresh();
+    if (mounted.current) await local.measure((latest?.services ?? services).map(service => service.url));
+  };
+  const checking = loading || local.progress.running;
   const age = report ? Math.max(0, Math.floor((now - Date.parse(report.checkedAt)) / 1000)) : null;
   const count = (state: string) => report?.services.filter(service => service.state === state).length ?? 0;
   const labels = { reachable: "可访问", error: "返回错误", unknown: "暂未确认" };
   const colors = { reachable: "bg-emerald-50 text-emerald-800", error: "bg-red-50 text-red-800", unknown: "bg-amber-50 text-amber-800" };
   return <div className="portal-page mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-10">
     <div className="portal-heading"><HomeLink className="text-link">← 返回主页</HomeLink><p className="eyebrow mt-6">SERVICE STATUS</p><h1 className="mt-3 font-display text-4xl text-stone-900">服务状态</h1><p className="mt-4 max-w-2xl text-sm leading-7 text-stone-600">加拿大节点与新加坡节点分别检测各子站入口和公开功能。主站滚动提示只显示服务入口及主要接口的已确认故障，单个书源、天气来源与铁路数据源的异常在本页展示。每三分钟保存一次检测结果，检测结果最多缓存一分钟。下方每格对应一小时，展示最近 72 小时的记录。</p></div>
-    <section className="portal-card glass-panel rounded-3xl p-6"><div className="flex flex-wrap items-center justify-between gap-4"><div className="inline-flex items-center gap-3 text-stone-800"><Activity size={22} /><h2 className="text-xl">{report ? `${count("reachable")} 项可访问 · ${count("error")} 项返回错误 · ${count("unknown")} 项暂未确认` : "等待首次检测"}</h2></div><button type="button" className="pill-button" disabled={loading || (age !== null && age < 60)} onClick={refresh}><RefreshCw size={15} className={loading ? "animate-spin" : ""} />{loading ? "检测中…" : age !== null && age < 60 ? `${60 - age} 秒后可刷新` : "重新检测"}</button></div><p className="mt-4 text-xs leading-6 text-stone-500" aria-live="polite">{report ? `实际检测时间：${new Date(report.checkedAt).toLocaleString("zh-CN")}（${age} 秒前）` : "首次检测可能需要几秒。"}{age !== null && age > 300 ? " · 检测结果已过期，请重新检测。" : ""}</p>{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}{report ? "，以下保留上次检测结果。" : ""}</p>}</section>
+    <section className="portal-card glass-panel rounded-3xl p-6"><div className="flex flex-wrap items-center justify-between gap-4"><div className="inline-flex items-center gap-3 text-stone-800"><Activity size={22} /><h2 className="text-xl">{report ? `${count("reachable")} 项可访问 · ${count("error")} 项返回错误 · ${count("unknown")} 项暂未确认` : "等待首次检测"}</h2></div><button type="button" className="pill-button" disabled={checking} onClick={() => void checkAgain()}><RefreshCw size={15} className={checking ? "animate-spin motion-reduce:animate-none" : ""} />{local.progress.running ? "本机测速中…" : loading ? "刷新状态中…" : "重新检测"}</button></div><p className="mt-4 text-xs leading-6 text-stone-500" aria-live="polite">{report ? `实际检测时间：${new Date(report.checkedAt).toLocaleString("zh-CN")}（${age} 秒前）` : "首次检测可能需要几秒。"}{age !== null && age > 300 ? " · 检测结果已过期，请重新检测。" : ""}</p>{local.progress.total>0&&<p role="status" className="mt-2 text-xs text-stone-600">本机测速：<span>{local.progress.done}/{local.progress.total} 已测</span></p>}{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}{report ? "，以下保留上次检测结果。" : ""}</p>}</section>
     <StatusNodesPanel result={nodeResults} unavailable={nodeUnavailable} />
     <section className="portal-card glass-panel rounded-2xl p-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="pill-button" disabled={!services.length || local.progress.running} onClick={() => void local.measure(services.map(s=>s.url))}>
-          {local.progress.running ? `本机测速 ${local.progress.done}/${local.progress.total}` : "一键测速全部"}
-        </button>
-        {local.progress.total>0&&<span role="status" className="text-xs">{local.progress.done}/{local.progress.total} 已测</span>}
-      </div>
       <p className="mt-2 text-xs leading-6 text-stone-500">本机耗时为当前浏览器发起 HTTPS 请求到响应的时间，不是 ICMP Ping 或带宽。跨域响应可能只能测耗时；本机仅显示最近一次测速，结果只保存在这个浏览器。</p>
       <StatusTimelineLegend />
     </section>
@@ -74,6 +75,6 @@ export default function Status() {
     {historyError && <p role="alert">{historyError}</p>}
     {selectedHour && <StatusHourNotification detail={selectedHour} onClose={closeHour} />}
     <div className="status-timeline">{services.map(service => <section key={service.url} className="portal-card glass-panel rounded-2xl p-5"><div className="flex flex-wrap items-center justify-between gap-2"><a href={service.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 break-all text-sm font-medium text-stone-800">{service.name}<ExternalLink size={13} /></a><span className={`rounded-full px-3 py-1 text-xs ${colors[service.state]}`}>{labels[service.state]}</span></div><p className="mt-4 text-xs text-stone-500">{service.detail}</p><p className="mt-2 font-mono text-xs text-stone-500">{service.code === null ? "无 HTTP 响应" : `HTTP ${service.code}`} · {service.latency} ms</p><RegionalCheckBadges result={nodeResults} url={service.url} /><StatusTimeline name={service.name} url={service.url} now={Math.floor(now / 3600000) * 3600000} history={regionalHistory} legacy={history} local={local.points[service.url]} onSelect={selectHour} /></section>)}</div>
-    <p className="rounded-2xl border border-stone-200 p-5 text-xs leading-7 text-stone-500">服务端每小时保留最严重状态，同时汇总该小时成功响应的平均耗时。新加坡历史和延迟从本次接入开始积累，本机结果由你在当前浏览器手动发起。业务检测通过公开样本检查搜索、详情和目录；正文、播放或原图等登录后操作及其他作品不能由单次样本保证，具体范围见各项说明。</p>
+    <p className="rounded-2xl border border-stone-200 p-5 text-xs leading-7 text-stone-500">服务端每小时保留最严重状态，同时汇总该小时成功响应的平均耗时。新加坡历史和延迟从本次接入开始积累，点击「重新检测」时，此浏览器会测量下方所有服务。业务检测通过公开样本检查搜索、详情和目录；正文、播放或原图等登录后操作及其他作品不能由单次样本保证，具体范围见各项说明。</p>
   </div>;
 }

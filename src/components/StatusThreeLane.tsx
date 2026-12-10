@@ -81,7 +81,7 @@ function explain(probe:TimelineSample|null){
 }
 export const StatusTimeline=memo(function StatusTimeline({url,name,now,history,legacy,local,onSelect}:{url:string;name:string;now:number;history:RegionalHistory|null;legacy:{end:number;hours:LegacyHour[]}|null;local:LocalCheck|undefined;onSelect:(value:StatusHourDetail, trigger:HTMLButtonElement)=>void}){
   const end=Math.max(history?.end??0,legacy?.end??0,hourOf(now));
-  const localText=local?explain(local.sample):'尚未测速，可点击「一键测速全部」';
+  const localText=local?explain(local.sample):'尚未测速，可点击「重新检测」';
   return <div className="status-timeline-strip">
     <div className="status-hours-scroll">
       <div role="group" className="status-hours status-hours-dual" aria-label={name+' 最近72小时双节点检测'}>{Array.from({length:72},(_,i)=>{

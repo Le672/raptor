@@ -52,7 +52,7 @@ it('shows hour details in a floating notification and replaces or dismisses it',
   expect(cell.every(button=>button.children.length===2)).toBe(true);
   const local = screen.getByRole('button', {name:/^底部服务 · 本机测速/});
   fireEvent.click(local);
-  expect(within(screen.getByRole('region', {name:'小时检测详情'})).getByText('尚未测速，可点击「一键测速全部」')).toBeTruthy();
+  expect(within(screen.getByRole('region', {name:'小时检测详情'})).getByText('尚未测速，可点击「重新检测」')).toBeTruthy();
   fireEvent.click(cell[0]);
   const card = screen.getByRole('region', { name: '小时检测详情' });
   expect(container.contains(card)).toBe(false);
@@ -66,4 +66,21 @@ it('shows hour details in a floating notification and replaces or dismisses it',
   fireEvent.click(cell[0]);
   fireEvent.click(screen.getByRole('button', {name:'关闭小时检测详情'}));
   expect(screen.queryByRole('region', {name:'小时检测详情'})).toBeNull();
+});
+it('combines manual refresh with one browser check per current service and does not probe on page load', async () => {
+  const checkedAt = new Date(Date.now()-120000).toISOString();
+  const urls = ['https://www.yukino.bond/', 'https://cr.yukino.bond/', 'https://f1.yukino.bond/'];
+  const services = urls.map((url,index)=>({ name:'Service '+index, url, state:'reachable' as const, code:200, latency:10, checkedAt, detail:'Ready' }));
+  vi.mocked(api.getStatus).mockResolvedValue({checkedAt, services});
+  const requests = vi.fn().mockResolvedValue({ok:true, status:200, json:async()=>({})});
+  vi.stubGlobal('fetch',requests);
+  render(<MemoryRouter><Status /></MemoryRouter>);
+  await screen.findByRole('heading', {name:'3 项可访问 · 0 项返回错误 · 0 项暂未确认'});
+  const measured=()=>requests.mock.calls.filter(([,options])=>options?.method==='HEAD').map(([url])=>url);
+  expect(measured()).toEqual([]);
+  fireEvent.click(screen.getByRole('button', {name:/^重新检测$/}));
+  await screen.findByText('3/3 已测');
+  expect(measured().sort()).toEqual([...urls].sort());
+  expect(api.getStatus).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole('button', {name:'一键测速全部'})).toBeNull();
 });
