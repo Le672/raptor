@@ -1,4 +1,4 @@
-import {parseVideo} from './resolve.mjs';
+import {parseVideo,publicArchiveFiles} from './resolve.mjs';
 const get=id=>document.getElementById(id);
 const result=get('result'), title=get('result-title'), kind=get('kind'), message=get('message'), actions=get('actions'), player=get('player');
 let request;
@@ -68,9 +68,14 @@ get('resolve').addEventListener('submit',async event=>{
  kind.textContent='查询公开文件';message.textContent='正在向 Internet Archive 查询资料，不拉取视频。';
  const active=new AbortController();request=active;
  try{
-   const response=await fetch('/api/archive?id='+encodeURIComponent(data.id),{signal:active.signal});
-   if(!response.ok)throw Error();
-   const {files}=await response.json();
+   let files;
+   try {files=await publicArchiveFiles(data.id,AbortSignal.any([active.signal,AbortSignal.timeout(7000)]));}
+   catch {
+     if(active.signal.aborted)return;
+     const response=await fetch('/api/archive?id='+encodeURIComponent(data.id),{signal:active.signal});
+     if(!response.ok)throw Error();
+     ({files}=await response.json());
+   }
    if(active.signal.aborted)return;
    kind.textContent=files.length?'源站直链':'官方预览';
    message.textContent=files.length?'以下链接直接由 Internet Archive 提供。':'未找到明确开放授权且可直下的视频文件。';

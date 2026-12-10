@@ -76,3 +76,10 @@ export function archiveLinks(id,body){
   return files.filter(f=>typeof f?.name==='string'&&f.name.length<240&&!/[\\/]/.test(f.name)&&media.test(f.name)&&f.private!=='true'&&f.private!==true)
     .slice(0,12).map(f=>({name:f.name,url:'https://archive.org/download/'+encodeURIComponent(id)+'/'+encodeURIComponent(f.name)}));
 }
+
+export async function publicArchiveFiles(id, signal, request=fetch){
+  if(!slug.test(id))throw Error('无效条目');
+  const response=await request('https://archive.org/metadata/'+encodeURIComponent(id),{signal,credentials:'omit',redirect:'error'});
+  if(!response.ok)throw Error('无法读取公开资料');
+  return archiveLinks(id,await response.json());
+}
