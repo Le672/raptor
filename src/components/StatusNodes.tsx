@@ -3,9 +3,8 @@ type TargetCheck = {url:string; name:string; state:'reachable'|'error'|'unknown'
 type Snapshot = {state:'current'|'stale'|'unknown'; version:string|null; checkedAt:string};
 type ProbeNode = {id:'singapore'|'canada'; health:'current'|'stale'|'missing'; checkedAt:string|null; services:TargetCheck[]; snapshots:Record<string,Snapshot>};
 const nodes = [{id:'singapore',name:'新加坡节点'},{id:'canada',name:'加拿大节点'}] as const;
-const inputs = [['rail-map','CR 地图快照'],['rail-national','全国时刻表'],['f1','F1 数据']] as const;
-const label = {reachable:'可访问',error:'返回错误',unknown:'暂未确认',current:'已验证',stale:'数据偏旧或覆盖不足'};
-const style = {reachable:'text-emerald-700 dark:text-emerald-300',error:'text-red-700 dark:text-red-300',unknown:'text-amber-700 dark:text-amber-300',current:'text-emerald-700 dark:text-emerald-300',stale:'text-amber-700 dark:text-amber-300'};
+const label = {reachable:'可访问',error:'返回错误',unknown:'暂未确认'};
+const style = {reachable:'text-emerald-700 dark:text-emerald-300',error:'text-red-700 dark:text-red-300',unknown:'text-amber-700 dark:text-amber-300',stale:'text-amber-700 dark:text-amber-300'};
 export function useStatusNodes() {
   const [result,setResult]=useState<ProbeNode[]>([]);
   const [unavailable,setUnavailable]=useState(false);
@@ -63,19 +62,6 @@ export function StatusNodesPanel({result,unavailable}:{result:ProbeNode[]; unava
         </article>;
       })}
     </div>
-    <details className="mt-2 rounded-xl border border-stone-200/60 px-3 py-2">
-      <summary className="cursor-pointer text-sm font-medium">数据快照验收（3 项）</summary>
-      <p className="mt-2 text-xs text-stone-500">这三项单独检查数据版本与覆盖范围，不代表全站检测清单。</p>
-      <div className="pt-1">{inputs.map(([key,title])=><div key={key} className="grid gap-1 border-t border-stone-200/60 py-2 text-xs sm:grid-cols-3 sm:items-center">
-        <span className="font-medium">{title}</span>
-        {nodes.map(({id,name})=>{
-          const region=result.find(n=>n.id===id), snapshot=region?.snapshots[key];
-          return <span key={id} className="min-w-0"><span className="text-stone-500">{name}：</span><span className={snapshot ? style[snapshot.state] : 'text-stone-500'}>
-            {snapshot&&region?.health==='current'?`${label[snapshot.state]}${snapshot.version?' · '+snapshot.version.slice(0,10):''}`:'暂无当前结果'}
-          </span></span>;
-        })}
-      </div>)}</div>
-    </details>
   </section>;
 }
 
