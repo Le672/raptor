@@ -82,6 +82,7 @@ export async function start({ root, data, port = 18780, schedule = true, network
     const storage = new ContentStorage(resolve(data, name === 'ln' ? 'novel' : name === 'novel' ? 'fiction' : name));
     const worker = (await import(pathToFileURL(resolve(root, name, 'worker.mjs')))).default;
     const env = { [binding]: name === 'speed' ? storage.databaseBinding() : storage, ASSETS: assets(resolve(root, name, 'dist')), READER_CACHE_ORIGIN: `https://${name}.yukino.bond` };
+    if (name === 'status') env.STATUS_SINGAPORE_KEY = process.env.STATUS_SINGAPORE_KEY;
     if (name === 'ln') servePreview = createPreviewGateway(previewReservations(storage.db));
     if (['ln', 'novel'].includes(name)) env.READER_PREVIEW = { serve: servePreview, readEnv: { READER_CACHE_ORIGIN: env.READER_CACHE_ORIGIN, READER_PREVIEW_MODE: true } };
     if (['cinema','comic'].includes(name) && !await storage.get('private:media-key')) await storage.put('private:media-key', crypto.randomUUID() + crypto.randomUUID());
@@ -101,13 +102,14 @@ export async function start({ root, data, port = 18780, schedule = true, network
       if (url.hostname !== `${site.name}.yukino.bond` || !req.url.startsWith('/') || req.url.startsWith('//')) { res.writeHead(400); res.end(); return; }
       let result;
       const speedApi = site.name === 'speed' && /^\/api\/speed(?:\/|$)/.test(url.pathname);
+      const statusIngest = site.name === 'status' && url.pathname === '/api/nodes/singapore/report' && req.method === 'POST';
       const novelAuth = ['ln', 'novel', 'cinema', 'comic'].includes(site.name) && /^\/api\/auth\/(?:login|logout)$/.test(url.pathname) && req.method === 'POST';
-      if (!['GET', 'HEAD'].includes(req.method) && !(speedApi && ['POST', 'OPTIONS'].includes(req.method)) && !novelAuth) result = new Response(null, { status: 405 });
+      if (!['GET', 'HEAD'].includes(req.method) && !(speedApi && ['POST', 'OPTIONS'].includes(req.method)) && !novelAuth && !statusIngest) result = new Response(null, { status: 405 });
       else if (url.pathname === '/__health') result = Response.json({ origin: 'yukino-vps-content', site: site.name, storage: 'local-sqlite',
         ...site.storage.stats(), job: jobs.get(site.name) || null }, { headers: { 'Cache-Control': 'no-store' } });
       // Do not allow hidden source files to receive a SPA fallback.
       else if (url.pathname.split('/').some(part => part.startsWith('.')) || /(?:storage\.sqlite|\.env|worker\.mjs|runtime\.mjs)$/.test(url.pathname)) result = new Response(null, { status: 404 });
-      else if (Number(req.headers['content-length']) > 4096) result = new Response(null, { status: 413 });
+      else if (Number(req.headers['content-length']) > (statusIngest ? 32768 : 4096)) result = new Response(null, { status: 413 });
       else result = await site.worker.fetch(new Request(url, { method: req.method, headers: req.headers, signal: controller.signal,
         ...(req.method === 'POST' ? { body: Readable.toWeb(req), duplex: 'half' } : {}) }), site.env, ctx);
       const headers = new Headers(result.headers);

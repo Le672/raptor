@@ -1,5 +1,56 @@
 import { canonicalPageUrl } from '../speed/src/site-routing.mjs';
-import { onRequestGet } from '../functions/api/status.ts';
+import { checkService, onRequestGet } from '../functions/api/status.ts';
+import { STATUS_TARGETS } from '../src/lib/status.ts';
+import { checkSnapshots, MAX_SAMPLE, nextIncident, nodeHealth, readBounded, validateReport, verifySample } from './status-regional.mjs';
+const regionTargets=[...STATUS_TARGETS,{name:'状态页外部访问',url:'https://status.yukino.bond/'}];
+const keyFor = node => 'status:node:' + node;
+let singaporeWrites=Promise.resolve();
+async function ingest(request, env) {
+  if(typeof env.STATUS_SINGAPORE_KEY!=='string') return new Response(null,{status:503});
+  const time=Number(request.headers.get('x-probe-time'));
+  const signature=request.headers.get('x-probe-signature');
+  if(!Number.isSafeInteger(time)||Math.abs(Date.now()-time)>300000||!signature) return new Response(null,{status:401});
+  let text;
+  try { text=await readBounded(request.body,MAX_SAMPLE); } catch {return new Response(null,{status:413});}
+  if(!await verifySample(env.STATUS_SINGAPORE_KEY,time,text,signature)) return new Response(null,{status:401});
+  let body;
+  try {body=validateReport(JSON.parse(text),regionTargets);} catch {body=null;}
+  if(!body) return new Response(null,{status:400});
+  const update=singaporeWrites.then(async()=>{
+    const previous=await env.STATUS_STORAGE.get(keyFor('singapore'),'json');
+    if(previous && (time<=previous.signedAt || Date.parse(body.checkedAt)<=Date.parse(previous.checkedAt))) return new Response(null,{status:409});
+    await saveNode(env,'singapore',body,previous,time);
+    return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
+  });
+  singaporeWrites=update.catch(()=>{});
+  return update;
+}
+async function saveNode(env,node,report,previous,signedAt) {
+  const now=Date.now(), incidents={};
+  for(const service of report.services) incidents[service.url]=nextIncident(previous?.incidents?.[service.url],service.state,now);
+  await env.STATUS_STORAGE.put(keyFor(node),JSON.stringify({...report,receivedAt:now,incidents,signedAt}),{expirationTtl:2592000});
+}
+async function nodeResults(env) {
+  const nodes=await Promise.all(['singapore','canada'].map(async id=>{
+    const stored=await env.STATUS_STORAGE.get(keyFor(id),'json');
+    if(!stored) return {id,health:'missing',checkedAt:null,services:[],snapshots:{}};
+    return {id,health:nodeHealth(stored),checkedAt:stored.checkedAt,snapshots:stored.snapshots,
+      services:stored.services.map(s=>({...s,incident:stored.incidents?.[s.url]}))};
+  }));
+  return Response.json({nodes},{headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'public, max-age=30'}});
+}
+async function recordCanada(env, report) {
+  const previous=await env.STATUS_STORAGE.get(keyFor('canada'),'json');
+  if(previous?.checkedAt===report.checkedAt) return;
+  const [status, snapshots]=await Promise.all([
+    checkService(regionTargets.at(-1)),
+    previous?.snapshots?.f1 && Date.now()-Date.parse(previous.snapshots.f1.checkedAt)<3600000
+      ? previous.snapshots : checkSnapshots(),
+  ]);
+  const services=[...report.services,status].map(({name,url,state,code,latency})=>({name,url,state,code,latency}));
+  await saveNode(env,'canada',{checkedAt:report.checkedAt,services,snapshots},previous,null);
+}
+
 async function sample(env) {
   const response = await onRequestGet();
   const report = await response.clone().json();
@@ -13,10 +64,13 @@ async function sample(env) {
     if (!previous || severity[service.state] > severity[previous]) states[service.url] = service.state;
   }
   await env.STATUS_STORAGE.put(key, JSON.stringify({ hour, states }), { expirationTtl: 91 * 86400 });
+  try { await recordCanada(env, report); } catch (error) { console.warn('Canada node sampling failed', error.name); }
   return response;
 }
 export default { async fetch(request, env) {
   const url = new URL(request.url);
+  if (url.pathname === '/api/nodes' && request.method === 'GET') return nodeResults(env);
+  if (url.pathname === '/api/nodes/singapore/report' && request.method === 'POST') return ingest(request, env);
   if (url.pathname === '/api/status' && request.method === 'GET') return onRequestGet();
   if (url.pathname === '/api/history' && request.method === 'GET') {
     const end = Math.floor(Date.now() / 3600000) * 3600000;
