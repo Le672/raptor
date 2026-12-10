@@ -1137,8 +1137,8 @@ svg {
 .status-hour-notification h2 {font-size:.98rem;font-weight:700}
 .status-hour-notification p {font-size:.75rem;color:#50657e}
 .status-hour-notification dl {margin-block:8px 0;display:grid;gap:5px;font-size:.8rem}
-.status-hour-notification dl div {display:grid;grid-template-columns:3.7em 1fr;gap:5px}
-.status-hour-notification dt {display:flex;align-items:center;gap:5px;font-weight:600}
+.status-hour-notification dl div {display:grid;grid-template-columns:minmax(4.75em,max-content) minmax(0,1fr);column-gap:8px;align-items:start}
+.status-hour-notification dt {display:flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap;overflow-wrap:normal}
 .status-hour-notification dt i {width:8px;height:8px;border-radius:3px;flex:none}
 .status-hour-notification dd {margin:0}
 @keyframes status-hour-slide-in {from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
