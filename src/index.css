@@ -1089,3 +1089,16 @@ svg {
   .rail-page .rail-install-trigger { display: none !important; }
   #yukino-install-app { --yukino-install-launcher-display: flex; }
 }
+
+/* Three aligned observations per hour without duplicating the time axis. */
+.status-timeline .status-hours-three {height:36px;gap:3px}
+.status-hour.status-hour-three {display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:1px;overflow:hidden;background:transparent;border-radius:3px}
+.status-hour-three span {display:block;min-width:0}
+.status-latency-legend {display:flex;gap:.35rem .65rem;align-items:center;flex-wrap:wrap;font-size:.75rem;margin-block:.65rem}
+.status-latency-legend span {display:inline-flex;gap:.25rem;align-items:center}
+.status-latency-legend i {width:.6rem;height:.6rem;border-radius:.15rem;display:inline-block}
+.status-latency-fast{background:#27a488}.status-latency-fair{background:#e1b635}
+.status-latency-slow{background:#e88330}.status-latency-very-slow{background:#8c65c5}
+.status-latency-error{background:#e36770}.status-latency-unknown{background:repeating-linear-gradient(135deg,#8b98a9 0 2px,#c1c9d4 2px 4px)}
+.status-latency-missing{background:#e8edf3}.status-latency-no-latency{background:#6fb2b5}
+@media(max-width:640px){.status-timeline .status-hours-three{height:30px;gap:1px}.status-hour.status-hour-three{border-radius:1px}}

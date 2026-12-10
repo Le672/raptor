@@ -28,9 +28,34 @@ async function ingest(request, env) {
   singaporeWrites=update.catch(()=>{});
   return update;
 }
+function regionHourKey(node,hour){return 'status:regionhour:'+node+':'+hour;}
+async function saveRegionHour(env,node,report) {
+  const hour=Math.floor(Date.parse(report.checkedAt)/3600000)*3600000;
+  const key=regionHourKey(node,hour), past=await env.STATUS_STORAGE.get(key,'json');
+  const entries=past?.entries??{};
+  const severity={reachable:0,unknown:1,error:2};
+  const used=new Set();
+  for(const s of report.services){
+    if(used.has(s.url)) continue;
+    used.add(s.url);
+    const [old,sum,count]=entries[s.url]??[s.state,0,0];
+    const worst=severity[s.state]>severity[old]?s.state:old;
+    const known=s.state==='reachable'&&Number.isFinite(s.latency);
+    entries[s.url]=[worst,sum+(known?s.latency:0),count+(known?1:0)];
+  }
+  await env.STATUS_STORAGE.put(key,JSON.stringify({hour,entries}),{expirationTtl:7*86400});
+}
+async function regionalHistory(env) {
+  const end=Math.floor(Date.now()/3600000)*3600000;
+  const [singapore,canada]=await Promise.all(['singapore','canada'].map(id=>Promise.all(
+    Array.from({length:72},(_,i)=>env.STATUS_STORAGE.get(regionHourKey(id,end-(71-i)*3600000),'json'))
+  )));
+  return Response.json({end,singapore,canada},{headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'public, max-age=60'}});
+}
 async function saveNode(env,node,report,previous,signedAt) {
   const now=Date.now(), incidents={};
   for(const service of report.services) incidents[service.url]=nextIncident(previous?.incidents?.[service.url],service.state,now);
+  try { await saveRegionHour(env,node,report); } catch (e) { console.warn('Regional history sample failed',e.name); }
   await env.STATUS_STORAGE.put(keyFor(node),JSON.stringify({...report,receivedAt:now,incidents,signedAt}),{expirationTtl:2592000});
 }
 async function nodeResults(env) {
@@ -72,6 +97,7 @@ async function sample(env) {
 }
 export default { async fetch(request, env) {
   const url = new URL(request.url);
+  if (url.pathname === '/api/region-history' && request.method === 'GET') return regionalHistory(env);
   if (url.pathname === '/api/nodes' && request.method === 'GET') return nodeResults(env);
   if (url.pathname === '/api/nodes/singapore/report' && request.method === 'POST') return ingest(request, env);
   if (url.pathname === '/api/status' && request.method === 'GET') return onRequestGet();
