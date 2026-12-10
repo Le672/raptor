@@ -196,3 +196,35 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
   .yukino-navigation-search[open]::backdrop,
   .collection-header.rail-compact-header.is-rail-menu-open .collection-navigation-area { animation: none; }
 }
+/* Shared feedback inside pages. Existing feature-specific transforms and controls win. */
+:where(main, #root, #app, #pasta-form) :where(button:not(:disabled), summary, [aria-pressed], [role="tab"], a[href]) {
+  transition: background-color var(--yukino-motion-feedback) ease,
+    border-color var(--yukino-motion-feedback) ease, color var(--yukino-motion-feedback) ease,
+    box-shadow var(--yukino-motion-feedback) ease;
+}
+:where(main, #root, #app, #pasta-form) :where(button, summary, [role="tab"], a[href]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(main, #root, #app, #pasta-form) :where(dialog[open], [role="alert"]:not([hidden]),
+    details[open] > :not(summary), .toolbox-results, .ip-result-main, .rail-transfer-results,
+    .source-switch-panel, .player-notice, .legacy-sync-notice, .ys-filter-result, .toast:not([hidden])) {
+    animation: yukino-motion-content var(--yukino-motion-panel) var(--yukino-motion-ease) both;
+  }
+  .yukino-independent[data-yukino-site="videodl"] #result:not([hidden]),
+  .yukino-independent[data-yukino-site="lab"] #toast:not([hidden]) {
+    animation: yukino-motion-content var(--yukino-motion-panel) var(--yukino-motion-ease) both;
+  }
+  :where(main, #root, #app) dialog[open]::backdrop {
+    animation: yukino-motion-backdrop var(--yukino-motion-feedback) ease-out both;
+  }
+}
+/* Opacity only: no layout shifts, altered fixed positioning or fighting the player's transforms. */
+@keyframes yukino-motion-content { from { opacity: .62; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :where(main, #root, #app, #pasta-form) :is(.animate-spin, .player-loading svg, .source-loading svg, .detail-loading svg) {
+    animation: none !important;
+  }
+}

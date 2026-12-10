@@ -8,3 +8,14 @@
 
 .hotspot{width:max-content}.hotspot.label-left{flex-direction:row-reverse;transform:translate(calc(-100% + 21px),-21px)}
 @media(max-width:800px){.brand{flex:0 0 112px}.brand-symbol{flex-shrink:0}.brand>span:last-child{white-space:nowrap}.chapter-label{flex:1;overflow:hidden}.chapter-label strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* Local game dialogs; leave simulation, pan and zoom motion alone. */
+@media (prefers-reduced-motion: no-preference) {
+  .veil { animation: yukino-game-shade 140ms ease-out both; }
+  .veil > .modal { animation: yukino-game-in 200ms cubic-bezier(.2,.7,.25,1) both; }
+}
+@keyframes yukino-game-shade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes yukino-game-in { from { transform: translateY(6px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .veil, .veil > .modal { animation: none; }
+}
