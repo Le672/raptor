@@ -15,6 +15,7 @@ type ChangelogEntry = {
 };
 
 const changelog: ChangelogEntry[] = [
+  { date: "2026-12-11", type: "improvement", title: "简化访问量显示", changes: ["首页和共用页脚仅显示累计访问量，不再显示统计起始日期。"] },
   { date: "2026-12-11", type: "fix", title: "VideoDL 加快候选直链验证", changes: ["同时检查最多三个候选地址，不下载媒体；区分没有候选文件与候选文件未通过访客直连验证。"] },
   { date: "2026-12-11", type: "feature", title: "VideoDL 支持 Wikimedia Commons 视频原档", changes: ["接受 Wikimedia Commons 的视频文件页，显示符合开放授权的源站文件及授权链接；视频不经过站点中转。"] },
   { date: "2026-12-11", type: "improvement", title: "视频链接解析页面改版", changes: ["视频链接解析改用和工具箱、画布一致的浅色页头与工作区。输入、结果、说明按操作顺序排列，保留官方预览、直链和打开原站。"] },

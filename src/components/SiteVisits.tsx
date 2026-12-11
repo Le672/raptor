@@ -36,6 +36,6 @@ export function SiteVisitsProvider({ children }: { children: ReactNode }) {
 export function SiteVisits({ compact = false }: { compact?: boolean }) {
   const stats = useContext(Visits);
   if (!stats) return null;
-  const since = stats.total ? new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(stats.total.startedAt)) : '';
-  return <section className={`site-visits${compact ? ' site-visits-compact' : ''}`} aria-label="主站累计访问量"><Eye size={compact ? 15 : 20}/><div><span>主站累计访问量</span><strong data-testid={compact ? 'site-visits-footer' : 'site-visits-home'}>{stats.total ? new Intl.NumberFormat('zh-CN').format(stats.total.visits) : '—'}</strong><small>{stats.error || (stats.loading && !stats.total ? '正在读取…' : `页面浏览次数 · ${since} 起`)}</small></div>{stats.error && <button onClick={stats.refresh} className="ip-text-button" aria-label="重试读取访问量"><RefreshCw size={14}/></button>}<span className="sr-only">每次打开、刷新或切换主站公开页面记为一次，不代表独立访客数；从启用时开始累计。</span></section>;
+  const status = stats.error || (stats.loading && !stats.total ? '正在读取…' : '');
+  return <section className={`site-visits${compact ? ' site-visits-compact' : ''}`} aria-label="主站累计访问量"><Eye size={compact ? 15 : 20}/><div><span>主站累计访问量</span><strong data-testid={compact ? 'site-visits-footer' : 'site-visits-home'}>{stats.total ? new Intl.NumberFormat('zh-CN').format(stats.total.visits) : '—'}</strong>{status && <small>{status}</small>}</div>{stats.error && <button onClick={stats.refresh} className="ip-text-button" aria-label="重试读取访问量"><RefreshCw size={14}/></button>}<span className="sr-only">每次打开、刷新或切换主站公开页面记为一次，不代表独立访客数；从启用时开始累计。</span></section>;
 }

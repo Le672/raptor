@@ -9,6 +9,8 @@ it('shows a shared total and deduplicates StrictMode, while counting page change
   const request = vi.fn().mockImplementation(async () => Response.json(total)); vi.stubGlobal('fetch',request);
   render(<StrictMode><MemoryRouter><SiteVisitsProvider><SiteVisits/><SiteVisits compact/><Link to='/?q=a'>筛选</Link><Link to='/notes'>笔记</Link></SiteVisitsProvider></MemoryRouter></StrictMode>);
   await waitFor(()=>expect(screen.getByTestId('site-visits-home')).toHaveTextContent('12'));
+  expect(screen.getByTestId('site-visits-footer')).toHaveTextContent('12');
+  expect(screen.queryAllByText(/页面浏览次数|2026\/10\/11/)).toHaveLength(0);
   const ids = request.mock.calls.map(([,options])=>JSON.parse(options.body).id); expect(new Set(ids).size).toBe(1);
   const count = request.mock.calls.length; fireEvent.click(screen.getByRole('link',{name:'筛选'})); expect(request).toHaveBeenCalledTimes(count);
   fireEvent.click(screen.getByRole('link',{name:'笔记'})); await waitFor(()=>expect(request.mock.calls.length).toBe(count+1));
