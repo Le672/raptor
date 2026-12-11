@@ -21,10 +21,18 @@ function directLookup(data){
  actions.append(button);
  button.onclick=async()=>{
    request?.abort();const active=new AbortController();request=active;button.disabled=true;
+   kind.textContent='查询直链中';
    message.textContent='正在检查来源是否有可直接下载的完整视频。';
    try{
      const submit=await fetch('/api/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:data.original}),signal:active.signal});
      const job=await submit.json();
+     if(submit.status===429){
+       kind.textContent='直链查询暂缓';
+       message.textContent=job.reason==='visitor_cooldown'&&Number.isInteger(job.retryAfter)&&job.retryAfter>=1&&job.retryAfter<=45
+         ? '直链查询太频繁，请等 '+job.retryAfter+' 秒再试。官方预览仍可用。'
+         : job.error||'直链队列暂时繁忙，仍可加载官方预览。';
+       return;
+     }
      if(!submit.ok)throw Error(job.error||'暂时无法解析');
      for(let attempt=0;attempt<22&&!active.signal.aborted;attempt++){
        await new Promise(r=>setTimeout(r,3000));
@@ -46,9 +54,10 @@ function directLookup(data){
      }
      throw Error('解析等候超时，可以重试或打开原站。');
    }catch(e){
-     if(!active.signal.aborted)message.textContent=e.message||'暂时无法找到直链，可以打开原站。';
+     if(!active.signal.aborted){kind.textContent='未取得直链';message.textContent=e.message||'暂时无法找到直链，可以打开原站。';}
    }finally{if(!active.signal.aborted)button.disabled=false;}
  };
+ return button.onclick;
 }
 
 get('resolve').addEventListener('submit',async event=>{
@@ -59,7 +68,7 @@ get('resolve').addEventListener('submit',async event=>{
  title.textContent=data.platform;
  action('打开原站',data.original);
  if(data.embed)preview(data);
- if(engines.has(data.platform)&&(data.embed||(data.platform==='抖音'&&new URL(data.original).pathname.startsWith('/video/'))))directLookup(data);
+ const startLookup=engines.has(data.platform)&&(data.embed||(data.platform==='抖音'&&new URL(data.original).pathname.startsWith('/video/')))?directLookup(data):null;
  if(data.kind==='direct'){
    kind.textContent='源站直链';message.textContent='视频由原站提供；浏览器也可能先打开视频，再让你保存。';
    action('打开视频直链',data.direct);return;
@@ -67,6 +76,7 @@ get('resolve').addEventListener('submit',async event=>{
  if(data.kind!=='archive'){
    kind.textContent=data.embed?'官方预览':'仅原站打开';
    message.textContent=data.embed?'可加载官方播放器，也可单独检查是否有可用直链。':'此平台的链接已识别。可打开原站；若有「查找视频直链」按钮，可检查此链接。';
+   if(data.platform==='哔哩哔哩'&&startLookup)await startLookup();
    return;
  }
  kind.textContent='查询公开文件';message.textContent='正在向 Internet Archive 查询资料，不拉取视频。';

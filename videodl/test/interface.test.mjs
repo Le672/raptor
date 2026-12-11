@@ -12,3 +12,31 @@ test('the Chinese entry point distinguishes preview and source downloads without
   assert.match(page, /<strong>源站直链<\/strong>/);
   assert.doesNotMatch(page, /<h1[^>]*>VideoDL/);
 });
+
+test('submitting a Bilibili link directly starts exactly one lookup and reports route limits separately from playback', async () => {
+  const elements = new Map();
+  const handlers = new Map();
+  function el(){
+    return { children: [], textContent: '', append(v){this.children.push(v);},
+      replaceChildren(...children){this.children=children;}, addEventListener(k,v){handlers.set(k,v);} };
+  }
+  const get=id=>{if(!elements.has(id))elements.set(id,el());return elements.get(id);};
+  const urls=[];
+  globalThis.document={getElementById:get,createElement:el};
+  const realFetch=globalThis.fetch;
+  globalThis.fetch=async(url,options)=>{
+    urls.push(url);
+    assert.equal(JSON.parse(options.body).url,'https://www.bilibili.com/video/BV1VZ1UzoEct');
+    return Response.json({reason:'visitor_cooldown',retryAfter:12,error:'generic'},{status:429});
+  };
+  try {
+    await import('../public/app.mjs');
+    get('share-url').value='https://www.bilibili.com/video/BV1VZ1UzoEct';
+    await handlers.get('submit')({preventDefault(){}});
+    assert.deepEqual(urls,['/api/resolve']);
+    assert.equal(get('kind').textContent,'直链查询暂缓');
+    assert.match(get('message').textContent,/12 秒/);
+    assert.equal(get('actions').children[0].textContent,'打开原站');
+    assert.ok(get('actions').children.some(node=>node.textContent==='加载官方预览'));
+  } finally { globalThis.fetch=realFetch;delete globalThis.document;}
+});

@@ -108,7 +108,13 @@ export class QueueCore {
        const duplicate=jobs.find(j=>j.source.url===payload.source.url&&j.state!=='unavailable');
        if(duplicate)return json({id:duplicate.id},202);
        if(!online){if(changed)await save();return json({error:resolverOffline,reason:'resolver_offline'},503);}
-       if(state.recent[payload.key]||jobs.filter(j=>j.state==='running'||j.state==='pending').length>=4||state.count>=180)return json({error:'请求较多，请稍后再试；可以先打开原站。'},429);
+       const last=state.recent[payload.key];
+       if(Number.isFinite(last)){
+         const retryAfter=Math.max(1,Math.ceil((45000-(now-last))/1000));
+         return json({reason:'visitor_cooldown',retryAfter,error:'两次直链查询间隔太短。'},429);
+       }
+       if(state.count>=180)return json({reason:'daily_limit',error:'今天的直链查询额度已用完，仍可加载官方预览。'},429);
+       if(jobs.filter(j=>j.state==='running'||j.state==='pending').length>=4)return json({reason:'queue_busy',error:'直链队列已满，稍后可重试。'},429);
        const id=crypto.randomUUID();jobs.push({id,time:now,state:'pending',source:payload.source});
        state.recent[payload.key]=now;state.count++;
        await save();return json({id},202);

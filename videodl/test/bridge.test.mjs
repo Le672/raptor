@@ -87,3 +87,21 @@ test('public resolver health reads only the authenticated agent heartbeat and ne
  assert.equal(writes,1);
  assert.deepEqual(state.jobs,[]);
 });
+
+test('rate limits distinguish visitor cooldown, full queue and exhausted daily quota', async()=>{
+ const now=Date.now();
+ const make=(extra={})=>({jobs:[],recent:{},day:new Date().toISOString().slice(0,10),count:0,lastAgentAt:now,...extra});
+ const submit=async(state)=>{
+   const q=new QueueCore({transaction:fn=>fn({get:async()=>state,put:async()=>{}})});
+   const response=await q.fetch(new Request('https://queue.internal/submit',{
+     method:'POST',body:JSON.stringify({key:'visitor',source:{url:'https://www.bilibili.com/video/BV1VZ1UzoEct'}}),
+   }));
+   assert.equal(response.status,429);
+   return response.json();
+ };
+ const cooldown=await submit(make({recent:{visitor:now-1000}}));
+ assert.equal(cooldown.reason,'visitor_cooldown');
+ assert.ok(cooldown.retryAfter>0&&cooldown.retryAfter<=45);
+ assert.equal((await submit(make({jobs:Array.from({length:4},()=>({source:{url:'other'},time:now,state:'pending'}))}))).reason,'queue_busy');
+ assert.equal((await submit(make({count:180}))).reason,'daily_limit');
+});
