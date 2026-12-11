@@ -19,7 +19,8 @@ test('passes only the bounded token to Siteverify and verifies signed purpose an
   const run = (result) => checkHuman(live,{action,hostname,token:'widget-token'},async (url,opts) => {
     assert.equal(url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');
     assert.equal(opts.redirect,'error');
-    assert.deepEqual(Object.fromEntries(opts.body),{secret:'secret-key',response:'widget-token'});
+    assert.equal(new Headers(opts.headers).get('content-type'),'application/json');
+    assert.deepEqual(JSON.parse(opts.body),{secret:'secret-key',response:'widget-token'});
     return Response.json(result);
   });
   assert.equal(await run({success:true,action,hostname:'ln.yukino.bond'}),null);
@@ -33,4 +34,18 @@ test('staged mode leaves legacy clients working, but does not accept an invalid 
   const env={...live,TURNSTILE_MODE:'staged'};
   assert.equal(await checkHuman(env,{action,hostname}),null);
   assert.equal((await checkHuman(env,{action,hostname,token:'x'},async()=>Response.json({success:false}))).status,403);
+});
+
+test('provider transport errors are logged without including credentials or upstream details', async () => {
+  const captured = [];
+  const oldWarn = console.warn;
+  console.warn = (...args) => captured.push(args);
+  try {
+    const input = {action,hostname,token:'sensitive-proof'};
+    assert.equal((await checkHuman(live,input, async () => new Response('sensitive-proof', {status:502}))).status,503);
+    assert.equal((await checkHuman(live,input, async () => { throw new Error('secret-key'); })).status,503);
+  } finally {
+    console.warn = oldWarn;
+  }
+  assert.deepEqual(captured,[['[turnstile]',action,'upstream-http',502],['[turnstile]',action,'request-failed']]);
 });
