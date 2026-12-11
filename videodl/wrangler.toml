@@ -10,7 +10,7 @@ binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
 [vars]
-AGENT_HASH = "c130346ee209072911751cb955c1edc2a7d57b3a9d43ab858daa3956b9afd48c"
+AGENT_HASH = "5a7c1302452708de396628e9b980b41b448d9ab5d09d611d5e45906c3d2b0b51"
 
 [[durable_objects.bindings]]
 name = "VIDEO_QUEUE"
