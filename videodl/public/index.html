@@ -4,18 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="识别视频分享链接，使用原平台播放器，查找可用的公开直链。">
-<title>VideoDL · Yukino</title>
+<meta name="application-name" content="VideoDL">
+<title>视频链接解析 · Yukino</title>
 <link rel="icon" href="/yukino-shell/avatar.png">
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/app.mjs"></script>
 </head>
 <body>
 <main class="video-main">
-<header class="intro"><p class="eyebrow">YUKINO / MEDIA TOOLS</p><h1>VideoDL<span>.</span></h1><p>贴一个视频链接，能预览就用原平台播放器；有开放直链，就从源站直接下载。</p></header>
-<section class="video-panel" aria-labelledby="form-title">
-<h2 id="form-title">解析视频链接</h2>
-<form id="resolve"><label for="share-url">链接或分享文案</label><div class="input-row"><input id="share-url" type="text" inputmode="url" placeholder="https://…" maxlength="4096" autocomplete="off" required><button type="submit">解析</button></div></form>
-<p class="muted">支持 B 站、YouTube、TikTok、Vimeo 等常见链接。抖音、快手和主流长视频平台可回原站。</p>
+<section class="video-panel workspace" aria-labelledby="video-title">
+<header class="intro">
+<div class="intro-copy">
+<p class="eyebrow">YUKINO <span>／</span> 媒体工具</p>
+<h1 id="video-title">视频链接解析</h1>
+<p>粘贴分享链接，查看官方预览或可用的源站直链。</p>
+</div>
+<svg class="hero-icon" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+<rect x="1" y="1" width="86" height="86" rx="24" stroke="currentColor" stroke-opacity=".28"/>
+<rect x="20" y="23" width="48" height="34" rx="8" stroke="currentColor" stroke-width="2"/>
+<path d="m40 33 11 7-11 7V33Z" fill="currentColor"/>
+<path d="M32 65h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+</svg>
+</header>
+<div class="workspace-body">
+<form id="resolve">
+<label for="share-url">视频链接或分享文案</label>
+<div class="input-row"><input id="share-url" type="text" inputmode="url" placeholder="粘贴 https://… 或整段分享文案" maxlength="4096" autocomplete="off" required aria-describedby="source-note"><button type="submit">解析链接 <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+</form>
+<p class="muted" id="source-note">可识别 B 站、YouTube、TikTok、Vimeo 等链接。能否预览或下载取决于原平台。</p>
+<ul class="result-guide">
+<li><strong>官方预览</strong><span>在当前页加载原平台的播放器</span></li>
+<li><strong>源站直链</strong><span>有可用文件时，从源站下载</span></li>
+<li><strong>打开原站</strong><span>没有直链时，回原平台查看</span></li>
+</ul>
+</div>
 </section>
 <section id="result" class="video-panel" aria-labelledby="result-title" hidden>
 <div class="result-head"><h2 id="result-title">解析结果</h2><span id="kind"></span></div>
@@ -23,7 +45,7 @@
 <div id="actions"></div>
 <div id="player"></div>
 </section>
-<footer>不存视频、不转发媒体，不承诺获得所有平台的下载地址。仅下载有权保存的内容。</footer>
+<footer>网站不存储、不转发视频。请仅保存你有权下载的内容。</footer>
 </main>
 </body>
 </html>

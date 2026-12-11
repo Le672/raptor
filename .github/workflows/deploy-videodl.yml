@@ -33,5 +33,5 @@ jobs:
           command: deploy --config videodl/wrangler.toml
       - name: Check public website and no-relay capability
         run: |
-          curl -fsS --retry 10 --retry-all-errors --retry-delay 8 --max-time 15 https://videodl.yukino.bond/ | grep -F 'VideoDL'
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 8 --max-time 15 https://videodl.yukino.bond/ | grep -F '视频链接解析'
           curl -fsS --retry 4 --retry-all-errors --max-time 15 https://videodl.yukino.bond/api/health | grep -F '"relay":false'
