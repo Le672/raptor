@@ -38,25 +38,37 @@ def allowed(platform, url):
         return False
 
 
-def progressive(metadata):
+def progressive(metadata, platform=None):
     if not isinstance(metadata, dict) or metadata.get("has_drm") or metadata.get("is_live"):
         return []
     if metadata.get("availability") in {"needs_auth", "private", "subscriber_only", "premium_only"}:
         return []
-    found = []
+    found, tracks = [], {"video": [], "audio": []}
     for f in metadata.get("formats", []):
-        if (f.get("has_drm") or f.get("protocol") != "https" or
-                f.get("ext") not in FORMATS or f.get("vcodec") in (None, "none") or
-                f.get("acodec") in (None, "none") or not isinstance(f.get("url"), str) or
-                not f["url"].startswith("https://") or len(f["url"]) > 6000):
+        if not isinstance(f, dict) or f.get("has_drm") or f.get("protocol") != "https":
             continue
-        found.append({"url": f["url"], "height": f.get("height") if isinstance(f.get("height"), int) else None,
-                      "ext": f["ext"]})
+        url, ext = f.get("url"), f.get("ext")
+        if not isinstance(url, str) or not url.startswith("https://") or len(url) > 6000:
+            continue
+        video, audio = f.get("vcodec"), f.get("acodec")
+        height = f.get("height")
+        item = {"url": url, "height": height if type(height) is int else None, "ext": ext}
+        if video not in (None, "none") and audio not in (None, "none") and ext in FORMATS:
+            found.append(item)
+        elif platform == "哔哩哔哩" and not f.get("fragments"):
+            if video not in (None, "none") and audio == "none" and ext in FORMATS:
+                tracks["video"].append({**item, "kind": "video"})
+            elif audio not in (None, "none") and video == "none" and ext in {"m4a", "webm"}:
+                tracks["audio"].append({**item, "height": None, "kind": "audio"})
     found.sort(key=lambda f: f["height"] or 0, reverse=True)
     unique = {}
     for f in found:
         unique.setdefault((f["height"], f["ext"]), f)
-    return list(unique.values())[:3]
+    if unique:
+        return list(unique.values())[:3]
+    if tracks["video"] and tracks["audio"]:
+        return [max(tracks["video"], key=lambda f: f["height"] or 0), tracks["audio"][-1]]
+    return []
 
 
 def extract(platform, url):
@@ -70,7 +82,7 @@ def extract(platform, url):
         run = subprocess.run(args, capture_output=True, timeout=24, check=True)
         if len(run.stdout) > 2_000_000:
             return []
-        return progressive(json.loads(run.stdout))
+        return progressive(json.loads(run.stdout), platform)
     except (OSError, subprocess.SubprocessError, ValueError, TypeError):
         return []
 

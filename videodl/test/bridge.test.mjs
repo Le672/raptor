@@ -105,3 +105,19 @@ test('rate limits distinguish visitor cooldown, full queue and exhausted daily q
  assert.equal((await submit(make({jobs:Array.from({length:4},()=>({source:{url:'other'},time:now,state:'pending'}))}))).reason,'queue_busy');
  assert.equal((await submit(make({count:180}))).reason,'daily_limit');
 });
+
+test('Bilibili split tracks require two independently reachable source files',async()=>{
+ const inputs=[
+   {url:'https://x.bilivideo.com/a.m4s',ext:'m4a',kind:'audio'},
+   {url:'https://x.bilivideo.com/v.m4s',ext:'mp4',kind:'video',height:720},
+ ];
+ const mk=(broken=false)=>async(url,options)=>{
+   assert.equal(options.method,'HEAD');
+   assert.equal(options.headers,undefined);
+   const audio=url.endsWith('/a.m4s');
+   return new Response(null,{status:broken&&audio?403:200,headers:{'Content-Type':audio?'audio/mp4':'video/mp4'}});
+ };
+ assert.deepEqual((await verifyPublicLinks('哔哩哔哩',inputs,mk())).map(f=>f.kind).sort(),['audio','video']);
+ assert.deepEqual(await verifyPublicLinks('哔哩哔哩',inputs,mk(true)),[]);
+ assert.deepEqual(await verifyPublicLinks('哔哩哔哩',[inputs[1]],mk()),[]);
+});

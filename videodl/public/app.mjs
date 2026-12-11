@@ -41,9 +41,13 @@ function directLookup(data){
        const result=await status.json();
        if(!status.ok)throw Error(result.error||'暂时无法读取解析结果');
        if(result.state==='ready'){
-         kind.textContent='源站直链';
-         message.textContent='已确认源站返回视频文件，点击可直接打开。链接可能过期；如果浏览器先播放，可用播放器的保存选项。';
-         for(const file of result.formats)action((file.height?file.height+'p ':'')+file.ext.toUpperCase()+' 直链',file.url);
+         const split=result.formats.some(file=>file.kind==='video');
+         kind.textContent=split?'源站直链 · 音画分离':'源站直链';
+         message.textContent=split?'原站分别提供画面和声音。下面是两个独立文件，不是带声音的完整 MP4；本站不合并、不转发。':'已确认源站返回视频文件，点击可直接打开。链接可能过期；如果浏览器先播放，可用播放器的保存选项。';
+         for(const file of result.formats){
+           const label=file.kind==='video'?'仅视频 · ':file.kind==='audio'?'仅音频 · ':'';
+           action(label+(file.height?file.height+'p ':'')+file.ext.toUpperCase()+' 直链',file.url);
+         }
          button.remove();return;
        }
        if(result.state==='unavailable'){

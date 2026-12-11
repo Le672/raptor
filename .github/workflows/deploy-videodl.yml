@@ -25,6 +25,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: node --test videodl/test/*.test.mjs
+      - run: python3 -B -m unittest discover -s videodl/test -p test_origin_formats.py
       - run: node videodl/build.mjs
       - uses: cloudflare/wrangler-action@v3
         with:

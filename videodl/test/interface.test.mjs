@@ -40,3 +40,27 @@ test('submitting a Bilibili link directly starts exactly one lookup and reports 
     assert.ok(get('actions').children.some(node=>node.textContent==='加载官方预览'));
   } finally { globalThis.fetch=realFetch;delete globalThis.document;}
 });
+
+test('displays video and audio as two distinct links, not a finished MP4',async()=>{
+ const elements=new Map(),handlers=new Map();
+ function node(){return {children:[],textContent:'',remove(){},
+   append(v){this.children.push(v);},replaceChildren(...v){this.children=v;},
+   addEventListener(k,v){handlers.set(k,v);}};}
+ const get=id=>{if(!elements.has(id))elements.set(id,node());return elements.get(id);};
+ const realFetch=globalThis.fetch;
+ globalThis.document={getElementById:get,createElement:node};
+ globalThis.fetch=async url=>url==='/api/resolve'?Response.json({id:'fake'},{status:202}):Response.json({
+   state:'ready',formats:[
+     {kind:'video',ext:'mp4',height:720,url:'https://x.bilivideo.com/video'},
+     {kind:'audio',ext:'m4a',url:'https://x.bilivideo.com/audio'},
+   ]});
+ try {
+   await import('../public/app.mjs?split-fixture');
+   get('share-url').value='https://www.bilibili.com/video/BV1VZ1UzoEct';
+   await handlers.get('submit')({preventDefault(){}});
+   assert.equal(get('kind').textContent,'源站直链 · 音画分离');
+   assert.match(get('message').textContent,/不是带声音的完整 MP4/);
+   assert.ok(get('actions').children.some(e=>e.textContent==='仅视频 · 720p MP4 直链'));
+   assert.ok(get('actions').children.some(e=>e.textContent==='仅音频 · M4A 直链'));
+ } finally {globalThis.fetch=realFetch;delete globalThis.document;}
+});

@@ -42,6 +42,10 @@ export async function verifyPublicLinks(platform,formats,probe=fetch){
   if(!Array.isArray(formats))return [];
   const used=new Set(), links=[];
   for(const f of formats.slice(0,3)){
+    const kind=f?.kind??'complete';
+    if(!['complete','video','audio'].includes(kind)||(kind!=='complete'&&platform!=='哔哩哔哩'))continue;
+    if(kind==='audio'&&!['m4a','webm'].includes(f?.ext))continue;
+    if(kind==='video'&&!['mp4','webm'].includes(f?.ext))continue;
     let u=mediaURL(platform,f?.url);
     if(!u||used.has(u.href))continue;
     try{
@@ -55,13 +59,21 @@ export async function verifyPublicLinks(platform,formats,probe=fetch){
         u=mediaURL(platform,new URL(next,u).href);
         if(!u)break;
       }
-      if(!u||!response?.ok||!/^video\/(?:mp4|webm)(?:$|;)/i.test(response.headers.get('Content-Type')??''))continue;
-      if(used.has(u.href))continue;
+      const mime=(response?.headers.get('Content-Type')??'').split(';',1)[0].trim().toLowerCase();
+      const expectedMime=kind==='audio'
+        ? (f.ext==='webm'?['audio/webm']:['audio/mp4','audio/x-m4a'])
+        : (kind==='video'?[f.ext==='webm'?'video/webm':'video/mp4']:['video/mp4','video/webm']);
+      if(!u||!response?.ok||!expectedMime.includes(mime)||used.has(u.href))continue;
       used.add(u.href);
-      links.push({url:u.href,height:Number.isSafeInteger(f.height)&&f.height>0&&f.height<=10000?f.height:null,ext:f.ext==='webm'?'webm':'mp4'});
+      const height=kind!=='audio'&&Number.isSafeInteger(f.height)&&f.height>0&&f.height<=10000?f.height:null;
+      const ext=kind==='audio'?f.ext:mime==='video/webm'?'webm':'mp4';
+      links.push({url:u.href,height,ext,...(kind==='complete'?{}:{kind})});
     }catch{/* Never relay or retry with browser credentials. */}
   }
-  return links;
+  const complete=links.filter(f=>!f.kind);
+  if(complete.length)return complete;
+  const video=links.find(f=>f.kind==='video'), audio=links.find(f=>f.kind==='audio');
+  return video&&audio?[video,audio]:[];
 }
 
 const noStore={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
