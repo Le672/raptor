@@ -77,7 +77,8 @@ def extract(platform, url):
 
 def api(path, token, data=None):
     request = urllib.request.Request(API + path, data=data,
-                                     headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+                                     headers={"Authorization": "Bearer " + token, "Content-Type": "application/json",
+                                              "User-Agent": "VideoDL-Resolver/1.0"})
     with urllib.request.urlopen(request, timeout=17) as response:
         if response.status == 204:
             return None
