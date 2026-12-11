@@ -76,3 +76,28 @@ test('VideoDL uses the shared toolbox heading and workspaces instead of a separa
  assert.match(page,/<details class="video-guide">/);
  assert.doesNotMatch(page,/class="hero-icon"|class="intro"/);
 });
+
+test('Commons lookup stays on its original service and returns an attribution link',async()=>{
+ const nodes=new Map(),handlers=new Map();
+ function node(){return {children:[],textContent:'',append(v){this.children.push(v);},
+   replaceChildren(...v){this.children=v;},addEventListener(k,v){handlers.set(k,v);}};}
+ const get=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id);};
+ const savedFetch=globalThis.fetch;
+ globalThis.document={getElementById:get,createElement:node};
+ globalThis.fetch=async(url,opts)=>{
+   assert.equal(new URL(url).origin,'https://commons.wikimedia.org');
+   assert.equal(opts.credentials,'omit');
+   return Response.json({query:{pages:[{ns:6,imageinfo:[{
+      url:'https://upload.wikimedia.org/wikipedia/commons/c/c0/Big_Buck_Bunny_4K.webm',mime:'video/webm',
+      extmetadata:{License:{value:'cc-by-3.0'},LicenseUrl:{value:'https://creativecommons.org/licenses/by/3.0'}}
+   }]}]}});
+ };
+ try{
+   await import('../public/app.mjs?commons-fixture');
+   get('share-url').value='https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm';
+   await handlers.get('submit')({preventDefault(){}});
+   assert.equal(get('kind').textContent,'源站直链');
+   assert.ok(get('actions').children.some(e=>e.textContent==='WEBM 原始文件'));
+   assert.ok(get('actions').children.some(e=>e.textContent.startsWith('查看授权')));
+ }finally{globalThis.fetch=savedFetch;delete globalThis.document;}
+});

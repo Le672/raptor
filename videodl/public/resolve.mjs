@@ -63,6 +63,11 @@ export function parseVideo(input){
     const id=path.match(/^\/details\/([^/]+)\/?$/)?.[1];
     if(id&&slug.test(id))return {...link,kind:'archive',id,embed:'https://archive.org/embed/'+id};
   }
+  if(host==='commons.wikimedia.org'&&path.startsWith('/wiki/')){
+    let title='';
+    try {title=decodeURIComponent(path.slice(6));}catch{}
+    if(commonsTitle(title))return {...link,kind:'commons',title};
+  }
   if(host==='upload.wikimedia.org'&&path.startsWith('/wikipedia/commons/')&&media.test(path))return {...link,kind:'direct',direct:original};
   return link;
 }
@@ -82,4 +87,44 @@ export async function publicArchiveFiles(id, signal, request=fetch){
   const response=await request('https://archive.org/metadata/'+encodeURIComponent(id),{signal,credentials:'omit',redirect:'error'});
   if(!response.ok)throw Error('无法读取公开资料');
   return archiveLinks(id,await response.json());
+}
+
+
+function commonsTitle(title){
+  return typeof title==='string'&&title.length<=250&&/^File:/i.test(title)
+    && !/[\x00-\x1f\x7f|<>{}\[\]\\/]/.test(title)&&media.test(title);
+}
+
+export async function publicCommonsFile(title, signal, request=fetch){
+  if(!commonsTitle(title))throw Error('无效的 Wikimedia 视频文件名');
+  const api=new URL('https://commons.wikimedia.org/w/api.php');
+  api.search=new URLSearchParams({action:'query',prop:'imageinfo',iiprop:'url|mime|extmetadata',
+    iiextmetadatafilter:'License|LicenseUrl',titles:title,format:'json',formatversion:'2',origin:'*'});
+  const response=await request(api.href,{signal,credentials:'omit',redirect:'error'});
+  if(!response.ok||!response.body)throw Error('无法读取公开文件资料');
+  let text='',size=0;
+  const reader=response.body.getReader(),decoder=new TextDecoder();
+  try{
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      size+=value.byteLength;if(size>100000)throw Error('文件资料超限');
+      text+=decoder.decode(value,{stream:true});
+    }
+    text+=decoder.decode();
+  }finally{await reader.cancel().catch(()=>{});}
+  const pages=JSON.parse(text)?.query?.pages;
+  if(!Array.isArray(pages)||pages.length!==1||pages[0]?.ns!==6||pages[0]?.missing)return null;
+  const info=pages[0]?.imageinfo?.[0], license=info?.extmetadata?.License?.value;
+  if(typeof license!=='string'||!/^(?:cc-by(?:-sa)?-[1-4]\.[0-9]|cc-zero|pd|public-domain)$/.test(license))return null;
+  let file,licenseURL;
+  try {file=new URL(info.url);licenseURL=new URL(info.extmetadata.LicenseUrl.value);}catch{return null;}
+  if(licenseURL.origin!=='https://creativecommons.org'||licenseURL.username||licenseURL.password||
+    !/^\/(?:licenses\/(?:by|by-sa)\/[1-4]\.[0-9]|publicdomain\/(?:zero|mark)\/1\.0)\/?$/.test(licenseURL.pathname))return null;
+  if(file.origin!=='https://upload.wikimedia.org'||file.username||file.password||
+    !/^\/wikipedia\/commons\/[a-f0-9]\/[a-f0-9]{2}\/[^/]+$/.test(file.pathname))return null;
+  const ext=file.pathname.split('.').pop().toLowerCase(), mime={mp4:'video/mp4',webm:'video/webm',ogv:'video/ogg'}[ext];
+  if(!mime||info.mime!==mime)return null;
+  file.search='';file.hash='';
+  return {url:file.href,ext,license:license.toUpperCase(),licenseURL:licenseURL.href};
 }

@@ -34,3 +34,26 @@ test('worker exposes health and metadata, never a media relay',async()=>{
  assert.equal(a.headers.get('Cache-Control'),'no-store');
  assert.deepEqual((await a.json()).files,[{name:'movie.mp4',url:'https://archive.org/download/sample/movie.mp4'}]);
 });
+test('Commons file pages resolve through the anonymous imageinfo API to openly licensed source files only',async()=>{
+ const {publicCommonsFile}=await import('../public/resolve.mjs');
+ const input='https://commons.wikimedia.org/wiki/File:Big_Buck_Bunny_4K.webm';
+ const parsed=parseVideo(input);
+ assert.equal(parsed.kind,'commons');
+ assert.equal(parseVideo('https://commons.wikimedia.org/wiki/File:Not_a_video.png').kind,'link');
+ const url='https://upload.wikimedia.org/wikipedia/commons/c/c0/Big_Buck_Bunny_4K.webm';
+ const record={url:url+'?utm_source=commons',mime:'video/webm',extmetadata:{
+   License:{value:'cc-by-3.0'},LicenseUrl:{value:'https://creativecommons.org/licenses/by/3.0'}
+ }};
+ const request=(entry)=>async(address,options)=>{
+   const path=new URL(address);
+   assert.equal(path.origin,'https://commons.wikimedia.org');
+   assert.equal(path.searchParams.get('titles'),'File:Big_Buck_Bunny_4K.webm');
+   assert.equal(path.searchParams.get('origin'),'*');
+   assert.equal(options.credentials,'omit');
+   return Response.json({query:{pages:[{ns:6,imageinfo:[entry]}]}});
+ };
+ assert.equal((await publicCommonsFile(parsed.title,undefined,request(record))).url,url);
+ assert.equal(await publicCommonsFile(parsed.title,undefined,request({...record,url:url.replace('upload.wikimedia.org','other.invalid')})),null);
+ assert.equal(await publicCommonsFile(parsed.title,undefined,request({...record,mime:'text/html'})),null);
+ assert.equal(await publicCommonsFile(parsed.title,undefined,request({...record,extmetadata:{License:{value:'unknown'}}})),null);
+});

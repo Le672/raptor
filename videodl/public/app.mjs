@@ -1,4 +1,4 @@
-import {parseVideo,publicArchiveFiles} from './resolve.mjs';
+import {parseVideo,publicArchiveFiles,publicCommonsFile} from './resolve.mjs';
 const get=id=>document.getElementById(id);
 const result=get('result'), title=get('result-title'), kind=get('kind'), message=get('message'), actions=get('actions'), player=get('player');
 let request;
@@ -76,6 +76,21 @@ get('resolve').addEventListener('submit',async event=>{
  if(data.kind==='direct'){
    kind.textContent='源站直链';message.textContent='视频由原站提供；浏览器也可能先打开视频，再让你保存。';
    action('打开视频直链',data.direct);return;
+ }
+ if(data.kind==='commons'){
+   kind.textContent='查询公开文件';
+   message.textContent='正在向 Wikimedia Commons 查询公开原档与授权。';
+   const active=new AbortController();request=active;
+   try{
+     const file=await publicCommonsFile(data.title,AbortSignal.any([active.signal,AbortSignal.timeout(8000)]));
+     if(active.signal.aborted)return;
+     kind.textContent=file?'源站直链':'仅原站打开';
+     message.textContent=file?'原档由 Wikimedia Commons 提供。使用或转载请查看原页的作者与授权说明。':'没有找到可确认授权的公开视频原档。';
+     if(file){action(file.ext.toUpperCase()+' 原始文件',file.url);action('查看授权：'+file.license,file.licenseURL);}
+   }catch{
+     if(!active.signal.aborted){kind.textContent='仅原站打开';message.textContent='暂时无法读取 Wikimedia 的文件资料，可以打开原站。';}
+   }
+   return;
  }
  if(data.kind!=='archive'){
    kind.textContent=data.embed?'官方预览':'仅原站打开';

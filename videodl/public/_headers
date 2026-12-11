@@ -1,4 +1,4 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://archive.org; frame-src https://www.youtube-nocookie.com https://player.bilibili.com https://www.tiktok.com https://player.vimeo.com https://www.dailymotion.com https://archive.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://archive.org https://commons.wikimedia.org; frame-src https://www.youtube-nocookie.com https://player.bilibili.com https://www.tiktok.com https://player.vimeo.com https://www.dailymotion.com https://archive.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'

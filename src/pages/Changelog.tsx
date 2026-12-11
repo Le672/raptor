@@ -15,6 +15,7 @@ type ChangelogEntry = {
 };
 
 const changelog: ChangelogEntry[] = [
+  { date: "2026-12-11", type: "feature", title: "VideoDL 支持 Wikimedia Commons 视频原档", changes: ["接受 Wikimedia Commons 的视频文件页，显示符合开放授权的源站文件及授权链接；视频不经过站点中转。"] },
   { date: "2026-12-11", type: "improvement", title: "视频链接解析页面改版", changes: ["视频链接解析改用和工具箱、画布一致的浅色页头与工作区。输入、结果、说明按操作顺序排列，保留官方预览、直链和打开原站。"] },
   { date: "2026-12-11", type: "fix", title: "实验室工具路由与状态检测覆盖", changes: ["实验室的雷达、回调及短链入口保留在工具箱域名，不再误跳到实验室主页。", "状态监控配置补充 VideoDL 网页、服务接口、解析进程心跳，以及三项实验室接口路由；不会把网页能打开当作解析成功。"] },
   { date: "2026-12-10", type: "fix", title: "改善 iPhone 上的触控和输入", changes: ["全站手机端的搜索、账户和铁路菜单扩大点击区域；书房搜索、工具箱和画布的输入字号在窄屏提升，书源筛选让出整行，避免键盘弹出时页面突然放大。"] },
