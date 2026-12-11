@@ -6,6 +6,7 @@ on:
       - 'videodl/**'
       - 'shared/shell/**'
       - 'src/styles/chrome-refresh.css'
+      - 'src/styles/toolbox.css'
       - 'scripts/prepare-site-shell.mjs'
       - '.github/workflows/deploy-videodl.yml'
   workflow_dispatch:

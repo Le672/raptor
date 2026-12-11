@@ -7,7 +7,7 @@ test('the Chinese entry point distinguishes preview and source downloads without
   assert.match(page, /<title>视频链接解析 · Yukino<\/title>/);
   assert.match(page, /<h1 id="video-title">视频链接解析<\/h1>/);
   assert.match(page, /<label for="share-url">视频链接或分享文案<\/label>/);
-  assert.match(page, /<form id="resolve">/);
+  assert.match(page, /<form id="resolve"[^>]*>/);
   assert.match(page, /<strong>官方预览<\/strong>/);
   assert.match(page, /<strong>源站直链<\/strong>/);
   assert.doesNotMatch(page, /<h1[^>]*>VideoDL/);
@@ -63,4 +63,16 @@ test('displays video and audio as two distinct links, not a finished MP4',async(
    assert.ok(get('actions').children.some(e=>e.textContent==='仅视频 · 720p MP4 直链'));
    assert.ok(get('actions').children.some(e=>e.textContent==='仅音频 · M4A 直链'));
  } finally {globalThis.fetch=realFetch;delete globalThis.document;}
+});
+
+test('VideoDL uses the shared toolbox heading and workspaces instead of a separate hero',async()=>{
+ const page=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
+ const build=await readFile(new URL('../build.mjs',import.meta.url),'utf8');
+ assert.match(page,/href="\/toolbox\.css"/);
+ assert.match(build,/src\/styles\/toolbox\.css/);
+ assert.match(page,/<main class="toolbox-page video-main">/);
+ assert.match(page,/<header class="toolbox-heading">/);
+ assert.match(page,/<section id="result" class="tool-workspace/);
+ assert.match(page,/<details class="video-guide">/);
+ assert.doesNotMatch(page,/class="hero-icon"|class="intro"/);
 });
