@@ -121,3 +121,35 @@ test('Bilibili split tracks require two independently reachable source files',as
  assert.deepEqual(await verifyPublicLinks('哔哩哔哩',inputs,mk(true)),[]);
  assert.deepEqual(await verifyPublicLinks('哔哩哔哩',[inputs[1]],mk()),[]);
 });
+
+test('distinguishes no extractor output from an upstream file that fails anonymous verification',async t=>{
+ let state;
+ const transaction={get:async()=>structuredClone(state),put:async(_,v)=>{state=structuredClone(v);}};
+ const core=new QueueCore({transaction:fn=>fn(transaction)});
+ const token='agent-result-diagnostic-'.repeat(3);
+ const headers={Authorization:'Bearer '+token};
+ const env={AGENT_HASH:await hash(token),VIDEO_QUEUE:{getByName:()=>({fetch:(u,o)=>core.fetch(new Request(u,o))})},
+   MEDIA_PROBE:async()=>new Response(null,{status:403,headers:{'content-type':'text/html'}})};
+ const api=(path,opt)=>bridge(new Request('https://videodl.yukino.bond'+path,opt),env);
+ await api('/api/agent/take',{headers});
+ for(const [i,formats,reason] of [
+   [0,[],'no_candidate'],
+   [1,[{url:'https://x.bilivideo.com/test.mp4',ext:'mp4'}],'source_unreachable'],
+ ]){
+  const submitted=await api('/api/resolve',{method:'POST',headers:{'CF-Connecting-IP':i?'192.0.2.1':'192.0.2.2'},body:JSON.stringify({url:['https://www.bilibili.com/video/BV1VZ1UzoEct','https://www.bilibili.com/video/BV1jaWR6VESY'][i]})});
+  assert.equal(submitted.status,202);
+  const {id}=await submitted.json();
+  await api('/api/agent/take',{headers});
+  await api('/api/agent/result?id='+id,{method:'POST',headers,body:JSON.stringify({platform:'哔哩哔哩',formats})});
+  assert.deepEqual(await (await api('/api/job?id='+id)).json(),{state:'unavailable',formats:[],reason});
+ }
+});
+
+test('checks up to three candidate files concurrently and does not publish duplicates',async()=>{
+ const inputs=['a','b','a','ignored'].map(id=>({url:'https://x.bilivideo.com/'+id+'.mp4'}));
+ const pending=[];
+ const promise=verifyPublicLinks('哔哩哔哩',inputs,(url,opts)=>new Promise(resolve=>{pending.push({url,opts,resolve});}));
+ assert.equal(pending.length,2);
+ for(const item of pending){assert.equal(item.opts.method,'HEAD');item.resolve(new Response(null,{headers:{'Content-Type':'video/mp4'}}));}
+ assert.equal((await promise).length,2);
+});

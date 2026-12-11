@@ -40,14 +40,18 @@ export function mediaURL(platform,input){
 }
 export async function verifyPublicLinks(platform,formats,probe=fetch){
   if(!Array.isArray(formats))return [];
-  const used=new Set(), links=[];
+  const seen=new Set(), candidates=[];
   for(const f of formats.slice(0,3)){
     const kind=f?.kind??'complete';
     if(!['complete','video','audio'].includes(kind)||(kind!=='complete'&&platform!=='哔哩哔哩'))continue;
     if(kind==='audio'&&!['m4a','webm'].includes(f?.ext))continue;
     if(kind==='video'&&!['mp4','webm'].includes(f?.ext))continue;
     let u=mediaURL(platform,f?.url);
-    if(!u||used.has(u.href))continue;
+    if(!u||seen.has(u.href))continue;
+    seen.add(u.href);
+    candidates.push({f,kind,u});
+  }
+  const found=await Promise.all(candidates.map(async ({f,kind,u})=>{
     try{
       const signal=AbortSignal.timeout(3000);
       let response;
@@ -63,13 +67,14 @@ export async function verifyPublicLinks(platform,formats,probe=fetch){
       const expectedMime=kind==='audio'
         ? (f.ext==='webm'?['audio/webm']:['audio/mp4','audio/x-m4a'])
         : (kind==='video'?[f.ext==='webm'?'video/webm':'video/mp4']:['video/mp4','video/webm']);
-      if(!u||!response?.ok||!expectedMime.includes(mime)||used.has(u.href))continue;
-      used.add(u.href);
+      if(!u||!response?.ok||!expectedMime.includes(mime))return null;
       const height=kind!=='audio'&&Number.isSafeInteger(f.height)&&f.height>0&&f.height<=10000?f.height:null;
       const ext=kind==='audio'?f.ext:mime==='video/webm'?'webm':'mp4';
-      links.push({url:u.href,height,ext,...(kind==='complete'?{}:{kind})});
-    }catch{/* Never relay or retry with browser credentials. */}
-  }
+      return {url:u.href,height,ext,...(kind==='complete'?{}:{kind})};
+    }catch{return null;/* Never relay or retry with browser credentials. */}
+  }));
+  const used=new Set();
+  const links=found.filter(file=>{if(!file||used.has(file.url))return false;used.add(file.url);return true;});
   const complete=links.filter(f=>!f.kind);
   if(complete.length)return complete;
   const video=links.find(f=>f.kind==='video'), audio=links.find(f=>f.kind==='audio');
@@ -145,7 +150,9 @@ export class QueueCore {
      }
      if(u.pathname==='/result'&&job.state==='running'){
        job.formats=Array.isArray(payload?.formats)?payload.formats:[];
-       job.state=job.formats.length?'ready':'unavailable';await save();return json({ok:true});
+       job.state=job.formats.length?'ready':'unavailable';
+       if(!job.formats.length)job.reason=payload?.reason==='source_unreachable'?'source_unreachable':'no_candidate';
+       await save();return json({ok:true});
      }
      return json({error:'无效步骤'},409);
    });
@@ -197,5 +204,6 @@ export async function bridge(req,env){
  const p=await limitedJson(req);
  if(!p||!Object.hasOwn(source,p.platform))return json({error:'Invalid result'},400);
  const formats=await verifyPublicLinks(p.platform,p.formats,env.MEDIA_PROBE??fetch);
- return forward('/result?id='+id,{formats});
+ const reason=formats.length?undefined:Array.isArray(p.formats)&&p.formats.length?'source_unreachable':'no_candidate';
+ return forward('/result?id='+id,{formats,reason});
 }

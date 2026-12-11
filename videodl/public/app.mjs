@@ -53,7 +53,9 @@ function directLookup(data){
        if(result.state==='unavailable'){
          if(result.reason==='resolver_offline')throw Error('直链解析服务暂未连接。仍可打开原站或加载官方预览。');
          if(result.reason==='resolver_timeout')throw Error('直链解析没有及时完成，可以重试或打开原站。');
-         throw Error('这次没有找到可直接下载的完整文件。可能是原站需要登录、限制访问，或把音视频拆开了。');
+         if(result.reason==='source_unreachable')throw Error('找到候选文件，但没有通过访客直连验证，所以不显示下载链接。');
+         if(result.reason==='no_candidate')throw Error('这次解析没有拿到候选视频文件。可以打开原站查看可用选项。');
+         throw Error('这次没有找到通过验证的下载文件，可以打开原站。');
        }
      }
      throw Error('解析等候超时，可以重试或打开原站。');
