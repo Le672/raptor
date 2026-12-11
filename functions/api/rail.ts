@@ -1,3 +1,4 @@
+import { recordRailBureau } from "../_utils/rail-bureaus";
 import type { Station, Seat } from "../../src/lib/rail-tickets";
 import { applyFares, hasMissingFares, intercityFares, parseEncodedFares, parsePriceResponse } from "../../src/lib/rail-fares";
 import { officialDelayReport, officialDelayTargets, parseOfficialDelay, parseOfficialJourney, parseOfficialTrainNames } from "../../src/lib/rail-official";
@@ -259,6 +260,7 @@ async function getEquipment(date: string, train: string, db?: PortalDatabase, wa
     const [carResult, dutyResult] = await Promise.allSettled(route ? [read(car, "GET"), read(duty, "POST")] : []);
     let value = parseOfficialEquipment(carResult?.status === "fulfilled" ? carResult.value : null,
       dutyResult?.status === "fulfilled" ? dutyResult.value : null, date, Date.now());
+    if (value.operator && route && db) await recordRailBureau(db, train, route, value);
     if (value.model && route && db) {
       const save = recordOfficialEquipment(db, train, route, value);
       if (waitUntil) waitUntil(save); else await save;

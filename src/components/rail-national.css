@@ -118,3 +118,10 @@
   .rail-national-source { padding-inline: 12px; }
   .rail-national-station-detail { padding-inline: 12px; }
 }
+
+.rail-national-bureau{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-width:0}
+.rail-national-bureau label{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#c2d5e3}
+.rail-national-bureau select{min-height:42px;background:#142e3b;color:#f2f8fc;border:1px solid #2f5161;border-radius:8px;padding:5px 8px;font-size:16px}
+.rail-national-bureau small{font-size:11px;color:#acc5d6}
+.rail-national-bureau button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){.rail-national-bureau{flex-basis:100%}.rail-national-bureau select,.rail-national-bureau button{min-height:44px}}
