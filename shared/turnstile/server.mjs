@@ -15,8 +15,10 @@ export async function checkHuman(env, {action,hostname,token}, fetcher = fetch) 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 6500);
   try {
+    // Older Workers compatibility dates reject redirect:error before sending the request.
+    // Manual mode never forwards the secret, and any 3xx is rejected below.
     const result = await fetcher(endpoint,{
-      method:'POST',redirect:'error',
+      method:'POST',redirect:'manual',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({secret:env.TURNSTILE_SECRET_KEY.trim(),response:token}),
       signal:controller.signal,

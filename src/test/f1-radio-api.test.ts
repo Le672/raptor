@@ -54,7 +54,8 @@ describe("verified team radio transcription and translation", () => {
     let identity = {action:"f1_transcribe",hostname:"blog.yukino.bond"};
     vi.mocked(fetch).mockImplementation(async (url: any, init?: any) => {
       if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
-        expect(init.body.get("response")).toBe("proof");
+        expect(new Headers(init.headers).get("content-type")).toBe("application/json");
+        expect(JSON.parse(init.body)).toEqual({secret:"fixture-secret-key",response:"proof"});
         return Response.json({success:true,...identity});
       }
       return upstream(url,init);

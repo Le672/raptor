@@ -18,7 +18,7 @@ test('rejects missing and oversized tokens before contacting a third party', asy
 test('passes only the bounded token to Siteverify and verifies signed purpose and host', async () => {
   const run = (result) => checkHuman(live,{action,hostname,token:'widget-token'},async (url,opts) => {
     assert.equal(url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');
-    assert.equal(opts.redirect,'error');
+    assert.equal(opts.redirect,'manual');
     assert.equal(new Headers(opts.headers).get('content-type'),'application/json');
     assert.deepEqual(JSON.parse(opts.body),{secret:'secret-key',response:'widget-token'});
     return Response.json(result);
@@ -48,4 +48,15 @@ test('provider transport errors are logged without including credentials or upst
     console.warn = oldWarn;
   }
   assert.deepEqual(captured,[['[turnstile]',action,'upstream-http',502],['[turnstile]',action,'request-failed']]);
+});
+
+test('does not follow Siteverify redirects or forward secrets to a redirect target', async () => {
+  const targets = [];
+  const result = await checkHuman(live,{action,hostname,token:'widget-token'},async (url,opts) => {
+    assert.equal(opts.redirect,'manual');
+    targets.push(url);
+    return new Response(null,{status:302,headers:{Location:'https://outside.example/redirect'}});
+  });
+  assert.equal(result.status,503);
+  assert.deepEqual(targets,['https://challenges.cloudflare.com/turnstile/v0/siteverify']);
 });
