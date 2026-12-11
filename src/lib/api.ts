@@ -62,8 +62,8 @@ export const api = {
   transcribeRadio: (entry: RadioTextRequest) => request<RadioText>("POST", "/f1/radio-text", entry, undefined, 90000),
   getStatus: readStatusReport,
   getMe: () => request<{ user: User }>("GET", "/auth/me"),
-  login: (email: string, password: string, source: "mail" | "local" = "mail") =>
-    request<{ token: string; user: User }>("POST", "/auth/me", { email, password, source }, { action: "login" }),
+  login: (email: string, password: string, source: "mail" | "local" = "mail", humanToken?: string) =>
+    request<{ token: string; user: User }>("POST", "/auth/me", { email, password, source, humanToken }, { action: "login" }),
   register: (email: string, password: string, name: string) =>
     request<{ token: string; user: User }>("POST", "/auth/me", { email, password, name }, { action: "register" }),
   logout: () => request<unknown>("POST", "/auth/me", undefined, { action: "logout" }),

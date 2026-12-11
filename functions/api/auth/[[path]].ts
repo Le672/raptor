@@ -15,7 +15,9 @@ import {
 } from "../../_utils/auth";
 import { authenticateMail, linkMailAccount, MailAuthError } from "../../_utils/mail-auth";
 
-interface Env {
+import {checkHuman,loginHost,type TurnstileEnv} from "../../../shared/turnstile/server.mjs";
+
+interface Env extends TurnstileEnv {
   DB: any;
   JWT_SECRET?: string;
 }
@@ -61,7 +63,7 @@ async function handleLogin(context: { request: Request; env: Env }) {
   let body: any;
   try {
     const raw = await context.request.text();
-    if (raw.length > 4096) return errorResponse("登录请求过大", 413);
+    if (raw.length > 8192) return errorResponse("登录请求过大", 413);
     body = JSON.parse(raw);
   } catch { return errorResponse("请求格式错误", 400); }
   if (!body || typeof body.email !== "string" || typeof body.password !== "string" ||
@@ -72,6 +74,8 @@ async function handleLogin(context: { request: Request; env: Env }) {
   const password = body.password;
   const source = body.source ?? "mail";
   if (!["mail", "local"].includes(source)) return errorResponse("请选择有效的登录方式");
+  const denied = await checkHuman(context.env,{action:"portal_login",hostname:loginHost,token:body.humanToken});
+  if (denied) return errorResponse(denied.error,denied.status);
   try {
     let user: any;
     if (source === "mail") {

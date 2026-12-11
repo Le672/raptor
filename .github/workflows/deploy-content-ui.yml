@@ -5,6 +5,7 @@ on:
     paths:
       - 'shared/shell/**'
       - 'shared/pwa/**'
+      - 'shared/turnstile/**'
       - 'src/styles/chrome-refresh.css'
       - 'scripts/prepare-site-shell.mjs'
       - 'scripts/prepare-pwa.mjs'

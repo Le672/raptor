@@ -14,6 +14,8 @@ export const STATUS_TARGETS: StatusTarget[] = [
   { name: "主站", url: "https://www.yukino.bond/" },
   { name: "根域名跳转", url: "https://yukino.bond/" },
   { name: "主站登录接口", url: "https://www.yukino.bond/api/auth/access", jsonKeys: ["error"], expectedStatus: 401 },
+  { name: "个人中心", url: "https://user.yukino.bond/", contentType: "text/html" },
+  { name: "个人中心统计权限", url: "https://user.yukino.bond/api/user-hub?action=stats", jsonKeys: ["error"], expectedStatus: 401, statusOnly: true },
   { name: "主站文章接口", url: "https://www.yukino.bond/api/posts", jsonKeys: ["posts"] },
   { name: "测速统计接口", url: "https://speed.yukino.bond/api/speed/totals", jsonKeys: ["bytes", "sessions"] },
   { name: "影视目录接口", url: "https://cinema.yukino.bond/api/sources", jsonKeys: ["data"] },

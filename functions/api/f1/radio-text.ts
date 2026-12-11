@@ -3,11 +3,14 @@ import { ensureF1Schema } from "../../_utils/f1-schema";
 import { openf1 } from "../f1";
 import type { F1Radio, F1Session } from "../../../src/lib/f1";
 import type { RadioText, RadioTextRequest } from "../../../src/lib/f1-community";
+import { checkHuman, publicHumanConfig } from "../../../shared/turnstile/server.mjs";
 
-type Env = { DB: any; AI?: { run: (model: string, input: Record<string, unknown>) => Promise<any> }; OPENF1_TOKEN?: string };
+type Env = { DB: any; AI?: { run: (model: string, input: Record<string, unknown>) => Promise<any> }; OPENF1_TOKEN?: string; F1_TURNSTILE_MODE?: string; TURNSTILE_SITE_KEY?: string; TURNSTILE_SECRET_KEY?: string };
 type Context = { request: Request; env: Env };
 class RadioError extends Error { constructor(message: string, public status = 503) { super(message); } }
 const MAX_AUDIO = 4 * 1024 * 1024;
+const HUMAN_ACTION = "f1_transcribe";
+const humanEnv = (env: Env) => ({ TURNSTILE_MODE: env.F1_TURNSTILE_MODE, TURNSTILE_SITE_KEY: env.TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY: env.TURNSTILE_SECRET_KEY });
 function sourceFailure(error: unknown): RadioError {
   const message = error instanceof Error && /^(OpenF1 |数据源|暂时无法连接数据源)/.test(error.message) ? error.message : "无线电数据源暂不可用，请稍后重试";
   return new RadioError(message, message.includes("请求频率受限") ? 429 : 503);
@@ -99,7 +102,9 @@ async function allowInference(request: Request, db: any) {
 }
 
 export async function onRequestGet({ request, env }: Context) {
-  const entry = recording(Object.fromEntries(new URL(request.url).searchParams));
+  const query = new URL(request.url).searchParams;
+  if (query.get("humanConfig") === "1") return Response.json(publicHumanConfig(humanEnv(env), HUMAN_ACTION), { headers: { "Cache-Control": "no-store" } });
+  const entry = recording(Object.fromEntries(query));
   if (!entry) return errorResponse("录音参数不正确");
   try {
     await ensureF1Schema(env.DB);
@@ -108,11 +113,13 @@ export async function onRequestGet({ request, env }: Context) {
 }
 
 export async function onRequestPost({ request, env }: Context) {
-  let entry: RadioTextRequest | null;
+  let entry: RadioTextRequest | null, humanToken: unknown;
   try {
     const raw = await request.text();
-    if (raw.length > 2048) return errorResponse("录音参数过大", 413);
-    entry = recording(JSON.parse(raw));
+    if (raw.length > 4096) return errorResponse("录音参数过大", 413);
+    const body = JSON.parse(raw);
+    entry = recording(body);
+    humanToken = body?.humanToken;
   } catch { return errorResponse("录音参数不正确"); }
   if (!entry) return errorResponse("录音参数不正确");
   const key = keyFor(entry);
@@ -124,6 +131,8 @@ export async function onRequestPost({ request, env }: Context) {
     if (cached?.transcript && cached?.translation) return jsonResponse(responseText(cached));
     if (cached?.status === "working" && cached.lease_until > Date.now()) return jsonResponse(responseText(cached), 202);
     if (!env.AI) return errorResponse("无线电转写服务暂不可用，请稍后重试", 503);
+    const verification = await checkHuman(humanEnv(env), { action: HUMAN_ACTION, hostname: (hostname) => hostname === new URL(request.url).hostname, token: typeof humanToken === "string" ? humanToken : undefined });
+    if (verification) return errorResponse(verification.error, verification.status);
     // Retain the original recognition when upgrading older translations.
     const previous = cached?.transcript ? cached : await read(env.DB, legacyKey(entry)) || cached;
     const now = Date.now();

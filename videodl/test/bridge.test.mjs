@@ -153,3 +153,19 @@ test('checks up to three candidate files concurrently and does not publish dupli
  for(const item of pending){assert.equal(item.opts.method,'HEAD');item.resolve(new Response(null,{headers:{'Content-Type':'video/mp4'}}));}
  assert.equal((await promise).length,2);
 });
+
+test('an enforced video challenge blocks queue submission but not public status polling', async () => {
+  const calls=[];
+  const env={
+    TURNSTILE_MODE:'required', TURNSTILE_SITE_KEY:'public', TURNSTILE_SECRET_KEY:'private',
+    HUMAN_VERIFY_FETCH:async()=>Response.json({success:true,hostname:'videodl.yukino.bond',action:'video_resolve'}),
+    VIDEO_QUEUE:{getByName:()=>({fetch:async(url,opts)=>{calls.push({url,opts});return Response.json({ok:true});}})},
+  };
+  const request=(path,body)=>new Request('https://videodl.yukino.bond'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const url='https://www.bilibili.com/video/BV1VZ1UzoEct';
+  assert.equal((await bridge(request('/api/resolve',{url}),env)).status,403);
+  assert.deepEqual(calls,[]);
+  assert.equal((await bridge(request('/api/resolver-health'),env)).status,200);
+  assert.equal((await bridge(request('/api/resolve',{url,humanToken:'test-token'}),env)).status,200);
+  assert.doesNotMatch(calls[1].opts.body,/test-token|humanToken/);
+});

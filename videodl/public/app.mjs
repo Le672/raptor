@@ -1,3 +1,4 @@
+import {requestHumanProof} from './human-check.mjs';
 import {parseVideo,publicArchiveFiles,publicCommonsFile} from './resolve.mjs';
 const get=id=>document.getElementById(id);
 const result=get('result'), title=get('result-title'), kind=get('kind'), message=get('message'), actions=get('actions'), player=get('player');
@@ -24,7 +25,8 @@ function directLookup(data){
    kind.textContent='查询直链中';
    message.textContent='正在检查来源是否有可直接下载的完整视频。';
    try{
-     const submit=await fetch('/api/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:data.original}),signal:active.signal});
+     const humanToken=await requestHumanProof(get('resolver-verification'),'video_resolve','/api/human-check',active.signal);
+     const submit=await fetch('/api/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:data.original,humanToken}),signal:active.signal});
      const job=await submit.json();
      if(submit.status===429){
        kind.textContent='直链查询暂缓';

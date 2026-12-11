@@ -1,3 +1,4 @@
+import {publicHumanConfig} from '../shared/turnstile/server.mjs';
 import {bridge} from './bridge.mjs';
 import {archiveLinks,slug} from './public/resolve.mjs';
 
@@ -21,6 +22,7 @@ async function readLimited(response){
 }
 export default {async fetch(req,env){
   const url=new URL(req.url);
+  if(url.pathname==='/api/human-check'&&req.method==='GET')return json(publicHumanConfig(env,'video_resolve'));
   const routed=await bridge(req,env);if(routed)return routed;
   if(req.method!=='GET'&&req.method!=='HEAD')return json({error:'仅支持读取'},405);
   if(url.pathname==='/api/health')return json({ok:true,service:'VideoDL',relay:false});

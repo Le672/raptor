@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SiteLink as Link } from "@/components/SiteLink";
 import { useSiteNavigate as useNavigate } from "@/hooks/useSiteNavigate";
@@ -8,6 +8,7 @@ import { useAuthStore } from "@/hooks/useAuthStore";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
+import { requestHumanProof } from "../../shared/turnstile/browser.mjs";
 import { safeAuthReturn } from "@/lib/auth-return";
 
 export default function Login() {
@@ -15,6 +16,7 @@ export default function Login() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { setUser, setToken, token } = useAuthStore();
+  const verification = useRef<HTMLDivElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -44,7 +46,8 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const res = await api.login(email.trim().toLowerCase(), password, source);
+      const humanToken = await requestHumanProof(verification.current,"portal_login",location.hostname.endsWith("yukino.bond") ? "https://www.yukino.bond/api/human-check" : "/api/human-check");
+      const res = await api.login(email.trim().toLowerCase(), password, source, humanToken);
       setToken(res.token);
       setUser(res.user);
       if (returnTo) { window.location.assign(returnTo); return; }
@@ -121,6 +124,7 @@ export default function Login() {
             <button type="button" className="text-xs text-stone-500 underline" aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? "隐藏密码" : "显示密码"}</button>
           </div>
 
+          <div ref={verification} />
           <button
             className={cn(
               "inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-stone-900/80 px-5 py-3 text-sm text-white backdrop-blur-xl transition hover:-translate-y-0.5",

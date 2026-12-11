@@ -1,3 +1,4 @@
+import {checkHuman} from '../shared/turnstile/server.mjs';
 import {parseVideo} from './public/resolve.mjs';
 
 const source = {
@@ -194,6 +195,8 @@ export async function bridge(req,env){
    const p=await limitedJson(req);
    let parsed;try{parsed=engineRequest(p?.url);}catch{}
    if(!parsed)return json({error:'这条链接目前只支持原站打开或官方预览。'},422);
+   const denied=await checkHuman(env,{action:'video_resolve',hostname:h=>h==='videodl.yukino.bond',token:p?.humanToken},env.HUMAN_VERIFY_FETCH??fetch);
+   if(denied)return json({error:denied.error},denied.status);
    const key=await hash((req.headers.get('CF-Connecting-IP')??'local')+new Date().toISOString().slice(0,10));
    return forward('/submit',{source:parsed,key});
  }

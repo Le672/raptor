@@ -16,7 +16,7 @@ async function readBody(request) {
   while (true) {
     const { value, done } = await reader.read(); if (done) break;
     size += value.byteLength;
-    if (size > 4096) { await reader.cancel(); throw new Error('Body too large'); }
+    if (size > 8192) { await reader.cancel(); throw new Error('Body too large'); }
     chunks.push(value);
   }
   const bytes = new Uint8Array(size); let offset = 0;
@@ -39,14 +39,14 @@ export function createContentSignIn(site = 'novel', { fetcher = (...args) => fet
     if (attempts.size >= 4096 && !attempts.has(key)) attempts.delete(attempts.keys().next().value);
     attempts.set(key, { count: old && old.until > time ? old.count + 1 : 1, until: old && old.until > time ? old.until : time + 600000 });
     let body;
-    try { body = await readBody(request); } catch { return json({ error: '请填写有效的邮箱和密码，请求不可超过 4 KB' }, 400); }
+    try { body = await readBody(request); } catch { return json({ error: '请填写有效的邮箱和密码，请求不可超过 8 KB' }, 400); }
     if (!body || typeof body.email !== 'string' || !body.email.trim() || body.email.length > 254 ||
         typeof body.password !== 'string' || !body.password || body.password.length > 512 ||
         !['mail', 'local'].includes(body.source) || (body.remember !== undefined && typeof body.remember !== 'boolean')) return json({ error: '请填写有效的邮箱、密码和登录方式' }, 400);
     try {
       const response = await fetcher(`${PORTAL}/api/auth/login?action=login`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', Origin: PORTAL },
-        body: JSON.stringify({ email: body.email.trim(), password: body.password, source: body.source }),
+        body: JSON.stringify({ email: body.email.trim(), password: body.password, source: body.source, humanToken: body.humanToken }),
         redirect: 'manual', signal: AbortSignal.timeout(20000),
       });
       // Credentials only go to the fixed portal; its bearer token stays HttpOnly.

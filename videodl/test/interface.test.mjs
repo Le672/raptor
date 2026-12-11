@@ -26,6 +26,7 @@ test('submitting a Bilibili link directly starts exactly one lookup and reports 
   const realFetch=globalThis.fetch;
   globalThis.fetch=async(url,options)=>{
     urls.push(url);
+    if(url==='/api/human-check')return Response.json({action:'video_resolve',enabled:false,required:false});
     assert.equal(JSON.parse(options.body).url,'https://www.bilibili.com/video/BV1VZ1UzoEct');
     return Response.json({reason:'visitor_cooldown',retryAfter:12,error:'generic'},{status:429});
   };
@@ -33,7 +34,7 @@ test('submitting a Bilibili link directly starts exactly one lookup and reports 
     await import('../public/app.mjs');
     get('share-url').value='https://www.bilibili.com/video/BV1VZ1UzoEct';
     await handlers.get('submit')({preventDefault(){}});
-    assert.deepEqual(urls,['/api/resolve']);
+    assert.deepEqual(urls,['/api/human-check','/api/resolve']);
     assert.equal(get('kind').textContent,'直链查询暂缓');
     assert.match(get('message').textContent,/12 秒/);
     assert.equal(get('actions').children[0].textContent,'打开原站');
@@ -49,7 +50,7 @@ test('displays video and audio as two distinct links, not a finished MP4',async(
  const get=id=>{if(!elements.has(id))elements.set(id,node());return elements.get(id);};
  const realFetch=globalThis.fetch;
  globalThis.document={getElementById:get,createElement:node};
- globalThis.fetch=async url=>url==='/api/resolve'?Response.json({id:'fake'},{status:202}):Response.json({
+ globalThis.fetch=async url=>url==='/api/human-check'?Response.json({action:'video_resolve',enabled:false,required:false}):url==='/api/resolve'?Response.json({id:'fake'},{status:202}):Response.json({
    state:'ready',formats:[
      {kind:'video',ext:'mp4',height:720,url:'https://x.bilivideo.com/video'},
      {kind:'audio',ext:'m4a',url:'https://x.bilivideo.com/audio'},

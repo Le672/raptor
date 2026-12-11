@@ -5,6 +5,7 @@ on:
     paths:
       - 'videodl/**'
       - 'shared/shell/**'
+      - 'shared/turnstile/**'
       - 'src/styles/chrome-refresh.css'
       - 'src/styles/toolbox.css'
       - 'scripts/prepare-site-shell.mjs'
@@ -32,7 +33,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config videodl/wrangler.toml
+          command: deploy --config videodl/wrangler.toml --keep-vars
       - name: Check public website and no-relay capability
         run: |
           curl -fsS --retry 10 --retry-all-errors --retry-delay 8 --max-time 15 https://videodl.yukino.bond/ | grep -F '视频链接解析'

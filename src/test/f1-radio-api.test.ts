@@ -35,6 +35,42 @@ describe("verified team radio transcription and translation", () => {
     await post(); expect(run).toHaveBeenCalledTimes(2);
     expect((await (await get()).json()).transcript).toBe(result.transcript);
   });
+  it("blocks unauthenticated new inference when F1 verification is enabled without hiding ready text", async () => {
+    expect((await post()).status).toBe(200);
+    env.F1_TURNSTILE_MODE = "required";
+    env.TURNSTILE_SITE_KEY = "fixture-site-key";
+    env.TURNSTILE_SECRET_KEY = "fixture-secret-key";
+    expect((await post()).status).toBe(200);
+    run.mockClear();
+    const fresh = await post({...entry,date:"2025-12-07T14:01:00+00:00"});
+    expect(fresh.status).toBe(403);
+    expect(run).not.toHaveBeenCalled();
+  });
+  it("requires the expected Cloudflare action and verified F1 hostname before new work", async () => {
+    env.F1_TURNSTILE_MODE = "required";
+    env.TURNSTILE_SITE_KEY = "fixture-site-key";
+    env.TURNSTILE_SECRET_KEY = "fixture-secret-key";
+    const upstream = vi.mocked(fetch).getMockImplementation()!;
+    let identity = {action:"f1_transcribe",hostname:"blog.yukino.bond"};
+    vi.mocked(fetch).mockImplementation(async (url: any, init?: any) => {
+      if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+        expect(init.body.get("response")).toBe("proof");
+        return Response.json({success:true,...identity});
+      }
+      return upstream(url,init);
+    });
+    const configuration = await endpoint.onRequestGet({request:new Request("https://f1.yukino.bond/api/f1/radio-text?humanConfig=1"),env});
+    expect(await configuration.json()).toEqual({action:"f1_transcribe",enabled:true,required:true,siteKey:"fixture-site-key"});
+    expect(configuration.headers.get("Cache-Control")).toBe("no-store");
+    expect((await post({...entry,humanToken:"proof"})).status).toBe(403);
+    expect(run).not.toHaveBeenCalled();
+    identity = {action:"login",hostname:"f1.yukino.bond"};
+    expect((await post({...entry,humanToken:"proof"})).status).toBe(403);
+    expect(run).not.toHaveBeenCalled();
+    identity = {action:"f1_transcribe",hostname:"f1.yukino.bond"};
+    expect((await post({...entry,humanToken:"proof"})).status).toBe(200);
+    expect(run).toHaveBeenCalledTimes(2);
+  });
   it("preserves original text when translation fails and retries only the translation", async () => {
     run.mockImplementation(async (model: string) => { if(model.includes("whisper")) return {text:"Stay out.",transcription_info:{language:"en"}}; throw new Error("private provider diagnostic"); });
     const partial = await (await post()).json();
