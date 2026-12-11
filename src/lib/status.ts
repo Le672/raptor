@@ -3,7 +3,7 @@ import { SOURCES as LIGHT_SOURCES } from '../../novel/shared/sources.mjs';
 import { SOURCES as FICTION_SOURCES } from '../../fiction/shared/sources.mjs';
 import { yukinoServices } from '../data/services';
 
-export type StatusTarget = { name: string; url: string; jsonKeys?: string[]; contentType?: string; expectedStatus?: number; probe?: 'weather' | 'reader-catalog' | 'reader-source' | 'jm-detail' | 'media-detail' | 'pixiv-detail' | 'news' | 'f1-season'; timeoutMs?: number; statusOnly?: boolean };
+export type StatusTarget = { name: string; url: string; jsonKeys?: string[]; contentType?: string; expectedStatus?: number; probe?: 'weather' | 'reader-catalog' | 'reader-source' | 'jm-detail' | 'media-detail' | 'pixiv-detail' | 'news' | 'f1-season' | 'videodl-resolver'; timeoutMs?: number; statusOnly?: boolean };
 
 const readers = [
   { host: 'ln.yukino.bond', name: '轻小说', sources: LIGHT_SOURCES },
@@ -24,10 +24,16 @@ export const STATUS_TARGETS: StatusTarget[] = [
   { name: "访客网络查询", url: "https://ip.yukino.bond/api/ip/visitor", jsonKeys: ["ip"] },
   { name: "博客 RSS 订阅", url: "https://www.yukino.bond/api/feed", contentType: "application/rss+xml" },
   { name: "铁路车站索引", url: "https://cr.yukino.bond/api/rail?mode=stations&schema=city-v2", jsonKeys: ["stations"], timeoutMs: 27000, statusOnly: true },
+  { name: "VideoDL 页面", url: "https://videodl.yukino.bond/", contentType: "text/html" },
+  { name: "VideoDL 服务接口", url: "https://videodl.yukino.bond/api/health", jsonKeys: ["ok", "service", "relay"] },
+  { name: "VideoDL 解析进程", url: "https://videodl.yukino.bond/api/resolver-health", probe: 'videodl-resolver', statusOnly: true, timeoutMs: 6000 },
   { name: "实验室服务与存储", url: "https://tools.yukino.bond/lab/api/health", jsonKeys: ["status", "version"] },
   { name: "邮箱登录页面", url: "https://mail.yukino.bond/login", contentType: "text/html" },
   ...[yukinoServices.radar, yukinoServices.hooks, yukinoServices.shortlinks].map(service => ({
     name: service.title, url: service.href, contentType: "text/html",
+  })),
+  ...([['网页变化雷达', 'monitors'], ['Webhook 回调信箱', 'hooks'], ['短链工坊', 'links']] as const).map(([name, route]) => ({
+    name: `${name} · 接口路由`, url: `https://tools.yukino.bond/lab/api/${route}`, jsonKeys: ["error"], expectedStatus: 401, statusOnly: true,
   })),
   { name: "天气预报读取", url: "https://www.yukino.bond/api/weather?provider=auto&lat=23.13&lon=113.26&name=Guangzhou&region=Guangdong&country=CN&tz=Asia%2FShanghai", probe: 'weather' },
   ...(['open-meteo', 'met-no'] as const).map(provider => ({ name: `天气预报 · ${provider}`, url: `https://www.yukino.bond/api/weather?provider=${provider}&lat=23.13&lon=113.26&name=Guangzhou&region=Guangdong&country=CN&tz=Asia%2FShanghai`, probe: 'weather' as const, statusOnly: true })),

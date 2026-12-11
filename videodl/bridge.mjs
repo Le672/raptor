@@ -74,6 +74,12 @@ export class QueueCore {
  constructor(storage){this.storage=storage;}
  async fetch(req){
    const u=new URL(req.url), now=Date.now();
+   if(u.pathname==='/health'&&req.method==='GET'){
+     const state=await this.storage.get('state');
+     const age=now-(state?.lastAgentAt??NaN);
+     const online=age>=0&&age<agentHeartbeatWindow;
+     return json({online},online?200:503);
+   }
    const payload=req.method==='POST'?await req.json().catch(()=>null):null;
    return this.storage.transaction(async txn=>{
      const state=await txn.get('state')??{jobs:[],recent:{},day:'',count:0};
@@ -149,15 +155,16 @@ async function limitedJson(req){
 }
 export async function bridge(req,env){
  const u=new URL(req.url);
- const steps={'/api/resolve':'/submit','/api/job':'/job','/api/agent/take':'/take','/api/agent/result':'/result'};
+ const steps={'/api/resolver-health':'/health','/api/resolve':'/submit','/api/job':'/job','/api/agent/take':'/take','/api/agent/result':'/result'};
  if(!Object.hasOwn(steps,u.pathname))return null;
- const method=u.pathname==='/api/job'||u.pathname.endsWith('/take')?'GET':'POST';
+ const method=u.pathname==='/api/job'||u.pathname==='/api/resolver-health'||u.pathname.endsWith('/take')?'GET':'POST';
  if(req.method!==method)return json({error:'请求方法不支持'},405);
  if(u.pathname.startsWith('/api/agent/')&&!(await auth(req,env)))return json({error:'Unauthorized'},401);
  if(u.pathname==='/api/resolve'&&req.headers.has('Origin')&&req.headers.get('Origin')!==u.origin)return json({error:'来源不受支持'},403);
- if(!env.VIDEO_QUEUE)return json({error:'解析服务暂不可用'},503);
+ if(!env.VIDEO_QUEUE)return u.pathname==='/api/resolver-health'?json({online:false},503):json({error:'解析服务暂不可用'},503);
  const stub=env.VIDEO_QUEUE.getByName('jobs-v1');
  const forward=(path,data)=>stub.fetch('https://queue.internal'+path,{method:data?'POST':'GET',...(data?{body:JSON.stringify(data)}:{})});
+ if(u.pathname==='/api/resolver-health')return forward('/health');
  if(u.pathname==='/api/resolve'){
    const p=await limitedJson(req);
    let parsed;try{parsed=engineRequest(p?.url);}catch{}

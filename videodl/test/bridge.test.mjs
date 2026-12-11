@@ -63,3 +63,27 @@ test('stale resolver heartbeat returns a clear terminal state and frees queued s
  assert.equal((await api('/take')).status,204);
  assert.equal((await api('/submit',{source,key:'2'})).status,202);
 });
+
+test('public resolver health reads only the authenticated agent heartbeat and never writes a job',async t=>{
+ let now=1000, state, writes=0;
+ t.mock.method(Date,'now',()=>now);
+ const db={get:async()=>structuredClone(state),put:async(k,v)=>{state=structuredClone(v);writes++;}};
+ const core=new QueueCore({...db,transaction:fn=>fn(db)});
+ const token='long-agent-token-'.repeat(3);
+ const env={AGENT_HASH:await hash(token),VIDEO_QUEUE:{getByName:()=>({fetch:(u,o)=>core.fetch(new Request(u,o))})}};
+ const call=(path,headers)=>bridge(new Request('https://videodl.yukino.bond'+path,{headers}),env);
+ const health=()=>call('/api/resolver-health');
+ let res=await health();
+ assert.equal(res?.status,503);
+ assert.deepEqual(await res.json(),{online:false});
+ assert.equal(writes,0);
+ assert.equal((await call('/api/agent/take')).status,401);
+ assert.equal((await call('/api/agent/take',{Authorization:'Bearer '+token})).status,204);
+ res=await health();
+ assert.equal(res.status,200);
+ assert.deepEqual(await res.json(),{online:true});
+ now+=73000;
+ assert.equal((await health()).status,503);
+ assert.equal(writes,1);
+ assert.deepEqual(state.jobs,[]);
+});

@@ -94,3 +94,24 @@ describe('status checks stay meaningful during quota failures', () => {
     expect((await checkService(target)).state).toBe('reachable');
   });
 });
+
+it('keeps real lab app routes on tools instead of redirecting them to the lab portal', async () => {
+  const origin = vi.fn(async () => Response.json({ status: 'ok' }));
+  vi.stubGlobal('fetch', origin);
+  for (const path of ['/lab/radar/', '/lab/hooks/', '/lab/links/', '/lab/api/health', '/lab/hook/fixture', '/lab/s/fixture']) {
+    const request = new Request('https://tools.yukino.bond' + path);
+    expect((await edgeFrontend.fetch(request, {})).status).toBe(200);
+    expect(origin).toHaveBeenLastCalledWith(request);
+  }
+  const legacy = await edgeFrontend.fetch(new Request('https://tools.yukino.bond/lab'), {});
+  expect(legacy.status).toBe(308);
+  expect(legacy.headers.get('location')).toBe('https://lab.yukino.bond/');
+});
+
+it('does not mark an offline VideoDL resolver as working', async () => {
+  const target = { name: 'VideoDL 解析进程', url: 'https://videodl.yukino.bond/api/resolver-health', probe: 'videodl-resolver' as const };
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ online: false })));
+  expect(await checkService(target)).toMatchObject({ state: 'error' });
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ online: true })));
+  expect(await checkService(target)).toMatchObject({ state: 'reachable' });
+});

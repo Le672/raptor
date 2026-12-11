@@ -5,6 +5,10 @@ async function businessProbe(target: typeof STATUS_TARGETS[number], signal: Abor
   async function read(url: string, allowStale = false): Promise<any> {
     if (new URL(url).origin !== origin) throw new ProbeFailure('检测地址不在预期服务内');
     const response = await fetch(url, { signal, redirect: 'error', headers: { Accept: 'application/json' } });
+    if (target.probe === 'videodl-resolver' && response.status === 503) {
+      await response.body?.cancel();
+      throw new ProbeFailure('VideoDL 解析进程离线或队列不可用', 503);
+    }
     if (!response.ok) { await response.body?.cancel(); throw new ProbeFailure(`业务请求返回 HTTP ${response.status}`, response.status, response.status === 403 || response.status === 429); }
     if (!response.headers.get('content-type')?.includes('application/json')) { await response.body?.cancel(); throw new ProbeFailure('业务接口返回了网页或其他无效内容', response.status); }
     let value: any;
@@ -19,6 +23,10 @@ async function businessProbe(target: typeof STATUS_TARGETS[number], signal: Abor
   }
   const reader = target.probe === 'reader-catalog' || target.probe === 'reader-source';
   const first = await read(target.url, reader);
+  if (target.probe === 'videodl-resolver') {
+    if (first.online !== true) throw new ProbeFailure('VideoDL 解析进程未上报心跳', 200);
+    return '解析进程心跳正常；不代表每个平台都能出直链';
+  }
   if (target.probe === 'weather') {
     if (!Number.isFinite(first.current?.temperature) || !Number.isFinite(Date.parse(first.current?.time)) || !Array.isArray(first.daily) || !first.daily.length) throw new ProbeFailure('天气温度或预报不完整', 200);
     return `已读取当前温度及 ${first.daily.length} 日预报（${first.provider || '未知来源'}）${first.notice ? '，自动切换至备用来源' : ''}`;

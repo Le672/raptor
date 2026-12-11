@@ -35,6 +35,10 @@ export default {
     if (['tools.yukino.bond', 'draw.yukino.bond'].includes(hostname) && pathname === '/sw.js') {
       return new Response("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister().then(()=>self.clients.claim())));", { headers: { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' } });
     }
+    // The private lab apps live on the tools origin, not on the public lab portal.
+    if (hostname === 'tools.yukino.bond' && /^\/lab\/(?:radar|hooks|links|api|hook|s|static)(?:\/|$)/.test(pathname)) {
+      return withSiteShell(await fetch(request), env);
+    }
     if (read && ['status.yukino.bond', 'tools.yukino.bond', 'draw.yukino.bond'].includes(hostname)) {
       const target = canonicalPageUrl(request.url);
       // Keep the browser's old-origin speed recovery available.
