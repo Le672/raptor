@@ -1,0 +1,25 @@
+name: Activate the Yukino user center DNS
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'scripts/ensure-user-hub-dns.sh'
+      - '.github/workflows/user-hub-dns.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: yukino-user-hub-dns
+  cancel-in-progress: false
+jobs:
+  ensure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Pages attachment and create the exact missing CNAME
+        run: bash scripts/ensure-user-hub-dns.sh
+        env:
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
