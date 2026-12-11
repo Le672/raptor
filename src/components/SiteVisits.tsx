@@ -10,7 +10,7 @@ const Visits = createContext<State | null>(null);
 export function SiteVisitsProvider({ children }: { children: ReactNode }) {
   const location = useLocation(), host = window.location.hostname;
   const main = !isNativeApp() && (isMainHost(host) || isLocalHost(host) || host === 'raptor.pages.dev');
-  const publicPage = !/^\/(?:admin|login|register)(?:\/|$)/.test(location.pathname);
+  const publicPage = !/^\/(?:admin|login|register|user)(?:\/|$)/.test(location.pathname);
   const endpoint = main ? '/api/visits' : MAIN_ORIGIN + '/api/visits';
   const event = useRef<{ path: string; id: string } | null>(null);
   if (!event.current || event.current.path !== location.pathname) event.current = { path: location.pathname, id: crypto.randomUUID() };

@@ -5,6 +5,7 @@ import Home from "@/pages/Home";
 const AboutMe = lazy(() => import("@/pages/AboutMe"));
 const AdminBox = lazy(() => import("@/pages/AdminBox"));
 const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
+const UserHub = lazy(() => import("@/pages/UserHub"));
 const AdminPosts = lazy(() => import("@/pages/AdminPosts"));
 const Blog = lazy(() => import("@/pages/Blog"));
 const Box = lazy(() => import("@/pages/Box"));
@@ -46,7 +47,8 @@ const Router = isElectronApp() ? HashRouter : BrowserRouter;
 export default function App() {
   const host = window.location.hostname;
   const rootPath = isPortalHost(host) ? SUBDOMAIN_ROUTES[host.split(".")[0]] : undefined;
-  const RootPage = rootPages[rootPath] || (host === "speed.yukino.bond" ? Speed : Home);
+  const userHost = host === "user.yukino.bond";
+  const RootPage = userHost ? UserHub : rootPages[rootPath] || (host === "speed.yukino.bond" ? Speed : Home);
   return (
     <Router>
       <CanonicalSite>
@@ -58,7 +60,9 @@ export default function App() {
           <Route path="/notes" element={<Notes />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/user" element={<UserHub />} />
+          <Route path="/user/admin" element={<UserHub admin />} />
+          <Route path="/admin" element={userHost ? <UserHub admin /> : <AdminDashboard />} />
           <Route path="/admin/posts" element={<AdminPosts />} />
           <Route path="/admin/box" element={<AdminBox />} />
           <Route path="*" element={<NotFound />} />

@@ -7,7 +7,7 @@ export const SITE_SECTIONS = [
   ['/games', 'games'], ['/focus', 'focus'], ['/news', 'news'], ['/cr', 'cr'],
   ['/f1', 'f1'], ['/speed', 'speed'], ['/ip', 'ip'], ['/jm', 'jm'], ['/pixiv', 'pixiv'], ['/ln', 'ln'], ['/novel', 'novel'], ['/comic', 'comic'], ['/cinema', 'cinema'], ['/mail', 'mail'],
 ];
-export const PORTAL_HOSTS = ['yukino.bond', 'www.yukino.bond', ...SITE_SECTIONS.filter(([, name]) => !['jm', 'pixiv', 'ln', 'novel', 'comic', 'cinema', 'mail'].includes(name)).map(([, name]) => name + '.yukino.bond')];
+export const PORTAL_HOSTS = ['yukino.bond', 'www.yukino.bond', 'user.yukino.bond', ...SITE_SECTIONS.filter(([, name]) => !['jm', 'pixiv', 'ln', 'novel', 'comic', 'cinema', 'mail'].includes(name)).map(([, name]) => name + '.yukino.bond')];
 export const SUBDOMAIN_ROUTES = Object.fromEntries(SITE_SECTIONS.filter(([, name]) => !['speed', 'jm', 'pixiv', 'ln', 'novel', 'comic', 'cinema', 'mail'].includes(name)).map(([path, name]) => [name, path]));
 const RAIL_PATHS = ['/ticket', '/transfer', '/live', '/arrivalinfo', '/national'];
 const independent = ['speed', 'jm', 'pixiv', 'ln', 'novel', 'comic', 'cinema', 'mail'];
@@ -31,6 +31,7 @@ export function canonicalPageUrl(input) {
   const name = RAIL_PATHS.includes(path) ? 'cr' : section?.[1];
   url.protocol = 'https:'; url.port = '';
   if (name) url.hostname = name + '.yukino.bond';
+  else if (url.hostname === 'user.yukino.bond' && (path === '/' || path === '/admin')) { /* Stay on the private account host. */ }
   else if (isMainHost(url.hostname) || MAIN_PAGES.test(path)) url.hostname = 'www.yukino.bond';
   url.pathname = section && (path === section[0] || independent.includes(name)) ? path.slice(section[0].length) || '/' : path;
   return url.href;

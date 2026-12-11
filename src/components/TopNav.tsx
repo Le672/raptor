@@ -32,7 +32,7 @@ export function TopNav() {
   const railActive = isRailHost() && isRailPath(location.pathname);
   const isActive = (path: string) => path === "/cr" && railActive || !(path === "/" && isRailHost()) && (activePath === path || path !== "/" && activePath.startsWith(path + "/"));
   const currentSection = siteNavigation.find(item => !item.href && isActive(item.to));
-  const currentPage = currentSection?.label || (activePath.startsWith("/admin") ? "管理台" : activePath === "/login" ? "登录" : activePath === "/register" ? "注册" : "小站");
+  const currentPage = currentSection?.label || (activePath === "/user/admin" ? "全站统计" : activePath === "/user" || window.location.hostname === "user.yukino.bond" && activePath === "/" ? "个人中心" : activePath.startsWith("/admin") ? "管理台" : activePath === "/login" ? "登录" : activePath === "/register" ? "注册" : "小站");
   const [searchOpen, setSearchOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -134,6 +134,7 @@ export function TopNav() {
           </button>
           <div className="nav-account">
             {user ? <>
+              <a href="https://www.yukino.bond/user">个人中心</a>
               {user.role === "admin" && <Link to="/admin">管理台</Link>}
               <span className="account-name" title={user.name}>{user.name}</span>
               <button onClick={handleLogout} disabled={loggingOut}>{loggingOut ? "退出中…" : "退出"}</button>

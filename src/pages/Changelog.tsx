@@ -15,6 +15,7 @@ type ChangelogEntry = {
 };
 
 const changelog: ChangelogEntry[] = [
+  { date: "2026-12-11", type: "feature", title: "个人中心与管理员统计", changes: ["支持私有资料、选择开启的云收藏与进度，以及管理员专用的真实访问和站点状态图表。"] },
   { date: "2026-12-11", type: "improvement", title: "简化访问量显示", changes: ["首页和共用页脚仅显示累计访问量，不再显示统计起始日期。"] },
   { date: "2026-12-11", type: "fix", title: "VideoDL 加快候选直链验证", changes: ["同时检查最多三个候选地址，不下载媒体；区分没有候选文件与候选文件未通过访客直连验证。"] },
   { date: "2026-12-11", type: "feature", title: "VideoDL 支持 Wikimedia Commons 视频原档", changes: ["接受 Wikimedia Commons 的视频文件页，显示符合开放授权的源站文件及授权链接；视频不经过站点中转。"] },

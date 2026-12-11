@@ -17,5 +17,12 @@ export async function onRequest({ request, next }: { request: Request; next: () 
   if (target && target !== url.href && !(new URL(target).hostname === 'speed.yukino.bond' && url.hostname !== 'speed.yukino.bond')) {
     return new Response(null, { status: 308, headers: { Location: target, 'Cache-Control': 'public, max-age=300' } });
   }
-  return next();
+  const response = await next();
+  if (url.hostname === 'user.yukino.bond' && /^\/(?:admin)?$/.test(url.pathname) || /^\/user(?:\/admin)?\/?$/.test(url.pathname)) {
+    const privatePage = new Response(response.body, response);
+    privatePage.headers.set('X-Robots-Tag','noindex, nofollow');
+    privatePage.headers.set('Cache-Control','private, no-store');
+    return privatePage;
+  }
+  return response;
 }

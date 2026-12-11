@@ -5,7 +5,7 @@ export function safeAuthReturn(value: string | null): string | null {
   try {
     if (/[\\\u0000-\u0020\u007f]/.test(decodeURIComponent(value))) return null;
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.port || url.username || url.password || !CONTENT_HOSTS.has(url.hostname)) return null;
+    if (url.protocol !== "https:" || url.port || url.username || url.password || !(CONTENT_HOSTS.has(url.hostname) || url.hostname === "user.yukino.bond" && ["/", "/admin"].includes(url.pathname) && !url.search && !url.hash)) return null;
     return url.href;
   } catch { return null; }
 }

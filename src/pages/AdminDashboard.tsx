@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { SiteLink as Link } from "@/components/SiteLink";
 import { useSiteNavigate as useNavigate } from "@/hooks/useSiteNavigate";
-import { ArrowLeft, FileText, Boxes, LogOut, User, Monitor } from "lucide-react";
+import { ArrowLeft, FileText, Boxes, LogOut, User, Monitor, BarChart3 } from "lucide-react";
 import { HomeLink } from "@/components/HomeLink";
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { api } from "@/lib/api";
@@ -26,6 +26,7 @@ export default function AdminDashboard() {
   };
 
   const menuItems = [
+    { title: "全站统计", description: "查看访问趋势、运营指标与服务状态", icon: BarChart3, to: "/user/admin" },
     {
       title: "设备与环境",
       description: "编辑设备、软件、分类及页面介绍",

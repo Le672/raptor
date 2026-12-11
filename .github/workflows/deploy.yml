@@ -221,6 +221,14 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=raptor --branch=master
 
+      - name: Bind the private user center hostname
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bash scripts/bind-user-hub-domain.sh
+
       - name: Verify the deployed railway map version
         if: steps.rail-map.outputs.generated == 'true'
         run: |
