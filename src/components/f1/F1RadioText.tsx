@@ -42,7 +42,7 @@ export function F1RadioText({ entry }: { entry: RadioTextRequest }) {
       if (!challengeMount.current) throw new Error("无法打开验证，请重试");
       const humanToken = await requestHumanProof(challengeMount.current, "f1_transcribe", "/api/f1/radio-text?humanConfig=1", flow.signal);
       if (flow.signal.aborted || currentIdentity.current !== identity) return;
-      const payload = { ...entry, humanToken };
+      const payload = humanToken ? { ...entry, humanToken } : entry;
       const result = await api.transcribeRadio(payload);
       if (active.current && currentIdentity.current === identity) { setData(result); setBusy(result.status === "working"); setError(result.error); }
     } catch (failure) {
