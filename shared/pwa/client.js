@@ -11,6 +11,7 @@
   const platform = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'pc';
   let selected = platform(), host, root;
   const nodes = {};
+  const isHub = () => location.hostname === 'user.yukino.bond' || /^\/(?:user(?:\/admin)?|admin)\/?$/.test(location.pathname);
   const hasAccount = app.auth === 'portal' || app.auth === 'content';
   const accountPath = app.auth === 'portal' ? '/api/auth/me' : '/api/access';
   const loginPath = app.auth === 'portal' ? '/api/auth/me?action=login' : '/api/auth/login';
@@ -93,7 +94,7 @@
     nodes.steps.replaceChildren(...steps.map(text => { const item = document.createElement('li'); item.textContent = text; return item; }));
     for (const button of root.querySelectorAll('[data-platform]')) button.setAttribute('aria-pressed', String(button.dataset.platform === selected));
   }
-  function open(login = false) { if (!nodes.dialog) return; if (!nodes.dialog.open) nodes.dialog.showModal(); refresh(); if (hasAccount) void checkAccount(); if (login && hasAccount) nodes.account.scrollIntoView({ block: 'nearest' }); }
+  function open(login = false) { if (!nodes.dialog) return; if (!nodes.dialog.open) nodes.dialog.showModal(); refresh(); nodes.account.hidden = isHub(); if (hasAccount && !nodes.account.hidden) void checkAccount(); if (login && hasAccount && !nodes.account.hidden) nodes.account.scrollIntoView({ block: 'nearest' }); }
   function initialise() {
     host = document.createElement('div'); host.id = 'yukino-install-app'; document.body.append(host); root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>
@@ -125,8 +126,8 @@
     document.addEventListener('fullscreenchange', () => { host.hidden = Boolean(document.fullscreenElement); });
     document.addEventListener('click', event => {
       if (!event.defaultPrevented && event.target.closest?.('[data-yukino-app-launcher]')) { open(); return; }
-      if (!hasAccount || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const anchor = event.target.closest?.('a[href]'); if (!anchor) return; let url; try { url = new URL(anchor.href, location.href); } catch { return; }
+      if (!hasAccount || isHub() || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = event.target.closest?.('a[href]'); if (!anchor || anchor.hasAttribute('data-yukino-direct-login')) return; let url; try { url = new URL(anchor.href, location.href); } catch { return; }
       if (url.pathname === '/login' && [location.origin, 'https://www.yukino.bond'].includes(url.origin)) { event.preventDefault(); event.stopPropagation(); open(true); }
     }, true);
     document.documentElement.classList.add('yukino-install-ready');

@@ -12,6 +12,7 @@ import { SiteVisitsProvider } from "@/components/SiteVisits";
 import { LegacySpeedRecovery } from "@/components/LegacySpeedRecovery";
 import { SUBDOMAIN_ROUTES } from "@/lib/site-routing";
 import { StatusNotice } from "@/components/StatusNotice";
+import { hubSection } from "@/lib/user-hub-navigation";
 
 export function AppShell() {
   const location = useLocation();
@@ -19,7 +20,7 @@ export function AppShell() {
   const isRailPage = isRailPath(location.pathname);
   const visualPath = location.pathname === "/" ? SUBDOMAIN_ROUTES[window.location.hostname.split(".")[0]] || "/" : location.pathname;
   const isF1Page = visualPath === "/f1";
-  const visualPage = isRailPage || isRailHost() ? "rail" : visualPath.split("/").filter(Boolean)[0] || "home";
+  const visualPage = hubSection(window.location.hostname, location.pathname) ? "user" : isRailPage || isRailHost() ? "rail" : visualPath.split("/").filter(Boolean)[0] || "home";
   const closeMobileMenu = useSiteStore((state) => state.closeMobileMenu);
   const token = useAuthStore(state => state.token);
   const authLoading = useAuthStore(state => state.isLoading);

@@ -75,7 +75,7 @@ export default function Login() {
           <p className="text-sm leading-6 text-stone-500">
             {source === "mail" ? "使用 Yukino Mail 的邮箱账号和密码登录，无需重复注册。" : "使用原主站账号登录，保留已有管理员权限。"}
           </p>
-          {returnTo && <p className="text-sm leading-6 text-stone-500">{checkingSession ? "正在检查已有登录状态…" : "登录后会自动返回阅读或播放页面，登录状态在 Yukino 内容站共享。"}</p>}
+          {returnTo && <p className="text-sm leading-6 text-stone-500">{checkingSession ? "正在检查已有登录状态…" : "登录后会自动回到你刚才打开的页面。"}</p>}
         </div>
 
         <form className="mt-8 space-y-5" onSubmit={handleSubmit}>

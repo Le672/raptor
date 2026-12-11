@@ -4,7 +4,6 @@ import { AppShell } from "@/components/AppShell";
 import Home from "@/pages/Home";
 const AboutMe = lazy(() => import("@/pages/AboutMe"));
 const AdminBox = lazy(() => import("@/pages/AdminBox"));
-const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
 const UserHub = lazy(() => import("@/pages/UserHub"));
 const AdminPosts = lazy(() => import("@/pages/AdminPosts"));
 const Blog = lazy(() => import("@/pages/Blog"));
@@ -62,7 +61,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/user" element={<UserHub />} />
           <Route path="/user/admin" element={<UserHub admin />} />
-          <Route path="/admin" element={userHost ? <UserHub admin /> : <AdminDashboard />} />
+          <Route path="/admin" element={<UserHub admin />} />
           <Route path="/admin/posts" element={<AdminPosts />} />
           <Route path="/admin/box" element={<AdminBox />} />
           <Route path="*" element={<NotFound />} />

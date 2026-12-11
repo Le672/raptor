@@ -11,6 +11,7 @@ import { siteNavigation } from "@/data/navigation";
 import { isRailHost, isRailPath } from "@/lib/rail-navigation";
 import { SUBDOMAIN_ROUTES, isPortalHost } from "@/lib/site-routing";
 import "@/styles/chrome-refresh.css";
+import { hubLoginHref, hubSection } from "@/lib/user-hub-navigation";
 
 const navigationIcons: Record<string, LucideIcon> = {
   "/": Home, "/notes": FileText, "/tools": Code2, "/draw": PenTool, "/drop": Upload, "/mail": Mail, "/links": LayoutGrid,
@@ -27,12 +28,14 @@ export function TopNav() {
   const { user, logout } = useAuthStore();
   const navigate = useSiteNavigate();
   const location = useLocation();
-  const ownPath = isPortalHost(window.location.hostname) ? SUBDOMAIN_ROUTES[window.location.hostname.split('.')[0]] : null;
+  const hostname = window.location.hostname;
+  const hub = hubSection(hostname, location.pathname);
+  const ownPath = isPortalHost(hostname) ? SUBDOMAIN_ROUTES[hostname.split('.')[0]] : null;
   const activePath = location.pathname === '/' && ownPath ? ownPath : location.pathname;
   const railActive = isRailHost() && isRailPath(location.pathname);
-  const isActive = (path: string) => path === "/cr" && railActive || !(path === "/" && isRailHost()) && (activePath === path || path !== "/" && activePath.startsWith(path + "/"));
+  const isActive = (path: string) => !hub && (path === "/cr" && railActive || !(path === "/" && isRailHost()) && (activePath === path || path !== "/" && activePath.startsWith(path + "/")));
   const currentSection = siteNavigation.find(item => !item.href && isActive(item.to));
-  const currentPage = currentSection?.label || (activePath === "/user/admin" ? "全站统计" : activePath === "/user" || window.location.hostname === "user.yukino.bond" && activePath === "/" ? "个人中心" : activePath.startsWith("/admin") ? "管理台" : activePath === "/login" ? "登录" : activePath === "/register" ? "注册" : "小站");
+  const currentPage = hub === "personal" ? "个人中心" : hub === "admin" ? "全站统计" : currentSection?.label || (activePath.startsWith("/admin") ? "管理台" : activePath === "/login" ? "登录" : activePath === "/register" ? "注册" : "小站");
   const [searchOpen, setSearchOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -134,12 +137,12 @@ export function TopNav() {
           </button>
           <div className="nav-account">
             {user ? <>
-              <a href="https://www.yukino.bond/user">个人中心</a>
-              {user.role === "admin" && <Link to="/admin">管理台</Link>}
+              <a href="https://user.yukino.bond/">个人中心</a>
+              {user.role === "admin" && <a href="https://user.yukino.bond/admin">管理台</a>}
               <span className="account-name" title={user.name}>{user.name}</span>
               <button onClick={handleLogout} disabled={loggingOut}>{loggingOut ? "退出中…" : "退出"}</button>
               {logoutError && <span role="alert">{logoutError}</span>}
-            </> : <Link to="/login">登录</Link>}
+            </> : hub ? <a data-yukino-direct-login href={hubLoginHref(hostname, hub)}>登录</a> : <Link to="/login">登录</Link>}
           </div>
         </div>
         <div className="collection-navigation-area">
