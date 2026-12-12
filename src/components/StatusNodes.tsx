@@ -1,3 +1,4 @@
+import { STATUS_TARGETS } from "../lib/status";
 import { useEffect, useState } from 'react';
 import type { TimelineSample } from '@/lib/status-timeline';
 type TargetCheck = {url:string; name:string; state:'reachable'|'error'|'unknown'; latency:number; code:number|null; incident?:{open:boolean; recoveredAt:number|null}};
@@ -84,6 +85,8 @@ export function StatusNodesPanel({result,unavailable}:{result:ProbeNode[]; unava
       {nodes.map(({id,name})=>{
         const region=result.find(n=>n.id===id);
         const totals=countNodeServices(region?.services??[]);
+        const reported = new Set(region?.services.map(service => service.url));
+        const missing = STATUS_TARGETS.filter(target => !reported.has(target.url));
         const have=region?.checkedAt&&totals.total>0;
         return <article key={id} className="grid gap-x-4 gap-y-1 py-3 text-sm sm:grid-cols-[auto_1fr_auto] sm:items-start">
           <h3 className="font-medium">{name}</h3>
@@ -96,6 +99,10 @@ export function StatusNodesPanel({result,unavailable}:{result:ProbeNode[]; unava
             {region.health==='stale'&&<span className={style.stale}>结果已过期</span>}
           </div>:<span className="text-stone-500">等待首次上报</span>}
           {region?.checkedAt&&<time className="text-xs text-stone-500" dateTime={region.checkedAt}>{new Date(region.checkedAt).toLocaleString('zh-CN')}</time>}
+          {have && missing.length > 0 && <details className="text-xs text-amber-700 sm:col-span-full">
+            <summary className="cursor-pointer">本次报告缺少 {missing.length} 项检测，未计入故障</summary>
+            <ul className="mt-2 list-disc pl-5">{missing.map(item => <li key={item.url}>{item.name}</li>)}</ul>
+          </details>}
           {have&&<NodeIssues nodeName={name} services={region.services} stale={region.health!=='current'} />}
         </article>;
       })}

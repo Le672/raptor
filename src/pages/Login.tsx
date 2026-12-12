@@ -17,7 +17,8 @@ export default function Login() {
   const [params] = useSearchParams();
   const { setUser, setToken, token } = useAuthStore();
   const verification = useRef<HTMLDivElement>(null);
-  const [email, setEmail] = useState("");
+  const [account, setAccount] = useState("");
+  const [legacyEmail, setLegacyEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -43,6 +44,11 @@ export default function Login() {
     e.preventDefault();
     if (loading) return;
     setError("");
+    if (source === "mail" && (!account.trim() || /[@\s]/.test(account))) {
+      setError("请输入 @yukino.bond 前的账号名。");
+      return;
+    }
+    const email = source === "mail" ? account + "@yukino.bond" : legacyEmail;
     setLoading(true);
 
     try {
@@ -62,9 +68,9 @@ export default function Login() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[80vh] w-full max-w-md items-center px-6 py-12 lg:px-8">
-      <div className="glass-panel w-full rounded-[32px] p-8">
-        <div className="flex items-center gap-3">
+    <div className="flex min-h-[calc(100svh-5rem)] w-full px-3 py-4 sm:px-6">
+      <div className="glass-panel grid w-full min-w-0 content-center rounded-3xl p-4 sm:p-8 lg:grid-cols-2 lg:gap-x-16 lg:p-16">
+        <div className="flex items-center gap-3 lg:col-span-2">
           <HomeLink
             className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/30 px-3 py-1.5 text-xs text-stone-600 backdrop-blur-xl transition hover:border-white/60 hover:text-stone-900"
           >
@@ -81,12 +87,12 @@ export default function Login() {
           {returnTo && <p className="text-sm leading-6 text-stone-500">{checkingSession ? "正在检查已有登录状态…" : "登录后会自动回到你刚才打开的页面。"}</p>}
         </div>
 
-        <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+        <form className="mt-8 min-w-0 space-y-5" onSubmit={handleSubmit}>
           <fieldset disabled={loading} className="flex gap-2 rounded-2xl bg-white/30 p-1.5" aria-label="登录方式">
             {([ ["mail", "邮箱账号"], ["local", "原主站账号"] ] as const).map(([value, label]) => (
               <button key={value} type="button" aria-pressed={source === value}
                 className={cn("flex-1 rounded-xl px-3 py-2 text-sm transition", source === value ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-white/50")}
-                onClick={() => { setSource(value); setError(""); }}>{label}</button>
+                onClick={() => { if (value !== source) { setSource(value); setPassword(""); setShowPassword(false); setError(""); } }}>{label}</button>
             ))}
           </fieldset>
           {error && (
@@ -96,17 +102,25 @@ export default function Login() {
           )}
 
           <div className="space-y-2">
-            <label htmlFor="login-email" className="text-sm font-medium text-stone-700">邮箱</label>
+            <label htmlFor="login-email" className="text-sm font-medium text-stone-700">{source === "mail" ? "邮箱账号" : "邮箱"}</label>
+            <div className="flex min-w-0 items-center rounded-2xl border border-white/40 bg-white/30 focus-within:ring-2 focus-within:ring-stone-400">
             <input
-              className="w-full rounded-2xl border border-white/40 bg-white/30 px-4 py-3 text-sm text-stone-800 placeholder:text-stone-400 backdrop-blur-xl focus:border-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
-              type="email"
+              className="min-w-0 flex-1 bg-transparent px-3 py-3 text-sm text-stone-800 focus:outline-none"
+              type={source === "mail" ? "text" : "email"}
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-describedby={source === "mail" ? "login-domain" : undefined}
               id="login-email"
               autoComplete="username"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={source === "mail" ? "你的账号@yukino.bond" : "原主站账号的邮箱"}
+              value={source === "mail" ? account : legacyEmail}
+              onChange={e => source === "mail"
+                ? setAccount(e.target.value.trim().replace(/@yukino\.bond$/i, ""))
+                : setLegacyEmail(e.target.value)}
+              placeholder={source === "mail" ? "账号名" : "原主站账号的邮箱"}
               required
             />
+            {source === "mail" && <span id="login-domain" className="shrink-0 pr-3 text-sm text-stone-600">@yukino.bond</span>}
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -138,7 +152,7 @@ export default function Login() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-stone-500">
+        <p className="mt-6 text-center lg:col-start-2 text-sm text-stone-500">
           还没有账号？{" "}
           <Link className="text-stone-900 underline" to="/register">
             注册一个
