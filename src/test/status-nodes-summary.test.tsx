@@ -1,3 +1,4 @@
+import { STATUS_TARGETS } from "../lib/status";
 import { render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { StatusNodesPanel, countNodeServices, sortServicesByResult } from '../components/StatusNodes';
@@ -35,4 +36,15 @@ it('uses local results first, otherwise the worst current node, then sorts same 
   const stale={...regional[1],health:'stale' as const,services:[entry('ignore-stale','error',99999)]};
   const local={'local-fast':{sample:{state:'opaque' as const,latency:33}},'local-no-response':{sample:{state:'unknown' as const,latency:null}},'local-slow':{sample:{state:'reachable' as const,latency:5000}}};
   expect(sortServicesByResult(services,local,[...regional,stale]).map(s=>s.url)).toEqual(['node-down','local-no-response','local-slow','node-slow','node-medium','local-fast','ignore-stale']);
+});
+
+it("names missing checks without counting them as outages", () => {
+  const services = STATUS_TARGETS.filter(t => !/https:\/\/(user|videodl)\./.test(t.url) && !/\/lab\/api\/(monitors|hooks|links)$/.test(t.url))
+    .map(({name,url}) => ({name,url,state:"reachable" as const,latency:1,code:200}));
+  const panel = render(<StatusNodesPanel unavailable={false} result={[{id:"canada",health:"current",checkedAt:new Date().toISOString(),services,snapshots:{}}]} />);
+  expect(panel.getByText(/缺少 8 项检测/)).toBeTruthy();
+  expect(panel.getByText("VideoDL 解析进程")).toBeTruthy();
+  expect(panel.getByText("个人中心统计权限")).toBeTruthy();
+  expect(panel.getByText("短链工坊 · 接口路由")).toBeTruthy();
+  expect(panel.getByText("0 返回错误")).toBeTruthy();
 });

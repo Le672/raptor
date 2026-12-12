@@ -8,7 +8,7 @@ import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
 import { buildBureauIndex, bureauKey } from "../lib/rail-bureau";
-import { getOfficialEquipment } from "../lib/rail-equipment";
+import { useBureauChecks } from "../hooks/useBureauChecks";
 import "./rail-national.css";
 
 const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
@@ -27,20 +27,19 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [bureau, setBureau] = useState("all");
   const [bureauIndex, setBureauIndex] = useState<Map<string, string>>(() => new Map());
   const [bureauError, setBureauError] = useState(false);
-  const [bureauBusy, setBureauBusy] = useState(false);
-  const [bureauStatus, setBureauStatus] = useState("");
-  const tried = useRef(new Set<string>());
-  const inFlight = useRef(false);
+  const [bureauReady, setBureauReady] = useState(false);
+  const readId = useRef(0);
   const readBureaus = useCallback(async (signal?: AbortSignal) => {
+    const id = ++readId.current;
     try {
       const res = await fetch("/api/rail-bureaus", { cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
       if (!res.ok) throw Error();
       const data = await res.json();
       if (data.source !== "12306" || !Array.isArray(data.rows)) throw Error();
-      if (!signal?.aborted) { setBureauIndex(buildBureauIndex(data.rows)); setBureauError(false); }
+      if (!signal?.aborted && id === readId.current) { setBureauReady(true); setBureauIndex(buildBureauIndex(data.rows)); setBureauError(false); }
       return true;
     } catch {
-      if (!signal?.aborted) setBureauError(true);
+      if (!signal?.aborted && id === readId.current) setBureauError(true);
       return false;
     }
   }, []);
@@ -112,20 +111,6 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
     const value = bureauIndex.get(bureauKey(train));
     return bureau === "all" || (bureau === "unknown" ? !value : value === bureau);
   }), [baseMatches, bureauIndex, bureau]);
-  const checkBureaus = async () => {
-    if (inFlight.current) return;
-    const target = baseMatches.filter(t => t.trainNo && !bureauIndex.has(bureauKey(t)) && !tried.current.has(bureauKey(t))).slice(0, 6);
-    if (!target.length) { setBureauStatus("当前条件下没有尚未核对的车次。"); return; }
-    inFlight.current = true; setBureauBusy(true); setBureauStatus("");
-    try {
-      for (const train of target) {
-        tried.current.add(bureauKey(train));
-        await getOfficialEquipment(train.code, train.date);
-      }
-      const available = await readBureaus();
-      setBureauStatus(available ? `已核对 ${target.length} 趟；没有官方担当资料的仍列为未确认。` : "暂时无法更新担当资料。");
-    } finally { inFlight.current = false; setBureauBusy(false); }
-  };
   const selected = filtered.find(train => train.id === selectedId);
   const { geometry, arrivals, equipment } = useNationalRailDetail(view, filtered, selected);
   const station = view?.station ? data?.stations.find(item => item[0] === view.station) : undefined;
@@ -141,6 +126,8 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const detailZoom = view?.zoom ?? 0;
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages - 1);
+  const checks = useBureauChecks(baseMatches, bureauIndex, bureauReady && !bureauError, readBureaus,
+    filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE));
   const mapped = active.reduce((count, train) => count + Number(!!train.point), 0);
   const inMotion = active.reduce((count, train) => count + Number(!train.stopped), 0);
   const recentDays = data?.days.filter(([date]) => date <= today && Date.parse(today) - Date.parse(date) <= 4 * 86400_000);
@@ -182,9 +169,11 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               {[...bureauCounts].sort(([a],[b]) => a.localeCompare(b,"zh-CN")).map(([name,count]) => <option key={name} value={name}>{name}（{count}）</option>)}
             </select>
           </label>
-          <button type="button" disabled={bureauBusy || !baseMatches.length} onClick={() => void checkBureaus()}>{bureauBusy ? "核对中…" : "核对部分车次"}</button>
+          <button type="button" aria-pressed={checks.enabled} onClick={checks.toggle}>
+            {checks.enabled ? "暂停自动核对" : "继续自动核对"}
+          </button>
           <small title="担当为客运运营单位，不是始发站、途经局或车辆配属。">{bureauError ? "担当资料暂不可用" : `已确认 ${known}/${baseMatches.length} 趟 · 12306 参考`}</small>
-          {bureauStatus && <small role="status">{bureauStatus}</small>}
+          {checks.enabled && !bureauError && <small>{checks.delayed ? "查询暂缓，稍后自动重试" : checks.busy ? "正在核对担当局…" : "自动核对已开启"}</small>}
         </div>
         <div className="rail-national-view-actions">
           <button type="button" aria-pressed={!showBasemap} onClick={() => setShowBasemap(value => !value)}><Layers size={16} /> 仅铁路</button>
