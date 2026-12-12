@@ -41,11 +41,18 @@ export async function requestHumanProof(mount, action, configUrl, signal) {
       if (err) reject(err); else resolve(token);
     };
     const cancel = () => done(undefined,unavailable());
-    const timeout = setTimeout(cancel,90000);
+    const timeout = setTimeout(() => {
+      console.warn('[turnstile]',action,'widget-timeout');
+      done(undefined,new Error('人机验证未能完成，请重新验证后再提交。'));
+    },90000);
     signal?.addEventListener('abort',cancel,{once:true});
     try {
-      widget = api.turnstile.render(mount,{sitekey:config.siteKey,action,appearance:'interaction-only',execution:'execute',size:mount.getBoundingClientRect().width<300?'compact':'flexible',language:'zh-cn','response-field':false,
-        callback:token=>done(token), 'error-callback':cancel, 'expired-callback':cancel, 'timeout-callback':cancel});
+      widget = api.turnstile.render(mount,{sitekey:config.siteKey,action,appearance:'always',execution:'execute',size:mount.getBoundingClientRect().width<300?'compact':'flexible',language:'auto','response-field':false,
+        callback:token=>done(token), 'error-callback':code=>{
+          const safeCode=/^\d{1,8}$/.test(String(code))?String(code):'unknown';
+          console.warn('[turnstile]',action,'widget-error',safeCode);
+          done(undefined,new Error('人机验证失败，请重新验证后再提交。'));
+        }, 'expired-callback':cancel, 'timeout-callback':cancel});
       if (settled) api.turnstile.remove(widget);
       else api.turnstile.execute(widget);
     } catch { cancel(); }

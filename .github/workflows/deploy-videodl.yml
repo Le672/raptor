@@ -5,6 +5,7 @@ on:
     paths:
       - 'videodl/**'
       - 'shared/shell/**'
+      - 'shared/i18n/**'
       - 'shared/turnstile/**'
       - 'src/styles/chrome-refresh.css'
       - 'src/styles/toolbox.css'

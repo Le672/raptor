@@ -4,6 +4,7 @@ on:
     branches: [master]
     paths:
       - 'shared/shell/**'
+      - 'shared/i18n/**'
       - 'scripts/prepare-site-shell.mjs'
       - 'src/styles/chrome-refresh.css'
       - 'pixiv/**'

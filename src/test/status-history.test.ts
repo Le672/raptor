@@ -3,6 +3,10 @@ import { expect, it, vi } from 'vitest';
 import worker from '../../vps-content/status-worker.mjs';
 import { onRequestGet } from '../../functions/api/status';
 vi.mock('../../functions/api/status', () => ({ onRequestGet: vi.fn() }));
+vi.mock('../../vps-content/status-regional.mjs', async importOriginal => ({
+  ...await importOriginal<typeof import('../../vps-content/status-regional.mjs')>(),
+  checkSnapshots: vi.fn(async () => ({})),
+}));
 it('persists the worst real result per hour and leaves unsampled hours empty', async () => {
   const values = new Map<string, string>();
   const env = { STATUS_STORAGE: {

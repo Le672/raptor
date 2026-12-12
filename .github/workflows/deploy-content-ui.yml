@@ -4,6 +4,7 @@ on:
     branches: [master]
     paths:
       - 'shared/shell/**'
+      - 'shared/i18n/**'
       - 'shared/pwa/**'
       - 'shared/turnstile/**'
       - 'src/styles/chrome-refresh.css'
