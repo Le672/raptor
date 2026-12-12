@@ -3,6 +3,8 @@ on:
   push:
     branches: [master]
     paths:
+      - 'cinema/**'
+      - 'comic/**'
       - 'shared/shell/**'
       - 'shared/i18n/**'
       - 'shared/analytics/**'
@@ -31,6 +33,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Check content workers before publication
+        run: node --test cinema/test/*.test.mjs comic/test/*.test.mjs
       - run: npm run cinema:build && npm run comic:build
       - run: node scripts/prepare-content-ui.mjs
         env:
