@@ -1,7 +1,7 @@
+import {translateTexts} from './transport.mjs';
 import {knownTranslation} from './labels.mjs';
 
 const languages = ['original','zh','en','ja'];
-const endpoint = 'https://tools.yukino.bond/lab/api/translate';
 const excluded = 'script,style,pre,code,kbd,textarea,input,svg,canvas,[contenteditable],.notranslate,.account-name,[data-private-content],[translate="no"],[data-yukino-language]';
 export function textLanguage(text, hint) {
   if (['zh','en','ja'].includes(hint)) return hint;
@@ -74,12 +74,13 @@ export function startPageTranslation() {
       record.last=value;if(attr)node.setAttribute(attr,value);else node.nodeValue=value;
     };
     if(language==='original'){apply(raw);return;}
-    if(trimmed.length>1200 || /https?:\/\/|\S@\S|^[\d\s\p{P}\p{S}]+$/u.test(trimmed))return;
+    const format=value=>raw.slice(0,raw.indexOf(trimmed))+value+raw.slice(raw.indexOf(trimmed)+trimmed.length);
     const known=knownTranslation(trimmed,language);
+    if(known!==null){apply(format(known));return;}
+    if(trimmed.length>1200 || /https?:\/\/|\S@\S|^[\d\s\p{P}\p{S}]+$/u.test(trimmed))return;
     const source=textLanguage(trimmed,el.closest('[data-content-language]')?.getAttribute('data-content-language'));
     const key=JSON.stringify([language,source,trimmed]);
-    const translated=known??(source===language?trimmed:cache.get(key));
-    const format=value=>raw.slice(0,raw.indexOf(trimmed))+value+raw.slice(raw.indexOf(trimmed)+trimmed.length);
+    const translated=source===language?trimmed:cache.get(key);
     if(translated!==undefined&&translated!==null){apply(format(translated));return;}
     // Keep names, hotkeys and single Latin identifiers intact.
     if(source==='en'&&!/\s/.test(trimmed))return;
@@ -103,15 +104,12 @@ export function startPageTranslation() {
     showStatus();
     let failed=false;
     try{
-      const res=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:batch.map(([,i])=>({text:i.text,source:i.source,target:i.target}))}),signal:AbortSignal.timeout(45000)});
-      if(!res.ok)throw Error();
-      const data=await res.json();
-      if(!Array.isArray(data.translations)||data.translations.length!==batch.length||data.translations.some(x=>typeof x!=='string'))throw Error();
-      data.translations.forEach((value,i)=>{cache.set(batch[i][0],value);if(version===generation)batch[i][1].apply.forEach(fn=>fn(value));});
+      const translations=await translateTexts(batch.map(([,i])=>({text:i.text,source:i.source,target:i.target})));
+      translations.forEach((value,i)=>{cache.set(batch[i][0],value);if(version===generation)batch[i][1].apply.forEach(fn=>fn(value));});
       while(cache.size>1200)cache.delete(cache.keys().next().value);
       try{sessionStorage.setItem('yukino.translations.v1',JSON.stringify(Object.fromEntries(cache)));}catch{}
-    }catch{failed=true;if(version===generation)retryAt=Date.now()+30000;for(const [key,item] of batch)if(version===generation)pending.set(key,item);}
-    finally{working=false;showStatus(failed);if(!failed&&pending.size)setTimeout(()=>void flush(),150);}
+    }catch(error){console.warn('[translation]','request-failed',typeof error?.status==='number'?error.status:'transport');failed=true;if(version===generation)retryAt=Date.now()+30000;for(const [key,item] of batch)if(version===generation)pending.set(key,item);}
+    finally{working=false;showStatus(failed);if((!failed||version!==generation)&&pending.size)setTimeout(()=>void flush(),150);}
   }
   const observer=new MutationObserver(changes=>{if(changes.every(r=>(r.target.nodeType===1?r.target:r.target.parentElement)?.closest('[data-yukino-language]')))return;clearTimeout(timer);timer=setTimeout(scan,180);});
   observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});

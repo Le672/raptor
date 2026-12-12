@@ -6,7 +6,7 @@
 
 ## 服务
 
-正式入口为 https://tools.yukino.bond/lab/api/translate 。仅接受中文、英文、日文三个语言代码。非英语方向使用英语作为中间语言。运行期间无需调用第三方翻译接口。
+正式入口为 https://tools.yukino.bond/lab/api/translate ，站内备用入口为 https://www.yukino.bond/api/page-translation 。浏览器直连失败时使用备用入口，两条线路共用同一自托管模型和总超时预算。备用入口只转发翻译正文，不转发账号 Cookie 或认证头。仅接受中文、英文、日文三个语言代码。非英语方向使用英语作为中间语言。运行期间无需调用第三方翻译接口。
 
 运行库固定在 requirements.txt，模型来自 Argos 官方包目录 https://github.com/argosopentech/argospm-index 。模型不随 Git 仓库发布。安装的模型为 zh_en 1.9、en_zh 1.9、en_ja 1.1、ja_en 1.1。模型本身的作者及授权信息请参阅其包内文件和官方目录。
 

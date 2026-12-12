@@ -1,5 +1,11 @@
 // Short interface labels use reviewed translations, independent of the model.
 export const labels = {
+  '主站账户':['Main account','メインアカウント'],
+  '保持好奇，慢慢记录。':['Stay curious. Keep a record.','好奇心を大切に、少しずつ記録。'],
+  '粘贴 https://… 或整段分享文案':['Paste https://… or shared text','https://… または共有テキストを貼り付け'],
+  '粘贴视频链接或分享文案，查找源站直链或打开官方预览。':['Paste a video link or shared text to find source links or open an official preview.','動画リンクや共有テキストから、元のファイルへのリンクや公式プレビューを探せます。'],
+  '预览和直链有什么区别？':['How do previews and direct links differ?','プレビューと直接リンクの違いは？'],
+  '网站不存储、不转发视频。请仅保存你有权下载的内容。':['Videos are served by their source sites. Only save content you have permission to download.','動画は元のサイトから配信されます。ダウンロードする権利のあるコンテンツだけを保存してください。'],
   '首页':['Home','ホーム'], '邮箱':['Mail','メール'], '状态':['Status','稼働状況'],
   '余票':['Train tickets','列車の空席'], '测速':['Speed test','速度測定'], '工具':['Tools','ツール'],
   '传送':['Share files','ファイル共有'], '画布':['Canvas','キャンバス'], '笔记':['Notes','ノート'],

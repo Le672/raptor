@@ -39,3 +39,18 @@ it('does not overwrite a newer language choice when an earlier translation finis
   await new Promise(r=>setTimeout(r,50));
   expect(document.querySelector('p')?.textContent).toBe('一段需要翻译的公开文字');
 });
+
+it('continues the newly selected language when an obsolete request fails',async()=>{
+  document.body.innerHTML='<header class="nav-tools"></header><p>测试语言切换时失败的请求</p>';
+  let failFirst!:(error:Error)=>void;
+  const fetcher=vi.fn().mockImplementationOnce(()=>new Promise((_,reject)=>{failFirst=reject;}))
+    .mockImplementation(async()=>Response.json({translations:['日本語の新しい翻訳']}));
+  vi.stubGlobal('fetch',fetcher);
+  vi.spyOn(console,'warn').mockImplementation(()=>{});
+  stop=startPageTranslation();choose('en');
+  await waitFor(()=>expect(failFirst).toBeTypeOf('function'));
+  choose('ja');
+  // A rate response is terminal for the obsolete transport request.
+  failFirst(Object.assign(new Error('obsolete'),{status:429}));
+  await waitFor(()=>expect(document.querySelector('p')?.textContent).toBe('日本語の新しい翻訳'));
+});

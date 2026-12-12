@@ -12,7 +12,7 @@ export function recordPageVisit(){
     if(event.attempts++>=2)return;
     try{
       const result=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:event.id}),signal:AbortSignal.timeout(6500)});
-      if(!result.ok)throw Error();
+      if(result.status!==204)throw Error();
       if(pending===event)pending=null;
     }catch{if(pending===event&&event.attempts<2)setTimeout(()=>void send(),10000);}
   }
