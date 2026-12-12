@@ -2,7 +2,7 @@
 [data-yukino-language-status][hidden] { display: none !important; }
 /* Editable mobile controls stay at the iOS focus-zoom threshold, including injected apps. */
 @media (max-width: 760px) {
-  body.site-shell :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]), select, textarea) {
+  :is(.site-shell, [data-yukino-shell="independent"]) :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]), select, textarea) {
     font-size: 16px !important;
   }
   .site-shell .collection-header .nav-inner { grid-template-columns: auto minmax(0, 1fr); }

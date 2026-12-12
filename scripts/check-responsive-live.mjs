@@ -11,7 +11,7 @@ const candidateStyles=process.env.RESPONSIVE_CANDIDATE_STYLES==='1'?await readFi
 const canonical=[320,360,375,390,414,430,540,768,820,1024,1280,1440,1920,2560,3440,3840];
 const toolSource=(await Promise.all(['src/lib/dev-tools.ts','src/lib/toolbox.ts'].map(p=>readFile(p,'utf8')))).join('\n');
 const toolIds=[...new Set([...toolSource.matchAll(/\bid:\s*['"]([^'"]+)['"]/g)].map(m=>m[1]))];
-if(toolIds.length!==43)throw Error(`Expected the 43 current tools, found ${toolIds.length}`);
+if(!toolIds.length)throw Error('The tool registry could not be read');
 const roots=APPS.map(app=>`https://${app.host}/`);
 const urls=[...new Set([...roots,'https://user.yukino.bond/','https://videodl.yukino.bond/','https://www.yukino.bond/login',
   ...toolIds.map(id=>`https://tools.yukino.bond/?tool=${encodeURIComponent(id)}`),

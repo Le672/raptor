@@ -2,7 +2,7 @@ name: Verify all public responsive layouts
 on:
   push:
     branches: ['codex/dec12-repairs']
-    paths: ['scripts/check-responsive-live.mjs', '.github/workflows/check-responsive.yml']
+    paths: ['scripts/check-responsive-live.mjs', '.github/workflows/check-responsive.yml', 'src/styles/chrome-refresh.css', 'shared/shell/**', 'shared/i18n/**']
   workflow_run:
     workflows: ['Deploy to Cloudflare Pages']
     types: [completed]
