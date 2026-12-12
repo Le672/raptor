@@ -28,6 +28,8 @@ jobs:
           node-version: '22.13.0'
           cache: pnpm
           cache-dependency-path: jm/pnpm-lock.yaml
+      - name: Install shared shell build tools
+        run: npm ci --ignore-scripts
       - name: Install
         working-directory: jm
         run: pnpm install --frozen-lockfile
