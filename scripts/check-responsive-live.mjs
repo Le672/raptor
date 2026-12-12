@@ -44,8 +44,15 @@ function inspectLayout(){
     const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
     if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>2&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>2)overlaps.push([describe(a),describe(b)]);
   }
+  const overflow=Math.max(0,document.documentElement.scrollWidth-width),overflowSources=[];
+  if(overflow>1)for(const el of document.querySelectorAll('body *')){
+    const r=el.getBoundingClientRect();if(!r.width||!r.height||r.right<=width+1||getComputedStyle(el).visibility==='hidden')continue;
+    let clipped=false;for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement)if(/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)){clipped=true;break;}
+    if(!clipped)overflowSources.push({...describe(el),classes:el.getAttribute('class')||'',left:Math.round(r.left),right:Math.round(r.right)});
+    if(overflowSources.length>=12)break;
+  }
   return {viewport:innerWidth,height:innerHeight,clientWidth:width,scrollWidth:document.documentElement.scrollWidth,
-    overflow:Math.max(0,document.documentElement.scrollWidth-width),partial:partial.slice(0,8),smallInputs:smallInputs.slice(0,8),overlaps:overlaps.slice(0,6)};
+    overflow,overflowSources,partial:partial.slice(0,8),smallInputs:smallInputs.slice(0,8),overlaps:overlaps.slice(0,6)};
 }
 function cssBreakpoints(){
   const points=new Set();function scan(rules){for(const r of rules){if(r.conditionText)for(const m of r.conditionText.matchAll(/(?:min|max)-width\s*:\s*(\d+(?:\.\d+)?)(px|rem|em)/g)){const n=Number(m[1])*(m[2]==='px'?1:16);if(n>=320&&n<=3840)points.add(n);}if(r.cssRules)scan(r.cssRules);}}
@@ -121,7 +128,7 @@ try{
       }
     }catch(error){entry.errors.push(String(error).slice(0,400));if(page&&!page.isClosed())await page.screenshot({path:resolve(out,`${entry.id}-error.png`)}).catch(()=>{});await context?.close().catch(()=>{});}
     entry.passed=entry.errors.length===0&&entry.measurements.length>0&&entry.measurements.every(r=>r.passed);
-    console.log(JSON.stringify({url,checks:entry.measurements.length,passed:entry.passed,errors:entry.errors,failures:entry.measurements.filter(r=>!r.passed).map(r=>({mode:r.mode,width:r.viewport,overflow:r.overflow,partial:r.partial,smallInputs:r.smallInputs,overlaps:r.overlaps})).slice(0,3)}));
+    console.log(JSON.stringify({url,checks:entry.measurements.length,passed:entry.passed,errors:entry.errors,failures:entry.measurements.filter(r=>!r.passed).map(r=>({mode:r.mode,width:r.viewport,overflow:r.overflow,overflowSources:r.overflowSources,partial:r.partial,smallInputs:r.smallInputs,overlaps:r.overlaps})).slice(0,3)}));
     await writeFile(resolve(out,'results.json'),JSON.stringify(report,null,2));
   }
 }catch(error){report.errors.push(String(error));}finally{

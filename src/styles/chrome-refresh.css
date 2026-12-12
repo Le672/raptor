@@ -8,6 +8,12 @@
   .site-shell .collection-header .nav-inner { grid-template-columns: auto minmax(0, 1fr); }
   .site-shell .collection-header .nav-tools { min-width: 0; max-width: 100%; flex-wrap: wrap; justify-content: flex-end; }
   .collection-header [data-yukino-language] select { min-height: 44px !important; }
+  :is(.site-shell, [data-yukino-shell="independent"]) input[type="file"] { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .f1-page :is(.f1-hero, .f1-overview-grid) { grid-template-columns: minmax(0, 1fr); }
+  .f1-page :is(.f1-hero, .f1-overview-grid) > * { min-width: 0; }
+  .f1-page .f1-countdown { flex-wrap: wrap; }
+  :is([data-yukino-site="comic"], [data-yukino-site="cinema"]) .filters { flex-wrap: wrap; max-width: 100%; }
+  :is([data-yukino-site="comic"], [data-yukino-site="cinema"]) .filters select { flex: 1 1 110px; min-width: 0; max-width: 100%; }
 }
 @media (max-width: 430px) {
   .collection-header .brand-wordmark { display: none; }
