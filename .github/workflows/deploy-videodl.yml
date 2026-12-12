@@ -6,6 +6,7 @@ on:
       - 'videodl/**'
       - 'shared/shell/**'
       - 'shared/i18n/**'
+      - 'shared/analytics/**'
       - 'shared/turnstile/**'
       - 'src/styles/chrome-refresh.css'
       - 'src/styles/toolbox.css'

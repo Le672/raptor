@@ -12,7 +12,8 @@ type ItemInput={url:string;title:string;position:string;percent:number;favorite:
 type Item=ItemInput&{site:string;updated_at:number};
 type Hub={profile:Profile;items:Item[]};
 type Metric={key:string;label:string;value:number|null};
-type Stats={metrics:Metric[];trend:{day:string;visits:number}[]|null;updatedAt:string};
+type SiteCount={site:string;name:string;views:number|null;today:number|null;startedAt:string|null;lastAt:number|null};
+type Stats={sites?:SiteCount[];metrics:Metric[];trend:{day:string;visits:number}[]|null;updatedAt:string};
 const emptyItem:ItemInput={url:'',title:'',position:'',percent:0,favorite:true};
 const number=new Intl.NumberFormat('zh-CN').format;
 const onUserHost=()=>window.location.hostname==='user.yukino.bond';
@@ -147,6 +148,7 @@ function Dashboard(){
   {err&&<p className="hub-feedback" role="alert">{err}</p>}
   {stats&&<>
    <section className="hub-metrics" aria-label="站点指标">{stats.metrics.map(m=><div key={m.key} className="portal-card hub-card"><span>{m.label}</span><strong>{m.value===null?'无数据':number(m.value)}</strong></div>)}</section>
+   {stats.sites&&<section className="portal-card hub-card"><h2 className="hub-label">各子域访问统计</h2><p>已收到 {stats.sites.filter(site=>site.views!==null).length}/{stats.sites.length} 个站点的访问记录。从本次启用后累计，不代表独立访客数。尚未收到记录的站点显示“无数据”。</p><ul className="hub-status-list">{stats.sites.map(site=><li key={site.site}><span><strong>{site.name}</strong><small style={{display:'block',overflowWrap:'anywhere'}}>{site.site}</small></span><span>今日 {site.today===null?'—':number(site.today)} · 累计 {site.views===null?'无数据':number(site.views)}</span></li>)}</ul></section>}
    <section className="portal-card hub-card"><h2 className="hub-label"><BarChart3 size={18} aria-hidden="true"/>主站访问趋势</h2><p>只展示数据库仍保留的日期；没有记录的日期不补成零。最近一天可能尚未结束。</p>
     {!stats.trend?.length?<p className="hub-empty">暂无可用历史。</p>:<ul className="hub-bars">{stats.trend.map(d=><li key={d.day}><span>{d.day.slice(5)}</span><meter min={0} max={max} value={d.visits} aria-label={d.day+'浏览量'}/><strong>{number(d.visits)}</strong></li>)}</ul>}
    </section>

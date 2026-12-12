@@ -1,3 +1,4 @@
+import {readDomainVisits} from '../_utils/domain-visits';
 import {getCurrentUser, sameOriginMutation} from '../_utils/auth';
 
 type Row=Record<string,unknown>;
@@ -60,7 +61,8 @@ async function stats(db:DB){
    const {results}=await db.prepare("SELECT date(created_at/1000,'unixepoch','+8 hours') AS day, count(*) AS visits FROM site_visit_events WHERE created_at>=? GROUP BY day ORDER BY day").bind(start).all();
    trend=(results??[]).flatMap(row=>typeof row.day==='string'&&/^\d{4}-\d\d-\d\d$/.test(row.day)&&number(row.visits)!==null?[{day:row.day,visits:Number(row.visits)}]:[]);
  }catch{/* Do not invent older or unavailable records. */}
- return {metrics,trend,updatedAt:new Date().toISOString()};
+ const sites=await readDomainVisits(db);
+ return {metrics,trend,sites,updatedAt:new Date().toISOString()};
 }
 export async function onRequest({request,env}:Context){
  const url=new URL(request.url), action=url.searchParams.get('action')??'';

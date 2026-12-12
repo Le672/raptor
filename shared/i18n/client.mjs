@@ -2,7 +2,7 @@ import {knownTranslation} from './labels.mjs';
 
 const languages = ['original','zh','en','ja'];
 const endpoint = 'https://tools.yukino.bond/lab/api/translate';
-const excluded = 'script,style,pre,code,kbd,textarea,input,svg,canvas,[contenteditable],.notranslate,[translate="no"],[data-yukino-language]';
+const excluded = 'script,style,pre,code,kbd,textarea,input,svg,canvas,[contenteditable],.notranslate,.account-name,[data-private-content],[translate="no"],[data-yukino-language]';
 export function textLanguage(text, hint) {
   if (['zh','en','ja'].includes(hint)) return hint;
   return /[\u3040-\u30ff]/.test(text) ? 'ja' : /\p{Script=Han}/u.test(text) ? 'zh' : 'en';

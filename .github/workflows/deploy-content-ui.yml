@@ -5,6 +5,7 @@ on:
     paths:
       - 'shared/shell/**'
       - 'shared/i18n/**'
+      - 'shared/analytics/**'
       - 'shared/pwa/**'
       - 'shared/turnstile/**'
       - 'src/styles/chrome-refresh.css'

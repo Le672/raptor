@@ -53,6 +53,7 @@ export function AppShell() {
 
   useEffect(() => {
     closeMobileMenu();
+    window.dispatchEvent(new Event('yukino-page-visit'));
     window.scrollTo(0, 0);
   }, [closeMobileMenu, location.pathname]);
 

@@ -5,6 +5,7 @@ on:
     paths:
       - 'shared/shell/**'
       - 'shared/i18n/**'
+      - 'shared/analytics/**'
       - 'scripts/prepare-site-shell.mjs'
       - 'src/styles/chrome-refresh.css'
       - 'novel/**'
