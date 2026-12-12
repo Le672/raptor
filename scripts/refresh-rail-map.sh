@@ -28,13 +28,15 @@ generate)
     set -e
     name="$region-latest.osm.pbf"
     good=false
-    for base in https://download.geofabrik.de/asia https://download2.geofabrik.de/asia https://download-ext2.geofabrik.de/asia; do
-      if ! curl -4 -fsSL --retry 2 --retry-all-errors --connect-timeout 15 --max-time 35 "$base/$name.md5" -o "$dir/$name.md5"; then continue; fi
+    # Prefer the current regional directory. Older paths redirect to it.
+    # Retry a fresh checksum after a daily rotation, without using retired hosts.
+    for base in "https://download.geofabrik.de/asia/$region" https://download.geofabrik.de/asia; do
+      if ! curl -fsSL --proto "=https" --retry 3 --retry-all-errors --retry-max-time 180 --connect-timeout 15 --max-time 35 "$base/$name.md5" -o "$dir/$name.md5"; then continue; fi
       hash=$(awk 'NR==1 {print $1}' "$dir/$name.md5")
       [[ "$hash" =~ ^[a-fA-F0-9]{32}$ ]] || continue
-      if ! curl -4 -fsSL --retry 2 --retry-all-errors --connect-timeout 30 --max-time 1500 "$base/$name" -o "$dir/$name"; then continue; fi
+      if ! curl -fsSL --proto "=https" --retry 3 --retry-all-errors --retry-max-time 180 --connect-timeout 30 --max-time 1500 "$base/$name" -o "$dir/$name"; then continue; fi
       if ! printf '%s  %s\n' "$hash" "$dir/$name" | md5sum -c; then continue; fi
-      if [[ "$region" != laos ]] && ! curl -4 -fsSL --retry 2 --retry-all-errors --connect-timeout 15 --max-time 40 "$base/$region.poly" -o "$dir/$region.poly"; then continue; fi
+      if [[ "$region" != laos ]] && ! curl -fsSL --proto "=https" --retry 3 --retry-all-errors --retry-max-time 180 --connect-timeout 15 --max-time 40 "$base/$region.poly" -o "$dir/$region.poly"; then continue; fi
       good=true
       break
     done
