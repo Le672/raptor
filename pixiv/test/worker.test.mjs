@@ -147,4 +147,5 @@ test('unknown routes and mutation requests are rejected', async () => {
 test('page responses include same-origin content and frame protections', async () => {
   const response = await worker.fetch(new Request('https://pixiv.yukino.bond/artworks/123456'), { ASSETS: { fetch: async () => new Response('<html>app</html>', { headers: { 'Content-Type': 'text/html' } }) } }, {});
   assert.equal(response.status, 200); assert.match(response.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/); assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.equal(response.headers.get('Content-Security-Policy').split(';').map(s => s.trim()).find(s => s.startsWith('connect-src ')), "connect-src 'self' https://tools.yukino.bond https://www.yukino.bond");
 });

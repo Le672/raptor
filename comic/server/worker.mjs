@@ -8,7 +8,7 @@ const access = createAccessGuard('comic');
 const policy={
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
   'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
-  'Content-Security-Policy':"default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://cloudflareinsights.com https://www.yukino.bond https://challenges.cloudflare.com; font-src 'self'; object-src 'none'; base-uri 'self'; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'",
+  'Content-Security-Policy':"default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://tools.yukino.bond https://cloudflareinsights.com https://www.yukino.bond https://challenges.cloudflare.com; font-src 'self'; object-src 'none'; base-uri 'self'; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'",
 };
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{...policy,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 const throttle=new Map();

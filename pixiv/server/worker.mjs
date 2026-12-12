@@ -192,7 +192,7 @@ export default {
     const headers = new Headers(response.headers);
     headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('Referrer-Policy', 'no-referrer');
-    headers.set('Content-Security-Policy', "default-src 'self'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+    headers.set('Content-Security-Policy', "default-src 'self'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; connect-src 'self' https://tools.yukino.bond https://www.yukino.bond; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
     return new Response(response.body, { status: response.status, headers });
   },
 };
