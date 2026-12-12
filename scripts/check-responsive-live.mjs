@@ -1,0 +1,117 @@
+// Public layout checks in disposable CI Chrome profiles. Never use a personal browser profile.
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {APPS} from '../shared/pwa/sites.mjs';
+
+const {chromium}=await import(process.env.RESPONSIVE_PLAYWRIGHT_MODULE||pathToFileURL(resolve('.wrangler/responsive-check/node_modules/playwright/index.mjs')).href);
+const shard=Number(process.env.RESPONSIVE_SHARD||0),shards=Number(process.env.RESPONSIVE_SHARDS||1);
+const out=resolve('.wrangler/responsive-live',`shard-${shard}`);await mkdir(out,{recursive:true});
+const canonical=[320,360,375,390,414,430,540,768,820,1024,1280,1440,1920,2560,3440,3840];
+const toolSource=(await Promise.all(['src/lib/dev-tools.ts','src/lib/toolbox.ts'].map(p=>readFile(p,'utf8')))).join('\n');
+const toolIds=[...new Set([...toolSource.matchAll(/\bid:\s*['"]([^'"]+)['"]/g)].map(m=>m[1]))];
+if(toolIds.length!==43)throw Error(`Expected the 43 current tools, found ${toolIds.length}`);
+const roots=APPS.map(app=>`https://${app.host}/`);
+const urls=[...new Set([...roots,'https://user.yukino.bond/','https://videodl.yukino.bond/','https://www.yukino.bond/login',
+  ...toolIds.map(id=>`https://tools.yukino.bond/?tool=${encodeURIComponent(id)}`),
+  ...['transfer','live','arrivalinfo','national'].map(path=>`https://cr.yukino.bond/${path}`),
+  ...['age-of-nations','fog-harbor-files','metro-atelier'].map(path=>`https://games.yukino.bond/${path}/`),
+  ...['ln','novel'].flatMap(site=>['install','login','sources'].map(path=>`https://${site}.yukino.bond/${path}`)),
+  'https://pixiv.yukino.bond/favorites','https://pixiv.yukino.bond/settings'])];
+const selected=urls.filter((_,i)=>i%shards===shard);
+const report={revision:process.env.RESPONSIVE_REVISION||null,browser:'CI Google Chrome',shard,shards,range:[320,3840],pages:[],errors:[]};
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
+let context,page;
+
+function inspectLayout(){
+  const width=document.documentElement.clientWidth,partial=[],smallInputs=[];
+  const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!el.closest('[hidden],[inert],[aria-hidden="true"]');};
+  const describe=el=>({tag:el.tagName,id:el.id,classes:String(el.className).slice(0,100),label:(el.getAttribute('aria-label')||el.getAttribute('placeholder')||el.textContent||'').trim().slice(0,90)});
+  for(const el of document.querySelectorAll('button,input,textarea,select,h1,h2,[role="dialog"]')){
+    if(!visible(el))continue;const r=el.getBoundingClientRect();
+    if(innerWidth<=760&&el.matches('textarea,select,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"])')&&parseFloat(getComputedStyle(el).fontSize)<16)smallInputs.push(describe(el));
+    if(r.right<=width+1&&r.left>=-1||r.right<=0||r.left>=width)continue;
+    let scrollable=false;for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement)if(/auto|scroll/.test(getComputedStyle(p).overflowX)){scrollable=true;break;}
+    if(!scrollable)partial.push({...describe(el),left:Math.round(r.left),right:Math.round(r.right)});
+  }
+  const header=document.querySelector('#yukino-global-header')||document.querySelector('body header');
+  const controls=header?[...header.querySelectorAll('a,button,input,select')].filter(visible):[];
+  const overlaps=[];
+  for(let i=0;i<controls.length;i++)for(let j=i+1;j<controls.length;j++){
+    const a=controls[i],b=controls[j];if(a.contains(b)||b.contains(a))continue;
+    const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+    if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>2&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>2)overlaps.push([describe(a),describe(b)]);
+  }
+  return {viewport:innerWidth,height:innerHeight,clientWidth:width,scrollWidth:document.documentElement.scrollWidth,
+    overflow:Math.max(0,document.documentElement.scrollWidth-width),partial:partial.slice(0,8),smallInputs:smallInputs.slice(0,8),overlaps:overlaps.slice(0,6)};
+}
+function cssBreakpoints(){
+  const points=new Set();function scan(rules){for(const r of rules){if(r.conditionText)for(const m of r.conditionText.matchAll(/(?:min|max)-width\s*:\s*(\d+(?:\.\d+)?)(px|rem|em)/g)){const n=Number(m[1])*(m[2]==='px'?1:16);if(n>=320&&n<=3840)points.add(n);}if(r.cssRules)scan(r.cssRules);}}
+  for(const sheet of document.styleSheets){try{scan(sheet.cssRules);}catch{}}
+  return [...points].sort((a,b)=>a-b);
+}
+async function open(url,mobile=false,standalone=false){
+  context=await browser.newContext({viewport:{width:390,height:844},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',serviceWorkers:'block',extraHTTPHeaders:{DNT:'1'}});
+  await context.addInitScript(({standalone})=>{
+    Object.defineProperty(navigator,'doNotTrack',{get:()=> '1'});
+    if(standalone){Object.defineProperty(navigator,'standalone',{get:()=>true});const native=matchMedia.bind(window);window.matchMedia=query=>query==='(display-mode: standalone)'?Object.defineProperty(native(query),'matches',{value:true}):native(query);}
+  },{standalone});
+  page=await context.newPage();
+  const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
+  if(!response||response.status()>=400)throw Error(`Document HTTP ${response?.status()}`);
+  await page.waitForFunction(()=>document.body.innerText.length>60&&!document.body.innerText.includes('正在打开页面…'),{},{timeout:25000});
+  await page.waitForLoadState('networkidle',{timeout:6000}).catch(()=>{});
+  await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]));
+  const title=await page.title();if(!/Yukino|姬漫|轻小说|雾港|列国|换乘/i.test(title))throw Error(`Unexpected document: ${title}`);
+  return {title,finalUrl:page.url()};
+}
+async function measure(entry,width,height,mode){
+  await page.setViewportSize({width,height});
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const result=await page.evaluate(inspectLayout);
+  if(result.viewport!==width)throw Error(`Viewport ${result.viewport} differs from requested ${width}`);
+  const bad=result.overflow>1||result.partial.length>0||result.smallInputs.length>0||result.overlaps.length>0;
+  entry.measurements.push({mode,...result,passed:!bad});
+  if(bad&&entry.screenshots.length<5){const file=`${entry.id}-${mode}-${width}x${height}.png`;await page.screenshot({path:resolve(out,file)});entry.screenshots.push(file);}
+  else if(!bad&&mode==='desktop'&&(width===390||width===1440)){const file=`${entry.id}-${width}.png`;await page.screenshot({path:resolve(out,file)});}
+}
+async function interactions(entry){
+  await page.setViewportSize({width:320,height:568});
+  const menu=page.getByRole('button',{name:/^(站点菜单|展开侧栏|打开菜单)$/}).filter({visible:true}).first();
+  if(await menu.count()){
+    await menu.click();await measure(entry,320,568,'menu-open');
+    await page.keyboard.press('Escape');
+    if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')==='true')await menu.click();
+    entry.interactions.push('mobile menu opened and closed');
+  }
+  const search=page.getByRole('button',{name:/^搜索站内(内容|入口)$/}).filter({visible:true}).first();
+  if(await search.count()){
+    await search.click();const dialog=page.locator('[role="dialog"]:visible,.yukino-navigation-search:visible').first();
+    await dialog.waitFor({state:'visible',timeout:6000});await measure(entry,320,568,'search-open');
+    await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden',timeout:6000});entry.interactions.push('search opened and closed with Escape');
+  }
+}
+try{
+  for(const [i,url]of selected.entries()){
+    const entry={id:`page-${shard}-${i}`,url,measurements:[],interactions:[],screenshots:[],errors:[]};report.pages.push(entry);
+    try{
+      Object.assign(entry,await open(url));const points=await page.evaluate(cssBreakpoints);entry.breakpoints=points;
+      const widths=[...new Set([...canonical,...points.flatMap(n=>[Math.floor(n)-1,Math.floor(n),Math.floor(n)+1])])].filter(n=>n>=320&&n<=3840).sort((a,b)=>a-b);
+      for(const width of widths)await measure(entry,width,width<768?844:900,'desktop');
+      await context.close();Object.assign(entry,{touch:await open(url,true)});
+      for(const [width,height]of [[320,568],[375,667],[390,844],[414,896],[430,932],[768,1024],[820,1180],[844,390],[915,412]])await measure(entry,width,height,'touch');
+      await interactions(entry);await context.close();
+      if(roots.includes(url)){
+        await open(url,true,true);for(const [width,height]of [[320,568],[390,844],[768,1024],[844,390]])await measure(entry,width,height,'standalone-emulation');
+        await context.close();
+      }
+    }catch(error){entry.errors.push(String(error).slice(0,400));if(page&&!page.isClosed())await page.screenshot({path:resolve(out,`${entry.id}-error.png`)}).catch(()=>{});await context?.close().catch(()=>{});}
+    entry.passed=entry.errors.length===0&&entry.measurements.length>0&&entry.measurements.every(r=>r.passed);
+    console.log(JSON.stringify({url,checks:entry.measurements.length,passed:entry.passed,errors:entry.errors,failures:entry.measurements.filter(r=>!r.passed).map(r=>({mode:r.mode,width:r.viewport,overflow:r.overflow,partial:r.partial,smallInputs:r.smallInputs,overlaps:r.overlaps})).slice(0,3)}));
+    await writeFile(resolve(out,'results.json'),JSON.stringify(report,null,2));
+  }
+}catch(error){report.errors.push(String(error));}finally{
+  report.summary={pages:report.pages.length,checks:report.pages.reduce((n,p)=>n+p.measurements.length,0),failedPages:report.pages.filter(p=>!p.passed).map(p=>p.url)};
+  await writeFile(resolve(out,'results.json'),JSON.stringify(report,null,2));await browser.close();console.log(JSON.stringify(report.summary));
+}
+if(report.errors.length||report.summary.failedPages.length)process.exitCode=1;
