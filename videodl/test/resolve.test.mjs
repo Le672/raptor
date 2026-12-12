@@ -57,3 +57,14 @@ test('Commons file pages resolve through the anonymous imageinfo API to openly l
  assert.equal(await publicCommonsFile(parsed.title,undefined,request({...record,mime:'text/html'})),null);
  assert.equal(await publicCommonsFile(parsed.title,undefined,request({...record,extmetadata:{License:{value:'unknown'}}})),null);
 });
+
+test('Archive fallback uses the Workers-compatible redirect mode and rejects upstream redirects', async () => {
+  const calls=[];
+  const env={FETCH:async (url,init)=>{
+    calls.push([url,init.redirect]);
+    return new Response(null,{status:302,headers:{Location:'https://elsewhere.invalid'}});
+  }};
+  const result=await worker.fetch(new Request('https://videodl.yukino.bond/api/archive?id=sample'),env);
+  assert.equal(result.status,502);
+  assert.deepEqual(calls,[['https://archive.org/metadata/sample','manual']]);
+});

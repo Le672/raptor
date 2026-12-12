@@ -29,11 +29,11 @@ export default {async fetch(req,env){
   if(url.pathname==='/api/archive'){
     const id=url.searchParams.get('id')??'';
     if(!slug.test(id))return json({error:'无效条目'},400);
-    const routed=await bridge(req,env);if(routed)return routed;
-  if(req.method==='HEAD')return new Response(null,{headers});
+    if(req.method==='HEAD')return new Response(null,{headers});
     try{
       const get=env.FETCH??fetch;
-      const response=await get('https://archive.org/metadata/'+encodeURIComponent(id),{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(6000)});
+      // Older Workers compatibility dates require manual mode. Non-2xx never leaves this origin.
+      const response=await get('https://archive.org/metadata/'+encodeURIComponent(id),{headers:{Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(6000)});
       if(!response.ok)throw Error();
       return json({files:archiveLinks(id,await readLimited(response))});
     }catch{return json({error:'暂时无法读取原站资料'},502);}
