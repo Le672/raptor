@@ -4,9 +4,10 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {APPS} from '../shared/pwa/sites.mjs';
 
-const {chromium}=await import(process.env.RESPONSIVE_PLAYWRIGHT_MODULE||pathToFileURL(resolve('.wrangler/responsive-check/node_modules/playwright/index.mjs')).href);
+const {chromium,webkit,devices}=await import(process.env.RESPONSIVE_PLAYWRIGHT_MODULE||pathToFileURL(resolve('.wrangler/responsive-check/node_modules/playwright/index.mjs')).href);
+const engine=process.env.RESPONSIVE_ENGINE||'chrome',mobileOnly=engine==='webkit';
 const shard=Number(process.env.RESPONSIVE_SHARD||0),shards=Number(process.env.RESPONSIVE_SHARDS||1);
-const out=resolve('.wrangler/responsive-live',`shard-${shard}`);await mkdir(out,{recursive:true});
+const out=resolve('.wrangler/responsive-live',`${engine}-${shard}`);await mkdir(out,{recursive:true});
 const candidateStyles=process.env.RESPONSIVE_CANDIDATE_STYLES==='1'?await readFile('src/styles/chrome-refresh.css','utf8'):null;
 const canonical=[320,360,375,390,414,430,540,768,820,1024,1280,1440,1920,2560,3440,3840];
 const toolSource=(await Promise.all(['src/lib/dev-tools.ts','src/lib/toolbox.ts'].map(p=>readFile(p,'utf8')))).join('\n');
@@ -20,8 +21,8 @@ const urls=[...new Set([...roots,'https://user.yukino.bond/','https://videodl.yu
   ...['ln','novel'].flatMap(site=>['install','login','sources'].map(path=>`https://${site}.yukino.bond/${path}`)),
   'https://pixiv.yukino.bond/favorites','https://pixiv.yukino.bond/settings'])];
 const selected=urls.filter((_,i)=>i%shards===shard);
-const report={revision:process.env.RESPONSIVE_REVISION||null,browser:'CI Google Chrome',candidateStyles:!!candidateStyles,shard,shards,range:[320,3840],pages:[],errors:[]};
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
+const report={revision:process.env.RESPONSIVE_REVISION||null,browser:engine==='webkit'?'CI WebKit mobile emulation':'CI Google Chrome',mobileOnly,candidateStyles:!!candidateStyles,shard,shards,range:mobileOnly?[320,915]:[320,3840],pages:[],errors:[]};
+const browser=await (engine==='webkit'?webkit.launch({headless:true}):chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']}));
 let context,page;
 
 function inspectLayout(){
@@ -52,7 +53,7 @@ function cssBreakpoints(){
   return [...points].sort((a,b)=>a-b);
 }
 async function open(url,mobile=false,standalone=false){
-  context=await browser.newContext({viewport:{width:390,height:844},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',serviceWorkers:'block',extraHTTPHeaders:{DNT:'1'}});
+  context=await browser.newContext({...(mobile?devices[engine==='webkit'?'iPhone 15':'Pixel 7']:{}),viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce',serviceWorkers:'block',extraHTTPHeaders:{DNT:'1'}});
   await context.addInitScript(({standalone})=>{
     Object.defineProperty(navigator,'doNotTrack',{get:()=> '1'});
     if(standalone){Object.defineProperty(navigator,'standalone',{get:()=>true});const native=matchMedia.bind(window);window.matchMedia=query=>query==='(display-mode: standalone)'?Object.defineProperty(native(query),'matches',{value:true}):native(query);}
@@ -105,10 +106,13 @@ try{
   for(const [i,url]of selected.entries()){
     const entry={id:`page-${shard}-${i}`,url,measurements:[],interactions:[],screenshots:[],errors:[]};report.pages.push(entry);
     try{
-      Object.assign(entry,await open(url));const points=await page.evaluate(cssBreakpoints);entry.breakpoints=points;
-      const widths=[...new Set([...canonical,...points.flatMap(n=>[Math.floor(n)-1,Math.floor(n),Math.floor(n)+1])])].filter(n=>n>=320&&n<=3840).sort((a,b)=>a-b);
-      for(const width of widths)await measure(entry,width,width<768?844:900,'desktop');
-      await context.close();Object.assign(entry,{touch:await open(url,true)});
+      if(!mobileOnly){
+        Object.assign(entry,await open(url));const points=await page.evaluate(cssBreakpoints);entry.breakpoints=points;
+        const widths=[...new Set([...canonical,...points.flatMap(n=>[Math.floor(n)-1,Math.floor(n),Math.floor(n)+1])])].filter(n=>n>=320&&n<=3840).sort((a,b)=>a-b);
+        for(const width of widths)await measure(entry,width,width<768?844:900,'desktop');
+        await context.close();
+      }
+      Object.assign(entry,{touch:await open(url,true)});
       for(const [width,height]of [[320,568],[375,667],[390,844],[414,896],[430,932],[768,1024],[820,1180],[844,390],[915,412]])await measure(entry,width,height,'touch');
       await interactions(entry);await context.close();
       if(roots.includes(url)){
