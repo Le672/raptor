@@ -1,4 +1,18 @@
 /* Shared collection shell: one navigation moves from the desktop sidebar to the mobile header. */
+[data-yukino-language-status][hidden] { display: none !important; }
+/* Editable mobile controls stay at the iOS focus-zoom threshold, including injected apps. */
+@media (max-width: 760px) {
+  body.site-shell :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]), select, textarea) {
+    font-size: 16px !important;
+  }
+  .site-shell .collection-header .nav-inner { grid-template-columns: auto minmax(0, 1fr); }
+  .site-shell .collection-header .nav-tools { min-width: 0; max-width: 100%; flex-wrap: wrap; justify-content: flex-end; }
+  .collection-header [data-yukino-language] select { min-height: 44px !important; }
+}
+@media (max-width: 430px) {
+  .collection-header .brand-wordmark { display: none; }
+  .collection-header .brand-lockup { min-width: 34px; }
+}
 .sidebar-toggle{display:none}
 @media(min-width:901px){
  html.yukino-sidebar-collapsed{--yukino-sidebar-width:72px}

@@ -7,6 +7,7 @@ import {APPS} from '../shared/pwa/sites.mjs';
 const {chromium}=await import(process.env.RESPONSIVE_PLAYWRIGHT_MODULE||pathToFileURL(resolve('.wrangler/responsive-check/node_modules/playwright/index.mjs')).href);
 const shard=Number(process.env.RESPONSIVE_SHARD||0),shards=Number(process.env.RESPONSIVE_SHARDS||1);
 const out=resolve('.wrangler/responsive-live',`shard-${shard}`);await mkdir(out,{recursive:true});
+const candidateStyles=process.env.RESPONSIVE_CANDIDATE_STYLES==='1'?await readFile('src/styles/chrome-refresh.css','utf8'):null;
 const canonical=[320,360,375,390,414,430,540,768,820,1024,1280,1440,1920,2560,3440,3840];
 const toolSource=(await Promise.all(['src/lib/dev-tools.ts','src/lib/toolbox.ts'].map(p=>readFile(p,'utf8')))).join('\n');
 const toolIds=[...new Set([...toolSource.matchAll(/\bid:\s*['"]([^'"]+)['"]/g)].map(m=>m[1]))];
@@ -19,7 +20,7 @@ const urls=[...new Set([...roots,'https://user.yukino.bond/','https://videodl.yu
   ...['ln','novel'].flatMap(site=>['install','login','sources'].map(path=>`https://${site}.yukino.bond/${path}`)),
   'https://pixiv.yukino.bond/favorites','https://pixiv.yukino.bond/settings'])];
 const selected=urls.filter((_,i)=>i%shards===shard);
-const report={revision:process.env.RESPONSIVE_REVISION||null,browser:'CI Google Chrome',shard,shards,range:[320,3840],pages:[],errors:[]};
+const report={revision:process.env.RESPONSIVE_REVISION||null,browser:'CI Google Chrome',candidateStyles:!!candidateStyles,shard,shards,range:[320,3840],pages:[],errors:[]};
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']});
 let context,page;
 
@@ -57,6 +58,15 @@ async function open(url,mobile=false,standalone=false){
     if(standalone){Object.defineProperty(navigator,'standalone',{get:()=>true});const native=matchMedia.bind(window);window.matchMedia=query=>query==='(display-mode: standalone)'?Object.defineProperty(native(query),'matches',{value:true}):native(query);}
   },{standalone});
   page=await context.newPage();
+  // Preview candidate shared CSS only inside this disposable test context.
+  // CSP, credentials and production responses remain unchanged.
+  if(candidateStyles&&!/\/(age-of-nations|fog-harbor-files|metro-atelier)\//.test(new URL(url).pathname)){
+    await context.route(/https:\/\/[^/]+\.yukino\.bond\/(?:assets|yukino-shell)\/[^?]+\.css(?:\?.*)?$/,async route=>{
+      const response=await route.fetch();
+      if(response.ok()&&response.headers()['content-type']?.includes('text/css'))await route.fulfill({response,body:await response.text()+'\n'+candidateStyles});
+      else await route.fulfill({response});
+    });
+  }
   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
   if(!response||response.status()>=400)throw Error(`Document HTTP ${response?.status()}`);
   await page.waitForFunction(()=>document.body.innerText.length>60&&!document.body.innerText.includes('正在打开页面…'),{},{timeout:25000});

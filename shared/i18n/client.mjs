@@ -30,6 +30,7 @@ export function startPageTranslation() {
       if(n.textContent!==text)n.textContent=text;
       if(n.title!==title)n.title=title;
       if(n.getAttribute('aria-label')!==title)n.setAttribute('aria-label',title);
+      n.hidden=!text;
     });
   }
   function mountControls() {
@@ -38,7 +39,7 @@ export function startPageTranslation() {
       const wrap=document.createElement('span');wrap.dataset.yukinoLanguage='';wrap.translate=false;
       wrap.style.cssText='display:inline-flex;align-items:center;gap:3px;flex-shrink:0';
       const select=document.createElement('select');select.setAttribute('aria-label','页面语言 / Page language / 表示言語');select.title='正文使用机器翻译，可随时切回原文 / Machine translation / 本文は機械翻訳';
-      select.style.cssText='max-width:94px;min-width:0;border:1px solid #dce4eb;border-radius:8px;background:transparent;padding:6px 3px;color:inherit;font:inherit;font-size:12px';
+      select.style.cssText='max-width:94px;min-width:0;min-height:36px;border:1px solid #dce4eb;border-radius:8px;background:transparent;padding:6px 3px;color:inherit;font:inherit;font-size:14px';
       for(const [value,text] of [['original','原文'],['zh','中文'],['en','English'],['ja','日本語']]){
         const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o);
       }

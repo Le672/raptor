@@ -1,5 +1,7 @@
 // Short interface labels use reviewed translations, independent of the model.
+import {toolLabels} from './tools.mjs';
 export const labels = {
+  ...toolLabels,
   '主站账户':['Main account','メインアカウント'],
   '保持好奇，慢慢记录。':['Stay curious. Keep a record.','好奇心を大切に、少しずつ記録。'],
   '粘贴 https://… 或整段分享文案':['Paste https://… or shared text','https://… または共有テキストを貼り付け'],

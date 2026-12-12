@@ -42,6 +42,7 @@ jobs:
           RESPONSIVE_SHARD: ${{ matrix.shard }}
           RESPONSIVE_SHARDS: '4'
           RESPONSIVE_REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+          RESPONSIVE_CANDIDATE_STYLES: ${{ github.event_name == 'push' && '1' || '0' }}
       - name: Preserve measurements and screenshots
         if: always()
         uses: actions/upload-artifact@v4
