@@ -1,3 +1,4 @@
+import {requestJSON} from './request.mjs';
 import {requestHumanProof} from './human-check.mjs';
 import {parseVideo,publicArchiveFiles,publicCommonsFile} from './resolve.mjs';
 const get=id=>document.getElementById(id);
@@ -22,12 +23,15 @@ function directLookup(data){
  actions.append(button);
  button.onclick=async()=>{
    request?.abort();const active=new AbortController();request=active;button.disabled=true;
-   kind.textContent='查询直链中';
-   message.textContent='正在检查来源是否有可直接下载的完整视频。';
+   kind.textContent='人机验证中';
+   message.textContent='正在连接验证服务，验证完成后提交直链查询。';
    try{
      const humanToken=await requestHumanProof(get('resolver-verification'),'video_resolve','/api/human-check',active.signal);
-     const submit=await fetch('/api/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:data.original,humanToken}),signal:active.signal});
-     const job=await submit.json();
+     if(active.signal.aborted)return;
+     kind.textContent='查询直链中';
+     message.textContent='正在提交直链查询，请稍候。';
+     const {response:submit,data:job}=await requestJSON('/api/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:data.original,humanToken}),signal:active.signal});
+
      if(submit.status===429){
        kind.textContent='直链查询暂缓';
        message.textContent=job.reason==='visitor_cooldown'&&Number.isInteger(job.retryAfter)&&job.retryAfter>=1&&job.retryAfter<=45
@@ -36,12 +40,13 @@ function directLookup(data){
        return;
      }
      if(!submit.ok)throw Error(job.error||'暂时无法解析');
-     for(let attempt=0;attempt<22&&!active.signal.aborted;attempt++){
+     const deadline=Date.now()+70000;
+     for(let attempt=0;attempt<22&&!active.signal.aborted&&Date.now()<deadline;attempt++){
        await new Promise(r=>setTimeout(r,3000));
        if(active.signal.aborted)return;
-       const status=await fetch('/api/job?id='+encodeURIComponent(job.id),{signal:active.signal});
-       const result=await status.json();
+       const {response:status,data:result}=await requestJSON('/api/job?id='+encodeURIComponent(job.id),{signal:active.signal},Math.min(12000,Math.max(1,deadline-Date.now())));
        if(!status.ok)throw Error(result.error||'暂时无法读取解析结果');
+       message.textContent=result.state==='pending'?'解析任务已排队，正在等待工作进程。':'正在向原站查询文件，官方预览仍可使用。';
        if(result.state==='ready'){
          const split=result.formats.some(file=>file.kind==='video');
          kind.textContent=split?'源站直链 · 音画分离':'源站直链';
