@@ -82,6 +82,7 @@ export async function verifyPublicLinks(platform,formats,probe=fetch){
   return video&&audio?[video,audio]:[];
 }
 
+const agentReason=value=>['login_required','source_refused','restricted','resolver_timeout'].includes(value)?value:'no_candidate';
 const noStore={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const json=(data,status=200)=>Response.json(data,{status,headers:noStore});
 const jobId=/^[0-9a-f-]{36}$/;
@@ -152,7 +153,7 @@ export class QueueCore {
      if(u.pathname==='/result'&&job.state==='running'){
        job.formats=Array.isArray(payload?.formats)?payload.formats:[];
        job.state=job.formats.length?'ready':'unavailable';
-       if(!job.formats.length)job.reason=payload?.reason==='source_unreachable'?'source_unreachable':'no_candidate';
+       if(!job.formats.length)job.reason=payload?.reason==='source_unreachable'?'source_unreachable':agentReason(payload?.reason);
        await save();return json({ok:true});
      }
      return json({error:'无效步骤'},409);
@@ -207,6 +208,6 @@ export async function bridge(req,env){
  const p=await limitedJson(req);
  if(!p||!Object.hasOwn(source,p.platform))return json({error:'Invalid result'},400);
  const formats=await verifyPublicLinks(p.platform,p.formats,env.MEDIA_PROBE??fetch);
- const reason=formats.length?undefined:Array.isArray(p.formats)&&p.formats.length?'source_unreachable':'no_candidate';
+ const reason=formats.length?undefined:Array.isArray(p.formats)&&p.formats.length?'source_unreachable':agentReason(p.reason);
  return forward('/result?id='+id,{formats,reason});
 }

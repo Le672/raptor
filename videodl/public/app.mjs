@@ -56,6 +56,9 @@ function directLookup(data){
          if(result.reason==='resolver_offline')throw Error('直链解析服务暂未连接。仍可打开原站或加载官方预览。');
          if(result.reason==='resolver_timeout')throw Error('直链解析没有及时完成，可以重试或打开原站。');
          if(result.reason==='source_unreachable')throw Error('找到候选文件，但没有通过访客直连验证，所以不显示下载链接。');
+         if(result.reason==='login_required')throw Error('原站要求登录或验证身份。请在原站完成验证并查看下载选项。');
+         if(result.reason==='restricted')throw Error('这条视频需要密码或访问权限。请在原站查看。');
+         if(result.reason==='source_refused')throw Error('原站拒绝了本次公开查询，暂时无法获取直链。可使用官方预览或稍后再试。');
          if(result.reason==='no_candidate')throw Error('这次解析没有拿到候选视频文件。可以打开原站查看可用选项。');
          throw Error('这次没有找到通过验证的下载文件，可以打开原站。');
        }

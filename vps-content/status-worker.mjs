@@ -1,8 +1,8 @@
 import { canonicalPageUrl } from '../speed/src/site-routing.mjs';
-import { checkService, onRequestGet } from '../functions/api/status.ts';
+import { onRequestGet } from '../functions/api/status.ts';
 import { STATUS_TARGETS } from '../src/lib/status.ts';
 import { checkSnapshots, MAX_SAMPLE, nextIncident, nodeHealth, readBounded, validateReport, verifyReport, verifySample } from './status-regional.mjs';
-const regionTargets=[...STATUS_TARGETS,{name:'状态页外部访问',url:'https://status.yukino.bond/'}];
+const regionTargets=STATUS_TARGETS;
 const keyFor = node => 'status:node:' + node;
 let singaporeWrites=Promise.resolve();
 async function ingest(request, env) {
@@ -70,12 +70,9 @@ async function nodeResults(env) {
 async function recordCanada(env, report) {
   const previous=await env.STATUS_STORAGE.get(keyFor('canada'),'json');
   if(previous?.checkedAt===report.checkedAt) return;
-  const [status, snapshots]=await Promise.all([
-    checkService(regionTargets.at(-1)),
-    previous?.snapshots?.f1 && Date.now()-Date.parse(previous.snapshots.f1.checkedAt)<3600000
-      ? previous.snapshots : checkSnapshots(),
-  ]);
-  const services=[...report.services,status].map(({name,url,state,code,latency})=>({name,url,state,code,latency}));
+  const snapshots=previous?.snapshots?.f1 && Date.now()-Date.parse(previous.snapshots.f1.checkedAt)<3600000
+    ? previous.snapshots : await checkSnapshots();
+  const services=report.services.map(({name,url,state,code,latency})=>({name,url,state,code,latency}));
   await saveNode(env,'canada',{checkedAt:report.checkedAt,services,snapshots},previous,null);
 }
 

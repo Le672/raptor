@@ -7,6 +7,11 @@ agent = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(agent)
 
 class Formats(unittest.TestCase):
+    def test_sanitized_errors(self):
+        for raw, result in [(b"HTTP Error 412", "source_refused"), (b"Sign in to confirm", "login_required"),
+                            (b"password protected", "restricted"), (b"unknown", "no_candidate")]:
+            self.assertEqual(agent.extraction_reason(raw + b" https://example.org/?key=private"), result)
+
     def test_guest_bilibili_candidates_keep_one_usable_pair(self):
         audio = dict(protocol="https", vcodec="none", acodec="aac", ext="m4a", url="https://x.bilivideo.com/a")
         video = dict(protocol="https", vcodec="avc1", acodec="none", ext="mp4", height=720, url="https://x.bilivideo.com/v")

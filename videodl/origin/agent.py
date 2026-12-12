@@ -71,7 +71,19 @@ def progressive(metadata, platform=None):
     return []
 
 
-def extract(platform, url):
+def extraction_reason(error):
+    # Only send fixed labels. Extractor messages may contain signed URLs.
+    text = (error or b"")[-4096:].decode("utf-8", "replace").lower()
+    if "password" in text or "private video" in text:
+        return "restricted"
+    if any(word in text for word in ("sign in", "log in", "login required", "authentication required")):
+        return "login_required"
+    if any(word in text for word in ("http error 412", "http error 403", "http error 429")):
+        return "source_refused"
+    return "no_candidate"
+
+
+def extract(platform, url, diagnostics=None):
     if not allowed(platform, url):
         return []
     exe = PROVIDERS[platform][0]
@@ -83,6 +95,14 @@ def extract(platform, url):
         if len(run.stdout) > 2_000_000:
             return []
         return progressive(json.loads(run.stdout), platform)
+    except subprocess.CalledProcessError as error:
+        if diagnostics is not None:
+            diagnostics["reason"] = extraction_reason(error.stderr)
+        return []
+    except subprocess.TimeoutExpired:
+        if diagnostics is not None:
+            diagnostics["reason"] = "resolver_timeout"
+        return []
     except (OSError, subprocess.SubprocessError, ValueError, TypeError):
         return []
 
@@ -126,10 +146,11 @@ def main():
                 last_error = None
             if job and isinstance(job.get("id"), str) and VALID_ID.fullmatch(job["id"]):
                 platform = job.get("platform")
-                formats = extract(platform, job.get("url"))
+                diagnostics = {}
+                formats = extract(platform, job.get("url"), diagnostics)
                 phase = "report"
                 api("/api/agent/result?id=" + job["id"], token,
-                    json.dumps({"platform": platform, "formats": formats}, separators=(",", ":")).encode())
+                    json.dumps({"platform": platform, "formats": formats, **diagnostics}, separators=(",", ":")).encode())
                 if last_error is not None and last_error[0] == phase:
                     print("VideoDL queue reporting restored", file=sys.stderr, flush=True)
                     last_error = None

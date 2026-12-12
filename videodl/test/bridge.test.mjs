@@ -132,15 +132,16 @@ test('distinguishes no extractor output from an upstream file that fails anonymo
    MEDIA_PROBE:async()=>new Response(null,{status:403,headers:{'content-type':'text/html'}})};
  const api=(path,opt)=>bridge(new Request('https://videodl.yukino.bond'+path,opt),env);
  await api('/api/agent/take',{headers});
- for(const [i,formats,reason] of [
-   [0,[],'no_candidate'],
+ for(const [i,formats,reason,reported] of [
+   [0,[],'no_candidate','untrusted text'],
+   [2,[],'login_required','login_required'],
    [1,[{url:'https://x.bilivideo.com/test.mp4',ext:'mp4'}],'source_unreachable'],
  ]){
-  const submitted=await api('/api/resolve',{method:'POST',headers:{'CF-Connecting-IP':i?'192.0.2.1':'192.0.2.2'},body:JSON.stringify({url:['https://www.bilibili.com/video/BV1VZ1UzoEct','https://www.bilibili.com/video/BV1jaWR6VESY'][i]})});
+  const submitted=await api('/api/resolve',{method:'POST',headers:{'CF-Connecting-IP':'192.0.2.'+(i+1)},body:JSON.stringify({url:['https://www.bilibili.com/video/BV1VZ1UzoEct','https://www.bilibili.com/video/BV1jaWR6VESY','https://www.youtube.com/watch?v=YE7VzlLtp-4'][i]})});
   assert.equal(submitted.status,202);
   const {id}=await submitted.json();
   await api('/api/agent/take',{headers});
-  await api('/api/agent/result?id='+id,{method:'POST',headers,body:JSON.stringify({platform:'哔哩哔哩',formats})});
+  await api('/api/agent/result?id='+id,{method:'POST',headers,body:JSON.stringify({platform:i===2?'YouTube':'哔哩哔哩',formats,reason:reported})});
   assert.deepEqual(await (await api('/api/job?id='+id)).json(),{state:'unavailable',formats:[],reason});
  }
 });

@@ -48,3 +48,9 @@ it("names missing checks without counting them as outages", () => {
   expect(panel.getByText("短链工坊 · 接口路由")).toBeTruthy();
   expect(panel.getByText("0 返回错误")).toBeTruthy();
 });
+
+it("includes the external status page exactly once in the regional checklist", () => {
+  const urls = STATUS_TARGETS.map(target => target.url);
+  expect(urls).toContain("https://status.yukino.bond/");
+  expect(new Set(urls).size).toBe(urls.length);
+});

@@ -8,7 +8,7 @@ const identity=process.env.STATUS_SINGAPORE_IDENTITY
   ? readFileSync(process.env.STATUS_SINGAPORE_IDENTITY,'utf8') : null;
 if(!identity&&(!key||key.length<32)) throw new Error('Missing Singapore probe identity');
 const endpoint='https://status.yukino.bond/api/nodes/singapore/report';
-const targets=[...STATUS_TARGETS,{name:'状态页外部访问',url:'https://status.yukino.bond/'}];
+const targets=STATUS_TARGETS;
 let lastFreshness=0, snapshots={};
 async function run() {
   const checkedAt=new Date().toISOString();
