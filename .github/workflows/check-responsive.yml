@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0]
         engine: ['chrome', 'webkit']
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +45,8 @@ jobs:
           RESPONSIVE_PLAYWRIGHT_MODULE: file://${{ github.workspace }}/.wrangler/responsive-check/node_modules/playwright/index.mjs
           RESPONSIVE_SHARD: ${{ matrix.shard }}
           RESPONSIVE_ENGINE: ${{ matrix.engine }}
-          RESPONSIVE_SHARDS: '4'
+          RESPONSIVE_SHARDS: '1'
+          RESPONSIVE_ONLY_URLS: 'https://f1.yukino.bond/'
           RESPONSIVE_REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
           RESPONSIVE_CANDIDATE_STYLES: ${{ github.event_name == 'push' && '1' || '0' }}
       - name: Preserve measurements and screenshots

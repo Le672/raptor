@@ -20,8 +20,10 @@ const urls=[...new Set([...roots,'https://user.yukino.bond/','https://videodl.yu
   ...['age-of-nations','fog-harbor-files','metro-atelier'].map(path=>`https://games.yukino.bond/${path}/`),
   ...['ln','novel'].flatMap(site=>['install','login','sources'].map(path=>`https://${site}.yukino.bond/${path}`)),
   'https://pixiv.yukino.bond/favorites','https://pixiv.yukino.bond/settings'])];
-const selected=urls.filter((_,i)=>i%shards===shard);
-const report={revision:process.env.RESPONSIVE_REVISION||null,browser:engine==='webkit'?'CI WebKit mobile emulation':'CI Google Chrome',mobileOnly,candidateStyles:!!candidateStyles,shard,shards,range:mobileOnly?[320,915]:[320,3840],pages:[],errors:[]};
+const requestedUrls=(process.env.RESPONSIVE_ONLY_URLS||'').split(',').filter(Boolean);
+if(requestedUrls.some(url=>!urls.includes(url)))throw Error('Focused checks must use a registered public page');
+const selected=(requestedUrls.length?urls.filter(url=>requestedUrls.includes(url)):urls).filter((_,i)=>i%shards===shard);
+const report={revision:process.env.RESPONSIVE_REVISION||null,browser:engine==='webkit'?'CI WebKit mobile emulation':'CI Google Chrome',requestedUrls,mobileOnly,candidateStyles:!!candidateStyles,shard,shards,range:mobileOnly?[320,915]:[320,3840],pages:[],errors:[]};
 const browser=await (engine==='webkit'?webkit.launch({headless:true}):chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']}));
 let context,page;
 
@@ -51,8 +53,9 @@ function inspectLayout(){
     if(!clipped)overflowSources.push({...describe(el),classes:el.getAttribute('class')||'',left:Math.round(r.left),right:Math.round(r.right)});
     if(overflowSources.length>=12)break;
   }
+  const wideScrollers=overflow>1?[...document.querySelectorAll('body *')].filter(el=>el.clientWidth>0&&el.scrollWidth>el.clientWidth+1).slice(0,24).map(el=>({...describe(el),clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,overflow:getComputedStyle(el).overflowX,position:getComputedStyle(el).position})):[];
   return {viewport:innerWidth,height:innerHeight,clientWidth:width,scrollWidth:document.documentElement.scrollWidth,
-    overflow,overflowSources,partial:partial.slice(0,8),smallInputs:smallInputs.slice(0,8),overlaps:overlaps.slice(0,6)};
+    overflow,overflowSources,wideScrollers,partial:partial.slice(0,8),smallInputs:smallInputs.slice(0,8),overlaps:overlaps.slice(0,6)};
 }
 function cssBreakpoints(){
   const points=new Set();function scan(rules){for(const r of rules){if(r.conditionText)for(const m of r.conditionText.matchAll(/(?:min|max)-width\s*:\s*(\d+(?:\.\d+)?)(px|rem|em)/g)){const n=Number(m[1])*(m[2]==='px'?1:16);if(n>=320&&n<=3840)points.add(n);}if(r.cssRules)scan(r.cssRules);}}
@@ -87,6 +90,7 @@ async function measure(entry,width,height,mode){
   await page.setViewportSize({width,height});
   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   const result=await page.evaluate(inspectLayout);
+  if(result.overflow>1)result.scrollProbe=await page.evaluate(async()=>{const x=scrollX,y=scrollY;scrollTo(document.documentElement.scrollWidth,y);await new Promise(requestAnimationFrame);const moved=scrollX;scrollTo(x,y);return {maxScrollX:moved,bodyOverflow:getComputedStyle(document.body).overflowX,rootOverflow:getComputedStyle(document.documentElement).overflowX,visualWidth:visualViewport?.width};});
   if(result.viewport!==width)throw Error(`Viewport ${result.viewport} differs from requested ${width}`);
   const bad=result.overflow>1||result.partial.length>0||result.smallInputs.length>0||result.overlaps.length>0;
   entry.measurements.push({mode,...result,passed:!bad});
@@ -121,14 +125,25 @@ try{
       }
       Object.assign(entry,{touch:await open(url,true)});
       for(const [width,height]of [[320,568],[375,667],[390,844],[414,896],[430,932],[768,1024],[820,1180],[844,390],[915,412]])await measure(entry,width,height,'touch');
-      await interactions(entry);await context.close();
+      await interactions(entry);
+      if(['https://tools.yukino.bond/','https://news.yukino.bond/','https://www.yukino.bond/login'].includes(url)){
+        const language=page.getByRole('combobox',{name:'页面语言 / Page language / 表示言語',exact:true});
+        for(const target of ['en','ja']){
+          await language.selectOption(target);
+          if(!candidateStyles&&url==='https://tools.yukino.bond/')await page.getByRole('button',{name:target==='en'?'Security':'セキュリティ',exact:true}).waitFor({state:'visible',timeout:6000});
+          for(const width of mobileOnly?[320,390,768]:[320,390,768,1440])await measure(entry,width,width<768?844:900,`translated-ui-${target}`);
+        }
+        await language.selectOption('original');entry.interactions.push('English and Japanese UI sizes, then restored original');
+      }
+      await context.close();
       if(roots.includes(url)){
         await open(url,true,true);for(const [width,height]of [[320,568],[390,844],[768,1024],[844,390]])await measure(entry,width,height,'standalone-emulation');
         await context.close();
       }
     }catch(error){entry.errors.push(String(error).slice(0,400));if(page&&!page.isClosed())await page.screenshot({path:resolve(out,`${entry.id}-error.png`)}).catch(()=>{});await context?.close().catch(()=>{});}
     entry.passed=entry.errors.length===0&&entry.measurements.length>0&&entry.measurements.every(r=>r.passed);
-    console.log(JSON.stringify({url,checks:entry.measurements.length,passed:entry.passed,errors:entry.errors,failures:entry.measurements.filter(r=>!r.passed).map(r=>({mode:r.mode,width:r.viewport,overflow:r.overflow,overflowSources:r.overflowSources,partial:r.partial,smallInputs:r.smallInputs,overlaps:r.overlaps})).slice(0,3)}));
+    if(entry.measurements.some(r=>!r.passed)&&page&&!page.isClosed()){entry.fullDocument=`${entry.id}-full.png`;await page.screenshot({path:resolve(out,entry.fullDocument),fullPage:true}).catch(()=>{});}
+    console.log(JSON.stringify({url,checks:entry.measurements.length,passed:entry.passed,errors:entry.errors,failures:entry.measurements.filter(r=>!r.passed).map(r=>({mode:r.mode,width:r.viewport,overflow:r.overflow,overflowSources:r.overflowSources,wideScrollers:r.wideScrollers,scrollProbe:r.scrollProbe,partial:r.partial,smallInputs:r.smallInputs,overlaps:r.overlaps})).slice(0,3)}));
     await writeFile(resolve(out,'results.json'),JSON.stringify(report,null,2));
   }
 }catch(error){report.errors.push(String(error));}finally{
