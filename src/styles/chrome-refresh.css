@@ -259,6 +259,8 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
 /* Centered search and compact header menus. */
 .collection-header .language-control,.collection-header .nav-account { position: relative; }
 .collection-header .language-control { flex: none; z-index: 65; }
+/* The desktop brand and the scrollable sidebar form separate stacking contexts. */
+.collection-header .brand-lockup:has(.language-trigger[aria-expanded="true"]) { z-index: 70; }
 .collection-header .nav-account:has(.account-avatar[aria-expanded=true]) { z-index: 66; }
 .collection-header .language-trigger,.collection-header .nav-account .account-avatar {
   display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; min-height: 40px; padding: 0;

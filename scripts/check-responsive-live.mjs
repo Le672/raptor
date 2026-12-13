@@ -117,6 +117,21 @@ async function interactions(entry){
     await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden',timeout:6000});entry.interactions.push('search opened and closed with Escape');
   }
 }
+async function checkLanguageMenu(entry,width){
+  await page.setViewportSize({width,height:width<901?660:900});
+  const trigger=page.locator('.brand-lockup [data-language-trigger]');
+  await trigger.click();
+  const options=page.locator('.language-popover [data-language-option]');
+  await options.first().waitFor({state:'visible'});
+  const obscured=await options.evaluateAll(items=>items.filter(item=>{
+    const r=item.getBoundingClientRect();
+    return [r.left+5,r.right-5].some(x=>!item.contains(document.elementFromPoint(x,r.top+r.height/2)));
+  }).map(item=>item.textContent));
+  if(await options.count()!==4||obscured.length)throw Error(`Language menu obscured at ${width}px: ${obscured.join(', ')}`);
+  await page.keyboard.press('Escape');
+  await page.locator('.language-popover').waitFor({state:'hidden'});
+  entry.interactions.push(`Language menu options clear of the sidebar at ${width}px`);
+}
 try{
   for(const [i,url]of selected.entries()){
     const entry={id:`page-${shard}-${i}`,url,measurements:[],interactions:[],screenshots:[],errors:[]};report.pages.push(entry);
@@ -125,11 +140,16 @@ try{
         Object.assign(entry,await open(url));const points=await page.evaluate(cssBreakpoints);entry.breakpoints=points;
         const widths=[...new Set([...canonical,...points.flatMap(n=>[Math.floor(n)-1,Math.floor(n),Math.floor(n)+1])])].filter(n=>n>=320&&n<=3840).sort((a,b)=>a-b);
         for(const width of widths)await measure(entry,width,width<768?844:900,'desktop');
+        if(!candidateStyles&&['https://www.yukino.bond/','https://speed.yukino.bond/'].includes(url)){
+          await checkLanguageMenu(entry,901);
+          await checkLanguageMenu(entry,1440);
+        }
         await context.close();
       }
       Object.assign(entry,{touch:await open(url,true)});
       for(const [width,height]of [[320,568],[375,667],[390,844],[414,896],[430,932],[768,1024],[820,1180],[844,390],[915,412]])await measure(entry,width,height,'touch');
       await interactions(entry);
+      if(!candidateStyles&&['https://www.yukino.bond/','https://speed.yukino.bond/'].includes(url))await checkLanguageMenu(entry,320);
       if(!candidateStyles&&(roots.includes(url)||['https://user.yukino.bond/','https://videodl.yukino.bond/'].includes(url))){
         for(const [prefix,lang] of [['cn','zh-CN'],['en','en'],['jp','ja']]){
           const address=new URL(url);address.pathname='/'+prefix+'/';
