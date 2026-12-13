@@ -181,17 +181,32 @@ async function fetchImageSource(env: Env, path: string): Promise<Response> {
   throw new Error(`Image sources unavailable (${failures.join(', ')})`);
 }
 
+async function upstreamResult(env: Env, pathname: string, params: Record<string, string>): Promise<{ data: Record<string, unknown>; session: Session }> {
+  let session = await getSession(env);
+  const excluded = new Set<string>();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const url = new URL(pathname, session.origin);
+      Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
+      const timestamp = Math.floor(Date.now() / 1000);
+      const response = await fetch(url, {
+        headers: tokenHeaders(timestamp, session.version, wire.app, session.cookie),
+        signal: AbortSignal.timeout(12_000),
+      });
+      return { data: await readEncryptedJson(response, timestamp), session };
+    } catch (error) {
+      if (liveSession === session) liveSession = undefined;
+      // One failover per public metadata request, using only published hosts.
+      if (attempt >= 1) throw error;
+      excluded.add(session.origin.origin);
+      session = await establishSession(env, excluded);
+      liveSession = session;
+    }
+  }
+}
+
 async function upstreamJson(env: Env, pathname: string, params: Record<string, string>): Promise<Record<string, unknown>> {
-  const session = await getSession(env);
-  const url = new URL(pathname, session.origin);
-  Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));
-  const timestamp = Math.floor(Date.now() / 1000);
-  const response = await fetch(url, {
-    headers: tokenHeaders(timestamp, session.version, wire.app, session.cookie),
-    signal: AbortSignal.timeout(12_000),
-  });
-  try { return await readEncryptedJson(response, timestamp); }
-  catch (error) { if (liveSession === session) liveSession = undefined; throw error; }
+  return (await upstreamResult(env, pathname, params)).data;
 }
 
 function asString(value: unknown): string { return value == null ? '' : String(value); }
@@ -248,15 +263,13 @@ async function book(env: Env, id: string): Promise<Response> {
 }
 
 async function chapter(env: Env, id: string): Promise<Response> {
-  let session = await getSession(env);
-  let raw = await upstreamJson(env, '/chapter', { id });
+  let { session, data: raw } = await upstreamResult(env, '/chapter', { id });
   const excluded = new Set<string>();
   while (!asList(raw.images).length && excluded.size < 4) {
     excluded.add(session.origin.origin);
     try {
-      session = await establishSession(env, excluded);
-      liveSession = session;
-      raw = await upstreamJson(env, '/chapter', { id });
+      liveSession = await establishSession(env, excluded);
+      ({ session, data: raw } = await upstreamResult(env, '/chapter', { id }));
     } catch { break; }
   }
   const images = asList(raw.images).map(name => ({ name, url: `/v1/image/${id}/${encodeURIComponent(name)}` }));

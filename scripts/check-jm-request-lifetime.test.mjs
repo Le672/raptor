@@ -8,7 +8,7 @@ const compiled=await build({stdin:{contents:`
 import worker from './jm/packages/worker/src/index.ts';
 export default {async fetch(request,env){
   const path=new URL(request.url).pathname;
-  const route=env.TEST_MODE==='session'||path==='/warm'?'search?q=fixture':'covers/12345';
+  const route=env.TEST_MODE==='metadata'?'chapters/12345':env.TEST_MODE==='session'||path==='/warm'?'search?q=fixture':'covers/12345';
   const task=worker.fetch(new Request('https://example.com/v1/'+route),{});
   if(path==='/abandon'){void task.catch(()=>{});await new Promise(r=>setTimeout(r,80));return new Response('ended',{status:202});}
   return Promise.race([task,new Promise(r=>setTimeout(()=>r(new Response('reused abandoned work',{status:504})),2000))]);
@@ -50,5 +50,35 @@ for(const mode of ['session','image-origins'])test(`JM retry owns its work after
     assert.equal((await runtime.dispatchFetch('https://example.com/reuse')).status,200);
     assert.equal(settings,completedSettings,'completed session and image hosts should remain reusable');
     assert.equal(directories,completedDirectories,'completed discovery should remain reusable');
+  }finally{await runtime.dispose();}
+});
+
+for(const recover of [true,false])test(`JM metadata failover ${recover?'recovers with matching chapter session':'stops after two published hosts'}`,async()=>{
+  const attempts=[];
+  let views=0;
+  const runtime=new Miniflare({modules:true,script:compiled.outputFiles[0].text,compatibilityDate:'2026-01-01',bindings:{TEST_MODE:'metadata'},outboundService:async request=>{
+    const url=new URL(request.url);
+    if(url.pathname.endsWith('.txt'))return new Response(encrypted({Server:['api.example.com','backup.example.com','unused.example.com']},'diosfjckwpqpdfjkvnqQjsik'));
+    if(url.pathname==='/chapter'){
+      attempts.push(url.hostname);
+      if(url.hostname==='api.example.com'||!recover)return new Response('unavailable',{status:500});
+    }
+    if(url.pathname==='/chapter_view_template'){
+      views++;
+      assert.equal(url.hostname,'backup.example.com');
+      assert.equal(request.headers.get('cookie'),'fixture=backup.example.com');
+      return new Response('var scramble_id = 220980;');
+    }
+    const timestamp=request.headers.get('tokenparam')?.split(',')[0];
+    const data=url.pathname==='/setting'?{version:'2.0.16',img_host:'images.example.com'}:{name:'Fixture',images:['00001.webp']};
+    return Response.json({data:encrypted(data,`${timestamp}185Hcomic3PAPP7R`)},{headers:{'set-cookie':`fixture=${url.hostname}; Path=/`}});
+  }});
+  try{
+    const response=await runtime.dispatchFetch('https://example.com/chapter');
+    const body=await response.json();
+    assert.equal(response.status,recover?200:502,JSON.stringify(body));
+    assert.deepEqual(attempts,['api.example.com','backup.example.com']);
+    assert.equal(views,recover?1:0);
+    if(recover){assert.equal(body.images.length,1);assert.equal(body.scramble,220980);}
   }finally{await runtime.dispose();}
 });
