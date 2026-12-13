@@ -17,6 +17,7 @@ const roots=APPS.map(app=>`https://${app.host}/`);
 const urls=[...new Set([...roots,'https://user.yukino.bond/','https://videodl.yukino.bond/','https://www.yukino.bond/login',
   ...toolIds.map(id=>`https://tools.yukino.bond/?tool=${encodeURIComponent(id)}`),
   ...['transfer','live','arrivalinfo','national'].map(path=>`https://cr.yukino.bond/${path}`),
+  ...['calendar','results','standings','dotd','paddock','live','analysis','news','guide','leclerc'].map(tab=>`https://f1.yukino.bond/?tab=${tab}`),
   ...['age-of-nations','fog-harbor-files','metro-atelier'].map(path=>`https://games.yukino.bond/${path}/`),
   ...['ln','novel'].flatMap(site=>['install','login','sources'].map(path=>`https://${site}.yukino.bond/${path}`)),
   'https://pixiv.yukino.bond/favorites','https://pixiv.yukino.bond/settings'])];
