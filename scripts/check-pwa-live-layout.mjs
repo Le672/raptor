@@ -17,7 +17,7 @@ try {
     await page.goto(`https://${site}.yukino.bond/?layout-check=${expected.split('/').at(-1)}`,{waitUntil:'domcontentloaded'});
     await page.waitForFunction(path=>[...document.styleSheets].some(sheet=>sheet.href&&new URL(sheet.href).pathname===path),expected,{timeout:20000});
     await page.locator('.mobile-nav').waitFor({state:'visible'});
-    await page.locator('#yukino-global-header').waitFor({state:'attached'});
+    await page.locator('#yukino-global-header .brand-lockup [data-language-trigger]').waitFor({state:'attached'});
     const state=await page.evaluate(()=>{
       const header=document.querySelector('#yukino-global-header'),search=header.querySelector('.search-toggle');
       const topbar=document.querySelector('.topbar'),sidebar=document.querySelector('.sidebar');

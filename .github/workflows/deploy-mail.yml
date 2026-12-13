@@ -10,6 +10,7 @@ on:
       - 'src/styles/chrome-refresh.css'
       - '.github/workflows/deploy-mail.yml'
       - 'scripts/prepare-mail-deploy.mjs'
+      - 'scripts/prepare-mail-locale.mjs'
       - 'shared/test/mail-deploy-config.test.mjs'
       - 'shared/pwa/**'
       - 'scripts/prepare-pwa.mjs'

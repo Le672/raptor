@@ -20,6 +20,9 @@ export function startPageTranslation({navigate=url=>window.location.assign(url)}
   try { saved = JSON.parse(sessionStorage.getItem('yukino.translations.v1') || '{}'); } catch {}
   for (const [key,value] of Object.entries(saved)) if (typeof value==='string') cache.set(key,value);
   const languageNames={original:'默认 / Original / 元の言語',zh:'中文',en:'English',ja:'日本語'};
+  const inMailWorkspace=element=>
+    (['mail.yukino.bond','webmail.3584643854.workers.dev'].includes(location.hostname)||document.body.dataset.yukinoSite==='mail')
+    &&!element.closest('#yukino-global-header,.yukino-navigation-search');
   function closeLanguages(focus=false){document.querySelectorAll('[data-yukino-language]').forEach(w=>{const b=w.querySelector('[data-language-trigger]'),m=w.querySelector('[role="menu"]');if(m)m.hidden=true;if(b)b.setAttribute('aria-expanded','false');if(focus)b?.focus();});}
   function showStatus() {
     for(const wrap of document.querySelectorAll('[data-yukino-language]')){
@@ -51,6 +54,7 @@ export function startPageTranslation({navigate=url=>window.location.assign(url)}
   }
   function updateLinks(){
     for(const a of document.querySelectorAll('a[href]')){
+      if(inMailWorkspace(a)||a.closest('[data-private-content]'))continue;
       const raw=a.getAttribute('href');if(!raw||a.hasAttribute('download')||raw.startsWith('#')||/^(?:mailto:|tel:|javascript:|data:|blob:)/i.test(raw))continue;
       try{const href=localizedHref(raw,language,location.href);if(href!==a.href)a.href=href;}catch{}
     }
@@ -65,7 +69,7 @@ export function startPageTranslation({navigate=url=>window.location.assign(url)}
   }
   function candidate(node,attr=null) {
     const el=attr?node:node.parentElement;
-    if (!el || el.closest(attr?excluded.replace('textarea,input,',''):excluded)) return;
+    if (!el || inMailWorkspace(el) || el.closest(attr?excluded.replace('textarea,input,',''):excluded)) return;
     const text=attr?node.getAttribute(attr):node.nodeValue;
     if (!text || !text.trim()) return;
     let fields=records.get(node);if(!fields){fields=new Map();records.set(node,fields);}

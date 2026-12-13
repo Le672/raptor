@@ -7,6 +7,20 @@ let stop: (()=>void)|undefined;
 afterEach(()=>{stop?.();document.body.replaceChildren();sessionStorage.clear();document.cookie='yukino_language=; Max-Age=0; Path=/';vi.unstubAllGlobals();});
 const choose=(value:string)=>document.querySelector<HTMLButtonElement>(`[data-language-option="${value}"]`)!.click();
 
+it('never sends mailbox messages or teleported mail dialogs to the translation transport',()=>{
+  document.body.dataset.yukinoSite='mail';
+  document.body.innerHTML='<header id="yukino-global-header"><div class="nav-tools"></div></header><main id="app">私人邮件主题<a href="https://www.yukino.bond/login">私人邮件链接</a></main><dialog open>私人邮件正文</dialog>';
+  const fetcher=vi.fn();
+  vi.stubGlobal('fetch',fetcher);
+  try {
+    stop=startPageTranslation({navigate:vi.fn()});choose('ja');
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(document.querySelector('#app a')?.getAttribute('href')).toBe('https://www.yukino.bond/login');
+  } finally {
+    delete document.body.dataset.yukinoSite;
+  }
+});
+
 it('translates refreshed article text, restores originals and leaves editable text and code intact',async()=>{
   document.body.innerHTML='<header class="nav-tools"></header><h1>首页</h1><article><h2>今天发布新的科学发现</h2></article><input value="私人输入"><pre>不要翻译代码</pre>';
   const fetcher=vi.fn(async(_url:string,opts:RequestInit)=>{
