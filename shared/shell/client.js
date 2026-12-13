@@ -16,13 +16,13 @@
     const html=(tag,className,parent,text)=>{const n=document.createElement(tag);n.className=className;if(text)n.textContent=text;parent.append(n);return n;};
     const inner=html('div','nav-inner',header),brandLock=html('div','brand-lockup',inner),brand=html('a','brand',brandLock);brand.href='https://www.yukino.bond/';brand.setAttribute('aria-label','Yukino.');
     const img=html('img','brand-mark',brand);img.src='/yukino-shell/avatar.png';img.alt='';img.width=40;img.height=40;
-    const word=html('span','brand-wordmark',brand,'Yukino');html('span','brand-dot',word,'.');html('small','',word,'PERSONAL SPACE');
+    const word=html('span','brand-wordmark',brand,'Yukino');word.translate=false;html('span','brand-dot',word,'.');html('small','',word,'PERSONAL SPACE');
     const toggle=html('button','sidebar-toggle',inner);toggle.type='button';toggle.setAttribute('aria-controls','portal-navigation');
     toggle.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m4-11 3 3-3 3"/></svg>';
     let collapsed=false;try{collapsed=localStorage.getItem('yukino.sidebar.collapsed')==='true';}catch{}
     const updateSidebar=()=>{document.documentElement.classList.toggle('yukino-sidebar-collapsed',collapsed);toggle.setAttribute('aria-expanded',String(!collapsed));toggle.title=collapsed?'展开侧栏':'收起侧栏';toggle.setAttribute('aria-label',toggle.title);};
     toggle.addEventListener('click',()=>{collapsed=!collapsed;updateSidebar();try{localStorage.setItem('yukino.sidebar.collapsed',String(collapsed));}catch{}});updateSidebar();
-    const breadcrumb=html('div','collection-breadcrumb',inner);breadcrumb.setAttribute('aria-label','当前位置');html('span','',breadcrumb,'Yukino Portal');html('span','',breadcrumb,'›');html('strong','',breadcrumb,current?.label||'工具');
+    const breadcrumb=html('div','collection-breadcrumb',inner);breadcrumb.setAttribute('aria-label','当前位置');html('span','',breadcrumb,'Yukino Portal').translate=false;html('span','',breadcrumb,'›');html('strong','',breadcrumb,current?.label||'工具');
     const tools=html('div','nav-tools',inner),search=html('button','search-toggle header-search',inner);search.type='button';search.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';html('span','nav-search-label',search,'搜索文章、工具与站点');search.setAttribute('aria-label','搜索站内入口');html('kbd','',search,'Ctrl K');
     inner.insertBefore(search,tools);
     const account=html('div','nav-account',tools);YukinoHeaderRuntime.startAccountMenu(account);

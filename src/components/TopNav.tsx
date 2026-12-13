@@ -132,11 +132,11 @@ export function TopNav() {
         <div className="brand-lockup">
           <HomeLink className="brand" aria-label="Yukino.">
             <img className="brand-mark" src="/favicon.png" alt="" width="40" height="40" decoding="async" />
-            <span className="brand-wordmark">Yukino<span className="brand-dot">.</span><small>PERSONAL SPACE</small></span>
+            <span className="brand-wordmark" translate="no">Yukino<span className="brand-dot">.</span><small>PERSONAL SPACE</small></span>
           </HomeLink>
         </div>
         <button type="button" className="sidebar-toggle" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? '展开侧栏' : '收起侧栏'} title={sidebarCollapsed ? '展开侧栏' : '收起侧栏'} aria-expanded={!sidebarCollapsed} aria-controls="portal-navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m4-11 3 3-3 3"/></svg></button>
-        <div className="collection-breadcrumb" aria-label="当前位置"><span>Yukino Portal</span><ChevronRight size={13} aria-hidden="true" /><strong>{currentPage}</strong></div>
+        <div className="collection-breadcrumb" aria-label="当前位置"><span translate="no">Yukino Portal</span><ChevronRight size={13} aria-hidden="true" /><strong>{currentPage}</strong></div>
         <button className="search-toggle header-search" onClick={() => setSearchOpen(true)} aria-label="搜索站内内容">
           <Search size={17} /><span>搜索文章、工具与站点</span><kbd>Ctrl K</kbd>
         </button>

@@ -1,6 +1,7 @@
 import {splitLocalePath,localePath,languageCookie,localizedHref,isPagePath} from './routes.mjs';
 import {translateTexts} from './transport.mjs';
 import {knownTranslation} from './labels.mjs';
+import {protectTerms} from './terms.mjs';
 
 const languages = ['original','zh','en','ja'];
 const excluded = 'script,style,pre,code,kbd,textarea,input,svg,canvas,[contenteditable],.notranslate,.account-name,[data-private-content],[translate="no"],[data-yukino-language]';
@@ -84,17 +85,22 @@ export function startPageTranslation({navigate=url=>window.location.assign(url)}
     };
     if(language==='original'){apply(raw);return;}
     const format=value=>raw.slice(0,raw.indexOf(trimmed))+value+raw.slice(raw.indexOf(trimmed)+trimmed.length);
+    const terms=protectTerms(trimmed);
+    if(terms?.isNameOnly){apply(raw);return;}
     const known=knownTranslation(trimmed,language);
-    if(known!==null){apply(format(known));return;}
+    if(!terms&&known!==null){apply(format(known));return;}
     if(trimmed.length>1200 || /https?:\/\/|\S@\S|^[\d\s\p{P}\p{S}]+$/u.test(trimmed))return;
     const source=textLanguage(trimmed,el.closest('[data-content-language]')?.getAttribute('data-content-language'));
-    const key=JSON.stringify([language,source,trimmed]);
-    const translated=source===language?trimmed:cache.get(key);
-    if(translated!==undefined&&translated!==null){apply(format(translated));return;}
+    if(source===language){apply(raw);return;}
+    const requestText=terms?.masked??trimmed;
+    const key=JSON.stringify(terms?['terms',language,source,requestText]:[language,source,requestText]);
+    const applyTranslation=value=>apply(format(terms?terms.restore(value):value));
+    const translated=cache.get(key);
+    if(translated!==undefined&&translated!==null){applyTranslation(translated);return;}
     // Keep names, hotkeys and single Latin identifiers intact.
     if(source==='en'&&!/\s/.test(trimmed))return;
-    if(!pending.has(key))pending.set(key,{text:trimmed,source,target:language,apply:new Map()});
-    pending.get(key).apply.set(record,value=>apply(format(value)));
+    if(!pending.has(key))pending.set(key,{text:requestText,source,target:language,apply:new Map()});
+    pending.get(key).apply.set(record,applyTranslation);
   }
   function scan() {
     if(disposed)return;
