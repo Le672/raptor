@@ -96,7 +96,7 @@ async function measure(entry,width,height,mode){
   const bad=result.overflow>1||result.partial.length>0||result.smallInputs.length>0||result.overlaps.length>0;
   entry.measurements.push({mode,...result,passed:!bad});
   if(bad&&entry.screenshots.length<5){const file=`${entry.id}-${mode}-${width}x${height}.png`;await page.screenshot({path:resolve(out,file)});entry.screenshots.push(file);if(!entry.fullDocument){entry.fullDocument=`${entry.id}-full.png`;await page.screenshot({path:resolve(out,entry.fullDocument),fullPage:true});}}
-  else if(!bad&&mode==='desktop'&&(width===390||width===1440)){const file=`${entry.id}-${width}.png`;await page.screenshot({path:resolve(out,file)});}
+  else if(!bad&&((mode==='desktop'&&(width===390||width===1440))||(mode==='touch'&&width===390&&roots.includes(entry.url)))){const file=`${entry.id}-${mode}-${width}.png`;await page.screenshot({path:resolve(out,file)});}
 }
 async function interactions(entry){
   await page.setViewportSize({width:320,height:568});
