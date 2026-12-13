@@ -1,8 +1,10 @@
+import {splitLocalePath,localePath} from '../../shared/i18n/routes.mjs';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, Clock3, Download, ExternalLink, Heart, Home, Image as ImageIcon, Layers, LoaderCircle, Moon, Palette, RefreshCw, Search, Settings2, Sun, Trophy, Upload, UserRound, X } from 'lucide-react';
 import { assertCompleteImage, directDestination, getJson, imageUrl, type Artwork, type ArtworkCard, type ArtworkPage } from './api';
 import { exportLibrary, importLibrary, readLibrary, recordView, toggleFavorite, writeLibrary, type Library } from './library';
 
+function readPageUrl(){const url=new URL(location.href);url.pathname=splitLocalePath(url.pathname).pathname;return url;}
 type Go = (path: string) => void;
 const errorText = (error: unknown) => error instanceof Error ? error.message : String(error);
 const count = (n: number) => new Intl.NumberFormat('zh-CN', { notation: n > 9999 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
@@ -117,7 +119,7 @@ function Detail({ id, go, library, update, notify }: { id: string; go: Go; libra
 }
 
 export default function App() {
-  const [route, setRoute] = useState(() => new URL(location.href));
+  const [route, setRoute] = useState(() => readPageUrl());
   const [library, setLibrary] = useState(readLibrary), libraryRef = useRef(library);
   const [keyword, setKeyword] = useState(() => new URLSearchParams(location.search).get('q') || '');
   const [theme, setTheme] = useState(() => { try { return localStorage.getItem('yukino-pixiv-theme') || 'light'; } catch { return 'light'; } });
@@ -129,10 +131,10 @@ export default function App() {
   }, []);
   const go = useCallback((path: string) => {
     if (!path.startsWith('/') || path.startsWith('//')) return;
-    if (!/^\/(?:artworks|users)\//.test(location.pathname)) { try { sessionStorage.setItem('pixiv-return', location.pathname + location.search); } catch { /* Navigation still works without storage. */ } }
-    history.pushState({}, '', path); setRoute(new URL(location.href)); window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!/^\/(?:artworks|users)\//.test(readPageUrl().pathname)) { try { sessionStorage.setItem('pixiv-return', readPageUrl().pathname + location.search); } catch { /* Navigation still works without storage. */ } }
+    const target=new URL(path,location.href);target.pathname=localePath(target.pathname,splitLocalePath(location.pathname).language||'original');history.pushState({}, '', target.pathname+target.search+target.hash); setRoute(readPageUrl()); window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
-  useEffect(() => { const listener = () => setRoute(new URL(location.href)); window.addEventListener('popstate', listener); return () => window.removeEventListener('popstate', listener); }, []);
+  useEffect(() => { const listener = () => setRoute(readPageUrl()); window.addEventListener('popstate', listener); return () => window.removeEventListener('popstate', listener); }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem('yukino-pixiv-theme', theme); } catch { /* Theme still works for this visit. */ } }, [theme]);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 4500); return () => clearTimeout(timer); }, [toast]);
   useEffect(() => { setKeyword(route.searchParams.get('q') || ''); setLocalQuery(''); document.title = `${labels[route.pathname] || (route.pathname.startsWith('/users/') ? '画师作品' : '作品详情')} · Pixiv 画廊 · Yukino`; }, [route]);

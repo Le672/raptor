@@ -5,8 +5,7 @@ import {startPageTranslation} from '../../shared/i18n/client.mjs';
 
 let stop: (()=>void)|undefined;
 afterEach(()=>{stop?.();document.body.replaceChildren();sessionStorage.clear();document.cookie='yukino_language=; Max-Age=0; Path=/';vi.unstubAllGlobals();});
-const select=()=>document.querySelector<HTMLSelectElement>('[data-yukino-language] select')!;
-const choose=(value:string)=>{select().value=value;select().dispatchEvent(new Event('change'));};
+const choose=(value:string)=>document.querySelector<HTMLButtonElement>(`[data-language-option="${value}"]`)!.click();
 
 it('translates refreshed article text, restores originals and leaves editable text and code intact',async()=>{
   document.body.innerHTML='<header class="nav-tools"></header><h1>首页</h1><article><h2>今天发布新的科学发现</h2></article><input value="私人输入"><pre>不要翻译代码</pre>';
@@ -15,7 +14,7 @@ it('translates refreshed article text, restores originals and leaves editable te
     return Response.json({translations:items.map((i:any)=>'English '+i.text)});
   });
   vi.stubGlobal('fetch',fetcher);
-  stop=startPageTranslation();choose('en');
+  stop=startPageTranslation({navigate:vi.fn()});choose('en');
   await waitFor(()=>expect(document.querySelector('h1')?.textContent).toBe('Home'));
   await waitFor(()=>expect(document.querySelector('h2')?.textContent).toBe('English 今天发布新的科学发现'));
   document.querySelector('h2')!.textContent='新闻来源刚刚更新标题';
@@ -32,12 +31,12 @@ it('does not overwrite a newer language choice when an earlier translation finis
   document.body.innerHTML='<header class="nav-tools"></header><p>一段需要翻译的公开文字</p>';
   let finish!:(r:Response)=>void;
   vi.stubGlobal('fetch',vi.fn(()=>new Promise(r=>{finish=r;})));
-  stop=startPageTranslation();choose('en');
+  stop=startPageTranslation({navigate:vi.fn()});choose('en');
   await waitFor(()=>expect(finish).toBeTypeOf('function'));
   choose('original');
   finish(Response.json({translations:['An earlier result']}));
   await new Promise(r=>setTimeout(r,50));
-  expect(document.querySelector('p')?.textContent).toBe('一段需要翻译的公开文字');
+  expect(document.querySelector('body > p')?.textContent).toBe('一段需要翻译的公开文字');
 });
 
 it('continues the newly selected language when an obsolete request fails',async()=>{
@@ -47,10 +46,10 @@ it('continues the newly selected language when an obsolete request fails',async(
     .mockImplementation(async()=>Response.json({translations:['日本語の新しい翻訳']}));
   vi.stubGlobal('fetch',fetcher);
   vi.spyOn(console,'warn').mockImplementation(()=>{});
-  stop=startPageTranslation();choose('en');
+  stop=startPageTranslation({navigate:vi.fn()});choose('en');
   await waitFor(()=>expect(failFirst).toBeTypeOf('function'));
   choose('ja');
   // A rate response is terminal for the obsolete transport request.
   failFirst(Object.assign(new Error('obsolete'),{status:429}));
-  await waitFor(()=>expect(document.querySelector('p')?.textContent).toBe('日本語の新しい翻訳'));
+  await waitFor(()=>expect(document.querySelector('body > p')?.textContent).toBe('日本語の新しい翻訳'));
 });

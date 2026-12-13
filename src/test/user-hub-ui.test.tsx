@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import UserHub from '@/pages/UserHub';
 import { TopNav } from '@/components/TopNav';
@@ -18,7 +18,8 @@ describe('personal centre sign-in', () => {
     render(<MemoryRouter initialEntries={['/admin']}><TopNav/><UserHub admin/></MemoryRouter>);
     expect(within(screen.getByRole('navigation', { name: '主导航' })).queryByRole('link', { name: '首页', current: 'page' })).toBeNull();
     expect(screen.getByLabelText('当前位置').textContent).toContain('全站统计');
-    const links = screen.getAllByRole('link', { name: /登录/ });
+    fireEvent.click(screen.getByRole('button',{name:'账户菜单'}));
+    const links = [...screen.getAllByRole('link', { name: /登录/ }),...screen.getAllByRole('menuitem',{name:'登录'})];
     expect(links).toHaveLength(2);
     for (const link of links) {
       const url = new URL(link.getAttribute('href')!);

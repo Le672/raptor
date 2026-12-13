@@ -1,3 +1,4 @@
+import {localizedWorker} from './i18n/worker.mjs';
 import { buildReaderPreview } from './reader-preview.mjs';
 import { createAccessGuard } from './content-access.mjs';
 import { createContentSignIn } from './content-signin.mjs';
@@ -37,7 +38,7 @@ async function image(request, url) {
   return response;
 }
 
-return {
+return localizedWorker({
   async fetch(request, env, ctx) {
     env.READER_CACHE_ORIGIN = origin;
     const url = new URL(request.url);
@@ -93,6 +94,6 @@ return {
       for (const item of result.sources) if (['error','restricted','stale'].includes(item.state)) console.warn(`${item.name}: ${item.reason}`);
     }).catch(error => console.error('Novel catalog synchronization failed:', error.message)));
   },
-};
+});
 
 }

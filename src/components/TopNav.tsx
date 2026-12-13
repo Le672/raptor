@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, BookMarked, BookOpen, ChevronRight, CircleHelp, Clock3, Code2, Upload, PenTool, FileText, Film, Flag, FlaskConical, FolderDown, Gamepad2, Gauge, Globe2, Home, Laptop, LayoutGrid, Link2, Mail, Menu, Newspaper, Palette, Radio, Rss, Search, Settings2, ShieldCheck, TrainFront, Users, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BookMarked, BookOpen, ChevronRight, CircleHelp, Clock3, Code2, Upload, PenTool, FileText, Film, Flag, FlaskConical, FolderDown, Gamepad2, Gauge, Globe2, Home, Laptop, LayoutGrid, Link2, Mail, Menu, Newspaper, Palette, Radio, Rss, Search, Settings2, ShieldCheck, TrainFront, Users, UserRound, type LucideIcon } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { SiteLink as Link } from "@/components/SiteLink";
 import { useSiteNavigate } from "@/hooks/useSiteNavigate";
@@ -11,6 +11,7 @@ import { siteNavigation } from "@/data/navigation";
 import { isRailHost, isRailPath } from "@/lib/rail-navigation";
 import { SUBDOMAIN_ROUTES, isPortalHost } from "@/lib/site-routing";
 import "@/styles/chrome-refresh.css";
+import {localizedHref,splitLocalePath} from '../../shared/i18n/routes.mjs';
 import { hubLoginHref, hubSection } from "@/lib/user-hub-navigation";
 
 const navigationIcons: Record<string, LucideIcon> = {
@@ -37,6 +38,12 @@ export function TopNav() {
   const currentSection = siteNavigation.find(item => !item.href && isActive(item.to));
   const currentPage = hub === "personal" ? "个人中心" : hub === "admin" ? "全站统计" : currentSection?.label || (activePath.startsWith("/admin") ? "管理台" : activePath === "/login" ? "登录" : activePath === "/register" ? "注册" : "小站");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [accountOpen,setAccountOpen]=useState(false);
+  const accountRef=useRef<HTMLDivElement>(null);
+  const accountTrigger=useRef<HTMLButtonElement>(null);
+  const accountHref=(href:string)=>localizedHref(href,splitLocalePath(window.location.pathname).language||'original');
+  useEffect(()=>setAccountOpen(false),[location.pathname,location.search]);
+  useEffect(()=>{const outside=(event:PointerEvent)=>{if(!accountRef.current?.contains(event.target as Node))setAccountOpen(false);};const key=(event:KeyboardEvent)=>{if(event.key==='Escape'&&accountOpen){setAccountOpen(false);accountTrigger.current?.focus();}};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);};},[accountOpen]);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [navigationHidden, setNavigationHidden] = useState(false);
@@ -81,7 +88,7 @@ export function TopNav() {
       distance = 0;
       const focused = document.activeElement;
       const keyboardFocus = focused instanceof HTMLElement && header.contains(focused) && focused.matches(":focus-visible");
-      if (searchOpen || keyboardFocus) setNavigationHidden(false);
+      if (searchOpen || accountOpen || keyboardFocus || header.querySelector('[data-language-trigger][aria-expanded="true"]')) setNavigationHidden(false);
       else if (y > 96 || direction < 0) setNavigationHidden(direction > 0);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(updateScroll); };
@@ -96,7 +103,7 @@ export function TopNav() {
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [location.pathname, searchOpen]);
+  }, [location.pathname, searchOpen, accountOpen]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -130,19 +137,27 @@ export function TopNav() {
         </div>
         <button type="button" className="sidebar-toggle" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? '展开侧栏' : '收起侧栏'} title={sidebarCollapsed ? '展开侧栏' : '收起侧栏'} aria-expanded={!sidebarCollapsed} aria-controls="portal-navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m4-11 3 3-3 3"/></svg></button>
         <div className="collection-breadcrumb" aria-label="当前位置"><span>Yukino Portal</span><ChevronRight size={13} aria-hidden="true" /><strong>{currentPage}</strong></div>
+        <button className="search-toggle header-search" onClick={() => setSearchOpen(true)} aria-label="搜索站内内容">
+          <Search size={17} /><span>搜索文章、工具与站点</span><kbd>Ctrl K</kbd>
+        </button>
         <div className="nav-tools">
           {railActive && <button ref={railMenuButton} className="rail-menu-toggle" type="button" aria-controls="portal-navigation" aria-expanded={railMenuOpen} aria-label="站点菜单" onClick={() => { setNavigationHidden(false); setRailMenuOpen(value => !value); }}><Menu size={17} aria-hidden="true" /></button>}
-          <button className="search-toggle" onClick={() => setSearchOpen(true)} aria-label="搜索站内内容">
-            <Search size={17} /><span>搜索</span><kbd>Ctrl K</kbd>
-          </button>
-          <div className="nav-account">
-            {user ? <>
-              <a href="https://user.yukino.bond/">个人中心</a>
-              {user.role === "admin" && <a href="https://user.yukino.bond/admin">管理台</a>}
-              <span className="account-name" title={user.name}>{user.name}</span>
-              <button onClick={handleLogout} disabled={loggingOut}>{loggingOut ? "退出中…" : "退出"}</button>
-              {logoutError && <span role="alert">{logoutError}</span>}
-            </> : hub ? <a data-yukino-direct-login href={hubLoginHref(hostname, hub)}>登录</a> : <Link to="/login">登录</Link>}
+          <div className="nav-account" ref={accountRef} onKeyDown={event=>{if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();if(!accountOpen){setAccountOpen(true);requestAnimationFrame(()=>accountRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus());return;}const items=Array.from(accountRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)')||[]),at=items.indexOf(document.activeElement as HTMLElement),next=event.key==='Home'?0:event.key==='End'?items.length-1:(at+(event.key==='ArrowUp'?-1:1)+items.length)%items.length;items[next]?.focus();}}}>
+            <button ref={accountTrigger} type="button" className="account-avatar" aria-label="账户菜单" aria-haspopup="menu" aria-expanded={accountOpen} translate="no" onClick={()=>setAccountOpen(value=>!value)}>
+              {user ? <span>{Array.from(user.name).length<=5?user.name:Array.from(user.name).slice(0,2).join('')}</span> : <UserRound size={19} aria-hidden="true"/>}
+            </button>
+            {accountOpen&&<div className="header-popover account-popover" role="menu" aria-label="账户选项">
+              {user ? <>
+                <span className="account-name" translate="no">{user.name}</span>
+                <a role="menuitem" href={accountHref('https://user.yukino.bond/')}>个人中心</a>
+                {user.role==='admin'&&<a role="menuitem" href={accountHref('https://user.yukino.bond/admin')}>管理台</a>}
+                <button role="menuitem" onClick={handleLogout} disabled={loggingOut}>{loggingOut?'退出中…':'退出'}</button>
+                {logoutError&&<span role="alert">{logoutError}</span>}
+              </> : <>
+                <a role="menuitem" data-yukino-direct-login href={accountHref(hub?hubLoginHref(hostname,hub):'https://www.yukino.bond/login')}>登录</a>
+                <a role="menuitem" href={accountHref('https://www.yukino.bond/register')}>注册</a>
+              </>}
+            </div>}
           </div>
         </div>
         <div className="collection-navigation-area">

@@ -1,3 +1,4 @@
+import {localizedWorker} from '../shared/i18n/worker.mjs';
 import { canonicalPageUrl } from '../speed/src/site-routing.mjs';
 
 export function retiredDev() {
@@ -17,7 +18,7 @@ export function withSiteShell(response, env) {
   return new Response(rewritten.body, { status: rewritten.status, statusText: rewritten.statusText, headers });
 }
 
-export default {
+const siteWorker = {
   async fetch(request, env) {
     const { hostname, pathname } = new URL(request.url);
     if (hostname === 'dev.yukino.bond') return retiredDev();
@@ -59,3 +60,5 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+export default localizedWorker(siteWorker);

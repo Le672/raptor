@@ -1,3 +1,4 @@
+import {localizedWorker} from '../shared/i18n/worker.mjs';
 import {publicHumanConfig} from '../shared/turnstile/server.mjs';
 import {bridge} from './bridge.mjs';
 import {archiveLinks,slug} from './public/resolve.mjs';
@@ -20,7 +21,7 @@ async function readLimited(response){
     return JSON.parse(text+decoder.decode());
   }finally{await reader.cancel().catch(()=>{});}
 }
-export default {async fetch(req,env){
+const siteWorker = {async fetch(req,env){
   const url=new URL(req.url);
   if(url.pathname==='/api/human-check'&&req.method==='GET')return json(publicHumanConfig(env,'video_resolve'));
   const routed=await bridge(req,env);if(routed)return routed;
@@ -41,3 +42,5 @@ export default {async fetch(req,env){
   if(url.pathname.startsWith('/api/'))return json({error:'未知接口'},404);
   return env.ASSETS.fetch(req);
 }};
+
+export default localizedWorker(siteWorker);

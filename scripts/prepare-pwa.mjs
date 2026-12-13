@@ -5,6 +5,7 @@ import { resolve, dirname, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { prepareSiteShell } from './prepare-site-shell.mjs';
+import {build as bundleWorker} from 'esbuild';
 import { APPS, appManifest } from '../shared/pwa/sites.mjs';
 const source = new URL('../shared/pwa/', import.meta.url);
 const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 14);
@@ -24,6 +25,7 @@ async function dependencies(root, paths) {
 }
 export async function preparePwa(directory, id = 'portal', options = {}) {
   const root = resolve(directory), entry = resolve(root, 'index.html');
+  if(id==='jm')await bundleWorker({entryPoints:[fileURLToPath(new URL('../shared/i18n/pages-worker.mjs',import.meta.url))],bundle:true,platform:'browser',format:'esm',target:'es2022',outfile:resolve(root,'_worker.js')});
   const shell = id !== 'portal' ? await prepareSiteShell(root, { siteId: id }) : null;
   let html = await readFile(entry, 'utf8');
   // Re-running the packaging step must produce one control, not duplicate apps.

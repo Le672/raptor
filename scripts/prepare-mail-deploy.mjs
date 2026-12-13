@@ -57,6 +57,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
 const settings = await get('/settings'), schedule = await get('/schedules');
 const { config, safeBindings } = buildMailConfig(settings, schedule);
 await mkdir('.wrangler/mail-deploy', { recursive: true });
+const entry=resolve('.wrangler/mail-deploy/entry.mjs');
+await writeFile(entry,`import mailbox from ${JSON.stringify(config.main.replaceAll('\\','/'))};\nimport {localizedWorker} from ${JSON.stringify(resolve('shared/i18n/worker.mjs').replaceAll('\\','/'))};\nexport default localizedWorker(mailbox);\n`);
+config.main=entry;
 await writeFile('.wrangler/mail-deploy/wrangler.json', JSON.stringify(config, null, 2));
 console.log(JSON.stringify({ mailbox: 'webmail', bindings: safeBindings, crons: config.triggers.crons, vars: 'preserved without copying values' }));
 }

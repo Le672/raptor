@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url":"https://ip.yukino.bond/"}
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { TopNav } from '../components/TopNav';
@@ -35,7 +35,8 @@ describe('canonical site navigation', () => {
     expect(nav.getByRole('link',{name:'IP'})).toHaveAttribute('aria-current','page');
     expect(nav.getByRole('link',{name:'首页'})).not.toHaveAttribute('aria-current');
     expect(nav.getByRole('link',{name:'姬漫'})).toHaveAttribute('target','_blank');
-    expect(screen.getByRole('link',{name:/登录/})).toHaveAttribute('href','https://www.yukino.bond/login');
+    fireEvent.click(screen.getByRole('button',{name:'账户菜单'}));
+    expect(screen.getByRole('menuitem',{name:'登录'})).toHaveAttribute('href','https://www.yukino.bond/login');
     const footer = within(screen.getByRole('navigation',{name:'页脚导航'}));
     expect(footer.getByRole('link',{name:'订阅'})).toHaveAttribute('href','https://rss.yukino.bond/');
     for (const link of screen.getAllByRole('link',{name:'Yukino.'})) expect(link).toHaveAttribute('href','https://www.yukino.bond/');

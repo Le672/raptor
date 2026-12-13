@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { canonicalPageUrl, isPortalHost } from '@/lib/site-routing';
 import { recoverLegacySpeed } from '@/lib/legacy-speed';
 import '../site-routing.css';
+import {localePath,splitLocalePath} from '../../shared/i18n/routes.mjs';
 
 function SpeedHandoff({ target }: { target: string }) {
   const [error, setError] = useState(''), [attempt, setAttempt] = useState(0);
@@ -17,7 +18,8 @@ function SpeedHandoff({ target }: { target: string }) {
 }
 export function CanonicalSite({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const address = isPortalHost(window.location.hostname) ? new URL(location.pathname + location.search + location.hash, window.location.origin) : null;
+  const locale=splitLocalePath(window.location.pathname).language;
+  const address = isPortalHost(window.location.hostname) ? new URL(localePath(location.pathname,locale||'original') + location.search + location.hash, window.location.origin) : null;
   const target = address ? canonicalPageUrl(address.href) : null;
   const crossOrigin = target && new URL(target).origin !== window.location.origin;
   const legacySpeed = crossOrigin && new URL(target).hostname === 'speed.yukino.bond';
@@ -26,7 +28,7 @@ export function CanonicalSite({ children }: { children: ReactNode }) {
   if (crossOrigin) return <section className="site-handoff"><p role="status">正在打开正确的站点…</p><a href={target}>继续访问</a></section>;
   if (target && address && target !== address.href) {
     const url = new URL(target);
-    return <Navigate to={url.pathname + url.search + url.hash} replace />;
+    return <Navigate to={splitLocalePath(url.pathname).pathname + url.search + url.hash} replace />;
   }
   return <>{children}</>;
 }

@@ -1,3 +1,4 @@
+import {splitLocalePath,localePath} from '../../shared/i18n/routes.mjs';
 // Shared by the portal, the independent speed deployment and their edge routers.
 export const MAIN_ORIGIN = 'https://www.yukino.bond';
 export const SITE_SECTIONS = [
@@ -16,7 +17,7 @@ const reserved = path => /^\/(?:api|assets|rail-network|\.well-known)(?:\/|$)/.t
 export function isPortalHost(hostname) { return PORTAL_HOSTS.includes(hostname.toLowerCase()); }
 export function isMainHost(hostname) { return ['www.yukino.bond', 'yukino.bond'].includes(hostname.toLowerCase()); }
 export function isLocalHost(hostname) { return ['localhost', '127.0.0.1', '[::1]'].includes(hostname); }
-export function canonicalPageUrl(input) {
+function canonicalUnlocalizedPageUrl(input) {
   const url = new URL(input);
   if (!isPortalHost(url.hostname) || !['http:', 'https:'].includes(url.protocol) || reserved(url.pathname)) return null;
   const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -42,4 +43,10 @@ export function siteHref(path, hostname = typeof window === 'undefined' ? 'local
   const target = canonicalPageUrl(url.href) || url.href;
   const parsed = new URL(target);
   return parsed.hostname === hostname && parsed.protocol === 'https:' ? parsed.pathname + parsed.search + parsed.hash : target;
+}
+
+export function canonicalPageUrl(input) {
+  const url=new URL(input),locale=splitLocalePath(url.pathname);url.pathname=locale.pathname;
+  const target=canonicalUnlocalizedPageUrl(url.href);if(!target)return null;
+  const result=new URL(target);if(locale.language)result.pathname=localePath(result.pathname,locale.language);return result.href;
 }

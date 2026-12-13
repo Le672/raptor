@@ -1,3 +1,4 @@
+import {localizedWorker} from '../../shared/i18n/worker.mjs';
 import { SOURCES, splitId } from './sources.mjs';
 import { catalog, detail, refreshCatalogs } from './service.mjs';
 import { mediaPath, serveMedia, safeFetch, probeMedia } from './media.mjs';
@@ -22,7 +23,7 @@ async function cover(env,id){
   const bytes=await response.arrayBuffer();if(bytes.byteLength>8*1024*1024)return new Response(null,{status:502});
   const result=new Response(bytes,{headers:{'Content-Type':type,'Cache-Control':'public,max-age=86400','X-Content-Type-Options':'nosniff'}});if(cache)await cache.put(key,result.clone());return result;
 }
-export default {
+const siteWorker = {
   async fetch(request,env,ctx){
     const url=new URL(request.url);
     if(!url.pathname.startsWith('/api/')){
@@ -59,3 +60,5 @@ export default {
   },
   async scheduled(_event,env,ctx){ctx.waitUntil(refreshCatalogs(env).then(result=>{for(const source of result.sources)if(source.reason)console.warn('Cinema source sync:',source.name,source.reason);console.log('Cinema catalog refreshed:',result.data.length,result.meta.checkedAt);}).catch(error=>console.error('Cinema catalog sync failed:',error.message)));},
 };
+
+export default localizedWorker(siteWorker);

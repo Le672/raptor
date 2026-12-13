@@ -36,7 +36,7 @@ jobs:
           node ../node_modules/typescript/bin/tsc --noEmit
           node ../node_modules/vitest/vitest.mjs run
           node --test test/native.test.mjs test/system-fetch.test.mjs test/catalog.test.mjs test/api.test.mjs test/storage.test.mjs
-          node ../node_modules/vite/bin/vite.js build
+          node ../node_modules/vite/bin/vite.js build --base=/
       - run: node scripts/prepare-pwa.mjs speed speed/dist
       - run: node scripts/build-edge-frontends.mjs --site=speed
       - uses: cloudflare/wrangler-action@v3

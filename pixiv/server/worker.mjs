@@ -1,3 +1,4 @@
+import {localizedWorker} from '../../shared/i18n/worker.mjs';
 const ORIGIN = 'https://www.pixiv.net';
 const FALLBACK_ORIGIN = 'https://pixiv.js.org';
 const HEADERS = { Referer: ORIGIN + '/', 'User-Agent': 'Mozilla/5.0', Accept: 'application/json', 'Accept-Language': 'zh-CN,zh;q=0.9' };
@@ -175,7 +176,7 @@ export async function handleApi(request, fetcher = fetch) {
   } catch (error) { return json({ error: error instanceof ApiError ? error.message : '服务暂时不可用，请稍后重试。', code: error instanceof ApiError ? error.code : 'INTERNAL_ERROR' }, error instanceof ApiError ? error.status : 500); }
 }
 
-export default {
+const siteWorker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) {
@@ -196,3 +197,5 @@ export default {
     return new Response(response.body, { status: response.status, headers });
   },
 };
+
+export default localizedWorker(siteWorker);

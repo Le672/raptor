@@ -1,3 +1,4 @@
+import {browserLocaleBase} from "../shared/i18n/routes.mjs";
 import { lazy } from "react";
 import { BrowserRouter, HashRouter, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/AppShell";
@@ -49,7 +50,7 @@ export default function App() {
   const userHost = host === "user.yukino.bond";
   const RootPage = userHost ? UserHub : rootPages[rootPath] || (host === "speed.yukino.bond" ? Speed : Home);
   return (
-    <Router>
+    <Router basename={isElectronApp() ? undefined : browserLocaleBase() || "/"}>
       <CanonicalSite>
       <Routes>
         <Route element={<AppShell />}>

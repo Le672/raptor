@@ -130,14 +130,31 @@ try{
       Object.assign(entry,{touch:await open(url,true)});
       for(const [width,height]of [[320,568],[375,667],[390,844],[414,896],[430,932],[768,1024],[820,1180],[844,390],[915,412]])await measure(entry,width,height,'touch');
       await interactions(entry);
-      if(['https://tools.yukino.bond/','https://news.yukino.bond/','https://www.yukino.bond/login'].includes(url)){
-        const language=page.getByRole('combobox',{name:'页面语言 / Page language / 表示言語',exact:true});
-        for(const target of ['en','ja']){
-          await language.selectOption(target);
-          if(!candidateStyles&&url==='https://tools.yukino.bond/')await page.getByRole('button',{name:target==='en'?'Security':'セキュリティ',exact:true}).waitFor({state:'visible',timeout:6000});
+      if(!candidateStyles&&(roots.includes(url)||['https://user.yukino.bond/','https://videodl.yukino.bond/'].includes(url))){
+        for(const [prefix,lang] of [['cn','zh-CN'],['en','en'],['jp','ja']]){
+          const address=new URL(url);address.pathname='/'+prefix+'/';
+          const response=await context.request.get(address.href,{timeout:15000});
+          const body=await response.text();
+          if(!response.ok()||new URL(response.url()).pathname!==address.pathname
+            ||response.headers()['content-language']!==lang||!/<html\b/i.test(body))throw Error(`Localized landing failed: ${address.href} (HTTP ${response.status()})`);
+        }
+        entry.interactions.push('All three localized URLs return the site document');
+      }
+      if(!candidateStyles&&['https://tools.yukino.bond/','https://news.yukino.bond/','https://www.yukino.bond/login'].includes(url)){
+        const language=page.locator('.brand-lockup [data-language-trigger]');
+        const choose=async(target,prefix)=>{
+          await language.click();
+          const expected=new URL(url);
+          if(prefix)expected.pathname='/'+prefix+expected.pathname;
+          await Promise.all([page.waitForURL(expected.href,{timeout:15000}),page.locator(`[data-language-option="${target}"]`).click()]);
+          await language.waitFor({state:'visible'});
+        };
+        for(const [target,prefix] of [['zh','cn'],['en','en'],['ja','jp']]){
+          await choose(target,prefix);
+          if(target!=='zh'&&url==='https://tools.yukino.bond/')await page.getByRole('button',{name:target==='en'?'Security':'セキュリティ',exact:true}).waitFor({state:'visible',timeout:10000});
           for(const width of mobileOnly?[320,390,768]:[320,390,768,1440])await measure(entry,width,width<768?844:900,`translated-ui-${target}`);
         }
-        await language.selectOption('original');entry.interactions.push('English and Japanese UI sizes, then restored original');
+        await choose('original','');entry.interactions.push('Chinese, English and Japanese URL paths and layout, then restored original');
       }
       await context.close();
       if(roots.includes(url)){

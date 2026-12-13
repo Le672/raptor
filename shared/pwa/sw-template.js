@@ -5,12 +5,13 @@ self.addEventListener('message', event => { if (event.data?.type === 'SKIP_WAITI
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(CONFIG.prefix) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
+  const pagePath = url.pathname.replace(/^\/(?:cn|en|jp)(?=\/|$)/, '') || '/';
   // Identity, media, shared files, private laboratory HTML and all mutations
   // stay on the network. Never copy credentials or private API data to caches.
-  if (/^\/(?:age-of-nations|fog-harbor-files|metro-atelier)(?:\/|$)/.test(url.pathname)) return;
-  if (request.method !== 'GET' || url.origin !== self.location.origin || /^\/(?:api|upload|pasta|file|raw|auth|admin)(?:\/|$)/.test(url.pathname) || (CONFIG.privateLab && /^\/lab(?:\/|$)/.test(url.pathname))) return;
+  if (/^\/(?:age-of-nations|fog-harbor-files|metro-atelier)(?:\/|$)/.test(pagePath)) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || /^\/(?:api|upload|pasta|file|raw|auth|admin)(?:\/|$)/.test(pagePath) || (CONFIG.privateLab && /^\/lab(?:\/|$)/.test(pagePath))) return;
   if (request.mode === 'navigate') {
-    if (CONFIG.onlineOnly && url.pathname !== '/') return;
+    if (CONFIG.onlineOnly && pagePath !== '/') return;
     event.respondWith((async () => {
       const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 6000);
       try { return await fetch(request, { signal: controller.signal }); }

@@ -255,3 +255,48 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
     animation: none !important;
   }
 }
+
+/* Centered search and compact header menus. */
+.collection-header .language-control,.collection-header .nav-account { position: relative; }
+.collection-header .language-control { flex: none; z-index: 65; }
+.collection-header .nav-account:has(.account-avatar[aria-expanded=true]) { z-index: 66; }
+.collection-header .language-trigger,.collection-header .nav-account .account-avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; min-height: 40px; padding: 0;
+  border: 1px solid #dce6ef; background: #f8fbfe; color: #52749a; cursor: pointer; border-radius: 10px;
+}
+.collection-header .nav-account .account-avatar { border-radius: 50%; background: #edf4fa; font-size: 10px; font-weight: 650; }
+.collection-header :is(.language-trigger,.account-avatar):hover { background: #e6eff8; border-color: #adc5dd; }
+.collection-header .header-popover { position: absolute; z-index: 80; top: calc(100% + 10px); min-width: 190px; max-width: min(260px,calc(100vw - 34px)); padding: 7px; border: 1px solid #dce6ef; border-radius: 12px; background: #fff; box-shadow: 0 12px 32px #253f5b1c; color: #34465c; }
+.collection-header .header-popover[hidden] { display: none !important; }
+.collection-header .language-popover { left: 0; }
+.collection-header .account-popover { right: 0; }
+.collection-header .header-popover :is(button,a) { display: flex; align-items: center; width: 100%; min-height: 39px; padding: 9px 12px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: 13px/1.5 'Segoe UI','Microsoft YaHei UI',sans-serif; text-align: left; text-decoration: none; cursor: pointer; }
+.collection-header .header-popover :is(button,a):hover,.collection-header .header-popover [aria-checked=true] { background: #edf4fa; color: #416a93; }
+.collection-header .header-popover [aria-checked=true]::after { content: '✓'; margin-left: auto; }
+.collection-header .header-popover .account-name { display: block; max-width: none; padding: 7px 12px 11px; margin-bottom: 3px; border-bottom: 1px solid #edf1f6; font-weight: 650; white-space: normal; overflow-wrap: anywhere; }
+.collection-header [data-language-state] { margin: 7px 12px; color: #718299; font-size: 12px; }
+.collection-header [data-language-retry][hidden],.collection-header [data-language-state][hidden] { display: none !important; }
+.site-shell .collection-header:has([data-language-trigger][aria-expanded=true],.account-avatar[aria-expanded=true]) { clip-path: none !important; }
+@media (min-width: 901px) {
+  .collection-header .nav-inner { position: relative; }
+  .collection-header .brand-lockup { gap: 8px; padding-inline: 18px 12px !important; }
+  .collection-header .brand { min-width: 0; flex: 1 1 auto !important; gap: 8px; }
+  .collection-header .brand-wordmark small { font-size: 8px; letter-spacing: 1.2px; }
+  .collection-header .brand-mark { width: 36px; height: 36px; }
+  .collection-header .header-search { position: absolute; left: calc(50vw - var(--yukino-sidebar-width,232px)); transform: translateX(-50%); width: min(36vw,820px); min-height: 40px; padding: 9px 14px; background: #f8fafc; }
+  .collection-header .header-search > span { flex: 1; text-align: left; color: #8292a5; }
+  .collection-header .header-search kbd { margin-left: auto; }
+  html.yukino-sidebar-collapsed .collection-header .brand-lockup { flex-direction: column; justify-content: center; gap: 7px; padding: 9px 0 !important; }
+  html.yukino-sidebar-collapsed .collection-header .brand { flex: none !important; }
+  html.yukino-sidebar-collapsed .collection-header .language-trigger { width: 32px; height: 32px; min-height: 32px; }
+}
+@media (min-width: 901px) and (max-width: 1500px) { .collection-header .collection-breadcrumb { display: none; } }
+@media (max-width: 900px) {
+  .collection-header .brand-lockup { gap: 8px; }
+  .collection-header .language-trigger,.collection-header .nav-account .account-avatar { width: 44px; height: 44px; min-height: 44px; }
+  .collection-header .header-search { grid-column: 1 / -1; grid-row: 2; width: 100% !important; min-height: 44px; padding: 8px 12px !important; margin-top: 10px; justify-content: flex-start !important; background: #f8fafc; }
+  .collection-header .header-search > span { display: block !important; flex: 1; text-align: left; color: #8292a5; font-size: 13px; }
+  .collection-header .header-search kbd { display: none; }
+  .collection-header .header-popover :is(button,a) { min-height: 44px; font-size: 15px; }
+  .collection-header .collection-navigation-area { grid-row: 3; }
+}
