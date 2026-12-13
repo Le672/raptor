@@ -25,7 +25,7 @@ try {
         app:document.documentElement.classList.contains('yukino-app-window'),
         independent:document.body.classList.contains('yukino-independent'),
         top:topbar.getBoundingClientRect().top,headerWidth:topbar.getBoundingClientRect().width,
-        brandAlignment:Math.abs((header.querySelector('.brand').getBoundingClientRect().top+header.querySelector('.brand').getBoundingClientRect().bottom-search.getBoundingClientRect().top-search.getBoundingClientRect().bottom)/2),width:document.documentElement.scrollWidth,searchWidth:search.getBoundingClientRect().width,
+        searchBelowBrand:search.getBoundingClientRect().top>=header.querySelector('.brand').getBoundingClientRect().bottom,languageByBrand:!!header.querySelector('.brand-lockup [data-language-trigger]'),width:document.documentElement.scrollWidth,searchWidth:search.getBoundingClientRect().width,
         searchHeight:search.getBoundingClientRect().height,
         label:getComputedStyle(search.querySelector('.nav-search-label')).display};
     });
@@ -45,7 +45,7 @@ try {
       assert.equal(state.app,true);assert.equal(state.header,'none');
       assert.equal(state.independent,false);assert.ok(state.top<65,JSON.stringify(state));
     } else {
-      assert.notEqual(state.header,'none');assert.equal(state.label,'none');assert.ok(state.brandAlignment<=2,JSON.stringify(state));
+      assert.notEqual(state.header,'none');assert.notEqual(state.label,'none');assert.ok(state.searchBelowBrand&&state.languageByBrand&&state.searchWidth>=state.width-44,JSON.stringify(state));
       assert.ok(state.searchWidth>=44&&state.searchHeight>=44,JSON.stringify(state));
     }
     for(const input of ['.search-form input','.selects select']) {
