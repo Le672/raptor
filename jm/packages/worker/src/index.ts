@@ -19,9 +19,9 @@ const wire = {
 };
 
 let liveSession: Session | undefined;
-let sessionRequest: Promise<Session> | undefined;
-let imageOriginsRequest: Promise<URL[]> | undefined;
-let imageOriginsUntil = 0;
+// Workers may cancel unfinished work when its owning request ends.
+// Only completed values can be reused by a later request.
+let imageOrigins: { key: string; values: URL[]; expires: number } | undefined;
 
 function md5(input: string): string {
   return CryptoJS.MD5(input).toString(CryptoJS.enc.Hex);
@@ -125,17 +125,15 @@ async function establishSession(env: Env, excluded = new Set<string>()): Promise
 
 async function getSession(env: Env): Promise<Session> {
   if (liveSession && liveSession.expires > Date.now()) return liveSession;
-  sessionRequest ??= establishSession(env).then(value => {
-    liveSession = value;
-    return value;
-  }).finally(() => { sessionRequest = undefined; });
-  return sessionRequest;
+  const session = await establishSession(env);
+  liveSession = session;
+  return session;
 }
 
 async function alternateImageOrigins(env: Env, session: Session): Promise<URL[]> {
-  if (imageOriginsRequest && imageOriginsUntil > Date.now()) return imageOriginsRequest;
-  imageOriginsUntil = Date.now() + 10 * 60_000;
-  imageOriginsRequest = (async () => {
+  const key = `${session.origin.origin}|${session.imageOrigin.origin}`;
+  if (imageOrigins?.key === key && imageOrigins.expires > Date.now()) return imageOrigins.values;
+  const values = await (async () => {
     const hosts = await discoverHosts(env);
     const candidates = hosts.filter(host => host.origin !== session.origin.origin).slice(0, 7);
     const results = await Promise.all(candidates.map(async origin => {
@@ -151,7 +149,8 @@ async function alternateImageOrigins(env: Env, session: Session): Promise<URL[]>
     }));
     return results.filter((origin): origin is URL => origin !== null && origin.origin !== session.imageOrigin.origin);
   })();
-  return imageOriginsRequest;
+  imageOrigins = { key, values, expires: Date.now() + 10 * 60_000 };
+  return values;
 }
 
 async function fetchImageSource(env: Env, path: string): Promise<Response> {
@@ -192,7 +191,7 @@ async function upstreamJson(env: Env, pathname: string, params: Record<string, s
     signal: AbortSignal.timeout(12_000),
   });
   try { return await readEncryptedJson(response, timestamp); }
-  catch (error) { liveSession = undefined; throw error; }
+  catch (error) { if (liveSession === session) liveSession = undefined; throw error; }
 }
 
 function asString(value: unknown): string { return value == null ? '' : String(value); }

@@ -43,6 +43,8 @@ jobs:
       - name: Check Worker types
         working-directory: jm/packages/worker
         run: pnpm typecheck
+      - name: Check retry after abandoned JM requests in Workers runtime
+        run: node --test scripts/check-jm-request-lifetime.test.mjs
       - name: Build Pages
         working-directory: jm
         env:
