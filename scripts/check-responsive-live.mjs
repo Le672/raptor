@@ -94,7 +94,7 @@ async function measure(entry,width,height,mode){
   if(result.viewport!==width)throw Error(`Viewport ${result.viewport} differs from requested ${width}`);
   const bad=result.overflow>1||result.partial.length>0||result.smallInputs.length>0||result.overlaps.length>0;
   entry.measurements.push({mode,...result,passed:!bad});
-  if(bad&&entry.screenshots.length<5){const file=`${entry.id}-${mode}-${width}x${height}.png`;await page.screenshot({path:resolve(out,file)});entry.screenshots.push(file);}
+  if(bad&&entry.screenshots.length<5){const file=`${entry.id}-${mode}-${width}x${height}.png`;await page.screenshot({path:resolve(out,file)});entry.screenshots.push(file);if(!entry.fullDocument){entry.fullDocument=`${entry.id}-full.png`;await page.screenshot({path:resolve(out,entry.fullDocument),fullPage:true});}}
   else if(!bad&&mode==='desktop'&&(width===390||width===1440)){const file=`${entry.id}-${width}.png`;await page.screenshot({path:resolve(out,file)});}
 }
 async function interactions(entry){
@@ -142,7 +142,6 @@ try{
       }
     }catch(error){entry.errors.push(String(error).slice(0,400));if(page&&!page.isClosed())await page.screenshot({path:resolve(out,`${entry.id}-error.png`)}).catch(()=>{});await context?.close().catch(()=>{});}
     entry.passed=entry.errors.length===0&&entry.measurements.length>0&&entry.measurements.every(r=>r.passed);
-    if(entry.measurements.some(r=>!r.passed)&&page&&!page.isClosed()){entry.fullDocument=`${entry.id}-full.png`;await page.screenshot({path:resolve(out,entry.fullDocument),fullPage:true}).catch(()=>{});}
     console.log(JSON.stringify({url,checks:entry.measurements.length,passed:entry.passed,errors:entry.errors,failures:entry.measurements.filter(r=>!r.passed).map(r=>({mode:r.mode,width:r.viewport,overflow:r.overflow,overflowSources:r.overflowSources,wideScrollers:r.wideScrollers,scrollProbe:r.scrollProbe,partial:r.partial,smallInputs:r.smallInputs,overlaps:r.overlaps})).slice(0,3)}));
     await writeFile(resolve(out,'results.json'),JSON.stringify(report,null,2));
   }
