@@ -24,6 +24,7 @@
 @media (max-width: 430px) {
   .collection-header .brand-wordmark { display: none; }
   .collection-header .brand-lockup { min-width: 34px; }
+  .f1-page .f1-compare-selects { grid-template-columns: minmax(0, 1fr); }
 }
 .sidebar-toggle{display:none}
 @media(min-width:901px){

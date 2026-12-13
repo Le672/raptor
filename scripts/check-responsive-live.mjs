@@ -31,7 +31,7 @@ let context,page;
 function inspectLayout(){
   const width=document.documentElement.clientWidth,partial=[],smallInputs=[];
   const visible=el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!el.closest('[hidden],[inert],[aria-hidden="true"]');};
-  const describe=el=>({tag:el.tagName,id:el.id,classes:String(el.className).slice(0,100),label:(el.getAttribute('aria-label')||el.getAttribute('placeholder')||el.textContent||'').trim().slice(0,90)});
+  const describe=el=>{const r=el.getBoundingClientRect();return {tag:el.tagName,id:el.id,classes:String(el.className).slice(0,100),label:(el.getAttribute('aria-label')||el.getAttribute('placeholder')||el.textContent||'').trim().slice(0,90),rect:{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height)}};};
   for(const el of document.querySelectorAll('button,input,textarea,select,h1,h2,[role="dialog"]')){
     if(!visible(el))continue;const r=el.getBoundingClientRect();
     if(innerWidth<=760&&el.matches('textarea,select,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"])')&&parseFloat(getComputedStyle(el).fontSize)<16)smallInputs.push(describe(el));
@@ -54,7 +54,7 @@ function inspectLayout(){
     if(!clipped)overflowSources.push({...describe(el),classes:el.getAttribute('class')||'',left:Math.round(r.left),right:Math.round(r.right)});
     if(overflowSources.length>=12)break;
   }
-  const wideScrollers=overflow>1?[...document.querySelectorAll('body *')].filter(el=>el.clientWidth>0&&el.scrollWidth>el.clientWidth+1).slice(0,24).map(el=>({...describe(el),clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,overflow:getComputedStyle(el).overflowX,position:getComputedStyle(el).position})):[];
+  const wideScrollers=overflow>1?[...document.querySelectorAll('body *')].filter(el=>el.clientWidth>0&&el.scrollWidth>el.clientWidth+1&&getComputedStyle(el).overflowX==='visible').slice(0,80).map(el=>({...describe(el),clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,overflow:getComputedStyle(el).overflowX,position:getComputedStyle(el).position})):[];
   return {viewport:innerWidth,height:innerHeight,clientWidth:width,scrollWidth:document.documentElement.scrollWidth,
     overflow,overflowSources,wideScrollers,partial:partial.slice(0,8),smallInputs:smallInputs.slice(0,8),overlaps:overlaps.slice(0,6)};
 }
