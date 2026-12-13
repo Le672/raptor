@@ -82,8 +82,11 @@ async function open(url,mobile=false,standalone=false){
   const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000});
   if(!response||response.status()>=400)throw Error(`Document HTTP ${response?.status()}`);
   await page.waitForFunction(()=>document.body.innerText.length>60&&!document.body.innerText.includes('正在打开页面…'),{},{timeout:25000});
+  if(!/\/(age-of-nations|fog-harbor-files|metro-atelier)\//.test(new URL(url).pathname))await page.locator('.collection-header').waitFor({state:'attached',timeout:15000});
   await page.waitForLoadState('networkidle',{timeout:6000}).catch(()=>{});
   await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]));
+  // A loading placeholder cannot exercise the native driver selectors or timing table.
+  if(new URL(url).hostname==='f1.yukino.bond'&&new URL(url).searchParams.get('tab')==='live')await page.waitForFunction(()=>document.querySelectorAll('.f1-compare-selects select option').length>=4&&document.querySelector('.f1-timing-scroll tbody tr'),{},{timeout:45000});
   const title=await page.title();if(!/Yukino|姬漫|轻小说|雾港|列国|换乘/i.test(title))throw Error(`Unexpected document: ${title}`);
   return {title,finalUrl:page.url()};
 }
