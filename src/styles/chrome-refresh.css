@@ -283,7 +283,12 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
   .collection-header .brand { min-width: 0; flex: 1 1 auto !important; gap: 8px; }
   .collection-header .brand-wordmark small { font-size: 8px; letter-spacing: 1.2px; }
   .collection-header .brand-mark { width: 36px; height: 36px; }
-  .collection-header .header-search { position: absolute; left: calc(50vw - var(--yukino-sidebar-width,232px)); transform: translateX(-50%); width: min(36vw,820px); min-height: 40px; padding: 9px 14px; background: #f8fafc; }
+  .collection-header .header-search {
+    position: absolute; left: calc(50vw - var(--yukino-sidebar-width,232px)); transform: translateX(-50%);
+    /* Reserve the sidebar button and its gap on both sides of the midpoint. */
+    width: min(36vw,820px,calc(100vw - var(--yukino-sidebar-width,232px) - var(--yukino-sidebar-width,232px) - 146px));
+    min-height: 40px; padding: 9px 14px; background: #f8fafc;
+  }
   .collection-header .header-search > span { flex: 1; text-align: left; color: #8292a5; }
   .collection-header .header-search kbd { margin-left: auto; }
   html.yukino-sidebar-collapsed .collection-header .brand-lockup { flex-direction: column; justify-content: center; gap: 7px; padding: 9px 0 !important; }
