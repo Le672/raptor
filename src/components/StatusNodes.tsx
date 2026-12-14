@@ -76,12 +76,39 @@ function NodeIssues({nodeName,services,stale}:{nodeName:string;services:readonly
   </details>;
 }
 
-export function StatusNodesPanel({result,unavailable}:{result:ProbeNode[]; unavailable:boolean}) {
+type LocalSummaryPoint = {checkedAt:number; sample:TimelineSample};
+function LocalSummary({points,targets,running}:{points:Readonly<Record<string,LocalSummaryPoint>>;targets:readonly {url:string;name:string}[];running:boolean}) {
+  const checks=[...new Map(targets.map(target=>[target.url,target])).values()].flatMap(target=>{
+    const point=points[target.url];
+    return point&&Number.isFinite(point.checkedAt)&&point.sample&&point.sample.state in severity?[{...target,...point}]:[];
+  });
+  const count=(state:TimelineSample['state'])=>checks.filter(check=>check.sample.state===state).length;
+  const checkedAt=checks.length?new Date(Math.max(...checks.map(check=>check.checkedAt))).toISOString():null;
+  const issues:TargetCheck[]=checks.filter(check=>check.sample.state==='error'||check.sample.state==='unknown').map(check=>({
+    url:check.url,name:check.name,state:check.sample.state as 'error'|'unknown',latency:check.sample.latency??-1,code:null,
+  }));
+  return <article className="grid min-w-0 gap-x-4 gap-y-1 py-3 text-sm sm:grid-cols-[auto_1fr_auto] sm:items-start">
+    <h3 className="font-medium">本机摘要</h3>
+    {checks.length?<div className="flex flex-wrap gap-x-3 gap-y-1">
+      <span className="font-medium">已检测 {checks.length} 项</span>
+      <span className={style.reachable}>{count('reachable')} 可访问</span>
+      <span className={style.error}>{count('error')} 返回错误</span>
+      <span className={style.unknown}>{count('unknown')} 暂未确认</span>
+      {count('opaque')>0&&<span className="text-stone-500">{count('opaque')} 已响应（状态不可读）</span>}
+    </div>:<span className="text-stone-500">尚未测速，点击「重新检测」开始</span>}
+    {checkedAt&&<time className="text-xs text-stone-500" dateTime={checkedAt}>最近测速：{new Date(checkedAt).toLocaleString('zh-CN')}</time>}
+    {running&&<p role="status" className="text-xs text-stone-500 sm:col-span-full">本机测速中，完成后更新摘要。</p>}
+    <NodeIssues nodeName="本机" services={issues} stale={false}/>
+  </article>;
+}
+
+export function StatusNodesPanel({result,unavailable,localPoints={},localTargets=STATUS_TARGETS,localRunning=false}:{result:ProbeNode[]; unavailable:boolean;localPoints?:Readonly<Record<string,LocalSummaryPoint>>;localTargets?:readonly {url:string;name:string}[];localRunning?:boolean}) {
   return <section aria-label="全站检测摘要" className="portal-card glass-panel rounded-3xl p-5">
     <h2 className="text-xl font-semibold">全站检测摘要</h2>
-    <p className="mt-2 text-xs leading-6 text-stone-500">汇总下方所有公开服务；连续三次检测失败才标记为持续异常。未收到节点报告不等于服务故障。</p>
+    <p className="mt-2 text-xs leading-6 text-stone-500">汇总本机、新加坡与加拿大的检测结果。本机结果仅保存在当前浏览器；远程节点连续三次检测失败才标记为持续异常，未收到报告不等于服务故障。</p>
     {unavailable&&<p role="status" className="mt-2 text-xs text-amber-700">暂时无法读取新报告{result.length?'，显示上次结果。':'。'}</p>}
     <div className="mt-3 divide-y divide-stone-200/60">
+      <LocalSummary points={localPoints} targets={localTargets} running={localRunning}/>
       {nodes.map(({id,name})=>{
         const region=result.find(n=>n.id===id);
         const totals=countNodeServices(region?.services??[]);

@@ -1,5 +1,5 @@
 import { STATUS_TARGETS } from "../lib/status";
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { StatusNodesPanel, countNodeServices, sortServicesByResult } from '../components/StatusNodes';
 
@@ -53,4 +53,26 @@ it("includes the external status page exactly once in the regional checklist", (
   const urls = STATUS_TARGETS.map(target => target.url);
   expect(urls).toContain("https://status.yukino.bond/");
   expect(new Set(urls).size).toBe(urls.length);
+});
+
+it('shows the local summary before both regions and keeps opaque responses separate',()=>{
+  const targets=['ok','bad','unknown','opaque'].map(url=>({url,name:url}));
+  const point=(state:'reachable'|'error'|'unknown'|'opaque')=>({checkedAt:Date.parse('2026-12-14T10:00:00Z'),sample:{state,latency:50}});
+  const view=render(<StatusNodesPanel result={[]} unavailable={false} localTargets={targets} localPoints={{ok:point('reachable'),bad:point('error'),unknown:point('unknown'),opaque:point('opaque'),removed:point('error')}}/>);
+  const panel=view.getByRole('region',{name:'全站检测摘要'});
+  expect(within(panel).getAllByRole('heading',{level:3}).map(node=>node.textContent)).toEqual(['本机摘要','新加坡节点','加拿大节点']);
+  const local=within(panel).getByRole('heading',{name:'本机摘要'}).closest('article')!;
+  expect(within(local).getByText('已检测 4 项')).toBeTruthy();
+  for(const text of ['1 可访问','1 返回错误','1 暂未确认','1 已响应（状态不可读）']) expect(within(local).getByText(text)).toBeTruthy();
+  expect(local.querySelector('time')?.dateTime).toBe('2026-12-14T10:00:00.000Z');
+  const issues=within(local).getByText('查看本机的问题（2 项）').closest('details')!;
+  expect(issues.open).toBe(false);
+  expect([...issues.querySelectorAll('li')].map(row=>row.textContent)).toEqual([expect.stringContaining('bad'),expect.stringContaining('unknown')]);
+});
+it('offers a manual check when this browser has no local records',()=>{
+  const view=render(<StatusNodesPanel result={[]} unavailable={false}/>);
+  const local=view.getByRole('heading',{name:'本机摘要'}).closest('article')!;
+  expect(within(local).getByText('尚未测速，点击「重新检测」开始')).toBeTruthy();
+  expect(local.querySelector('time')).toBeNull();
+  expect(local.querySelector('details')).toBeNull();
 });
