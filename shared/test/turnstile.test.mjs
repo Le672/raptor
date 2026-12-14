@@ -30,9 +30,10 @@ test('does not bypass enforced validation on provider trouble or partial configu
   assert.equal((await checkHuman(live,{action,hostname,token:'x'},async()=>{throw new Error('unavailable')})).status,503);
   assert.equal((await checkHuman({...live,TURNSTILE_SITE_KEY:''},{action,hostname,token:'x'})).status,503);
 });
-test('staged mode leaves legacy clients working, but does not accept an invalid supplied token', async () => {
+test('completed staged rollout requires a proof and still rejects an invalid supplied token', async () => {
   const env={...live,TURNSTILE_MODE:'staged'};
-  assert.equal(await checkHuman(env,{action,hostname}),null);
+  assert.equal(publicHumanConfig(env,action).required,true);
+  assert.equal((await checkHuman(env,{action,hostname})).status,403);
   assert.equal((await checkHuman(env,{action,hostname,token:'x'},async()=>Response.json({success:false}))).status,403);
 });
 

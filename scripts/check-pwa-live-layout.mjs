@@ -14,7 +14,14 @@ try {
     const context=await browser.newContext({...devices[device],serviceWorkers:'block'});
     if(mode==='ios-standalone')await context.addInitScript(()=>Object.defineProperty(navigator,'standalone',{get:()=>true}));
     const page=await context.newPage();
-    await page.goto(`https://${site}.yukino.bond/?layout-check=${expected.split('/').at(-1)}`,{waitUntil:'domcontentloaded'});
+    const document=await page.goto(`https://${site}.yukino.bond/?layout-check=${expected.split('/').at(-1)}`,{waitUntil:'domcontentloaded'});
+    if(document?.headers()['cf-mitigated']==='challenge'){
+      assert.equal(document.status(),403,'Expected the active edge human-verification gate');
+      await page.screenshot({path:resolve(out,`${site}-${device.replace(/ /g,"-")}-${mode}-human-check.png`)});
+      console.log(JSON.stringify({site,device,mode,edgeHumanVerification:true,readerLayout:'covered by predeployment local browser checks; live challenge not solved'}));
+      await context.close();
+      continue;
+    }
     await page.waitForFunction(path=>[...document.styleSheets].some(sheet=>sheet.href&&new URL(sheet.href).pathname===path),expected,{timeout:20000});
     await page.locator('.mobile-nav').waitFor({state:'visible'});
     await page.locator('#yukino-global-header .brand-lockup [data-language-trigger]').waitFor({state:'attached'});

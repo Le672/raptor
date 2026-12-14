@@ -3,7 +3,8 @@ const busy = () => ({status:503,error:'人机验证暂不可用，请稍后重�
 const denied = () => ({status:403,error:'人机验证未通过，请重新验证后再提交。'});
 const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 export function publicHumanConfig(env, action) {
-  const required = env.TURNSTILE_MODE === 'required';
+  // The staged rollout is complete. Existing staged installations now enforce proofs.
+  const required = env.TURNSTILE_MODE === 'required' || env.TURNSTILE_MODE === 'staged';
   if (!(required || env.TURNSTILE_MODE === 'staged') || !nonempty(env.TURNSTILE_SITE_KEY) || !nonempty(env.TURNSTILE_SECRET_KEY)) return {action,enabled:false,required};
   return {action,enabled:true,required,siteKey:env.TURNSTILE_SITE_KEY.trim()};
 }
