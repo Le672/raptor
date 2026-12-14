@@ -6,7 +6,21 @@ async function response(path) {
   let last;
   const attempts = path === '/' ? 6 : 3;
   for (let attempt = 0; attempt < attempts; attempt++) {
-    try { const result = await fetch(base + path, { signal: AbortSignal.timeout(45000) }); if (result.status >= 500 && attempt < attempts - 1) { await result.body?.cancel(); throw new Error(`HTTP ${result.status}`); } return result; }
+    try {
+      const result = await fetch(base + path, { signal: AbortSignal.timeout(45000) });
+      if(result.status===429 && attempt<attempts-1){
+        const retry=result.headers.get('Retry-After');
+        const seconds=retry&&/^\d+$/.test(retry)?Number(retry):Math.ceil((Date.parse(retry||'')-Date.now())/1000);
+        const wait=Number.isFinite(seconds)&&seconds>0?seconds:30*(attempt+1);
+        // Never shorten a server-requested pause or turn a long quota lockout into a loop.
+        if(wait>120)return result;
+        await result.body?.cancel();
+        await new Promise(resolve=>setTimeout(resolve,wait*1000));
+        continue;
+      }
+      if (result.status >= 500 && attempt < attempts - 1) { await result.body?.cancel(); throw new Error(`HTTP ${result.status}`); }
+      return result;
+    }
     catch (error) { last = error; if (attempt < attempts - 1) await new Promise(resolve => setTimeout(resolve, 2000 * (attempt + 1))); }
   }
   throw last;
