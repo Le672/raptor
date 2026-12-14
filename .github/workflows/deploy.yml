@@ -37,8 +37,7 @@ jobs:
       - name: Bootstrap the first map snapshot when this workflow is installed
         if: github.event_name == 'push'
         run: |
-          if ! git cat-file -e HEAD^:scripts/refresh-rail-map.sh 2>/dev/null ||
-              ! git diff --quiet HEAD^ HEAD -- scripts/refresh-rail-map.sh; then
+          if ! git cat-file -e HEAD^:scripts/refresh-rail-map.sh 2>/dev/null; then
             echo "RAIL_MAP_REFRESH=true" >> "$GITHUB_ENV"
             echo "SNAPSHOT_REFRESH=true" >> "$GITHUB_ENV"
           fi

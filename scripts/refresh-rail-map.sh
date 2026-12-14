@@ -47,14 +47,19 @@ generate)
       break
     done
     if [[ "$good" != true ]]; then
-      echo "::error::Could not retrieve and verify Geofabrik extract: $region"
+      echo "::warning::Could not retrieve and verify Geofabrik extract: $region; keeping the validated snapshot"
       exit 1
     fi
   ) & pids+=("$!"); done
   download_failed=0
   # Wait for *every* download job; a failed extract may never trigger publication.
   for pid in "${pids[@]}"; do wait "$pid" || download_failed=1; done
-  [[ "$download_failed" == 0 ]]
+  if [[ "$download_failed" != 0 ]]; then
+    echo "generated=false" >> "$GITHUB_OUTPUT"
+    echo "deferred=true" >> "$GITHUB_OUTPUT"
+    echo "Map source download incomplete. Production keeps its last validated map." >> "$GITHUB_STEP_SUMMARY"
+    exit 0
+  fi
   python - "$dir" <<'PY'
 from pathlib import Path
 from datetime import datetime
