@@ -7,6 +7,13 @@ const card = { id: '123456', title: '公开插画', userId: '456', userName: 'Ar
 const reply = body => new Response(JSON.stringify({ error: false, body }), { headers: { 'Content-Type': 'application/json' } });
 const api = (path, fetcher) => handleApi(new Request('https://pixiv.yukino.bond' + path), fetcher);
 
+test('upstream rate limits retain a retryable status and pause instruction',async()=>{
+  const result=await api('/api/ranking?mode=daily&page=1',async()=>new Response(null,{status:429}));
+  assert.equal(result.status,429);
+  assert.equal(result.headers.get('Retry-After'),'60');
+  assert.equal((await result.json()).code,'UPSTREAM_RATE_LIMIT');
+});
+
 test('search forwards keyword, safe mode, type, match scope and pagination', async () => {
   const result = await searchArtworks(new URLSearchParams({ q: '風景', type: 'illustrations', scope: 's_tag_full', order: 'date', page: '2' }), async (address, options) => {
     const url = new URL(address);

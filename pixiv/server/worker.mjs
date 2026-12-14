@@ -69,7 +69,8 @@ async function upstream(path, params = {}, fetcher = fetch) {
       break;
     } catch { if (index === candidates.length - 1) throw new ApiError(502, '暂时无法连接 Pixiv 和备用公开接口，请稍后重试。', 'UPSTREAM_UNAVAILABLE'); }
   }
-  if (!response.ok) throw new ApiError(response.status === 404 ? 404 : 502, response.status === 429 ? 'Pixiv 请求较多，请稍后重试。' : response.status === 403 ? 'Pixiv 暂时限制了访问，请稍后重试或打开原站。' : `Pixiv 返回了 ${response.status}，请稍后重试。`, 'UPSTREAM_HTTP');
+  if(response.status===429)throw new ApiError(429,'Pixiv 请求较多，请稍后重试。','UPSTREAM_RATE_LIMIT');
+  if (!response.ok) throw new ApiError(response.status === 404 ? 404 : 502, response.status === 403 ? 'Pixiv 暂时限制了访问，请稍后重试或打开原站。' : `Pixiv 返回了 ${response.status}，请稍后重试。`, 'UPSTREAM_HTTP');
   let result;
   try { result = await response.json(); } catch { throw new ApiError(502, 'Pixiv 返回了无法读取的数据，请稍后重试。', 'INVALID_RESPONSE'); }
   if (!result || typeof result !== 'object') throw new ApiError(502, 'Pixiv 返回的数据不完整。', 'INVALID_RESPONSE');
@@ -173,7 +174,11 @@ export async function handleApi(request, fetcher = fetch) {
     else if (/^\/api\/users\/[^/]+$/.test(path)) data = await userArtworks(path.split('/').pop(), url.searchParams, fetcher);
     else return json({ error: '接口不存在。', code: 'NOT_FOUND' }, 404);
     return json({ ...data, fetchedAt: new Date().toISOString(), source: 'pixiv' }, 200, ttl);
-  } catch (error) { return json({ error: error instanceof ApiError ? error.message : '服务暂时不可用，请稍后重试。', code: error instanceof ApiError ? error.code : 'INTERNAL_ERROR' }, error instanceof ApiError ? error.status : 500); }
+  } catch (error) {
+    const response=json({ error: error instanceof ApiError ? error.message : '服务暂时不可用，请稍后重试。', code: error instanceof ApiError ? error.code : 'INTERNAL_ERROR' }, error instanceof ApiError ? error.status : 500);
+    if(error instanceof ApiError&&error.status===429)response.headers.set('Retry-After','60');
+    return response;
+  }
 }
 
 const siteWorker = {
