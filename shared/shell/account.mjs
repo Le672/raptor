@@ -14,7 +14,19 @@ export function startAccountMenu(host) {
   button.addEventListener('click',()=>{const open=menu.hidden;close();if(open){menu.hidden=false;button.setAttribute('aria-expanded','true');menu.querySelector('a')?.focus();}});
   document.addEventListener('pointerdown',event=>{if(!host.contains(event.target))close();});
   host.addEventListener('keydown',event=>{if(event.key==='Escape'){close();button.focus();}else if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();menu.hidden=false;button.setAttribute('aria-expanded','true');const items=[...menu.querySelectorAll('[role=menuitem]')],at=items.indexOf(document.activeElement),index=event.key==='Home'?0:event.key==='End'?items.length-1:(at+(event.key==='ArrowUp'?-1:1)+items.length)%items.length;items[index]?.focus();}});
-  let last=0;
-  async function refresh(){if(Date.now()-last<15000)return;last=Date.now();try{const response=await fetch('/api/yukino-shell/account',{credentials:'same-origin',headers:{Accept:'application/json'},signal:AbortSignal.timeout(6000)});if(response.ok){const value=await response.json();if(value.user===null||typeof value.user?.name==='string'&&['admin','user'].includes(value.user.role))render(value.user);}}catch{/* Account links stay available if identity is temporarily unavailable. */}}
+  let last=0, refreshing=false;
+  async function refresh(){
+    if(refreshing||document.visibilityState==='hidden'||Date.now()-last<300000)return;
+    last=Date.now();refreshing=true;
+    try{
+      const response=await fetch('/api/yukino-shell/account',{credentials:'same-origin',headers:{Accept:'application/json'},signal:AbortSignal.timeout(6000)});
+      if(response.ok){
+        const value=await response.json();
+        if(value.user===null||typeof value.user?.name==='string'&&['admin','user'].includes(value.user.role))render(value.user);
+      }
+    }catch{/* Account links stay available if identity is temporarily unavailable. */}
+    finally{refreshing=false;}
+  }
   void refresh();window.addEventListener('focus',refresh);
+  window.addEventListener('yukino-app-session',()=>{last=0;void refresh();});
 }

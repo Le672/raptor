@@ -86,7 +86,14 @@ async function open(url,mobile=false,standalone=false){
   await page.waitForLoadState('networkidle',{timeout:6000}).catch(()=>{});
   await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]));
   // A loading placeholder cannot exercise the native driver selectors or timing table.
-  if(new URL(url).hostname==='f1.yukino.bond'&&new URL(url).searchParams.get('tab')==='live')await page.waitForFunction(()=>document.querySelectorAll('.f1-compare-selects select option').length>=4&&document.querySelector('.f1-timing-scroll tbody tr'),{},{timeout:45000});
+  if(new URL(url).hostname==='f1.yukino.bond'&&new URL(url).searchParams.get('tab')==='live'){
+    const ready=()=>document.querySelectorAll('.f1-compare-selects select option').length>=4&&document.querySelector('.f1-timing-scroll tbody tr');
+    try{await page.waitForFunction(ready,{},{timeout:45000});}
+    catch{
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForFunction(ready,{},{timeout:45000});
+    }
+  }
   const title=await page.title();if(!/Yukino|姬漫|轻小说|雾港|列国|换乘/i.test(title))throw Error(`Unexpected document: ${title}`);
   return {title,finalUrl:page.url()};
 }

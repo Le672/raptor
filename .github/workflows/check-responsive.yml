@@ -1,13 +1,13 @@
 name: Verify all public responsive layouts
 on:
-  push:
-    branches: ['codex/dec12-repairs']
-    paths: ['scripts/check-responsive-live.mjs', '.github/workflows/check-responsive.yml', 'src/styles/chrome-refresh.css', 'shared/shell/**', 'shared/i18n/**']
-  workflow_run:
-    workflows: ['Deploy to Cloudflare Pages']
-    types: [completed]
-    branches: [master]
+  # The full matrix opens production pages and their dynamic APIs.
+  # Run it explicitly for layout releases instead of after daily data refreshes.
   workflow_dispatch:
+    inputs:
+      only_urls:
+        description: Comma-separated registered URLs; leave empty for the complete matrix
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -46,6 +46,7 @@ jobs:
           RESPONSIVE_SHARD: ${{ matrix.shard }}
           RESPONSIVE_ENGINE: ${{ matrix.engine }}
           RESPONSIVE_SHARDS: '4'
+          RESPONSIVE_ONLY_URLS: ${{ inputs.only_urls || '' }}
           RESPONSIVE_REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
           RESPONSIVE_CANDIDATE_STYLES: ${{ github.event_name == 'push' && '1' || '0' }}
       - name: Preserve measurements and screenshots

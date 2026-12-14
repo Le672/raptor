@@ -34,8 +34,14 @@ generate)
       if ! curl -fsSL --proto "=https" --retry 3 --retry-all-errors --retry-max-time 180 --connect-timeout 15 --max-time 35 "$base/$name.md5" -o "$dir/$name.md5"; then continue; fi
       hash=$(awk 'NR==1 {print $1}' "$dir/$name.md5")
       [[ "$hash" =~ ^[a-fA-F0-9]{32}$ ]] || continue
-      if ! curl -fsSL --proto "=https" --retry 3 --retry-all-errors --retry-max-time 180 --connect-timeout 30 --max-time 1500 "$base/$name" -o "$dir/$name"; then continue; fi
-      if ! printf '%s  %s\n' "$hash" "$dir/$name" | md5sum -c; then continue; fi
+      # China is over 1.6 GB. Resume verified-host partial downloads instead of
+      # discarding 25 minutes of progress when the source is slow.
+      if ! curl -fsSL --proto "=https" --retry 3 --retry-all-errors --retry-max-time 5400 --connect-timeout 30 --max-time 5400 --continue-at - "$base/$name" -o "$dir/$name"; then continue; fi
+      if ! printf '%s  %s\n' "$hash" "$dir/$name" | md5sum -c; then
+        # A rotated source must start afresh, never append to a different snapshot.
+        : > "$dir/$name"
+        continue
+      fi
       if [[ "$region" != laos ]] && ! curl -fsSL --proto "=https" --retry 3 --retry-all-errors --retry-max-time 180 --connect-timeout 15 --max-time 40 "$base/$region.poly" -o "$dir/$region.poly"; then continue; fi
       good=true
       break
