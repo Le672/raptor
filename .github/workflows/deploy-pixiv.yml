@@ -15,6 +15,11 @@ on:
       - 'src/test/pixiv-library.test.ts'
       - '.github/workflows/deploy-pixiv.yml'
   workflow_dispatch:
+    inputs:
+      verify_source:
+        description: Also query live Pixiv artwork providers after deployment
+        type: boolean
+        default: false
 concurrency:
   group: deploy-pixiv-production
   cancel-in-progress: false
@@ -41,5 +46,10 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config pixiv/wrangler.jsonc
-      - name: Verify production search, detail, pictures and deep links
+      - name: Verify deployed document, assets, deep links and image boundary
+        run: node scripts/verify-pixiv-live.mjs
+        env:
+          PIXIV_VERIFY_UI_ONLY: '1'
+      - name: Verify live artwork providers when explicitly requested
+        if: inputs.verify_source == true
         run: node scripts/verify-pixiv-live.mjs

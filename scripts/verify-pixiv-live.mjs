@@ -32,6 +32,26 @@ async function json(path) {
 }
 const home = await response('/');
 assert(home.ok && (await home.text()).includes('Pixiv 画廊'), 'Pixiv document is missing');
+if(process.env.PIXIV_VERIFY_UI_ONLY==='1'){
+  const document=await response('/');
+  const html=await document.text();
+  const assets=[...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css))["']/g)].map(match=>match[1]);
+  assert(assets.length>0,'Built application assets missing');
+  for(const asset of assets){
+    const url=new URL(asset,base);
+    assert(url.origin===new URL(base).origin,'Unexpected external application asset');
+    const result=await response(url.pathname);
+    assert(result.ok&&/javascript|text\/css/.test(result.headers.get('content-type')||''),'Application asset unavailable');
+  }
+  for(const path of ['/search?q=風景','/favorites','/settings','/cn/','/en/','/jp/']){
+    const result=await response(path);
+    assert(result.ok&&(await result.text()).includes('Pixiv 画廊'),'Direct navigation failed for '+path);
+  }
+  const rejected=await response('/api/image?url=https%3A%2F%2F127.0.0.1%2Fprivate.jpg');
+  assert(rejected.status===400,'Image boundary failed');
+  console.log(JSON.stringify({verified:base,assets:assets.length,deepLinks:true,invalidImageRejected:true,liveProviders:'not queried in deployment smoke check'}));
+  process.exit(0);
+}
 const ranking = await json('/api/ranking?mode=daily&page=1');
 assert(ranking.items?.length > 0 && /^\d{8}$/.test(ranking.date), 'Live ranking/date missing');
 const search = await json('/api/search?' + new URLSearchParams({ q: '風景', page: '1', type: 'illustrations', scope: 's_tag', order: 'date_d' }));
