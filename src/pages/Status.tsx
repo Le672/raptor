@@ -55,7 +55,7 @@ export default function Status() {
     return () => { mounted.current = false; clearInterval(clock); clearInterval(timer); clearInterval(historyTimer); };
   }, [refresh]);
   const services = useMemo(() => report ? sortServicesByResult(report.services, local.points, nodeResults) : [], [report, local.points, nodeResults]);
-  const heartbeatResult = useMemo(() => indexStatusResults(local.points, nodeResults), [local.points, nodeResults]);
+  const heartbeatResult = useMemo(() => indexStatusResults(local.points, nodeResults, {confirmedLocalOnly:true}), [local.points, nodeResults]);
   const checkAgain = async () => {
     if (pending.current || local.progress.running) return;
     const latest = await refresh();

@@ -30,5 +30,14 @@ describe('status heartbeat', () => {
     expect(indexStatusResults({},nodes)(service)).toMatchObject({source:'新加坡节点',sample:{latency:2980}});
     const local = {x:{sample:{state:'opaque',latency:23}}} as const;
     expect(indexStatusResults(local,nodes)(service)).toMatchObject({source:'本机',sample:{latency:23}});
+    const strict = {confirmedLocalOnly:true};
+    expect(indexStatusResults(local,nodes,strict)(service)).toMatchObject({source:'新加坡节点',sample:{latency:2980}});
+    expect(indexStatusResults(local,[],strict)(service)).toMatchObject({source:'站点报告',sample:{latency:35}});
+    const uncertain = {x:{sample:{state:'unknown',latency:75}}} as const;
+    expect(indexStatusResults(uncertain,nodes,strict)(service)).toMatchObject({source:'新加坡节点'});
+    const confirmedError = {x:{sample:{state:'error',latency:40}}} as const;
+    expect(indexStatusResults(confirmedError,nodes,strict)(service)).toMatchObject({source:'本机',sample:{state:'error'}});
+    const confirmedReachable = {x:{sample:{state:'reachable',latency:40}}} as const;
+    expect(indexStatusResults(confirmedReachable,nodes,strict)(service)).toMatchObject({source:'本机',sample:{state:'reachable'}});
   });
 });

@@ -42,7 +42,7 @@ function nodeServices(services:readonly TargetCheck[]){
   return {distinct,incidents};
 }
 
-export function indexStatusResults(local:Readonly<Record<string,{sample:TimelineSample}>>,regions:readonly ProbeNode[]){
+export function indexStatusResults(local:Readonly<Record<string,{sample:TimelineSample}>>,regions:readonly ProbeNode[],{confirmedLocalOnly=false}:{confirmedLocalOnly?:boolean}={}){
   const regionalChecks=new Map<string,{sample:TargetCheck;source:string}>();
   for(const {id,health,services:checks} of regions){
     if(health!=='current') continue;
@@ -51,9 +51,12 @@ export function indexStatusResults(local:Readonly<Record<string,{sample:Timeline
       if(!prior||worstFirst(check,prior.sample)<0) regionalChecks.set(check.url,{sample:check,source:nodes.find(node=>node.id===id)?.name??'区域节点'});
     }
   }
-  return (service:TimelineSample&{url:string})=>local[service.url]
-    ? {sample:local[service.url].sample,source:'本机'}
-    : regionalChecks.get(service.url) ?? {sample:service,source:'站点报告'};
+  return (service:TimelineSample&{url:string})=>{
+    const localSample=local[service.url]?.sample;
+    return localSample && (!confirmedLocalOnly || localSample.state==='reachable' || localSample.state==='error')
+      ? {sample:localSample,source:'本机'}
+      : regionalChecks.get(service.url) ?? {sample:service,source:'站点报告'};
+  };
 }
 
 export function sortServicesByResult<T extends TimelineSample&{url:string}>(services:readonly T[],local:Readonly<Record<string,{sample:TimelineSample}>>,regions:readonly ProbeNode[]){
