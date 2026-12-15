@@ -151,7 +151,7 @@ async function inspect(): Promise<StatusReport> {
 export async function onRequestGet() {
   if (!recent || recent.expires <= Date.now()) {
     pending ??= inspect();
-    try { const report = await pending; recent = { expires: Date.now() + 60000, report }; }
+    try { const report = await pending; recent = { expires: Date.now() + 900000, report }; }
     finally { pending = null; }
   }
   return new Response(JSON.stringify(recent.report), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60", "Access-Control-Allow-Origin": "*" } });

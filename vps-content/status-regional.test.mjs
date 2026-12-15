@@ -23,7 +23,7 @@ test('a third consecutive failure opens and a success clears the incident', () =
 });
 test('separates missing and stale probe reports', () => {
   assert.equal(nodeHealth(null, 10), 'missing');
-  assert.equal(nodeHealth({receivedAt: 1}, 1 + 600000), 'stale');
+  assert.equal(nodeHealth({receivedAt: 1}, 1 + 2700001), 'stale');
   assert.equal(nodeHealth({receivedAt: 1}, 10000), 'current');
 });
 test('snapshot freshness uses its data version, not the inspection time', () => {

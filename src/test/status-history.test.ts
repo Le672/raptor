@@ -23,3 +23,14 @@ it('persists the worst real result per hour and leaves unsampled hours empty', a
   expect(result.hours.slice(0, 71).every((hour: unknown) => hour === null)).toBe(true);
   expect(result.hours[71].states['https://www.yukino.bond/']).toBe('error');
 });
+
+it('serves saved reports without running probes for visitors, including after restart', async()=>{
+  vi.mocked(onRequestGet).mockClear();
+  const report={checkedAt:new Date().toISOString(),services:[]};
+  const env={STATUS_STORAGE:{get:vi.fn(async()=>report)}};
+  for(let i=0;i<3;i++) expect(await (await worker.fetch(new Request('https://status.yukino.bond/api/status'),env)).json()).toEqual(report);
+  expect(onRequestGet).not.toHaveBeenCalled();
+  const empty={STATUS_STORAGE:{get:vi.fn(async()=>null)}};
+  expect((await worker.fetch(new Request('https://status.yukino.bond/api/status'),empty)).status).toBe(503);
+  expect(onRequestGet).not.toHaveBeenCalled();
+});

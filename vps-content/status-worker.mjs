@@ -79,6 +79,7 @@ async function recordCanada(env, report) {
 async function sample(env) {
   const response = await onRequestGet();
   const report = await response.clone().json();
+  await env.STATUS_STORAGE.put("status:latest", JSON.stringify(report), { expirationTtl: 86400 });
   const hour = Math.floor(Date.parse(report.checkedAt) / 3600000) * 3600000;
   const key = 'status:hour:' + hour;
   const old = await env.STATUS_STORAGE.get(key, 'json');
@@ -97,7 +98,11 @@ export default { async fetch(request, env) {
   if (url.pathname === '/api/region-history' && request.method === 'GET') return regionalHistory(env);
   if (url.pathname === '/api/nodes' && request.method === 'GET') return nodeResults(env);
   if (url.pathname === '/api/nodes/singapore/report' && request.method === 'POST') return ingest(request, env);
-  if (url.pathname === '/api/status' && request.method === 'GET') return onRequestGet();
+  if (url.pathname === '/api/status' && request.method === 'GET') {
+    const report = await env.STATUS_STORAGE.get('status:latest', 'json');
+    if (!report) return Response.json({error:'等待首次定时检测，请稍后刷新。'}, {status:503,headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}});
+    return Response.json(report,{headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'public, max-age=60'}});
+  }
   if (url.pathname === '/api/history' && request.method === 'GET') {
     const end = Math.floor(Date.now() / 3600000) * 3600000;
     const hours = await Promise.all(Array.from({ length: 72 }, (_, i) => env.STATUS_STORAGE.get('status:hour:' + (end - (71 - i) * 3600000), 'json')));

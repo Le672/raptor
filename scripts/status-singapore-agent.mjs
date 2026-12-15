@@ -32,5 +32,5 @@ while(true) {
   const start=Date.now();
   try {await run();} catch(e) {console.warn(new Date().toISOString(), e.message);}
   if(process.argv.includes('--once')) break;
-  await new Promise(r=>setTimeout(r,Math.max(1000,180000-(Date.now()-start))));
+  await new Promise(r=>setTimeout(r,Math.max(1000,900000-(Date.now()-start))));
 }

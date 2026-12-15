@@ -47,7 +47,7 @@ export function nextIncident(old,state,now) {
   return {count,open:count>=3,openedAt:count>=3 ? old?.openedAt ?? now : null,recoveredAt:old?.recoveredAt ?? null};
 }
 export function nodeHealth(data,now=Date.now()) {
-  return !Number.isSafeInteger(data?.receivedAt) ? 'missing' : now-data.receivedAt>540000 ? 'stale' : 'current';
+  return !Number.isSafeInteger(data?.receivedAt) ? 'missing' : now-data.receivedAt>2700000 ? 'stale' : 'current';
 }
 export function classifySnapshot(id,value,now=Date.now()) {
   const result=(state,version)=>({state,version,checkedAt:iso(now)});
