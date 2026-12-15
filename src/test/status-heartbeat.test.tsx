@@ -22,8 +22,9 @@ describe('status heartbeat', () => {
     expect(ids[0]).not.toEqual(ids[1]);
     charts.forEach((chart,i) => {
       expect(chart.querySelector('svg')?.getAttribute('width')).toBe('100%');
-      const track = chart.querySelector<SVGRectElement>('.status-ecg-trace');
+      const track = chart.querySelector<SVGRectElement>('.status-ecg-wave-fixed');
       expect(track?.getAttribute('fill')).toBe('url(#' + ids[i] + ')');
+      expect(chart.querySelector('.status-ecg-scan-head')).not.toBeNull();
       expect(track?.getAttribute('height')).toBe('58');
     });
   });

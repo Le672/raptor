@@ -113,11 +113,12 @@ export function StatusHourNotification({detail,onClose,motion}:{detail:StatusHou
   useLayoutEffect(() => {
     if (!motion) return;
     // Replay on selection, not on the status page's one-second clock tick.
-    const entry = banner.current?.animate?.([
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const entry = banner.current?.animate?.(reduced ? [{ opacity: .55 }, { opacity: 1 }] : [
       { opacity: 0, transform: 'translateY(-24px) scale(.98)' },
       { opacity: 1, transform: 'translateY(2px) scale(1)', offset: .76 },
       { opacity: 1, transform: 'translateY(0) scale(1)' },
-    ], { duration: 320, easing: 'cubic-bezier(.22,.68,.32,1)' });
+    ], { duration: reduced ? 180 : 320, easing: 'cubic-bezier(.22,.68,.32,1)' });
     return () => entry?.cancel();
   }, [detail, motion]);
   useEffect(()=>{

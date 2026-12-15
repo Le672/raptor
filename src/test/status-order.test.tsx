@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import Status from '../pages/Status';
@@ -85,7 +85,7 @@ it('combines manual refresh with one browser check per current service and does 
   expect(screen.queryByRole('button', {name:'一键测速全部'})).toBeNull();
 });
 
-it('respects system motion, persists overrides, and replays notifications on selection', async () => {
+it('animates by default without settings and replays notifications on selection', async () => {
   const checkedAt = new Date().toISOString();
   const service = { name: '演示', url: 'https://example.com/', state: 'reachable' as const, code: 200, latency: 42, checkedAt, detail: '正常' };
   vi.mocked(api.getStatus).mockResolvedValue({ checkedAt, services: [service] });
@@ -104,12 +104,9 @@ it('respects system motion, persists overrides, and replays notifications on sel
     const page = mount();
     const group = await screen.findByRole('group', {name:'演示 最近72小时双节点检测'});
     const cells = within(group).getAllByRole('button');
-    const choice = (name: string) => screen.getByRole('radio', {name});
-    expect(choice('跟随系统')).toBeChecked();
-    fireEvent.click(cells[0]);
-    expect(effects).toHaveLength(0);
-    fireEvent.click(choice('开启动效'));
-    expect(effects.find(e => e.target.matches('.status-ecg-trace'))?.duration).toBe(1400);
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.queryByRole('button', {name:/暂停心跳/})).toBeNull();
+    expect(effects.find(e => e.target.matches('.status-ecg-scan-head'))?.duration).toBe(1400);
     fireEvent.click(cells[1]);
     const banner = effects[effects.length-1];
     expect(banner.target.matches('.status-hour-notification')).toBe(true);
@@ -120,21 +117,6 @@ it('respects system motion, persists overrides, and replays notifications on sel
     fireEvent.keyDown(window, {key:'Escape'});
     expect(document.activeElement).toBe(cells[2]);
     page.unmount();
-    mount();
-    await screen.findByRole('group', {name:'演示 最近72小时双节点检测'});
-    expect(choice('开启动效')).toBeChecked();
-    expect(effects[effects.length-1].target.matches('.status-ecg-trace')).toBe(true);
-    fireEvent.click(choice('关闭动效'));
-    const count = effects.length;
-    expect(effects.every(e => e.cancel.mock.calls.length > 0)).toBe(true);
-    fireEvent.click(screen.getByRole('button', {name:/^演示 · 本机测速/}));
-    media.matches = false;
-    act(() => { media.dispatchEvent(new Event('change')); });
-    expect(effects).toHaveLength(count);
-    fireEvent.click(choice('跟随系统'));
-    expect(effects.length).toBeGreaterThan(count);
-    media.matches = true;
-    act(() => { media.dispatchEvent(new Event('change')); });
     expect(effects.every(e => e.cancel.mock.calls.length > 0)).toBe(true);
   } finally {
     if (original) Object.defineProperty(Element.prototype, 'animate', original);
