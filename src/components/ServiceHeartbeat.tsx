@@ -32,9 +32,18 @@ export const ServiceHeartbeat = memo(function ServiceHeartbeat({ sample, source 
         const age=(sweep.cursor+total-1-column)%total;
         ctx.globalAlpha=.9-.49*(age/total);
         ctx.fillStyle=palette[point.band];
-        ctx.beginPath();
-        ctx.arc(column*step+3,baseline-point.offset*step,1.95,0,Math.PI*2);
-        ctx.fill();
+        const mark=(x:number,offset:number)=>{
+          ctx.beginPath();
+          ctx.arc(x,baseline-offset*step,1.95,0,Math.PI*2);
+          ctx.fill();
+        };
+        const prior=sweep.points[column-1];
+        if(prior?.band===point.band && column!==sweep.cursor){
+          const delta=point.offset-prior.offset;
+          const count=Math.abs(delta);
+          for(let i=1;i<count;i++) mark((column-1+i/count)*step+3,prior.offset+Math.sign(delta)*i);
+        }
+        mark(column*step+3,point.offset);
       });
       ctx.globalAlpha=1;
     }

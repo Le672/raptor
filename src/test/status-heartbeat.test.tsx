@@ -23,6 +23,18 @@ describe('status heartbeat', () => {
     expect(sweep.points[5]?.band).toBe('fast');
   });
 
+  it('records a distinct upward spike followed by a dip and then a recovery', () => {
+    const sweep = createHeartbeatSweep(80);
+    const healthy = getHeartbeat({state:'reachable',latency:45});
+    for (let i=0;i<34;i++) sweep.write(healthy);
+    const y = sweep.points.slice(0,34).map(point=>point?.offset);
+    const peak=y.indexOf(4), dip=y.indexOf(-3);
+    expect(peak).toBeGreaterThan(y.indexOf(1));
+    expect(dip).toBeGreaterThan(peak);
+    expect(y.slice(dip+1)).toContain(2);
+    expect(y.at(-1)).toBe(0);
+  });
+
   it('leaves a gap ahead after wrapping and mounts a blank full-width canvas', () => {
     const sweep = createHeartbeatSweep(40);
     const fast = getHeartbeat({state:'reachable',latency:42});

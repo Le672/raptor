@@ -16,7 +16,7 @@ export function getHeartbeat(sample: TimelineSample) {
 
 type Beat = ReturnType<typeof getHeartbeat>;
 type Pixel = {offset:number; band:Beat['band']};
-const pulse = [0,1,2,2,2,1,0] as const;
+const pulse = [0,1,1,0,-1,1,4,1,-3,-1,0,0,1,2,1,0] as const;
 
 /** Circular recording buffer. Samples are only generated when the pen reaches a column. */
 export function createHeartbeatSweep(columns:number) {
@@ -29,7 +29,7 @@ export function createHeartbeatSweep(columns:number) {
     write(beat:Beat){
       const active=beat.period!==null;
       if(active!==previousPulse) elapsed=0;
-      const offset=active ? pulse[(elapsed+24)%34] ?? 0 : 0;
+      const offset=active ? pulse[(elapsed+29)%34] ?? 0 : 0;
       points[cursor]=beat.band==='unknown' && elapsed%3===2 ? null : {offset,band:beat.band};
       for(let i=1;i<=gap;i++) points[(cursor+i)%columns]=null;
       cursor=(cursor+1)%columns;
