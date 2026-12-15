@@ -22,16 +22,12 @@
 }
 .status-ecg-label span:first-child { font-weight: 600; }
 .status-ecg-label span:last-child { white-space: nowrap; }
-.status-ecg svg {
+.status-ecg-plot {
   display: block;
   width: 100%;
-  height: 58px;
-  overflow: hidden;
-  background-image:
-    linear-gradient(to right,color-mix(in srgb,currentColor 10%,transparent) 1px,transparent 1px),
-    linear-gradient(to bottom,color-mix(in srgb,currentColor 10%,transparent) 1px,transparent 1px);
-  background-size: 16px 14px;
-  background-position: 0 1px;
+  height: 66px;
+  background-image: radial-gradient(circle, color-mix(in srgb, currentColor 14%, transparent) 1px, transparent 1.5px);
+  background-size: 6px 6px;
   mask-image: linear-gradient(to right, transparent, #000 2%, #000 98%, transparent);
 }
 .status-ecg-fair { color: #8b6808; }
@@ -45,11 +41,3 @@
 .dark .status-ecg-very-slow { color: #c5a2ff; }
 .dark .status-ecg-error { color: #ff9aa6; }
 .dark :is(.status-ecg-unknown,.status-ecg-no-latency) { color: #abbacd; }
-
-.status-ecg-wave-fixed { opacity: .48; }
-.status-ecg-static { opacity: .78; }
-.status-ecg-scan-head { transform-box: view-box; }
-@media (prefers-reduced-motion: reduce) {
-  /* Keep the requested cue without moving the geometry or using a bright flash. */
-  .status-ecg-scan-overlay { opacity: .6; }
-}

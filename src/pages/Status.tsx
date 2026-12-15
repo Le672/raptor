@@ -75,17 +75,17 @@ export default function Status() {
       <p className="mt-2 text-xs leading-6 text-stone-500">本机耗时为当前浏览器发起 HTTPS 请求到响应的时间，不是 ICMP Ping 或带宽。跨域响应可能只能测耗时；本机仅显示最近一次测速，结果只保存在这个浏览器。</p>
       <StatusTimelineLegend />
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
-        <p>亮点从左到右循环，走得越慢表示延迟越高。红色平线是故障，灰色虚线是未确认。动效不代表实时发包。</p>
+        <p>心跳从左往右逐点写入，更新越慢表示延迟越高。故障显示红色平线，未确认显示灰色断线。动效不代表实时发包。</p>
       </div>
     </section>
     {loading && !report && <p role="status" className="text-sm text-stone-500">正在检测各服务，请稍候…</p>}
     {historyError && <p role="alert">{historyError}</p>}
     {selectedHour && <StatusHourNotification motion detail={selectedHour} onClose={closeHour} />}
     <p className="-mb-5 text-xs leading-6 text-stone-500">结果从差到好：故障、未确认优先，同类按耗时从高到低。有本机结果优先用本机，否则取新加坡与加拿大较差的记录。</p>
-    <div className="status-timeline">{services.map((service, index) => {
+    <div className="status-timeline">{services.map(service => {
       const heartbeat = heartbeatResult(service);
       const isStaleReport = heartbeat.source === '站点报告' && age !== null && age > 1800;
-      return <section key={service.url} className="portal-card glass-panel rounded-2xl p-5"><div className="flex flex-wrap items-center justify-between gap-2"><a href={service.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 break-all text-sm font-medium text-stone-800">{service.name}<ExternalLink size={13} /></a><span className={`rounded-full px-3 py-1 text-xs ${colors[service.state]}`}>{labels[service.state]}</span></div><div className="mt-3"><ServiceHeartbeat phase={index % 3} sample={isStaleReport ? {state:"unknown",latency:null} : heartbeat.sample} source={isStaleReport ? "报告已过期" : heartbeat.source} /></div><p className="mt-4 text-xs text-stone-500">{service.detail}</p><p className="mt-2 font-mono text-xs text-stone-500">{service.code === null ? "无 HTTP 响应" : `HTTP ${service.code}`} · {service.latency} ms</p><RegionalCheckBadges result={nodeResults} url={service.url} /><StatusTimeline name={service.name} url={service.url} now={Math.floor(now / 3600000) * 3600000} history={regionalHistory} legacy={history} local={local.points[service.url]} onSelect={selectHour} /></section>;
+      return <section key={service.url} className="portal-card glass-panel rounded-2xl p-5"><div className="flex flex-wrap items-center justify-between gap-2"><a href={service.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 break-all text-sm font-medium text-stone-800">{service.name}<ExternalLink size={13} /></a><span className={`rounded-full px-3 py-1 text-xs ${colors[service.state]}`}>{labels[service.state]}</span></div><div className="mt-3"><ServiceHeartbeat sample={isStaleReport ? {state:"unknown",latency:null} : heartbeat.sample} source={isStaleReport ? "报告已过期" : heartbeat.source} /></div><p className="mt-4 text-xs text-stone-500">{service.detail}</p><p className="mt-2 font-mono text-xs text-stone-500">{service.code === null ? "无 HTTP 响应" : `HTTP ${service.code}`} · {service.latency} ms</p><RegionalCheckBadges result={nodeResults} url={service.url} /><StatusTimeline name={service.name} url={service.url} now={Math.floor(now / 3600000) * 3600000} history={regionalHistory} legacy={history} local={local.points[service.url]} onSelect={selectHour} /></section>;
     })}</div>
     <p className="rounded-2xl border border-stone-200 p-5 text-xs leading-7 text-stone-500">服务端每小时保留最严重状态，同时汇总该小时成功响应的平均耗时。新加坡历史和延迟从本次接入开始积累，点击「重新检测」时，此浏览器会测量下方所有服务。业务检测通过公开样本检查搜索、详情和目录；正文、播放或原图等登录后操作及其他作品不能由单次样本保证，具体范围见各项说明。</p>
   </div>;

@@ -106,7 +106,7 @@ it('animates by default without settings and replays notifications on selection'
     const cells = within(group).getAllByRole('button');
     expect(screen.queryByRole('radio')).toBeNull();
     expect(screen.queryByRole('button', {name:/暂停心跳/})).toBeNull();
-    expect(effects.find(e => e.target.matches('.status-ecg-scan-head'))?.duration).toBe(1400);
+    expect(document.querySelector('canvas.status-ecg-plot')).not.toBeNull();
     fireEvent.click(cells[1]);
     const banner = effects[effects.length-1];
     expect(banner.target.matches('.status-hour-notification')).toBe(true);

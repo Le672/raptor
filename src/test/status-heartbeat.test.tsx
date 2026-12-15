@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { getHeartbeat } from "@/lib/status-heartbeat";
+import { createHeartbeatSweep, getHeartbeat } from "@/lib/status-heartbeat";
 import { ServiceHeartbeat } from '@/components/ServiceHeartbeat';
 import { indexStatusResults } from '@/components/StatusNodes';
 
@@ -11,25 +11,30 @@ describe('status heartbeat', () => {
     expect(beats.map(x => x.period)).toEqual([1.4, 2.2, 3.1, 4.4]);
   });
 
-  it('renders a full-width chart with independent repeated waveforms and a fixed label', () => {
-    const {container} = render(<>
-      <ServiceHeartbeat sample={{state:'reachable',latency:380}} source="加拿大节点" />
-      <ServiceHeartbeat sample={{state:'reachable',latency:2400}} source="新加坡节点" />
-    </>);
-    const charts = [...container.querySelectorAll('.status-ecg')];
-    const ids = charts.map(chart => chart.querySelector('pattern')?.id);
-    expect(ids[0]).toBeTruthy();
-    expect(ids[0]).not.toEqual(ids[1]);
-    charts.forEach((chart,i) => {
-      expect(chart.querySelector('svg')?.getAttribute('width')).toBe('100%');
-      const track = chart.querySelector<SVGRectElement>('.status-ecg-wave-fixed');
-      expect(track?.getAttribute('fill')).toBe('url(#' + ids[i] + ')');
-      expect(chart.querySelector('.status-ecg-scan-head')).not.toBeNull();
-      expect(track?.getAttribute('height')).toBe('58');
-    });
+  it('glows by painting new points, starting with an empty buffer', () => {
+    const sweep = createHeartbeatSweep(40);
+    expect(sweep.points.filter(Boolean)).toHaveLength(0);
+    const fast = getHeartbeat({state:'reachable',latency:42});
+    for(let i=0;i<10;i++) sweep.write(fast);
+    expect(sweep.points.filter(Boolean)).toHaveLength(10);
+    expect(sweep.points[5]?.band).toBe('fast');
+    sweep.write(getHeartbeat({state:'error',latency:42}));
+    expect(sweep.points[10]).toEqual({offset:0,band:'error'});
+    expect(sweep.points[5]?.band).toBe('fast');
   });
 
-  it('does not animate failures, unknowns, opaque responses or missing latency', () => {
+  it('leaves a gap ahead after wrapping and mounts a blank full-width canvas', () => {
+    const sweep = createHeartbeatSweep(40);
+    const fast = getHeartbeat({state:'reachable',latency:42});
+    for(let i=0;i<42;i++) sweep.write(fast);
+    expect(sweep.points.slice(2,5)).toEqual([null,null,null]);
+    expect(sweep.points[38]?.band).toBe('fast');
+    const {container} = render(<ServiceHeartbeat sample={{state:'reachable',latency:380}} source="加拿大节点" />);
+    expect(container.querySelector('canvas.status-ecg-plot')).not.toBeNull();
+    expect(container.querySelector('svg, pattern')).toBeNull();
+  });
+
+  it('keeps failures and unknowns flat rather than inventing pulses', () => {
     expect(getHeartbeat({state:'error',latency:1})).toMatchObject({band:'error',period:null});
     expect(getHeartbeat({state:'unknown',latency:1})).toMatchObject({band:'unknown',period:null});
     expect(getHeartbeat({state:'opaque',latency:1})).toMatchObject({band:'unknown',period:null});

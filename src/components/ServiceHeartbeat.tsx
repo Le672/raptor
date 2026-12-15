@@ -1,55 +1,82 @@
-import { memo, useId, useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import type { TimelineSample } from "@/lib/status-timeline";
-import { getHeartbeat } from "@/lib/status-heartbeat";
+import { createHeartbeatSweep, getHeartbeat } from "@/lib/status-heartbeat";
 import "./ServiceHeartbeat.css";
 
-const tile = 192;
-const pixel = (x: number, y: number) => `M${x} ${y}h3v3h-3z`;
-const shape = [[0, 28], [42, 28], [50, 24], [58, 28], [69, 28], [74, 34], [81, 8], [89, 44], [97, 28], [111, 28], [125, 20], [139, 28], [191, 28]];
-const dots = Array.from({length: tile / 4}, (_, i) => {
-  const x = i * 4;
-  const j = shape.findIndex(([next]) => next > x);
-  const [a, b] = [shape[j - 1], shape[j]];
-  const y = Math.round((a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])) / 4) * 4;
-  return pixel(x, y);
-}).join('');
+const step=6, baseline=39;
+const light = {fast:"#167658",fair:"#886706",slow:"#a54b12","very-slow":"#7750a7",error:"#b6384c",unknown:"#6a7785","no-latency":"#617481"} as const;
+const dark = {fast:"#5fdfb7",fair:"#ffd66a",slow:"#ffae72","very-slow":"#c5a2ff",error:"#ff9aa6",unknown:"#abbacd","no-latency":"#abbacd"} as const;
 
-export const ServiceHeartbeat = memo(function ServiceHeartbeat({ sample, source, phase = 0 }: {
-  sample: TimelineSample; source: string; phase?: number;
+export const ServiceHeartbeat = memo(function ServiceHeartbeat({ sample, source }: {
+  sample: TimelineSample; source: string;
 }) {
-  const id = 'status-ecg-' + useId().replace(/:/g, '');
-  const { band, period, label } = getHeartbeat(sample);
-  const movingHead = useRef<SVGRectElement>(null);
-  useLayoutEffect(() => {
-    if (period === null) return;
-    const sweep = movingHead.current?.animate?.(
-      [{ transform: 'translateX(0%)' }, { transform: 'translateX(116%)' }],
-      { duration: period * 1000, delay: -phase * 400, iterations: Infinity, easing: 'linear' },
-    );
-    return () => sweep?.cancel();
-  }, [period, phase]);
-  const cadence = period === null ? band === 'unknown' ? 12 : 4 : tile;
-  const fill = `url(#${id})`;
-  return <div className={`status-ecg status-ecg-${band}`}>
-    <div className="status-ecg-label"><span>心跳</span><span>{source} · {label}</span></div>
-    <svg width="100%" height="58" aria-hidden="true" focusable="false">
-      <defs>
-        <pattern id={id} width={cadence} height="58" patternUnits="userSpaceOnUse">
-          <path d={period === null ? pixel(0, 28) : dots} fill="currentColor" />
-        </pattern>
-        {period !== null && <>
-          <linearGradient id={id + '-light'}>
-            <stop offset="0" stopColor="white" stopOpacity="0" />
-            <stop offset=".8" stopColor="white" />
-            <stop offset="1" stopColor="white" stopOpacity="0" />
-          </linearGradient>
-          <mask id={id + '-mask'} x="0" y="0" width="100%" height="58" maskUnits="userSpaceOnUse">
-            <rect ref={movingHead} className="status-ecg-scan-head" x="-16%" width="16%" height="58" fill={`url(#${id}-light)`} />
-          </mask>
-        </>}
-      </defs>
-      <rect className={period === null ? 'status-ecg-static' : 'status-ecg-wave-fixed'} width="100%" height="58" fill={fill} />
-      {period !== null && <rect className="status-ecg-scan-overlay" width="100%" height="58" fill={fill} mask={`url(#${id}-mask)`} />}
-    </svg>
+  const beat = getHeartbeat(sample);
+  const latest = useRef(beat);
+  const plot = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(()=>{ latest.current=beat; });
+  useLayoutEffect(()=>{
+    const canvas=plot.current;
+    if(!canvas || !window.IntersectionObserver || !window.ResizeObserver) return;
+    const ctx=canvas.getContext("2d");
+    if(!ctx) return;
+    let visible=false, frame=0, last=0, carry=0, width=0, height=0;
+    let sweep=createHeartbeatSweep(1);
+
+    function draw(){
+      if(!ctx) return;
+      ctx.clearRect(0,0,width,height);
+      const palette=document.documentElement.classList.contains('dark') ? dark : light;
+      const total=sweep.points.length;
+      sweep.points.forEach((point,column)=>{
+        if(!point) return;
+        const age=(sweep.cursor+total-1-column)%total;
+        ctx.globalAlpha=.9-.49*(age/total);
+        ctx.fillStyle=palette[point.band];
+        ctx.beginPath();
+        ctx.arc(column*step+3,baseline-point.offset*step,1.95,0,Math.PI*2);
+        ctx.fill();
+      });
+      ctx.globalAlpha=1;
+    }
+    function tick(now:number){
+      frame=0;
+      if(!visible || document.hidden || width<step) return;
+      const interval=3400*((latest.current.period??1.4)/1.4)/sweep.points.length;
+      carry+=last ? Math.min(now-last,100) : 0;
+      last=now;
+      if(carry>=interval){
+        for(let n=Math.floor(carry/interval);n>0;n--) sweep.write(latest.current);
+        carry%=interval;
+        draw();
+      }
+      frame=requestAnimationFrame(tick);
+    }
+    function sync(){
+      if(frame) cancelAnimationFrame(frame);
+      frame=0;last=0;carry=0;
+      if(visible && !document.hidden && width>=step) frame=requestAnimationFrame(tick);
+    }
+    const size=new ResizeObserver(([entry])=>{
+      const w=Math.floor(entry.contentRect.width), h=Math.floor(entry.contentRect.height);
+      if(w===width && h===height) return;
+      width=w;height=h;
+      const scale=Math.min(2,window.devicePixelRatio||1);
+      canvas.width=Math.floor(w*scale);canvas.height=Math.floor(h*scale);
+      ctx.setTransform(scale,0,0,scale,0,0);
+      sweep=createHeartbeatSweep(Math.max(1,Math.floor(w/step)));
+      sync();
+    });
+    const view=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
+    size.observe(canvas);view.observe(canvas);
+    document.addEventListener('visibilitychange',sync);
+    return ()=>{
+      if(frame) cancelAnimationFrame(frame);
+      size.disconnect();view.disconnect();
+      document.removeEventListener('visibilitychange',sync);
+    };
+  },[]);
+  return <div className={`status-ecg status-ecg-${beat.band}`}>
+    <div className="status-ecg-label"><span>心跳</span><span>{source} · {beat.label}</span></div>
+    <canvas ref={plot} className="status-ecg-plot" width="0" height="0" aria-hidden="true" />
   </div>;
 });
