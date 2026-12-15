@@ -11,6 +11,23 @@ describe('status heartbeat', () => {
     expect(beats.map(x => x.period)).toEqual([1.4, 2.2, 3.1, 4.4]);
   });
 
+  it('renders a full-width chart with independent repeated waveforms and a fixed label', () => {
+    const {container} = render(<>
+      <ServiceHeartbeat sample={{state:'reachable',latency:380}} source="加拿大节点" />
+      <ServiceHeartbeat sample={{state:'reachable',latency:2400}} source="新加坡节点" />
+    </>);
+    const charts = [...container.querySelectorAll('.status-ecg')];
+    const ids = charts.map(chart => chart.querySelector('pattern')?.id);
+    expect(ids[0]).toBeTruthy();
+    expect(ids[0]).not.toEqual(ids[1]);
+    charts.forEach((chart,i) => {
+      expect(chart.querySelector('svg')?.getAttribute('width')).toBe('100%');
+      const track = chart.querySelector<SVGRectElement>('.status-ecg-trace');
+      expect(track?.getAttribute('fill')).toBe('url(#' + ids[i] + ')');
+      expect(track?.style.animationDuration).toBe(i === 0 ? '1.4s' : '3.1s');
+    });
+  });
+
   it('does not animate failures, unknowns, opaque responses or missing latency', () => {
     expect(getHeartbeat({state:'error',latency:1})).toMatchObject({band:'error',period:null});
     expect(getHeartbeat({state:'unknown',latency:1})).toMatchObject({band:'unknown',period:null});

@@ -1,20 +1,40 @@
 .status-ecg {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
+  box-sizing: border-box;
+  width: 100%;
   min-width: 0;
-  max-width: 100%;
-  padding-inline: .5rem;
+  padding: .45rem .65rem 0;
+  overflow: hidden;
   border: 1px solid currentColor;
-  border-color: color-mix(in srgb, currentColor 24%, transparent);
-  border-radius: .65rem;
+  border-color: color-mix(in srgb, currentColor 26%, transparent);
+  border-radius: .75rem;
   background: color-mix(in srgb, currentColor 6%, transparent);
   color: #167658;
-  font-size: .68rem;
+  font-size: .72rem;
   font-variant-numeric: tabular-nums;
 }
-.status-ecg svg { flex: 0 0 auto; width: clamp(3rem, 15vw, 6rem); height: 1.6rem; }
-.status-ecg path { fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.status-ecg-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .1rem .65rem;
+  line-height: 1.2;
+}
+.status-ecg-label span:first-child { font-weight: 600; }
+.status-ecg-label span:last-child { white-space: nowrap; }
+.status-ecg svg {
+  display: block;
+  width: 100%;
+  height: 58px;
+  overflow: hidden;
+  background-image:
+    linear-gradient(to right,color-mix(in srgb,currentColor 10%,transparent) 1px,transparent 1px),
+    linear-gradient(to bottom,color-mix(in srgb,currentColor 10%,transparent) 1px,transparent 1px);
+  background-size: 16px 14px;
+  background-position: 0 1px;
+  mask-image: linear-gradient(to right, transparent, #000 2%, #000 98%, transparent);
+}
+.status-ecg-wave { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .status-ecg-fair { color: #8b6808; }
 .status-ecg-slow { color: #ab4e12; }
 .status-ecg-very-slow { color: #7750a7; }
@@ -26,20 +46,19 @@
 .dark .status-ecg-very-slow { color: #c5a2ff; }
 .dark .status-ecg-error { color: #ff9aa6; }
 .dark :is(.status-ecg-unknown,.status-ecg-no-latency) { color: #abbacd; }
-.status-ecg-unknown .status-ecg-wave { stroke-dasharray: 2 3; }
-.status-ecg:has(.status-ecg-trace) .status-ecg-wave { opacity: .48; }
-.status-ecg .status-ecg-trace {
-  stroke-width: 2.2;
-  stroke-dasharray: 16 100;
-  animation: status-ecg-sweep 2s linear infinite;
+.status-ecg-unknown .status-ecg-wave { stroke-dasharray: 3 5; }
+.status-ecg-trace {
+  /* Draw one tile beyond the viewport so the wave loops with no empty gap. */
+  width: calc(100% + 192px);
+  animation: status-ecg-flow 2s linear infinite;
 }
 .status-timeline > :nth-child(3n+2) .status-ecg-trace { animation-delay: -.45s; }
 .status-timeline > :nth-child(3n) .status-ecg-trace { animation-delay: -.8s; }
-@keyframes status-ecg-sweep {
-  from { stroke-dashoffset: 16; }
-  to { stroke-dashoffset: -100; }
+@keyframes status-ecg-flow {
+  from { transform: translateX(0); }
+  to { transform: translateX(-192px); }
 }
-[data-ecg-paused="true"] .status-ecg-trace { animation: none; display: none; }
+[data-ecg-paused="true"] .status-ecg-trace { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .status-ecg-trace { animation: none !important; display: none; }
+  .status-ecg-trace { animation: none; }
 }
