@@ -1,0 +1,34 @@
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { getHeartbeat } from "@/lib/status-heartbeat";
+import { ServiceHeartbeat } from '@/components/ServiceHeartbeat';
+import { indexStatusResults } from '@/components/StatusNodes';
+
+describe('status heartbeat', () => {
+  it('uses the same latency bands as history, slowing the pulse as latency rises', () => {
+    const beats = [999, 1000, 2000, 4000].map(latency => getHeartbeat({state:'reachable',latency}));
+    expect(beats.map(x => x.band)).toEqual(['fast','fair','slow','very-slow']);
+    expect(beats.map(x => x.period)).toEqual([1.4, 2.2, 3.1, 4.4]);
+  });
+
+  it('does not animate failures, unknowns, opaque responses or missing latency', () => {
+    expect(getHeartbeat({state:'error',latency:1})).toMatchObject({band:'error',period:null});
+    expect(getHeartbeat({state:'unknown',latency:1})).toMatchObject({band:'unknown',period:null});
+    expect(getHeartbeat({state:'opaque',latency:1})).toMatchObject({band:'unknown',period:null});
+    expect(getHeartbeat({state:'reachable',latency:-1})).toMatchObject({band:'no-latency',period:null});
+    const {container} = render(<ServiceHeartbeat sample={{state:'error',latency:1}} source="新加坡节点" />);
+    expect(container.querySelector('.status-ecg-trace')).toBeNull();
+    expect(container.textContent).toContain('新加坡节点 · 故障');
+  });
+
+  it('uses the worse current node, but prioritizes local and excludes stale nodes', () => {
+    const nodes = [
+      {id:'singapore',health:'current',checkedAt:null,snapshots:{},services:[{url:'x',name:'x',state:'reachable',latency:2980,code:200}]},
+      {id:'canada',health:'stale',checkedAt:null,snapshots:{},services:[{url:'x',name:'x',state:'error',latency:5,code:500}]},
+    ] satisfies Parameters<typeof indexStatusResults>[1];
+    const service = {url:'x',state:'reachable',latency:35} as const;
+    expect(indexStatusResults({},nodes)(service)).toMatchObject({source:'新加坡节点',sample:{latency:2980}});
+    const local = {x:{sample:{state:'opaque',latency:23}}} as const;
+    expect(indexStatusResults(local,nodes)(service)).toMatchObject({source:'本机',sample:{latency:23}});
+  });
+});

@@ -42,17 +42,23 @@ function nodeServices(services:readonly TargetCheck[]){
   return {distinct,incidents};
 }
 
-export function sortServicesByResult<T extends TimelineSample&{url:string}>(services:readonly T[],local:Readonly<Record<string,{sample:TimelineSample}>>,regions:readonly ProbeNode[]){
-  const regionalChecks=new Map<string,TargetCheck>();
-  for(const {health,services:checks} of regions){
+export function indexStatusResults(local:Readonly<Record<string,{sample:TimelineSample}>>,regions:readonly ProbeNode[]){
+  const regionalChecks=new Map<string,{sample:TargetCheck;source:string}>();
+  for(const {id,health,services:checks} of regions){
     if(health!=='current') continue;
     for(const check of checks){
       const prior=regionalChecks.get(check.url);
-      if(!prior||worstFirst(check,prior)<0) regionalChecks.set(check.url,check);
+      if(!prior||worstFirst(check,prior.sample)<0) regionalChecks.set(check.url,{sample:check,source:nodes.find(node=>node.id===id)?.name??'区域节点'});
     }
   }
-  const result=(service:T)=>local[service.url]?.sample ?? regionalChecks.get(service.url) ?? service;
-  return [...services].sort((a,b)=>worstFirst(result(a),result(b)));
+  return (service:TimelineSample&{url:string})=>local[service.url]
+    ? {sample:local[service.url].sample,source:'本机'}
+    : regionalChecks.get(service.url) ?? {sample:service,source:'站点报告'};
+}
+
+export function sortServicesByResult<T extends TimelineSample&{url:string}>(services:readonly T[],local:Readonly<Record<string,{sample:TimelineSample}>>,regions:readonly ProbeNode[]){
+  const result=indexStatusResults(local,regions);
+  return [...services].sort((a,b)=>worstFirst(result(a).sample,result(b).sample));
 }
 
 export function countNodeServices(services:readonly TargetCheck[]){
