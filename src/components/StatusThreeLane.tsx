@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { Bell, X } from 'lucide-react';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { browserTargets, hourOf, HOUR, latencyBand, regionalSample, runBrowserChecks, type RegionalHistory, type TimelineSample } from '@/lib/status-timeline';
 const CACHE='yukino-status:local-latest-v2';
 const LEGACY_CACHE='yukino-status:local-timeline-v1';
@@ -108,14 +108,25 @@ export const StatusTimeline=memo(function StatusTimeline({url,name,now,history,l
   </div>;
 } );
 
-export function StatusHourNotification({detail,onClose}:{detail:StatusHourDetail;onClose:()=>void}) {
+export function StatusHourNotification({detail,onClose,motion}:{detail:StatusHourDetail;onClose:()=>void;motion:boolean}) {
+  const banner = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (!motion) return;
+    // Replay on selection, not on the status page's one-second clock tick.
+    const entry = banner.current?.animate?.([
+      { opacity: 0, transform: 'translateY(-24px) scale(.98)' },
+      { opacity: 1, transform: 'translateY(2px) scale(1)', offset: .76 },
+      { opacity: 1, transform: 'translateY(0) scale(1)' },
+    ], { duration: 320, easing: 'cubic-bezier(.22,.68,.32,1)' });
+    return () => entry?.cancel();
+  }, [detail, motion]);
   useEffect(()=>{
     const dismiss=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented) onClose();};
     window.addEventListener('keydown',dismiss);
     return ()=>window.removeEventListener('keydown',dismiss);
   },[onClose]);
   return createPortal(
-    <section className="status-hour-notification" aria-label="小时检测详情">
+    <section ref={banner} className="status-hour-notification" aria-label="小时检测详情">
       <div className="status-hour-notification-head">
         <Bell size={16} aria-hidden="true" />
         <span>小时检测详情</span>

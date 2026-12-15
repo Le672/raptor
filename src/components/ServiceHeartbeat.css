@@ -50,15 +50,40 @@
 .status-ecg-trace {
   /* Draw one tile beyond the viewport so the wave loops with no empty gap. */
   width: calc(100% + 192px);
-  animation: status-ecg-flow 2s linear infinite;
 }
-.status-timeline > :nth-child(3n+2) .status-ecg-trace { animation-delay: -.45s; }
-.status-timeline > :nth-child(3n) .status-ecg-trace { animation-delay: -.8s; }
-@keyframes status-ecg-flow {
-  from { transform: translateX(0); }
-  to { transform: translateX(-192px); }
+.status-motion {
+  margin-top: 1rem;
+  min-width: 0;
+  font-size: .8rem;
+  color: #50657e;
 }
-[data-ecg-paused="true"] .status-ecg-trace { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  .status-ecg-trace { animation: none; }
+.status-motion legend { margin-bottom: .4rem; }
+.status-motion > div {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-radius: 1.25rem;
+  padding: 3px;
+  background: rgb(118 147 184 / .12);
+}
+.status-motion label { position: relative; flex: 1 1 auto; cursor: pointer; }
+.status-motion span {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: .25rem clamp(.45rem, 2.2vw, 1rem);
+  border-radius: 1.2rem;
+  text-align: center;
+}
+.status-motion input:checked + span {
+  background: #fff;
+  color: #214b77;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgb(32 65 108 / .14);
+}
+.status-motion input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 2px; }
+.dark .status-motion { color: #b8c8de; }
+.dark .status-motion input:checked + span { background: #334b68; color: #fff; }
+@media (forced-colors: active) {
+  .status-motion input:checked + span { outline: 2px solid Highlight; }
 }

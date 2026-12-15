@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import Status from '../pages/Status';
@@ -83,4 +83,61 @@ it('combines manual refresh with one browser check per current service and does 
   expect(measured().sort()).toEqual([...urls].sort());
   expect(api.getStatus).toHaveBeenCalledTimes(2);
   expect(screen.queryByRole('button', {name:'一键测速全部'})).toBeNull();
+});
+
+it('respects system motion, persists overrides, and replays notifications on selection', async () => {
+  const checkedAt = new Date().toISOString();
+  const service = { name: '演示', url: 'https://example.com/', state: 'reachable' as const, code: 200, latency: 42, checkedAt, detail: '正常' };
+  vi.mocked(api.getStatus).mockResolvedValue({ checkedAt, services: [service] });
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) }));
+  const media = Object.assign(new EventTarget(), { matches: true });
+  vi.stubGlobal('matchMedia', vi.fn(() => media));
+  const effects: {target: Element; duration: number; cancel: ReturnType<typeof vi.fn>}[] = [];
+  const original = Object.getOwnPropertyDescriptor(Element.prototype, 'animate');
+  Object.defineProperty(Element.prototype, 'animate', { configurable: true, value(this: Element, _: Keyframe[], {duration}: {duration:number}) {
+    const effect = {target: this, duration, cancel: vi.fn()};
+    effects.push(effect);
+    return effect;
+  }});
+  try {
+    const mount = () => render(<MemoryRouter><Status /></MemoryRouter>);
+    const page = mount();
+    const group = await screen.findByRole('group', {name:'演示 最近72小时双节点检测'});
+    const cells = within(group).getAllByRole('button');
+    const choice = (name: string) => screen.getByRole('radio', {name});
+    expect(choice('跟随系统')).toBeChecked();
+    fireEvent.click(cells[0]);
+    expect(effects).toHaveLength(0);
+    fireEvent.click(choice('开启动效'));
+    expect(effects.find(e => e.target.matches('.status-ecg-trace'))?.duration).toBe(1400);
+    fireEvent.click(cells[1]);
+    const banner = effects[effects.length-1];
+    expect(banner.target.matches('.status-hour-notification')).toBe(true);
+    fireEvent.click(cells[2]);
+    expect(banner.cancel).toHaveBeenCalled();
+    expect(effects[effects.length-1].target).toBe(banner.target);
+    expect(effects[effects.length-1]).not.toBe(banner);
+    fireEvent.keyDown(window, {key:'Escape'});
+    expect(document.activeElement).toBe(cells[2]);
+    page.unmount();
+    mount();
+    await screen.findByRole('group', {name:'演示 最近72小时双节点检测'});
+    expect(choice('开启动效')).toBeChecked();
+    expect(effects[effects.length-1].target.matches('.status-ecg-trace')).toBe(true);
+    fireEvent.click(choice('关闭动效'));
+    const count = effects.length;
+    expect(effects.every(e => e.cancel.mock.calls.length > 0)).toBe(true);
+    fireEvent.click(screen.getByRole('button', {name:/^演示 · 本机测速/}));
+    media.matches = false;
+    act(() => { media.dispatchEvent(new Event('change')); });
+    expect(effects).toHaveLength(count);
+    fireEvent.click(choice('跟随系统'));
+    expect(effects.length).toBeGreaterThan(count);
+    media.matches = true;
+    act(() => { media.dispatchEvent(new Event('change')); });
+    expect(effects.every(e => e.cancel.mock.calls.length > 0)).toBe(true);
+  } finally {
+    if (original) Object.defineProperty(Element.prototype, 'animate', original);
+    else Reflect.deleteProperty(Element.prototype, 'animate');
+  }
 });

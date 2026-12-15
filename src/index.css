@@ -1128,7 +1128,6 @@ svg {
   color: #172437;
   box-shadow: 0 12px 36px rgb(22 35 56 / .2);
   backdrop-filter: blur(16px);
-  animation: status-hour-slide-in var(--yukino-motion-banner, 220ms) var(--yukino-motion-ease, cubic-bezier(.2,.7,.25,1)) both;
   overflow-wrap: anywhere;
 }
 .status-hour-notification-head {display:flex;align-items:center;gap:7px;color:#50657e;font-size:.75rem;font-weight:600}
@@ -1141,5 +1140,3 @@ svg {
 .status-hour-notification dt {display:flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap;overflow-wrap:normal}
 .status-hour-notification dt i {width:8px;height:8px;border-radius:3px;flex:none}
 .status-hour-notification dd {margin:0}
-@keyframes status-hour-slide-in {from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
-@media (prefers-reduced-motion: reduce) {.status-hour-notification{animation:none}}

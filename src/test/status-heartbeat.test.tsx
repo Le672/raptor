@@ -24,7 +24,7 @@ describe('status heartbeat', () => {
       expect(chart.querySelector('svg')?.getAttribute('width')).toBe('100%');
       const track = chart.querySelector<SVGRectElement>('.status-ecg-trace');
       expect(track?.getAttribute('fill')).toBe('url(#' + ids[i] + ')');
-      expect(track?.style.animationDuration).toBe(i === 0 ? '1.4s' : '3.1s');
+      expect(track?.getAttribute('height')).toBe('58');
     });
   });
 
