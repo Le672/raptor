@@ -85,7 +85,7 @@ export const ServiceHeartbeat = memo(function ServiceHeartbeat({ sample, source 
     };
   },[]);
   return <div className={`status-ecg status-ecg-${beat.band}`}>
-    <div className="status-ecg-label"><span>心跳</span><span>{source} · {beat.label}</span></div>
+    <div className="status-ecg-label" style={{justifyContent:"flex-end"}}><span>{source} · {beat.label}</span></div>
     <canvas ref={plot} className="status-ecg-plot" width="0" height="0" aria-hidden="true" />
   </div>;
 });
