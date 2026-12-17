@@ -1,21 +1,40 @@
-import {test,expect,vi} from "vitest";
-import {act,render} from "@testing-library/react";
+import { test, expect, vi } from "vitest";
+import { act, render } from "@testing-library/react";
 import NationalRail from "../components/NationalRail";
-vi.mock("../components/NationalRailMap",()=>({NationalRailMap:()=>null}));
-vi.mock("../hooks/useNationalRailDetail",()=>({useNationalRailDetail:()=>({equipment:{}})}));
-const calls=vi.hoisted(()=>vi.fn(async()=>({operator:"上海局"})));
-vi.mock("../lib/rail-equipment",()=>({getOfficialEquipment:calls}));
-test("national view resolves identity without any clicks and updates filter",async()=>{
- vi.useFakeTimers();vi.setSystemTime(new Date("2026-12-12T12:00:00+08:00"));
- const date="2026-12-12",trainNo="24000000G10A";
- const schedule={schema:1,days:[[date,1,1]],feedDate:date,feedUrl:"https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-2026-12-12",stations:[["AAA","北京南",116,40],["BBB","上海虹桥",121,31]],paths:[],trains:[["G1",1,[[0,20000,20000],[1,60000,60000]],[],trainNo]]};
- vi.stubGlobal("fetch", async (url:string)=>Response.json(url==="/api/rail-national"?schedule:{source:"12306",rows:calls.mock.calls.length?[{date,code:"G1",trainNo,bureau:"上海局"}]:[]}));
- const view=render(<NationalRail onPosition={vi.fn()}/>);
- try {
- await act(async()=>{await vi.advanceTimersByTimeAsync(0)});
- await act(async()=>{await vi.advanceTimersByTimeAsync(15000)});
- expect(calls).toHaveBeenCalledExactlyOnceWith("G1",date);
- expect(view.getByText(/已确认 1\/1/)).toBeTruthy();
- expect(view.getByRole("option",{name:/上海局/})).toBeTruthy();
- }finally{view.unmount();vi.useRealTimers();vi.unstubAllGlobals()}
+
+vi.mock("../components/NationalRailMap", () => ({ NationalRailMap: () => null }));
+vi.mock("../hooks/useNationalRailDetail", () => ({ useNationalRailDetail: () => ({ equipment: {} }) }));
+const equipment = vi.hoisted(() => vi.fn());
+vi.mock("../lib/rail-equipment", () => ({ getOfficialEquipment: equipment }));
+
+test("loads confirmed bureau choices once without per-train requests", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-12T12:00:00+08:00"));
+  const date = "2026-12-12", trainNo = "24000000G10A";
+  const schedule = {
+    schema: 1, days: [[date, 1, 1]], feedDate: date,
+    feedUrl: "https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-2026-12-12",
+    stations: [["AAA", "北京南", 116, 40], ["BBB", "上海虹桥", 121, 31]], paths: [],
+    trains: [["G1", 1, [[0, 20000, 20000], [1, 60000, 60000]], [], trainNo]],
+  };
+  const fetcher = vi.fn(async (url: string) => {
+    if (url === "/api/rail-national") return Response.json(schedule);
+    if (url === "/api/rail-bureaus") return Response.json({
+      source: "12306", snapshot: { date, eligible: 1, confirmed: 1, references: [["G1", trainNo, "上海局"]] }, rows: [],
+    });
+    throw new Error("Unexpected network request: " + url);
+  });
+  vi.stubGlobal("fetch", fetcher);
+  const view = render(<NationalRail onPosition={vi.fn()} />);
+  try {
+    await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
+    expect(fetcher.mock.calls.map(([url]) => url).sort()).toEqual(["/api/rail-bureaus", "/api/rail-national"]);
+    expect(equipment).not.toHaveBeenCalled();
+    expect(view.getByText(/当前已标注 1 \/ 1 趟/)).toBeTruthy();
+    expect(view.getByRole("option", { name: "上海局（1）" })).toBeTruthy();
+  } finally {
+    view.unmount();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
 });
