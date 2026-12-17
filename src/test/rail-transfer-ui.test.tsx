@@ -186,3 +186,13 @@ it("keeps both station fields railway-only even when automatic urban transfers a
   fireEvent.click(screen.getByRole("button", { name: "查询中转" }));
   expect(await screen.findByText("出发站和到达站请输入国铁车站；城市轨道接驳由系统自动查找。")).toBeInTheDocument();
 });
+
+it("keeps transfer preferences together and identifies the automatic urban connection help", () => {
+  render(<RailTransfer stations={stations} onPosition={vi.fn()}/>);
+  const group = screen.getByRole("group", { name: "接驳选项" });
+  expect(within(group).getByRole("checkbox", { name: "起终点也纳入相邻站群" })).toBeVisible();
+  expect(within(group).getByRole("checkbox", { name: "允许全国同城异站换乘（需站外交通）" })).toBeVisible();
+  const urban = within(group).getByRole("checkbox", { name: "城市轨道交通（可选，默认关闭）" });
+  expect(urban).not.toBeChecked();
+  expect(urban).toHaveAccessibleDescription("仅在查询时自动规划接驳");
+});
