@@ -18,6 +18,7 @@ export function AppShell() {
   const location = useLocation();
   const independentStatus = window.location.hostname === 'status.yukino.bond';
   const isRailPage = isRailPath(location.pathname);
+  const railSessionRequired = isRailPage || isRailHost();
   const visualPath = location.pathname === "/" ? SUBDOMAIN_ROUTES[window.location.hostname.split(".")[0]] || "/" : location.pathname;
   const isF1Page = visualPath === "/f1";
   const visualPage = hubSection(window.location.hostname, location.pathname) ? "user" : isRailPage || isRailHost() ? "rail" : visualPath.split("/").filter(Boolean)[0] || "home";
@@ -30,7 +31,13 @@ export function AppShell() {
     useAuthStore.getState().setLoading(true);
     const check = () => { if (document.hidden) return; const current = ++revision; void api.getMe().then(result => { if (active && current === revision && useAuthStore.getState().token === token) useAuthStore.getState().setUser(result.user); })
       .catch(error => {
-        if (!active || current !== revision || useAuthStore.getState().token !== token || !(error instanceof ApiError) || error.status !== 401) return;
+        if (!active || current !== revision || useAuthStore.getState().token !== token) return;
+        if (!(error instanceof ApiError) || error.status !== 401) {
+          // Do not use a persisted profile to show gated rail details when
+          // the server could not confirm the session. Keep the token for retry.
+          if (railSessionRequired) useAuthStore.getState().setUser(null);
+          return;
+        }
         if (token) {
           // An older origin-local Bearer token must not hide a newer shared
           // cookie session. Keep protected routes waiting for the cookie retry.
@@ -49,7 +56,7 @@ export function AppShell() {
     check(); window.addEventListener('focus', check); document.addEventListener('visibilitychange', check);
     window.addEventListener('yukino-app-session', sessionChanged); window.addEventListener('storage', storageChanged);
     return () => { active = false; window.removeEventListener('focus', check); document.removeEventListener('visibilitychange', check); window.removeEventListener('yukino-app-session', sessionChanged); window.removeEventListener('storage', storageChanged); };
-  }, [token, independentStatus]);
+  }, [token, independentStatus, railSessionRequired]);
 
   useEffect(() => {
     closeMobileMenu();

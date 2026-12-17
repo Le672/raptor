@@ -2,7 +2,6 @@ import { useAuthStore } from "@/hooks/useAuthStore";
 import type { Station } from "./rail-tickets";
 import type { RailAnchor, UrbanNetwork, UrbanRoute, UrbanStop } from "./urban-rail-types";
 import { metres, UrbanRailPlanner } from "./urban-rail";
-import { publishedCityBus } from "./published-city-bus";
 import { railApiUrl, readRailResponse } from "./rail-api";
 
 export type CityTransitMode = "auto" | "metro" | "bus";
@@ -112,8 +111,6 @@ export async function planCityTransfer(from: Station, to: Station, metro: UrbanR
     if (route) return { route, reason: "" };
     if (mode === "metro") return { route: null, reason: "开放轨道网络未找到可核实接驳，不代表当地没有地铁。" };
   }
-  const published = publishedCityBus(from, to);
-  if (published) return { route: published, reason: "" };
   const query = new URLSearchParams({ from: from.code, fromName: from.officialName || from.name, to: to.code, toName: to.officialName || to.name, city: from.city || to.city || "" });
   const endpoint = railApiUrl(query).replace("/api/rail?", "/api/city-transit?");
   const cached = busResults.get(endpoint);

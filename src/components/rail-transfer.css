@@ -87,3 +87,30 @@
     appearance: none;
   }
 }
+
+
+/* Result cards use independent landmarks instead of one continuous itinerary. */
+.rail-trip--detail,.rail-trip--preview{--plan-accent:#355779;--plan-tag-bg:#eaf2fb;border-top:3px solid var(--plan-accent);margin-top:22px;box-shadow:0 2px 5px #142e4610}
+.rail-trip--detail[data-plan-kind="站外换乘"]{--plan-accent:#89520e;--plan-tag-bg:#fdf3df}
+.rail-trip--detail[data-plan-kind="城市轨道"]{--plan-accent:#1c675a;--plan-tag-bg:#e2f3ec}
+.rail-trip--detail[data-plan-kind="步行接驳"]{--plan-accent:#674491;--plan-tag-bg:#f0eafa}
+.dark .rail-trip--detail,.dark .rail-trip--preview{--plan-accent:#a8c8e9;--plan-tag-bg:#23364b;box-shadow:none}
+.dark .rail-trip--detail[data-plan-kind="站外换乘"]{--plan-accent:#f2ca85;--plan-tag-bg:#453622}
+.dark .rail-trip--detail[data-plan-kind="城市轨道"]{--plan-accent:#8bdfc9;--plan-tag-bg:#214036}
+.dark .rail-trip--detail[data-plan-kind="步行接驳"]{--plan-accent:#d7b7f6;--plan-tag-bg:#392e49}
+.rail-plan-heading{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rail-trip .rail-plan-index,.rail-trip .rail-plan-kind{color:var(--plan-accent);font-size:12px;font-weight:700;line-height:1.4;padding:3px 9px;border-radius:6px;background:var(--plan-tag-bg);font-variant-numeric:tabular-nums}
+.rail-trip .rail-plan-kind{background:transparent;border:1px solid currentColor}
+.rail-plan-code-chain{font-weight:700;font-size:19px;line-height:1.25;color:var(--rt-ink);overflow-wrap:anywhere}
+.rail-trip-preview-header{display:flex;padding:10px 16px;background:var(--rt-bg);border-bottom:1px solid var(--rt-border)}
+.rail-trip-preview-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.rail-trip-preview-body>.rail-trip-leg{display:block;padding:13px 16px;min-width:0;background:transparent}
+.rail-trip-preview-body>.rail-trip-leg+.rail-trip-leg{border-inline-start:1px solid var(--rt-border)}
+.rail-trip-preview-body .rail-trip-leg-times{margin-top:8px}
+.rail-trip-preview-body .rail-trip-leg-title strong{font-size:18px}
+.rail-trip-preview-body .rail-trip-leg-times span{overflow-wrap:anywhere}
+.rail-connection-more{border-top:1px solid var(--rt-border);background:var(--rt-bg);min-width:0}
+.rail-connection-more>summary{cursor:pointer;padding:10px 18px;color:var(--rt-ink);font-size:13px;font-weight:700}
+.rail-connection-more>summary:focus-visible{outline:2px solid var(--plan-accent);outline-offset:-3px}
+.rail-connection-more .rail-city-transfer{margin:0;min-width:0;overflow-wrap:anywhere}
+@media(max-width:620px){.rail-trip-preview-body{grid-template-columns:minmax(0,1fr)}.rail-trip-preview-body>.rail-trip-leg+.rail-trip-leg{border-inline-start:0;border-top:1px solid var(--rt-border)}.rail-trip--detail .rail-trip-header{gap:10px}.rail-plan-code-chain{font-size:17px}}

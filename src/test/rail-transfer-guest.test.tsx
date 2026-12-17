@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RailTransfer } from "../components/RailTransfer";
 import { useAuthStore } from "../hooks/useAuthStore";
@@ -26,10 +26,19 @@ it("shows both train numbers but does not load or render connection details for 
   fireEvent.click(screen.getByRole("button", { name: "查询中转" }));
   expect(await screen.findByText("G501")).toBeVisible();
   expect(screen.getByText("G502")).toBeVisible();
+  expect(screen.getByRole("article", { name: "方案 01" })).toBeVisible();
   expect(screen.queryByText("私有接驳说明")).not.toBeInTheDocument();
   expect(screen.queryByText("站外换乘")).not.toBeInTheDocument();
   const link = screen.getByRole("link", { name: "登录查看中转详情" }) as HTMLAnchorElement;
   expect(safeAuthReturn(new URL(link.href).searchParams.get("returnTo"))).toBe("https://cr.yukino.bond/transfer");
   expect(safeAuthReturn("https://cr.yukino.bond/elsewhere")).toBeNull();
   expect(fetchMock).not.toHaveBeenCalled();
+  act(() => useAuthStore.setState({ user: { id: 1, name: "Test", email: "test@example.invalid", role: "user" }, isLoading: false }));
+  const detailCard = screen.getByRole("article", { name: "方案 01" });
+  expect(detailCard).toHaveAttribute("data-plan-kind", "站外换乘");
+  expect(detailCard).toHaveTextContent("G501 → G502");
+  expect(screen.getByText("公交／地铁接驳详情").closest("details")).not.toHaveAttribute("open");
+  act(() => useAuthStore.getState().logout());
+  expect(screen.queryByText("公交／地铁接驳详情")).not.toBeInTheDocument();
+  expect(screen.getByText("G502")).toBeVisible();
 });

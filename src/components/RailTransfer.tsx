@@ -27,6 +27,7 @@ import { equipmentLabel, equipmentTitle } from "../lib/rail-equipment";
 import { RailQueryNotice } from "./RailQueryNotice";
 import "./rail-transfer.css";
 const STORAGE = "yukino-rail-transfer-v1";
+const planLabel = (number: number) => `方案 ${String(number).padStart(2, "0")}`;
 function initialSettings(): { settings: TransferSettings; notice: string | null } {
   const today = ticketDateRange().min, defaults = { ...DEFAULT_TRANSFER, date: today };
   try {
@@ -253,12 +254,15 @@ export function RailTransfer({ stations, onPosition, onTickets }: { stations: St
     {error && <div className="rail-error" role="alert">{error}</div>}
     {result && !canSeeDetails && <div className="rail-transfer-results" aria-label="铁路车次预览">
       <div className="rail-transfer-results-heading"><h3>{result.from} → {result.to}</h3><span>{result.date} · 铁路车次预览</span></div>
-      {trainPreviews.slice((previewPage - 1) * 20, previewPage * 20).map(trip => <article className="rail-trip" key={trip.id}>
-        {trip.legs.map((leg, index) => <div className="rail-trip-leg" key={trainIdentity(leg)}>
+      {trainPreviews.slice((previewPage - 1) * 20, previewPage * 20).map((trip, index) => {
+        const label = planLabel((previewPage - 1) * 20 + index + 1);
+        return <article className="rail-trip rail-trip--preview" aria-label={label} key={trip.id}>
+        <header className="rail-trip-preview-header"><span className="rail-plan-index">{label}</span></header>
+        <div className="rail-trip-preview-body">{trip.legs.map((leg, index) => <div className="rail-trip-leg" key={trainIdentity(leg)}>
           <div className="rail-trip-leg-title"><span>第 {index + 1} 程 · {leg.date}</span><div><strong>{leg.code}</strong></div></div>
           <div className="rail-trip-leg-times"><div><strong>{leg.departure}</strong><span>{leg.from}</span></div><span aria-hidden="true">→</span><div><strong>{leg.arrival}</strong><span>{leg.to}</span></div></div>
-        </div>)}
-      </article>)}
+        </div>)}</div>
+      </article>; })}
       {!trainPreviews.length && <p className="rail-transfer-empty">{result.serviceUnavailable ? "12306 暂时无法完成查询，请稍后重试。" : "当前范围内暂无两程铁路方案。"}</p>}
       {previewPages > 1 && <nav className="rail-trip-pagination" aria-label="铁路车次预览分页"><button disabled={previewPage === 1} onClick={() => setPage(previewPage - 1)}>上一页</button><span>{previewPage} / {previewPages} · 每页 20 个</span><button disabled={previewPage === previewPages} onClick={() => setPage(previewPage + 1)}>下一页</button></nav>}
     </div>}
@@ -278,25 +282,29 @@ export function RailTransfer({ stations, onPosition, onTickets }: { stations: St
       <p className="rail-transfer-help">总耗时包含乘车、等待和接驳。铁路票价按所选席别计算，“任意席别”取各程最低适用票价；有接驳的方案也计入已核实的接驳费用。全程余票取最少的一程，“有”表示未提供精确数量。按总票价排序时，未核实全程价格的方案排在后面。</p>
       {details && details.done < details.total && <p className="rail-transfer-loading" role="status"><RefreshCw size={13} className="rail-spin"/> 正在补充车型及缺失票价：{details.done} / {details.total}；筛选结果会随资料更新。</p>}
       {result.warnings.length > 0 && <details className="rail-transfer-warnings" open={!result.trips.length}><summary>查询范围与未完成区间（{result.warnings.length}）</summary><ul>{result.warnings.map(w => <li key={w}>{w}</li>)}</ul></details>}
-      {!shown.length ? <div className="rail-transfer-empty">{hiddenByFare > 0 ? "已找到方案，但当前结果被直达票价筛选隐藏。取消勾选可查看。" : selectedTrips.length ? "没有符合当前行程类型、车型或余票筛选的方案。" : result.serviceUnavailable ? "12306 暂时无法完成查询，请稍后重试；不能据此判断没有可行中转。" : baseTrips.length ? "已找到候选方案，但复核后这些换乘的预留时间不足。" : "当前查询范围内暂无符合预留时间的方案，可调整时间或指定中转站。"}</div> : shown.map(trip => {
+      {!shown.length ? <div className="rail-transfer-empty">{hiddenByFare > 0 ? "已找到方案，但当前结果被直达票价筛选隐藏。取消勾选可查看。" : selectedTrips.length ? "没有符合当前行程类型、车型或余票筛选的方案。" : result.serviceUnavailable ? "12306 暂时无法完成查询，请稍后重试；不能据此判断没有可行中转。" : baseTrips.length ? "已找到候选方案，但复核后这些换乘的预留时间不足。" : "当前查询范围内暂无符合预留时间的方案，可调整时间或指定中转站。"}</div> : shown.map((trip, index) => {
         const comfort = currentFilters.sort === "comfort" ? tripComfort(trip.legs) : null;
-        return <article className="rail-trip" key={trip.id}>
-        <header className="rail-trip-header"><div><strong>{hasUrban(trip) ? "预估行程 · " : ""}{chinaDateTime(trip.departureAt).replace("T", " ")} → {chinaDateTime(trip.arrivalAt).replace("T", " ")}</strong><span>{durationLabel(trip.duration)} · {trip.urbanOnly ? "纯轨道备选" : trip.legs.length === 1 ? "1 程铁路" : `${trip.legs.length - 1} 次铁路中转`}{hasUrban(trip) ? " · 含城市轨道（运营待确认）" : trip.connections.some(c => c.kind === "city") ? " · 含站外换乘" : ""}</span></div><div className="rail-trip-total"><strong>{tripTotalLabel(trip, seat)}</strong>{trip.legs.length > 0 && (hasUrban(trip) || trip.connections.some(link => link.kind === "city")) && <span>铁路小计 {money(tripRailFare(trip, seat))}{tripFare(trip, seat) == null ? " · 其余费用见明细" : " · 接驳费用已计入"}</span>}{Object.values(trip.fareQuotes || {}).some(value => value.kind === "entered") && <span>含手动核实金额</span>}<span>{!trip.legs.length ? "轨道班次及余票暂无实时数据" : tripSeats(trip, seat) > 0 ? hasUrban(trip) ? "铁路段有关注席别余票 · 轨道段待确认" : "全程有关注席别余票" : "部分铁路车次暂无关注席别余票"}</span></div></header>
+        const label = planLabel((currentPage - 1) * 20 + index + 1);
+        const kind = hasUrban(trip) ? "城市轨道" : [trip.access, ...trip.connections, trip.egress].some(link => link?.kind === "city") ? "站外换乘" : trip.connections.some(link => link.kind === "walk") ? "步行接驳" : "铁路";
+        return <article className="rail-trip rail-trip--detail" data-plan-kind={kind} aria-label={label} key={trip.id}>
+        <header className="rail-trip-header"><div><div className="rail-plan-heading"><span className="rail-plan-index">{label}</span><span className="rail-plan-kind">{kind}</span></div>
+        {trip.legs.length > 0 && <div className="rail-plan-code-chain" aria-label="各程车次">{trip.legs.map(leg => leg.code).join(" → ")}</div>}
+        <strong>{hasUrban(trip) ? "预估行程 · " : ""}{chinaDateTime(trip.departureAt).replace("T", " ")} → {chinaDateTime(trip.arrivalAt).replace("T", " ")}</strong><span>{durationLabel(trip.duration)} · {trip.urbanOnly ? "纯轨道备选" : trip.legs.length === 1 ? "1 程铁路" : `${trip.legs.length - 1} 次铁路中转`}{hasUrban(trip) ? " · 含城市轨道（运营待确认）" : trip.connections.some(c => c.kind === "city") ? " · 含站外换乘" : ""}</span></div><div className="rail-trip-total"><strong>{tripTotalLabel(trip, seat)}</strong>{trip.legs.length > 0 && (hasUrban(trip) || trip.connections.some(link => link.kind === "city")) && <span>铁路小计 {money(tripRailFare(trip, seat))}{tripFare(trip, seat) == null ? " · 其余费用见明细" : " · 接驳费用已计入"}</span>}{Object.values(trip.fareQuotes || {}).some(value => value.kind === "entered") && <span>含手动核实金额</span>}<span>{!trip.legs.length ? "轨道班次及余票暂无实时数据" : tripSeats(trip, seat) > 0 ? hasUrban(trip) ? "铁路段有关注席别余票 · 轨道段待确认" : "全程有关注席别余票" : "部分铁路车次暂无关注席别余票"}</span></div></header>
         {currentFilters.sort === "comfort" && <p className="rail-transfer-help">{comfort ? `舒适度参考：${comfort.score} / 100 · ${comfort.label}` : trip.legs.length ? "舒适度待评估：至少一程车型未知" : "纯城市轨道方案不参与车型评分"}</p>}
         {trip.urbanOnly && <UrbanRailRoute route={trip.urbanOnly} title="城市轨道行程（备选）"/>}
-        {trip.access && <div className="rail-trip-connection"><b>{trip.access.urban ? "出发轨道接驳" : "出发站群"}：{trip.access.from.name} → {trip.access.to.name}</b><span>至少预留 {trip.access.minimum} 分钟（含进站）</span>{trip.access.kind === "city" ? <CityTransferRoute link={trip.access} availableMinutes={trip.access.minimum} onResolved={route => resolveRoute(trip.access!, route)}/> : trip.access.urban ? <UrbanRailRoute route={trip.access.urban}/> : <small>{trip.access.note}</small>}</div>}
+        {trip.access && <div className="rail-trip-connection"><b>{trip.access.urban ? "出发轨道接驳" : "出发站群"}：{trip.access.from.name} → {trip.access.to.name}</b><span>至少预留 {trip.access.minimum} 分钟（含进站）</span>{trip.access.kind === "city" ? <details className="rail-connection-more"><summary>出发接驳详情</summary><CityTransferRoute link={trip.access} availableMinutes={trip.access.minimum} onResolved={route => resolveRoute(trip.access!, route)}/></details> : trip.access.urban ? <UrbanRailRoute route={trip.access.urban}/> : <small>{trip.access.note}</small>}</div>}
         {trip.legs.map((leg, index) => <div className="rail-trip-leg-block" key={trainIdentity(leg)}>
           {index > 0 && <div className={`rail-trip-connection is-${trip.connections[index - 1].kind}`}><b>{trip.connections[index - 1].kind === "same" ? "同站换乘" : trip.connections[index - 1].kind === "walk" ? "相邻站群换乘" : trip.connections[index - 1].kind === "urban" ? "城市轨道接驳（备选）" : "站外换乘"}：{trip.connections[index - 1].from.name}{trip.connections[index - 1].from.code !== trip.connections[index - 1].to.code ? ` → ${trip.connections[index - 1].to.name}` : ""}</b><span>间隔 {(leg.departureAt - trip.legs[index - 1].arrivalAt) / 60000} 分钟 · 至少预留 {trip.connections[index - 1].minimum} 分钟</span>{trip.connections[index - 1].kind !== "city" && (trip.connections[index - 1].urban ? <UrbanRailRoute route={trip.connections[index - 1].urban!}/> : <small>{trip.connections[index - 1].note}</small>)}</div>}
-          {index > 0 && trip.connections[index - 1].kind === "city" && <CityTransferRoute link={trip.connections[index - 1]} railwayReserveMinutes={settings.minimum} availableMinutes={(leg.departureAt - trip.legs[index - 1].arrivalAt) / 60000} onResolved={route => {
+          {index > 0 && trip.connections[index - 1].kind === "city" && <details className="rail-connection-more"><summary>公交／地铁接驳详情</summary><CityTransferRoute link={trip.connections[index - 1]} railwayReserveMinutes={settings.minimum} availableMinutes={(leg.departureAt - trip.legs[index - 1].arrivalAt) / 60000} onResolved={route => {
             resolveRoute(trip.connections[index - 1], route);
             if (route.minutes + settings.minimum > (leg.departureAt - trip.legs[index - 1].arrivalAt) / 60000) setMissedConnections(previous => previous.has(trip.id) ? previous : new Set([...previous, trip.id]));
-          }}/>}
+          }}/></details>}
           <div className="rail-trip-leg"><div className="rail-trip-leg-title"><span>第 {index + 1} 程 · {leg.date}</span><div><strong>{leg.code}</strong><TrainIllustration model={leg.trainsetModel}/></div><p title={equipmentTitle(leg)}>{equipmentLabel(leg)}</p></div>
           <div className="rail-trip-leg-times"><div><strong>{leg.departure}</strong><span>{leg.from}</span></div><div className="rail-trip-leg-duration">{durationLabel(Math.round((leg.arrivalAt - leg.departureAt) / 60000))}<span>→</span></div><div><strong>{leg.arrival}</strong><span>{leg.to}</span>{chinaDateTime(leg.arrivalAt).slice(0, 10) !== leg.date && <small>{chinaDateTime(leg.arrivalAt).slice(0, 10)} 到达</small>}</div></div>
           <TrainFare train={leg} seat={seat}/><div className="rail-trip-seats">{leg.seats.filter(s => s.value !== "--").map(s => <span key={s.label} className={s.available ? "is-available" : ""}>{s.label} <b>{s.value}</b><small>{money(s.price)}{s.priceMax && s.price && s.priceMax > s.price ? `–${money(s.priceMax)}` : ""}</small></span>)}</div><div className="rail-trip-leg-links"><button type="button" onClick={() => onPosition(leg.code, leg.originDate || leg.date)}>位置 / 下一站</button><a href="https://www.12306.cn/" target="_blank" rel="noreferrer">前往 12306 <ExternalLink size={12}/></a></div></div>
         </div>)}
         {trip.egress && <div className="rail-trip-connection"><b>{trip.egress.urban ? "到达轨道接驳" : "到达站群"}：{trip.egress.from.name} → {trip.egress.to.name}</b><span>预估至少 {trip.egress.minimum} 分钟</span>{trip.egress.kind !== "city" && (trip.egress.urban ? <UrbanRailRoute route={trip.egress.urban}/> : <small>{trip.egress.note}</small>)}</div>}
-        {trip.egress?.kind === "city" && <CityTransferRoute link={trip.egress} railwayReserveMinutes={0} availableMinutes={trip.egress.minimum} onResolved={route => resolveRoute(trip.egress!, route)}/>}
+        {trip.egress?.kind === "city" && <details className="rail-connection-more"><summary>到达接驳详情</summary><CityTransferRoute link={trip.egress} railwayReserveMinutes={0} availableMinutes={trip.egress.minimum} onResolved={route => resolveRoute(trip.egress!, route)}/></details>}
         <TripPriceBreakdown trip={trip} seat={seat} onQuote={(id, value) => quote(trip.id, id, value)}/>
       </article>; })}
       {pages > 1 && <nav className="rail-trip-pagination" aria-label="中转结果分页"><button disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>上一页</button><span>{currentPage} / {pages} · 每页 20 个</span><button disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>下一页</button></nav>}
