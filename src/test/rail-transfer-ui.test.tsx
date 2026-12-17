@@ -199,12 +199,13 @@ it("keeps transfer preferences together and identifies the automatic urban conne
   expect(urban).toHaveAccessibleDescription("仅在查询时自动规划接驳");
 });
 
-it("shows the transfer-only warning immediately under its title without announcing the icon", () => {
+it("shows the transfer-only warning next to its title without announcing the icon", () => {
   render(<RailTransfer stations={stations} onPosition={vi.fn()}/>);
   const title = screen.getByRole("heading", { name: "中转行程" });
   const note = screen.getByRole("note");
   expect(title.nextElementSibling).toBe(note);
   expect(note).toHaveTextContent("此工具仅用于中转查询。");
   expect(note.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
-  expect(note.nextElementSibling).toHaveTextContent(/查询全国铁路中转/);
+  expect(note.parentElement).toHaveClass("rail-query-heading");
+  expect(note.parentElement?.nextElementSibling).toHaveTextContent(/查询全国铁路中转/);
 });

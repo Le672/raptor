@@ -6,7 +6,7 @@ import type { Train, Station, Seat } from "../lib/rail-tickets";
 export type { Train, Station, Seat } from "../lib/rail-tickets";
 export { matchingSeats } from "../lib/rail-tickets";
 import { matchingSeats } from "../lib/rail-tickets";
-import { railApiUrl, readRailResponse, requestRailData } from "../lib/rail-api";
+import { railApiUrl, RailGatewayError, readRailResponse, requestRailData } from "../lib/rail-api";
 import { ticketDateError, ticketDateRange } from "../lib/rail-ticket-date";
 import { isJourneyDate } from "../lib/train-position";
 import { railFeatureFromLocation, railPositionFromLocation } from "../lib/rail-navigation";
@@ -37,6 +37,16 @@ const DEFAULT_SETTINGS: Settings = {
 };
 export const SEAT_OPTIONS = ["任意席别", "商务座", "特等座", "优选一等座", "一等座", "二等座", "高级软卧", "软卧", "动卧", "硬卧", "软座", "硬座", "无座"];
 
+export const RAIL_INTERVAL_MIN_SECONDS = 15;
+export const RAIL_INTERVAL_MAX_SECONDS = 3600;
+function validInterval(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value * 4) && value >= .25 && value <= 60;
+}
+export function railIntervalLabel(minutes: number) {
+  const seconds = Math.round(minutes * 60);
+  return seconds % 60 === 0 ? `${seconds / 60} 分钟` : `${seconds} 秒`;
+}
+
 function loadSettings(): { settings: Settings; notice: string | null } {
   const today = ticketDateRange().min;
   try {
@@ -50,7 +60,7 @@ function loadSettings(): { settings: Settings; notice: string | null } {
       to: typeof saved.to === "string" ? saved.to.slice(0, 100) : "",
       train: typeof saved.train === "string" ? saved.train.slice(0, 20) : "",
       seat: typeof saved.seat === "string" && SEAT_OPTIONS.includes(saved.seat) ? saved.seat : DEFAULT_SETTINGS.seat,
-      intervalMinutes: Number.isInteger(saved.intervalMinutes) && Number(saved.intervalMinutes) >= 1 && Number(saved.intervalMinutes) <= 60 ? Number(saved.intervalMinutes) : DEFAULT_SETTINGS.intervalMinutes,
+      intervalMinutes: validInterval(saved.intervalMinutes) ? saved.intervalMinutes : DEFAULT_SETTINGS.intervalMinutes,
       queryMode: saved.queryMode === "train" || saved.queryMode === "route" ? saved.queryMode : saved.from || saved.to ? "route" : "train",
       enabled: !!saved.queryMode && saved.enabled === true && validDate && !ticketDateError(saved.date!),
     } : { ...DEFAULT_SETTINGS, date: today };
@@ -63,7 +73,7 @@ function validSettings(settings: Settings) {
     ? /^(?:[GDCZTKYSNVX]\d{1,4}[A-Z]?|\d{4})$/i.test(settings.train.trim())
     : settings.queryMode === "route" && !!settings.from.trim() && !!settings.to.trim() && settings.from.trim() !== settings.to.trim();
   return /^\d{4}-\d{2}-\d{2}$/.test(settings.date) && queryValid &&
-    Number.isInteger(settings.intervalMinutes) && settings.intervalMinutes >= 1 && settings.intervalMinutes <= 60;
+    validInterval(settings.intervalMinutes);
 }
 
 export function formatCheckedAt(value: string) {
@@ -75,11 +85,14 @@ async function fetchJson<T>(url: string): Promise<T> {
   return readRailResponse<T>(response);
 }
 
-async function query(settings: Settings, signal?: AbortSignal): Promise<Result> {
+async function query(settings: Settings, signal?: AbortSignal, scheduled = false): Promise<Result> {
   const params = new URLSearchParams({ date: settings.date, search: settings.queryMode });
   if (settings.queryMode === "train") params.set("train", settings.train.trim().toUpperCase());
   else { params.set("from", settings.from.trim()); params.set("to", settings.to.trim()); }
-  return requestRailData<Result>(params, signal);
+  if (!scheduled) return requestRailData<Result>(params, signal);
+  const timeout = AbortSignal.timeout(20000);
+  const response = await fetch(railApiUrl(params), { method: "POST", headers: { Accept: "application/json" }, cache: "no-store", signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+  return readRailResponse<Result>(response);
 }
 
 function notifyAvailable(settings: Settings, train: Train, seats: Seat[]) {
@@ -172,6 +185,7 @@ export function useRailMonitor(desktop = window.railDesktop) {
     return () => controller.abort();
   }, [result?.checkedAt, result?.date, result?.from, result?.to]);
 
+  const upstreamPauseUntil = useRef(0);
   const runCheck = useCallback(async (notify = false) => {
     const dateError = ticketDateError(settings.date);
     if (dateError) {
@@ -182,15 +196,19 @@ export function useRailMonitor(desktop = window.railDesktop) {
       }
       return;
     }
-    if (!validSettings(settings)) { setError("请填写有效日期和 1–60 分钟的间隔；按车次填车次，按区间填两个不同的车站"); return; }
+    if (!validSettings(settings)) { setError("请填写有效日期和 15 秒–60 分钟的间隔；按车次填车次，按区间填两个不同的车站"); return; }
     if (notify && activeRequest.current) return;
+    if (!desktop && Date.now() < upstreamPauseUntil.current) {
+      if (!notify) setError("铁路查询频率受限，请稍后再试。");
+      return;
+    }
     activeRequest.current?.abort();
     const controller = new AbortController(); activeRequest.current = controller;
     const generation = ++requestGeneration.current;
     setChecking(true);
     setError(null);
     try {
-      const next = desktop ? await desktop.checkNow(settings) : await query(settings, controller.signal);
+      const next = desktop ? await desktop.checkNow(settings) : await query(settings, controller.signal, notify);
       if (generation !== requestGeneration.current) return;
       setResult(next);
       if (!desktop && notify) {
@@ -204,7 +222,12 @@ export function useRailMonitor(desktop = window.railDesktop) {
         availability.current = current;
       }
     } catch (cause) {
-      if (generation === requestGeneration.current && !controller.signal.aborted) setError(cause instanceof Error ? cause.message : String(cause));
+      if (generation === requestGeneration.current && !controller.signal.aborted) {
+        if (cause instanceof RailGatewayError && (cause.status === 429 || cause.retryAfterMs > 0)) {
+          upstreamPauseUntil.current = Math.max(upstreamPauseUntil.current, Date.now() + (cause.status === 429 ? Math.max(60000, cause.retryAfterMs) : cause.retryAfterMs));
+        }
+        setError(cause instanceof Error ? cause.message : String(cause));
+      }
     } finally {
       if (activeRequest.current === controller) activeRequest.current = null;
       if (generation === requestGeneration.current) setChecking(false);
@@ -241,7 +264,7 @@ export function useRailMonitor(desktop = window.railDesktop) {
     }
     const dateError = ticketDateError(settings.date);
     if (dateError) { setError(dateError); return; }
-    if (!validSettings(settings)) { setError("先选择查询方式，填写日期及车次或乘车区间，并设置 1–60 分钟的间隔"); return; }
+    if (!validSettings(settings)) { setError("先选择查询方式，填写日期及车次或乘车区间，并设置 15 秒–60 分钟的间隔"); return; }
     if (!desktop && typeof Notification !== "undefined" && Notification.permission === "default") {
       setPermission(await Notification.requestPermission());
     }

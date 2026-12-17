@@ -35,6 +35,23 @@ describe("ticket monitor date and request lifecycle", () => {
     await act(async () => { resolve(new Response(JSON.stringify(answer))); await pending; });
     expect(result.current.result).toBeNull(); expect(result.current.error).toBeNull(); expect(result.current.checking).toBe(false);
   });
+  it("supports 15-second monitoring and waits for Retry-After before polling again", async () => {
+    let queries = 0;
+    vi.mocked(fetch).mockImplementation(async url => {
+      if (String(url).includes("mode=stations")) return Response.json({ stations: [] });
+      if (++queries === 1) return Response.json({ error: "繁忙" }, { status: 429, headers: { "Retry-After": "60" } });
+      return Response.json(answer);
+    });
+    localStorage.setItem("yukino-rail-monitor-v1", JSON.stringify({ ...saved, intervalMinutes: .25, enabled: true }));
+    renderHook(() => useRailMonitor()); await act(async () => {});
+    expect(queries).toBe(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(45000); });
+    expect(queries).toBe(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
+    expect(queries).toBe(2);
+    await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
+    expect(queries).toBe(3);
+  });
   it("stops an active monitor at China midnight instead of polling an expired date", async () => {
     vi.setSystemTime(new Date("2026-10-10T15:59:30Z"));
     vi.mocked(fetch).mockImplementation(async url => new Response(JSON.stringify(String(url).includes("mode=stations") ? { stations: [] } : answer)));

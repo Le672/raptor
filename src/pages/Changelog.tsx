@@ -15,6 +15,7 @@ type ChangelogEntry = {
 };
 
 const changelog: ChangelogEntry[] = [
+  { date: "2026-12-17", type: "fix", title: "浮动安装按钮与返回顶部错开", changes: ["共用 PWA 安装入口按返回顶部按钮的实际位置留出间距；铁路中转与直达查询告示移至各自标题旁。余票监控最短可选 15 秒，限流时自动等待。"] },
   { date: "2026-12-17", type: "improvement", title: "重排中转方案卡片", changes: ["方案编号与换乘类别更醒目，公交详情独立折叠。游客仅预览两程铁路，已收录公交线路也统一经登录接口返回。"] },
   { date: "2026-12-17", type: "improvement", title: "直达余票与中转查询互相导航", changes: ["两页用途提示新增双向链接，保留原有导航和查询状态。"] },
   { date: "2026-12-17", type: "improvement", title: "中转细节限登录用户查看", changes: ["游客仍可预览两程铁路车次；站外接驳、换乘预留和费用明细登录后查看，公交路线及接驳票价接口验证站点会话。"] },

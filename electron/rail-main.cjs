@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS = {
 let window;
 let tray;
 let timer;
+let upstreamPauseUntil = 0;
 let quitting = false;
 let settings = DEFAULT_SETTINGS;
 let result = null;
@@ -56,7 +57,7 @@ function validate(value, enforceDate = true) {
   if (!["train", "route"].includes(next.queryMode)) throw new Error("请选择按车次或按区间查询");
   if (next.date && !/^\d{4}-\d{2}-\d{2}$/.test(next.date)) throw new Error("日期格式错误");
   if (next.from.length > 30 || next.to.length > 30 || next.train.length > 8) throw new Error("查询条件过长");
-  if (!Number.isInteger(next.intervalMinutes) || next.intervalMinutes < 1 || next.intervalMinutes > 60) throw new Error("检查间隔须为 1–60 分钟");
+  if (!Number.isInteger(next.intervalMinutes * 4) || next.intervalMinutes < .25 || next.intervalMinutes > 60) throw new Error("检查间隔须为 15 秒–60 分钟（以 15 秒为步长）");
   if (next.enabled && !queryReady(next)) throw new Error("请填写日期，以及有效车次或两个不同的车站");
   if (next.enabled && enforceDate && ticketDateError(next.date)) throw new Error(ticketDateError(next.date));
   return next;
@@ -89,6 +90,11 @@ async function apiRequest(url, signal) {
   const mode = new URL(url).searchParams.get("mode") || "query";
   const post = ["query", "fare", "hubs"].includes(mode);
   const response = await fetch(url, { method: post ? "POST" : "GET", ...(post ? { cache: "no-store" } : {}), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(60000)]) : AbortSignal.timeout(60000) });
+  if (post && !response.ok && (response.status === 429 || response.headers.has("Retry-After"))) {
+    const header = response.headers.get("Retry-After")?.trim() || "";
+    const delay = /^\d+(?:\.\d+)?$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now();
+    upstreamPauseUntil = Math.max(upstreamPauseUntil, Date.now() + Math.max(response.status === 429 ? 60000 : 0, Number.isFinite(delay) ? delay : 0));
+  }
   let payload;
   try { payload = await response.json(); }
   catch { throw new Error(`铁路查询服务暂时不可用（HTTP ${response.status}），请稍后重试`); }
@@ -103,6 +109,10 @@ function availableSeats(train, seat) {
 
 async function check(value, withNotification = false) {
   const config = validate(value, false);
+  if (Date.now() < upstreamPauseUntil) {
+    if (withNotification) return result;
+    throw new Error("铁路查询频率受限，请稍后再试。");
+  }
   if (!queryReady(config)) throw new Error("请填写日期，以及有效车次或两个不同的车站");
   const dateError = ticketDateError(config.date);
   if (dateError) {

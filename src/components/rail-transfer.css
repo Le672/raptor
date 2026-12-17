@@ -114,3 +114,7 @@
 .rail-connection-more>summary:focus-visible{outline:2px solid var(--plan-accent);outline-offset:-3px}
 .rail-connection-more .rail-city-transfer{margin:0;min-width:0;overflow-wrap:anywhere}
 @media(max-width:620px){.rail-trip-preview-body{grid-template-columns:minmax(0,1fr)}.rail-trip-preview-body>.rail-trip-leg+.rail-trip-leg{border-inline-start:0;border-top:1px solid var(--rt-border)}.rail-trip--detail .rail-trip-header{gap:10px}.rail-plan-code-chain{font-size:17px}}
+
+.rail-query-heading{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;max-width:100%;min-width:0}
+.rail-query-heading h2{flex:0 0 auto;margin:0}
+.rail-page .rail-query-heading .rail-query-notice{margin:0;min-width:0;max-width:100%;overflow-wrap:anywhere}

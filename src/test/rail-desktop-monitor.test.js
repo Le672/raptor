@@ -7,7 +7,7 @@ const source = readFileSync(new URL("../../electron/rail-main.cjs", import.meta.
 const config = { queryMode: "train", date: "2026-10-10", train: "G101", from: "", to: "", seat: "二等座", intervalMinutes: 1, enabled: false };
 const answer = available => ({ checkedAt: "2026-10-10T01:00:00Z", date: config.date, trains: [{ code: "G101", from: "北京南", to: "上海虹桥", seats: [{ label: "二等座", value: available ? "有" : "无", available }] }] });
 async function desktop(saved = config) {
-  const handlers = new Map(), intervals = new Map(), notices = [], clock = { now: Date.parse("2026-10-10T01:00:00Z") };
+  const handlers = new Map(), intervals = new Map(), delays = [], notices = [], clock = { now: Date.parse("2026-10-10T01:00:00Z") };
   class ClockDate extends Date { constructor(...args) { super(...(args.length ? args : [clock.now])); } static now() { return clock.now; } }
   const app = Object.assign(new EventEmitter(), { getPath: () => "/audit", getVersion: () => "1.10.13", requestSingleInstanceLock: () => true, whenReady: () => Promise.resolve(), setAppUserModelId: vi.fn(), quit: vi.fn() });
   class Window extends EventEmitter {
@@ -18,9 +18,9 @@ async function desktop(saved = config) {
   class Notification extends EventEmitter { static isSupported() { return true; } constructor(value) { super(); this.value = value; } show() { notices.push(this.value); } }
   const fs = { readFileSync: () => JSON.stringify(saved), writeFileSync: vi.fn() }, request = vi.fn().mockImplementation(async () => new Response(JSON.stringify(answer(true))));
   const electron = { app, BrowserWindow: Window, Tray, Notification, Menu: { buildFromTemplate: value => value }, ipcMain: { handle: (key, fn) => handlers.set(key, fn) }, powerMonitor: new EventEmitter(), shell: { openExternal: vi.fn() } };
-  runInNewContext(source, { require: id => id === "electron" ? electron : id === "node:fs" ? fs : id === "node:path" ? { join: (...parts) => parts.join("/") } : { createLocationWatcher: () => ({ start() {}, stop() {} }) }, __dirname: "/audit/electron", Date: ClockDate, URL, URLSearchParams, AbortController, AbortSignal, fetch: request, setInterval: fn => { const id = intervals.size + 1; intervals.set(id, fn); return id; }, clearInterval: id => intervals.delete(id) });
+  runInNewContext(source, { require: id => id === "electron" ? electron : id === "node:fs" ? fs : id === "node:path" ? { join: (...parts) => parts.join("/") } : { createLocationWatcher: () => ({ start() {}, stop() {} }) }, __dirname: "/audit/electron", Date: ClockDate, URL, URLSearchParams, AbortController, AbortSignal, fetch: request, setInterval: (fn, ms) => { delays.push(ms); const id = intervals.size + 1; intervals.set(id, fn); return id; }, clearInterval: id => intervals.delete(id) });
   await Promise.resolve();
-  return { call: (key, ...args) => handlers.get(`rail:${key}`)(null, ...args), request, fs, notices, intervals, clock };
+  return { call: (key, ...args) => handlers.get(`rail:${key}`)(null, ...args), request, fs, notices, intervals, delays, clock };
 }
 describe("Windows monitor backend", () => {
   it("normalizes saved past dates, disables old monitoring and reports the real runtime version", async () => {
@@ -38,6 +38,17 @@ describe("Windows monitor backend", () => {
     await d.intervals.values().next().value(); await Promise.resolve(); await d.call("check-now", enabled); expect(d.notices).toHaveLength(1);
     d.request.mockResolvedValueOnce(new Response(JSON.stringify(answer(false)))); await d.intervals.values().next().value(); await d.call("check-now", enabled);
     d.request.mockResolvedValueOnce(new Response(JSON.stringify(answer(true)))); await d.intervals.values().next().value(); await d.call("check-now", enabled); expect(d.notices).toHaveLength(2);
+  });
+  it("schedules a 15-second interval and skips automatic requests while throttled", async () => {
+    const d = await desktop();
+    const settings = { ...config, intervalMinutes: .25, enabled: true };
+    d.request.mockResolvedValueOnce(Response.json({ error: "繁忙" }, { status: 503, headers: { "Retry-After": "60" } }));
+    d.call("configure", settings); expect(d.delays.at(-1)).toBe(15000);
+    await expect(d.call("check-now", settings)).rejects.toThrow("繁忙");
+    d.clock.now += 15000; await d.intervals.values().next().value();
+    expect(d.request).toHaveBeenCalledTimes(1);
+    d.clock.now += 45000; await d.intervals.values().next().value();
+    expect(d.request).toHaveBeenCalledTimes(2);
   });
   it("aborts stopped monitoring and discards late results and notifications", async () => {
     const d = await desktop(); let resolve;

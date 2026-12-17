@@ -214,8 +214,7 @@ export function RailTransfer({ stations, onPosition, onTickets }: { stations: St
   return <section className="rail-transfer" aria-label="中转行程查询">
     <header className="rail-transfer-intro">
       <span className="rail-overline">NATIONWIDE TRANSFER / 12306</span>
-      <h2>中转行程</h2>
-      <RailQueryNotice feature="transfer" onSwitch={onTickets}/>
+      <div className="rail-query-heading"><h2>中转行程</h2><RailQueryNotice feature="transfer" onSwitch={onTickets}/></div>
       <p>查询全国铁路中转，覆盖高铁、普速和 12306 城际／市域列车。</p>
       {!canSeeDetails && <p className="rail-transfer-purpose"><span>游客可看两程铁路车次。<a href={loginHref}>登录查看中转详情</a>，包括站外接驳、换乘预留和费用。</span></p>}
     </header>

@@ -68,3 +68,29 @@ test('each protected content site issues and clears a domain-scoped persistent c
     const logout = await authenticate(request('logout')); assert.match(logout.headers.get('Set-Cookie'), /Domain=yukino\.bond; Path=\/; Max-Age=0/);
   }
 });
+
+test('installer offsets against the real corner control and clears the offset when it disappears', async () => {
+  const client = await readFile(new URL('../pwa/client.js', import.meta.url), 'utf8');
+  const method = client.slice(client.indexOf('  function avoidFloatingOverlap()'),client.indexOf('  function initialise()'));
+  assert.ok(method.includes('function measure()'), 'installer must observe floating controls');
+  assert.equal((client.match(/var\(--yukino-install-float-clearance,0px\)/g)||[]).length,2);
+  for (const [height, backTop, expected] of [[900,830,'82px'],[700,638,'74px']]) {
+    let controls=[],frame,mutate,id=0;
+    const vars=new Map(), box={width:42,height:42,top:backTop,bottom:backTop+42,left:270,right:312};
+    const back={nodeType:1,matches:()=>true,getBoundingClientRect:()=>box};
+    const context={
+      innerHeight:height,document:{body:{},querySelectorAll:()=>controls},window:{addEventListener(){}},
+      requestAnimationFrame(fn){frame=fn;return ++id;}, getComputedStyle:()=>({visibility:'visible'}),
+      ResizeObserver:class{observe(){}unobserve(){}},
+      MutationObserver:class{constructor(fn){mutate=fn;}observe(){}},
+      nodes:{launcher:{getBoundingClientRect:()=>({width:42,height:40,left:275,right:317})}},
+      host:{style:{getPropertyValue:key=>vars.get(key)||'',setProperty:(k,v)=>vars.set(k,v),removeProperty:k=>vars.delete(k)}}
+    };
+    runInNewContext(method+'\navoidFloatingOverlap();',context);frame();
+    assert.equal(vars.size,0);
+    controls=[back];mutate([{type:'childList',addedNodes:[back],removedNodes:[]}]);frame();
+    assert.equal(vars.get('--yukino-install-float-clearance'),expected);
+    controls=[];mutate([{type:'childList',addedNodes:[],removedNodes:[back]}]);frame();
+    assert.equal(vars.size,0);
+  }
+});

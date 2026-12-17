@@ -11,7 +11,7 @@ import { RailTransfer } from "../components/RailTransfer";
 import { RailResultControls, TrainFare, useTrainListing } from "../components/RailResultControls";
 import { money } from "../lib/rail-tickets";
 import { equipmentLabel, equipmentTitle } from "../lib/rail-equipment";
-import { useRailMonitor, SEAT_OPTIONS, matchingSeats, formatCheckedAt } from "../hooks/useRailMonitor";
+import { useRailMonitor, SEAT_OPTIONS, matchingSeats, formatCheckedAt, railIntervalLabel, RAIL_INTERVAL_MIN_SECONDS, RAIL_INTERVAL_MAX_SECONDS } from "../hooks/useRailMonitor";
 import { useNavigate } from "react-router-dom";
 import { useRailPageNavigation } from "../hooks/useRailPageNavigation";
 import { railFeatureUrl } from "../lib/rail-navigation";
@@ -51,11 +51,10 @@ export default function Rail() {
           <button type="button" aria-pressed={feature === "national"} onClick={() => setFeature("national")}>全国运行图</button>
         </div>
         <div hidden={feature !== "tickets"}>
-        <RailQueryNotice feature="tickets" onSwitch={() => setFeature("transfer")}/>
         {storageError && <p role="status" className="rail-note mb-4">浏览器无法保存查询条件，本次查询和监控仍可使用；刷新页面后需要重新填写。</p>}
         <div className="rail-layout">
           <section className="rail-card rail-form" aria-labelledby="rail-settings-title">
-            <div className="rail-card-heading"><div><span className="rail-overline">01 / SEARCH</span><h2 id="rail-settings-title">查询条件</h2></div><span className="rail-small">数据来自 12306</span></div>
+            <div className="rail-card-heading"><div><span className="rail-overline">01 / SEARCH</span><div className="rail-query-heading"><h2 id="rail-settings-title">查询条件</h2><RailQueryNotice feature="tickets" onSwitch={() => setFeature("transfer")}/></div></div><span className="rail-small">数据来自 12306</span></div>
             <div className="rail-search-modes" role="group" aria-label="查询方式">
               <button type="button" aria-pressed={settings.queryMode === "train"} onClick={() => update({ queryMode: "train" })}>按车次查询</button>
               <button type="button" aria-pressed={settings.queryMode === "route"} onClick={() => update({ queryMode: "route" })}>按区间查询</button>
@@ -69,7 +68,7 @@ export default function Rail() {
                   <label>到达站<input list="rail-to-stations" placeholder="例如 上海虹桥" value={settings.to} onChange={(event) => update({ to: event.target.value })} aria-invalid={!!settings.to && stations.length > 0 && !resolveStation(stations, settings.to)} /></label>
                 </>}
               <label>关注席别<select value={settings.seat} onChange={(event) => update({ seat: event.target.value })}>{SEAT_OPTIONS.map((seat) => <option key={seat}>{seat}</option>)}</select></label>
-              <label><span className="rail-field-heading">检查间隔 <small>1–60 分钟</small></span><div className="rail-interval"><input type="number" min="1" max="60" step="1" value={settings.intervalMinutes} onChange={(event) => update({ intervalMinutes: Number(event.target.value) })} /><span>分钟</span></div></label>
+              <label><span className="rail-field-heading">检查间隔 <small>15 秒–60 分钟</small></span><div className="rail-interval"><input type="number" min={RAIL_INTERVAL_MIN_SECONDS} max={RAIL_INTERVAL_MAX_SECONDS} step={15} value={Math.round(settings.intervalMinutes * 60)} onChange={(event) => update({ intervalMinutes: Number(event.target.value) / 60 })} /><span>秒</span></div></label>
             </div>
             <datalist id="rail-from-stations"><RailStationOptions stations={stations} value={settings.from}/></datalist>
             <datalist id="rail-to-stations"><RailStationOptions stations={stations} value={settings.to}/></datalist>
@@ -79,13 +78,13 @@ export default function Rail() {
               <button className="rail-primary" type="button" onClick={() => void runCheck(false)} disabled={checking}><RefreshCw size={17} className={checking ? "rail-spin" : ""} /> {checking ? "正在查询" : "立即查询"}</button>
               <button className={settings.enabled ? "rail-stop" : "rail-secondary"} type="button" onClick={() => void toggleMonitor()}>{settings.enabled ? <BellOff size={17} /> : <Bell size={17} />}{settings.enabled ? "停止监控" : "开启监控"}</button>
             </div>
-            <p className="rail-hint">{settings.queryMode === "train" ? "全程余票表示始发站到终到站；查询中途乘车余票请切换到区间查询。" : "车站请选用 12306 站名，例如“北京南”。"}轮询间隔最短 1 分钟；余票以 12306 查询时返回的数据为准。</p>
+            <p className="rail-hint">{settings.queryMode === "train" ? "全程余票表示始发站到终到站；查询中途乘车余票请切换到区间查询。" : "车站请选用 12306 站名，例如“北京南”。"}轮询间隔最短 15 秒；上游限流时自动等待。余票以 12306 查询时返回的数据为准。</p>
           </section>
           <aside className="rail-card rail-status" aria-label="监控状态">
             <span className="rail-overline">02 / MONITOR</span>
             <div className="rail-status-icon">{settings.enabled ? <Bell size={25} /> : <Clock3 size={25} />}</div>
             <h2>{settings.enabled ? "正在监控" : "等待开始"}</h2>
-            <p>{settings.enabled ? `每 ${settings.intervalMinutes} 分钟检查一次` : "填写条件后开启余票监控"}</p>
+            <p>{settings.enabled ? `每 ${railIntervalLabel(settings.intervalMinutes)}检查一次` : "填写条件后开启余票监控"}</p>
             <div className="rail-status-meta"><span>通知方式</span><strong>{desktop ? "Windows 系统通知" : permission === "granted" ? "浏览器系统通知" : permission === "denied" ? "浏览器已阻止系统通知" : permission === "unsupported" ? "此浏览器不支持系统通知" : "需允许浏览器通知"}</strong></div>
             <div className="rail-status-meta"><span>最近检查</span><strong>{result ? formatCheckedAt(result.checkedAt) : "尚未查询"}</strong></div>
             <p className="rail-note">{desktop ? "关闭窗口后会留在系统托盘继续监控。" : "网页监控需要保持此页面打开；浏览器休眠时检查可能延迟。"}</p>
