@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowRightLeft, RefreshCw, X, ExternalLink } from "lucide-react";
+import { ArrowRightLeft, RefreshCw, X, ExternalLink, TriangleAlert } from "lucide-react";
 import { SEAT_OPTIONS } from "../hooks/useRailMonitor";
 import { enrichTrainFares, enrichTrainList, mergeTrainDetails } from "../lib/rail-enrichment";
 import { chinaDateTime, isJourneyDate } from "../lib/train-position";
@@ -197,8 +197,8 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
     <header className="rail-transfer-intro">
       <span className="rail-overline">NATIONWIDE TRANSFER / 12306</span>
       <h2>中转行程</h2>
+      <p className="rail-transfer-purpose" role="note"><TriangleAlert size={15} aria-hidden="true" /><span>此工具仅用于中转查询。</span></p>
       <p>查询全国铁路中转，覆盖高铁、普速和 12306 城际／市域列车。</p>
-      <p className="rail-transfer-purpose" role="note">此工具仅用于中转查询。</p>
     </header>
     <form className="rail-transfer-form" onSubmit={event => { event.preventDefault(); void run(); }}>
       <div className="rail-transfer-fields">
