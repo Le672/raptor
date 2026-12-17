@@ -1,14 +1,14 @@
 :root {
-  --ink: #34465c;
-  --ink-soft: #64758a;
-  --ink-faint: #64758a;
-  --line: #e5ebf1;
-  --paper: #f8fafc;
-  --paper-deep: #edf4fa;
+  --ink: var(--yk-ink, #34465c);
+  --ink-soft: var(--yk-muted, #64758a);
+  --ink-faint: var(--yk-muted, #64758a);
+  --line: var(--yk-border, #e5ebf1);
+  --paper: var(--yk-page, #f8fafc);
+  --paper-deep: var(--yk-soft, #edf4fa);
   --pastel-blue: #edf4fa;
   --pastel-pink: #f9edf2;
   --blue: #5b82a9;
-  --deep: #416a93;
+  --deep: var(--yk-accent, #416a93);
   --pink: #c78198;
   --serif: "Noto Serif SC", "Songti SC", SimSun, Georgia, serif;
   --ui-shadow: none;

@@ -33,3 +33,19 @@ it("aggregates actual rail API requests and deduped visitor networks without mix
     expect(JSON.stringify(analytics)).not.toMatch(/203\.0\.113\.154|private|secret/);
   } finally { db.sqlite.close(); }
 });
+
+it("dedupes privacy-preserving feature counters and refuses cross-site or arbitrary labels", async () => {
+ const {onRequest}=await import("../../functions/api/domain-visits");
+ const db=createPortalDb(), id=crypto.randomUUID();
+ const post=(origin:string, action:unknown)=>onRequest({env:{DB:db}, request:new Request("https://www.yukino.bond/api/domain-visits",{
+  method:"POST",headers:{Origin:origin,"Content-Type":"application/json"},body:JSON.stringify({id,action}),
+ })});
+ try {
+   expect((await post("https://videodl.yukino.bond","resolve-ready")).status).toBe(204);
+   expect((await post("https://videodl.yukino.bond","resolve-ready")).status).toBe(204);
+   expect((await post("https://cinema.yukino.bond","resolve-ready")).status).toBe(400);
+   expect((await post("https://videodl.yukino.bond","https://example.test/private")).status).toBe(400);
+   expect((await readAdminAnalytics(db,7,null)).features).toEqual([{site:"videodl.yukino.bond",action:"resolve-ready",count:1}]);
+   expect(db.sqlite.prepare("SELECT name FROM sqlite_master WHERE name='domain_visit_events'").get()).toBeUndefined();
+ }finally{db.sqlite.close();}
+});

@@ -1,3 +1,4 @@
+import { recordFeature } from "../../shared/analytics/client.mjs";
 import {useEffect,useRef,useState} from 'react';
 import Hls from 'hls.js';
 import {AlertCircle,LoaderCircle,Maximize,PictureInPicture2,RotateCcw} from 'lucide-react';
@@ -8,6 +9,7 @@ import {getLibrary,saveProgress,updateSettings} from './library';
 import type {Settings} from './library';
 
 export default function Player({anime,line,episode,start,autoPlay=false,settings,onEnded,onTime,onReady}:{anime:Detail;line:Line;episode:Episode;start:number;autoPlay?:boolean;settings:Settings;onEnded:()=>void;onTime:(seconds:number)=>void;onReady:()=>void}){
+  const measuredPlayback=useRef(false);
   const video=useRef<HTMLVideoElement>(null),callbacks=useRef({onEnded,onTime,onReady}),prefs=useRef(settings);
   callbacks.current={onEnded,onTime,onReady};prefs.current=settings;
   const[needsLogin,setNeedsLogin]=useState(false),[error,setError]=useState(''),[state,setState]=useState('正在连接番源'),[retry,setRetry]=useState(0),[playing,setPlaying]=useState(false),[position,setPosition]=useState(0),[quality,setQuality]=useState(''),lastSaved=useRef(0);
@@ -38,7 +40,7 @@ export default function Player({anime,line,episode,start,autoPlay=false,settings
   useEffect(()=>{if(video.current){video.current.playbackRate=settings.rate;video.current.volume=settings.volume;}},[settings.rate,settings.volume]);
   async function pip(){try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else await video.current?.requestPictureInPicture();}catch{setState('画中画暂时不可用，可使用视频控件中的全屏');}}
   return <div className="player" data-playing={playing}>
-    <div className="video-stage"><video ref={video} controls playsInline preload="metadata" aria-label={`${anime.title} ${episode.title}`} onVolumeChange={()=>{if(video.current&&Math.abs(video.current.volume-getLibrary().settings.volume)>.01)updateSettings({volume:video.current.volume});}} />
+    <div className="video-stage"><video ref={video} controls playsInline preload="metadata" onPlaying={()=>{if(!measuredPlayback.current){measuredPlayback.current=true;recordFeature('play-start');}}} aria-label={`${anime.title} ${episode.title}`} onVolumeChange={()=>{if(video.current&&Math.abs(video.current.volume-getLibrary().settings.volume)>.01)updateSettings({volume:video.current.volume});}} />
       {!playing&&state&&!error&&<div className="player-notice" aria-live="polite"><span className="player-orbit"><img src="/screen.svg" alt=""/></span><p>{state}</p><span>{anime.title} · {episode.title}</span>{state==='已准备好，点击播放'&&<button className="button" onClick={()=>void video.current?.play().catch(()=>setError('播放未能开始，请使用视频下方的播放控件重试'))}>开始播放</button>}</div>}
       {error&&<div className="player-error" role="alert"><AlertCircle size={32}/><h3>{needsLogin?'登录后开始放映':'这条线路暂时没连上'}</h3><p>{error}</p>{needsLogin&&<a className="button" href={loginUrl()}>登录 Yukino，继续观看</a>}{!needsLogin&&<button className="button" onClick={()=>setRetry(v=>v+1)}><RotateCcw size={14}/>重新连接</button>}<small>{needsLogin?'主站与邮箱共用账号，登录后返回当前剧集。':'也可以在下方更换番源，接着当前进度看。'}</small></div>}
     </div>

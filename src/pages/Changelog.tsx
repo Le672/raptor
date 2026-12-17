@@ -15,6 +15,8 @@ type ChangelogEntry = {
 };
 
 const changelog: ChangelogEntry[] = [
+  { date: "2026-12-17", type: "feature", title: "管理台接入独立站功能统计", changes: ["新增影视与番剧搜索和播放、小说章节打开、图库及漫画搜索、视频解析结果；只计动作次数，不存搜索词和资源地址。"] },
+  { date: "2026-12-17", type: "improvement", title: "统一主站和子站基础界面", changes: ["统一菜单、按钮与键盘焦点样式，补上视频解析导航；验收清单覆盖登录、后台访客入口和独立子站。"] },
   { date: "2026-12-17", type: "feature", title: "管理台新增访问与服务分布", changes: ["查看按站访问趋势、地区和匿名网段，区分铁路查询类型、结果与热门区间，并接入 Speed 报告统计。"] },
   { date: "2026-12-17", type: "fix", title: "登录后返回原页面", changes: ["主站与子站的账户入口保留原网址、筛选参数和页内位置；安装版登录不会截断跨站回跳。"] },
   { date: "2026-12-17", type: "improvement", title: "重做主站登录页", changes: ["以 Yukino 品牌区搭配紧凑表单，去掉重复说明，移动端改为单列；原有两种登录方式保留。"] },

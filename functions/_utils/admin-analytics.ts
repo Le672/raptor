@@ -1,4 +1,4 @@
-import { VISIT_SITES } from "../../shared/analytics/sites.mjs";
+import { VISIT_SITES, allowedFeatureEvent } from "../../shared/analytics/sites.mjs";
 
 type SQL = { bind(...args: unknown[]): SQL; all(): Promise<{results?: Record<string, unknown>[]}>; run(): Promise<unknown> };
 export type AnalyticsDB = { prepare(query: string): SQL };
@@ -64,6 +64,26 @@ export async function recordVisitor(db: AnalyticsDB, site: string, request: Requ
   ]);
 }
 
+const featureTables = new WeakMap<AnalyticsDB,Promise<void>>();
+export async function recordFeature(db: AnalyticsDB, site: string, id: string, action: string, now = Date.now()) {
+  if (!validAnalyticsSite(site) || !allowedFeatureEvent(site,action)) return;
+  await ensure(db, now);
+  let work=featureTables.get(db);
+  if(!work){
+    work=(async()=>{
+      await db.prepare("CREATE TABLE IF NOT EXISTS analytics_feature_ids(site TEXT NOT NULL,id TEXT NOT NULL,day TEXT NOT NULL,action TEXT NOT NULL,PRIMARY KEY(site,id))").run();
+      await db.prepare("CREATE INDEX IF NOT EXISTS analytics_feature_ids_day ON analytics_feature_ids(day)").run();
+      await db.prepare(`CREATE TRIGGER IF NOT EXISTS analytics_feature_add AFTER INSERT ON analytics_feature_ids BEGIN
+        INSERT INTO analytics_day(day,site,kind,dim,outcome,count,duration) VALUES(new.day,new.site,'feature',new.action,'',1,0)
+        ON CONFLICT(day,site,kind,dim,outcome) DO UPDATE SET count=count+1;
+      END`).run();
+      await db.prepare("DELETE FROM analytics_feature_ids WHERE day < ?").bind(bjDay(now-2*DAY)).run();
+    })();featureTables.set(db,work);
+  }
+  try{await work;}catch(error){featureTables.delete(db);throw error;}
+  await db.prepare("INSERT OR IGNORE INTO analytics_feature_ids(site,id,day,action) VALUES(?,?,?,?)").bind(site,id,bjDay(now),action).run();
+}
+
 export function trackedAPI(url: URL): "rail" | "portal" | null {
   return url.pathname === "/api/rail" || otherRail.has(url.pathname.slice(5)) && url.pathname.startsWith("/api/") ? "rail"
     : Object.prototype.hasOwnProperty.call(usageModes, url.pathname) ? "portal" : null;
@@ -94,13 +114,15 @@ export async function readAdminAnalytics(db: AnalyticsDB, days: number, site: st
     try { return (await db.prepare(sql).bind(...args).all()).results ?? []; }
     catch { return null; }
   };
-  const [visitDays, groups, railDays] = await Promise.all([
+  const [visitDays, groups, railDays, featureRows] = await Promise.all([
     query("SELECT day AS label, SUM(views) AS count FROM domain_visit_day WHERE day>=? AND (? IS NULL OR site=?) GROUP BY day ORDER BY day", [start, filter, filter]),
     query(`SELECT kind,dim,outcome,SUM(count) AS count,SUM(duration) AS duration FROM analytics_day
-      WHERE day>=? AND (kind NOT IN ('country','network','portal') OR ? IS NULL OR site=?)
+      WHERE day>=? AND kind <> 'feature' AND (kind NOT IN ('country','network','portal') OR ? IS NULL OR site=?)
       GROUP BY kind,dim,outcome HAVING kind <> 'network' OR SUM(count)>=3
       ORDER BY count DESC`, [start, filter, filter]),
     query("SELECT day AS label, SUM(count) AS count FROM analytics_day WHERE day>=? AND kind='rail' GROUP BY day ORDER BY day", [start]),
+    query("SELECT site,dim AS action,SUM(count) AS count FROM analytics_day WHERE day>=? AND kind='feature' AND (? IS NULL OR site=?) GROUP BY site,dim ORDER BY site,count DESC", [start,filter,filter]),
+
   ]);
   const list = (rows: Record<string, unknown>[] | null): Metric[] => (rows || []).flatMap(x => typeof x.label === "string" ? [{label:x.label,count:positive(x.count)}] : []);
   const aggregate = (kind: string, key: "dim" | "outcome" = "dim", limit = 20) => {
@@ -118,5 +140,6 @@ export async function readAdminAnalytics(db: AnalyticsDB, days: number, site: st
     rail: { calls, meanMs: calls ? Math.round(rail.reduce((sum,row) => sum + positive(row.duration),0) / calls) : null,
       modes: aggregate("rail"), outcomes: aggregate("rail","outcome"), corridors: aggregate("corridor"), days: railDays && list(railDays) },
     portal: aggregate("portal"),
+    features:(featureRows||[]).flatMap(x=>typeof x.site==="string"&&typeof x.action==="string"&&validAnalyticsSite(x.site)&&allowedFeatureEvent(x.site,x.action)?[{site:x.site,action:x.action,count:positive(x.count)}]:[]),
   };
 }

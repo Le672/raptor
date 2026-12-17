@@ -3,6 +3,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {APPS} from '../shared/pwa/sites.mjs';
+import {makeResponsiveEntries} from './responsive-entrypoints.mjs';
 
 const {chromium,webkit,devices}=await import(process.env.RESPONSIVE_PLAYWRIGHT_MODULE||pathToFileURL(resolve('.wrangler/responsive-check/node_modules/playwright/index.mjs')).href);
 const engine=process.env.RESPONSIVE_ENGINE||'chrome',mobileOnly=engine==='webkit';
@@ -14,19 +15,15 @@ const toolSource=(await Promise.all(['src/lib/dev-tools.ts','src/lib/toolbox.ts'
 const toolIds=[...new Set([...toolSource.matchAll(/\bid:\s*['"]([^'"]+)['"]/g)].map(m=>m[1]))];
 if(!toolIds.length)throw Error('The tool registry could not be read');
 const roots=APPS.map(app=>`https://${app.host}/`);
-const urls=[...new Set([...roots,'https://user.yukino.bond/','https://videodl.yukino.bond/','https://www.yukino.bond/login',
-  ...toolIds.map(id=>`https://tools.yukino.bond/?tool=${encodeURIComponent(id)}`),
-  ...['transfer','live','arrivalinfo','national'].map(path=>`https://cr.yukino.bond/${path}`),
-  ...['calendar','results','standings','dotd','paddock','live','analysis','news','guide','leclerc'].map(tab=>`https://f1.yukino.bond/?tab=${tab}`),
-  ...['age-of-nations','fog-harbor-files','metro-atelier'].map(path=>`https://games.yukino.bond/${path}/`),
-  ...['ln','novel'].flatMap(site=>['install','login','sources'].map(path=>`https://${site}.yukino.bond/${path}`)),
-  'https://pixiv.yukino.bond/favorites','https://pixiv.yukino.bond/settings'])];
+const matrix=makeResponsiveEntries(toolIds);
+const urls=matrix.map(entry=>entry.url);
 const requestedUrls=(process.env.RESPONSIVE_ONLY_URLS||'').split(',').filter(Boolean);
 if(requestedUrls.some(url=>!urls.includes(url)))throw Error('Focused checks must use a registered public page');
 const selected=(requestedUrls.length?urls.filter(url=>requestedUrls.includes(url)):urls).filter((_,i)=>i%shards===shard);
 const report={revision:process.env.RESPONSIVE_REVISION||null,browser:engine==='webkit'?'CI WebKit mobile emulation':'CI Google Chrome',requestedUrls,mobileOnly,candidateStyles:!!candidateStyles,shard,shards,range:mobileOnly?[320,915]:[320,3840],pages:[],errors:[]};
 const browser=await (engine==='webkit'?webkit.launch({headless:true}):chromium.launch({channel:'chrome',headless:true,args:['--disable-dev-shm-usage']}));
 let context,page;
+const requiresTheme=process.env.RESPONSIVE_REQUIRE_THEME==='1';
 
 function inspectLayout(){
   const width=document.documentElement.clientWidth,partial=[],smallInputs=[];
@@ -95,7 +92,9 @@ async function open(url,mobile=false,standalone=false){
     }
   }
   const title=await page.title();if(!/Yukino|姬漫|轻小说|雾港|列国|换乘/i.test(title))throw Error(`Unexpected document: ${title}`);
-  return {title,finalUrl:page.url()};
+  const theme=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--yk-accent').trim());
+  if(requiresTheme&&!theme&&!/\/(age-of-nations|fog-harbor-files|metro-atelier)\//.test(new URL(url).pathname))throw Error('Shared theme is not deployed on this document');
+  return {title,finalUrl:page.url(),theme:theme||null};
 }
 async function measure(entry,width,height,mode){
   await page.setViewportSize({width,height});
@@ -124,6 +123,20 @@ async function interactions(entry){
     await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden',timeout:6000});entry.interactions.push('search opened and closed with Escape');
   }
 }
+async function checkFloatingControls(entry){
+  const measured=await page.evaluate(async()=>{
+    scrollTo(0,Math.min(1200,document.documentElement.scrollHeight));
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const install=document.querySelector('#yukino-install-app')?.shadowRoot?.querySelector('button.launcher');
+    const top=document.querySelector('.back-to-top,[data-yukino-back-to-top]');
+    if(!install||!top)return null;
+    const a=install.getBoundingClientRect(),b=top.getBoundingClientRect();
+    if(!a.width||!a.height||!b.width||!b.height||getComputedStyle(top).visibility==='hidden')return null;
+    return Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+  });
+  if(measured===true)throw Error('Install and back-to-top controls overlap');
+  if(measured===false)entry.interactions.push('Visible install and back-to-top do not overlap');
+}
 async function checkLanguageMenu(entry,width){
   await page.setViewportSize({width,height:width<901?660:900});
   const trigger=page.locator('.brand-lockup [data-language-trigger]');
@@ -141,7 +154,7 @@ async function checkLanguageMenu(entry,width){
 }
 try{
   for(const [i,url]of selected.entries()){
-    const entry={id:`page-${shard}-${i}`,url,measurements:[],interactions:[],screenshots:[],errors:[]};report.pages.push(entry);
+    const entry={id:`page-${shard}-${i}`,url,kind:matrix.find(x=>x.url===url).kind,measurements:[],interactions:[],screenshots:[],errors:[]};report.pages.push(entry);
     try{
       if(!mobileOnly){
         Object.assign(entry,await open(url));const points=await page.evaluate(cssBreakpoints);entry.breakpoints=points;
@@ -156,6 +169,12 @@ try{
       Object.assign(entry,{touch:await open(url,true)});
       for(const [width,height]of [[320,568],[375,667],[390,844],[414,896],[430,932],[768,1024],[820,1180],[844,390],[915,412]])await measure(entry,width,height,'touch');
       await interactions(entry);
+      await checkFloatingControls(entry);
+      if(entry.kind==='guest-gate'){
+        const res=await context.request.get(new URL('/api/user-hub?action=analytics',url).href,{timeout:15000});
+        if(res.status()!==401||!res.headers()['cache-control']?.includes('no-store'))throw Error('Admin analytics guest gate was not verified');
+        entry.interactions.push('Guest receives 401 from private analytics; no privileged UI test performed');
+      }
       if(!candidateStyles&&['https://www.yukino.bond/','https://speed.yukino.bond/'].includes(url))await checkLanguageMenu(entry,320);
       if(!candidateStyles&&(roots.includes(url)||['https://user.yukino.bond/','https://videodl.yukino.bond/'].includes(url))){
         for(const [prefix,lang] of [['cn','zh-CN'],['en','en'],['jp','ja']]){

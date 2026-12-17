@@ -1,3 +1,4 @@
+import { recordFeature } from "../../shared/analytics/client.mjs";
 import {splitLocalePath,localePath} from '../../shared/i18n/routes.mjs';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, Clock3, Download, ExternalLink, Heart, Home, Image as ImageIcon, Layers, LoaderCircle, Moon, Palette, RefreshCw, Search, Settings2, Sun, Trophy, Upload, UserRound, X } from 'lucide-react';
@@ -156,6 +157,7 @@ export default function App() {
     const direct = directDestination(value);
     if (direct) { go(direct); return; }
     if (value.length > 100) { notify('搜索关键词最多 100 个字符。'); return; }
+    recordFeature('search');
     update(old => ({ ...old, searches: [value, ...old.searches.filter(item => item !== value)].slice(0, 10) }));
     go('/search?' + new URLSearchParams({ q: value, order: 'date_d', scope: 's_tag', type: 'all' }));
   };

@@ -227,6 +227,7 @@ export default function App() {
     event.preventDefault();
     const value = query.trim();
     if (!value) return;
+    window.dispatchEvent(new CustomEvent('yukino-feature',{detail:'search'}));
     if (/^\d+$/.test(value)) { navigate(`/book/${value}`); return; }
     setView('discover'); setPage(1); setSubmitted(value); navigate('/');
   };
@@ -255,7 +256,7 @@ export default function App() {
     <aside className="jm-sidebar">
       <button className="jm-brand" onClick={() => { navigate('/'); setView('discover'); }}><span className="jm-logo"><BookOpen size={25} /></span><span><strong>Yukino <em>JM</em></strong><small>{isDesktop ? 'COMIC STUDIO' : 'READING ROOM'}</small></span></button>
       <div className="jm-nav-label">浏览</div>
-      <nav aria-label="主导航">
+      <nav aria-label="漫画馆导航">
         <button className={route.kind === 'home' && view === 'discover' ? 'active' : ''} onClick={() => { navigate('/'); setView('discover'); }}><LayoutGrid size={18} /> 发现作品</button>
         <button className={route.kind === 'home' && view === 'library' ? 'active' : ''} onClick={() => { navigate('/'); setView('library'); }}><BookHeart size={18} /> 我的书架 <span>{saved.length}</span></button>
         <button className={route.kind === 'home' && view === 'settings' ? 'active' : ''} onClick={() => { navigate('/'); setView('settings'); }}><Settings2 size={18} /> 阅读设置</button>

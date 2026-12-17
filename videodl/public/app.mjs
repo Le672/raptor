@@ -4,12 +4,14 @@ import {parseVideo,publicArchiveFiles,publicCommonsFile} from './resolve.mjs';
 const get=id=>document.getElementById(id);
 const result=get('result'), title=get('result-title'), kind=get('kind'), message=get('message'), actions=get('actions'), player=get('player');
 let request;
+const report=(detail)=>window.dispatchEvent(new CustomEvent('yukino-feature',{detail}));
 function action(label,url){
  const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
 }
 function preview(data){
  const button=document.createElement('button');button.type='button';button.textContent='加载官方预览';
  button.onclick=()=>{
+   report('official-preview');
    const frame=document.createElement('iframe');frame.src=data.embed;frame.title=data.platform+' 官方播放器';
    frame.allow='fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;frame.className=data.portrait?'portrait':'';
    frame.referrerPolicy='strict-origin-when-cross-origin';player.replaceChildren(frame);button.remove();
@@ -22,7 +24,7 @@ function directLookup(data){
  button.type='button';button.textContent='查找视频直链';
  actions.append(button);
  button.onclick=async()=>{
-   request?.abort();const active=new AbortController();request=active;button.disabled=true;
+   request?.abort();const active=new AbortController();request=active;button.disabled=true;let submitted=false;
    kind.textContent='人机验证中';
    message.textContent='正在连接验证服务，验证完成后提交直链查询。';
    try{
@@ -30,9 +32,11 @@ function directLookup(data){
      if(active.signal.aborted)return;
      kind.textContent='查询直链中';
      message.textContent='正在提交直链查询，请稍候。';
+     report('resolve-request'); submitted=true;
      const {response:submit,data:job}=await requestJSON('/api/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:data.original,humanToken}),signal:active.signal});
 
      if(submit.status===429){
+       report('resolve-unavailable');
        kind.textContent='直链查询暂缓';
        message.textContent=job.reason==='visitor_cooldown'&&Number.isInteger(job.retryAfter)&&job.retryAfter>=1&&job.retryAfter<=45
          ? '直链查询太频繁，请等 '+job.retryAfter+' 秒再试。官方预览仍可用。'
@@ -48,6 +52,7 @@ function directLookup(data){
        if(!status.ok)throw Error(result.error||'暂时无法读取解析结果');
        message.textContent=result.state==='pending'?'解析任务已排队，正在等待工作进程。':'正在向原站查询文件，官方预览仍可使用。';
        if(result.state==='ready'){
+         report('resolve-ready');
          const split=result.formats.some(file=>file.kind==='video');
          kind.textContent=split?'源站直链 · 音画分离':'源站直链';
          message.textContent=split?'原站分别提供画面和声音。下面是两个独立文件，不是带声音的完整 MP4；本站不合并、不转发。':'已确认源站返回视频文件，点击可直接打开。链接可能过期；如果浏览器先播放，可用播放器的保存选项。';
@@ -70,7 +75,7 @@ function directLookup(data){
      }
      throw Error('解析等候超时，可以重试或打开原站。');
    }catch(e){
-     if(!active.signal.aborted){kind.textContent='未取得直链';message.textContent=e.message||'暂时无法找到直链，可以打开原站。';}
+     if(!active.signal.aborted){if(submitted)report('resolve-unavailable');kind.textContent='未取得直链';message.textContent=e.message||'暂时无法找到直链，可以打开原站。';}
    }finally{if(!active.signal.aborted)button.disabled=false;}
  };
  return button.onclick;

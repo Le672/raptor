@@ -1,7 +1,11 @@
 name: Verify all public responsive layouts
 on:
-  # The full matrix opens production pages and their dynamic APIs.
-  # Run it explicitly for layout releases instead of after daily data refreshes.
+  # Test the deployed revision, not a CSS candidate layered over old HTML.
+  workflow_run:
+    workflows: ['Deploy to Cloudflare Pages']
+    types: [completed]
+    branches: [master]
+  # Explicit rechecks also cover a separately deployed apps release.
   workflow_dispatch:
     inputs:
       only_urls:
@@ -14,8 +18,27 @@ concurrency:
   group: responsive-${{ github.event.workflow_run.head_sha || github.sha }}
   cancel-in-progress: false
 jobs:
+  scope:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    outputs:
+      run_checks: ${{ steps.scope.outputs.run_checks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || git diff-tree --no-commit-id --name-only -r HEAD | grep -Eq '^(shared/(shell|i18n|pwa)/|src/(styles/|pages/[^/]+\.(tsx|css)$|components/[^/]+\.(tsx|css)$|main\.tsx$)|scripts/(check-responsive-live|responsive-entrypoints|prepare-site-shell)\.mjs$|\.github/workflows/check-responsive\.yml$)'; then
+            echo run_checks=true >> "$GITHUB_OUTPUT"
+          fi
   responsive:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    needs: scope
+    if: needs.scope.outputs.run_checks == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
@@ -48,7 +71,7 @@ jobs:
           RESPONSIVE_SHARDS: '4'
           RESPONSIVE_ONLY_URLS: ${{ inputs.only_urls || '' }}
           RESPONSIVE_REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
-          RESPONSIVE_CANDIDATE_STYLES: ${{ github.event_name == 'push' && '1' || '0' }}
+          RESPONSIVE_REQUIRE_THEME: '1'
       - name: Preserve measurements and screenshots
         if: always()
         uses: actions/upload-artifact@v4

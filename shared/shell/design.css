@@ -1,0 +1,72 @@
+/* Yukino site chrome and general controls, shared across deployment types.
+   Specialty displays (mail message pane, map tiles, video and game canvas) retain their native colors. */
+:root {
+  --yk-page: #f8fafc;
+  --yk-panel: #fff;
+  --yk-ink: #34465c;
+  --yk-muted: #526a82;
+  --yk-border: #dce6ef;
+  --yk-soft: #edf4fa;
+  --yk-accent: #416a93;
+  --yk-focus: #426f9d;
+  --yk-radius: .625rem;
+  --yk-control-size: 2.75rem;
+  --yk-font: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+
+:is(.site-refresh, body.yukino-independent) {
+  background-color: var(--yk-page);
+  color: var(--yk-ink);
+  font-family: var(--yk-font);
+}
+
+:is(.collection-header, .portal-login, .hub-page, .yukino-navigation-search) :where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--yk-focus);
+  outline-offset: 3px;
+}
+
+:is(.collection-header, .yukino-navigation-search) :is(.account-avatar, .search-toggle, .sidebar-toggle, [data-language-trigger]) {
+  border-color: var(--yk-border);
+  color: var(--yk-accent);
+}
+:is(.collection-header, .yukino-navigation-search) :is(.site-navigation a, .header-popover [role=menuitem], .yukino-navigation-search a):focus-visible {
+  outline-offset: -2px;
+}
+:is(.collection-header, .yukino-navigation-search) :is(.active, [aria-current="page"]) {
+  color: var(--yk-accent);
+}
+.collection-header :is(.header-popover, .language-popover) {
+  border-color: var(--yk-border);
+  border-radius: var(--yk-radius);
+  color: var(--yk-ink);
+}
+:is(.portal-login__methods, .portal-login__input, .hub-analytics-filters select) {
+  border-color: var(--yk-border);
+}
+:is(.portal-page, body.yukino-independent) :where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  cursor: not-allowed;
+}
+body.yukino-independent :is(.primary-button, .tool-primary, .login-submit) {
+  background-color: var(--yk-accent);
+  border-color: var(--yk-accent);
+  color: var(--yk-panel);
+}
+body.yukino-independent :is(.secondary-button, .tool-secondary) {
+  border-color: var(--yk-border);
+  color: var(--yk-accent);
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .collection-header :is(.header-popover [role=menuitem], .language-popover [data-language-option]) {
+    min-block-size: var(--yk-control-size);
+  }
+  .collection-header :is(.header-popover,.language-popover) {
+    max-inline-size: calc(100vw - 1rem);
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+}
+@media (forced-colors: active) {
+  :is(.collection-header,.portal-page,.portal-login,.yukino-navigation-search) :focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -5,6 +5,7 @@ import App from './App'
 import './index.css'
 import './enhancements.css'
 import './styles/visual-system.css'
+import '../shared/shell/design.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

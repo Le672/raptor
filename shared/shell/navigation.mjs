@@ -8,6 +8,7 @@ export const siteNavigation = [
   { label: "小说", to: "/novel", href: "https://novel.yukino.bond/", description: "小说书房 · Yukino Novel · 普通小说搜索、目录阅读与追更书架" },
   { label: "番剧", to: "/comic", href: "https://comic.yukino.bond/", description: "番剧放映室 · Yukino Comic · 动漫搜索、多番源、在线看番、追番与观看进度" },
   { label: "影视", to: "/cinema", href: "https://cinema.yukino.bond/", description: "影视馆 · Yukino Cinema · 电影、电视剧、综艺、纪录片搜索与多源播放、片单和观看进度" },
+  { label: "视频解析", to: "/videodl", href: "https://videodl.yukino.bond/", description: "查看视频平台的公开链接与格式" },
   { label: "F1", to: "/f1", description: "Formula 1 赛历、成绩、积分榜、直播入口与实时计时" },
   { label: "游戏", to: "/games", description: "小游戏、每日挑战与游戏收藏" },
   { label: "新闻", to: "/news", description: "科技、开发、科学与国际资讯" },

@@ -6,7 +6,7 @@ type Analytics = {
  start:string;site:string|null;visitDays:Bucket[]|null;telemetryAvailable:boolean;
  visitors:{countries:Bucket[];networks:Bucket[]};
  rail:{calls:number;meanMs:number|null;modes:Bucket[];outcomes:Bucket[];corridors:Bucket[];days:Bucket[]|null};
- portal:Bucket[];
+ portal:Bucket[];features?:{site:string;action:string;count:number}[];
 };
 type SpeedBucket={label:string;bytes:number;sessions:number;finished?:number};
 type Speed={total:{bytes:number;sessions:number}|null;detail:{days:SpeedBucket[];distribution:SpeedBucket[]}|null};
@@ -14,6 +14,7 @@ const format=new Intl.NumberFormat('zh-CN').format;
 const region=new Intl.DisplayNames(['zh-CN'],{type:'region'});
 const railTitles:Record<string,string>={query:'余票查询',hubs:'中转候选',journey:'车次时刻',delays:'正晚点',fare:'铁路票价',equipment:'车型及担当',board:'站台大屏','board-row':'大屏单条','journey-board':'车次到发','rail-national':'全国运行图','national-station':'经停站','rail-bureaus':'路局资料',stations:'国铁站库','city-transit':'市内接驳','urban-fare':'市内费用',invalid:'无效类型'};
 const outcomes:Record<string,string>={ok:'成功 / 缓存命中',rejected:'请求未通过',limited:'限流 / 暂停',error:'接口异常'};
+const featureTitles:Record<string,string>={search:'搜索', 'play-start':'开始播放', 'chapter-open':'打开章节','resolve-request':'提交直链查询','resolve-ready':'找到直链','resolve-unavailable':'未取得直链','official-preview':'打开官方预览'};
 const portalTitles:Record<string,string>={news:'新闻',weather:'天气',feed:'RSS',f1:'F1','f1-vote':'F1 投票',ip:'IP 查询',status:'状态页',posts:'文章',resources:'资源'};
 const bytes=(value:number)=>{
  let n=value, unit=0;const units=['B','KB','MB','GB','TB','PB'];
@@ -97,7 +98,9 @@ export function AdminAnalytics({sites,epoch}:{sites?:{site:string;name:string}[]
   <section className="portal-card hub-card" aria-labelledby="hub-others-analytics">
    <h2 id="hub-others-analytics" className="hub-label"><Activity size={18} aria-hidden="true"/>其他功能用量</h2>
    {data&&<Bars rows={data.portal} names={name=>portalTitles[name]||name}/>}
-   <p>仅计入已接入的门户接口。独立子站未接入的播放、阅读、解析或邮件操作没有历史统计，不用页面访问量冒充。</p>
+   <h3>独立子站功能</h3>
+   {data&&<Bars rows={data.features?.map(row=>({label:(sites?.find(s=>s.site===row.site)?.name||row.site)+' · '+(featureTitles[row.action]||row.action),count:row.count}))} empty="尚无新功能事件。"/>}
+   <p>仅统计已接入的功能动作，不记录搜索词、链接、作品、邮件正文或个人观看历史。</p>
   </section>
  </div>;
 }
