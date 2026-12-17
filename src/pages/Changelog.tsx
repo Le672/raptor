@@ -15,6 +15,7 @@ type ChangelogEntry = {
 };
 
 const changelog: ChangelogEntry[] = [
+  { date: "2026-12-17", type: "feature", title: "铁路查询支持舒适度排序", changes: ["按车型系列和代际粗略评分；多程取最弱铁路段，车型缺失排在可评分方案后。"] },
   { date: "2026-12-17", type: "fix", title: "说明直达票价隐藏的中转方案", changes: ["继续默认隐藏贵于有票直达的中转，明确显示隐藏数量和空结果原因，可取消勾选查看；页首标注仅用于中转查询。"] },
   { date: "2026-12-17", type: "improvement", title: "简化中转查询车站选择", changes: ["出发和到达仅支持国铁车站，移除输入框示例；城市轨道只在查询时由系统自动查找接驳。"] },
   { date: "2026-12-17", type: "fix", title: "补齐网站图标", changes: ["首页声明正方形图标，并补齐 Cloudflare 验证页读取的 ICO 文件；保留原站标和现有验证规则。"] },

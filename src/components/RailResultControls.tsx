@@ -18,6 +18,7 @@ export function RailResultControls({ filters, onChange, trains, count, multi = f
     </div><div className="rail-result-toggles">
     <label className="rail-control-checkbox"><input type="checkbox" checked={filters.availableOnly} onChange={e => onChange({ ...filters, availableOnly: e.target.checked })}/>{multi ? railSegmentsOnly ? "仅看铁路段有票" : "仅看全程有票" : "仅看有票"}</label>{additionalFilters}
     <span className="rail-control-count">{count} {multi ? "个方案" : "趟车"}</span></div>
+    {filters.sort === "comfort" && <p className="rail-transfer-help">{multi ? "按各程铁路车型中最低的档位排序；" : ""}车型越新档位越高，车型未知排最后。评分只供参考，不区分席别或实际配车。</p>}
   </div>;
 }
 export function TrainFare({ train, seat }: { train: Train; seat: string }) {

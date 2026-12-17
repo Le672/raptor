@@ -50,6 +50,9 @@ it("explains why a higher-fare named-via transfer is hidden and lets users revea
   expect(filter).toBeChecked();
   fireEvent.click(filter);
   expect(await screen.findByText("G9302")).toBeVisible();
+  fireEvent.change(screen.getByLabelText("排序"), { target: { value: "comfort" } });
+  expect(screen.getByText("舒适度参考：78 / 100 · CR400 标准动车组")).toBeVisible();
+  expect(screen.getByText(/按各程铁路车型中最低的档位排序/)).toBeVisible();
 });
 
 it("retains a saved future travel date", () => {

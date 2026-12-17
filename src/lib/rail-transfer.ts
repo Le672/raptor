@@ -1,3 +1,4 @@
+import { tripComfort } from "./rail-comfort";
 import { requestRailData } from "./rail-api";
 import type { RailRetry } from "./rail-api";
 import { candidateHubs, findStation, interchangeVariants, stationVariants, transferLink } from "./rail-station-groups";
@@ -55,12 +56,14 @@ export function economicalTrips(trips: Trip[], direct: Train[], seat: string) {
   });
 }
 export function sortTrips(trips: Trip[], filters: TrainFilters, requireEveryModel = false, railFirst = true) {
-  return trips.filter(trip => (!filters.availableOnly || tripSeats(trip, filters.seat) > 0) && (!filters.model ||
-    (requireEveryModel ? trip.legs.length > 0 && trip.legs.every(t => t.trainsetModel === filters.model) : trip.legs.some(t => t.trainsetModel === filters.model))))
-    .sort((a, b) => {
-      if (railFirst && !["price", "duration", "departure", "arrival"].includes(filters.sort) && hasUrban(a) !== hasUrban(b)) return hasUrban(a) ? 1 : -1;
+  const candidates = trips.filter(trip => (!filters.availableOnly || tripSeats(trip, filters.seat) > 0) && (!filters.model ||
+    (requireEveryModel ? trip.legs.length > 0 && trip.legs.every(t => t.trainsetModel === filters.model) : trip.legs.some(t => t.trainsetModel === filters.model))));
+  const comfort = filters.sort === "comfort" ? new Map(candidates.map(trip => [trip, -(tripComfort(trip.legs)?.score ?? 0)])) : null;
+  return candidates.sort((a, b) => {
+      if (railFirst && !["price", "duration", "departure", "arrival", "comfort"].includes(filters.sort) && hasUrban(a) !== hasUrban(b)) return hasUrban(a) ? 1 : -1;
       let order = 0;
-      if (filters.sort === "price") order = compareNullable(tripFare(a, filters.seat), tripFare(b, filters.seat));
+      if (comfort) order = comfort.get(a)! - comfort.get(b)!;
+      else if (filters.sort === "price") order = compareNullable(tripFare(a, filters.seat), tripFare(b, filters.seat));
       else if (filters.sort === "seats") order = tripSeats(b, filters.seat) - tripSeats(a, filters.seat);
       else if (filters.sort === "model") order = a.legs.some(l => !l.trainsetModel) !== b.legs.some(l => !l.trainsetModel) ? (a.legs.some(l => !l.trainsetModel) ? 1 : -1) : a.legs.map(l => l.trainsetModel || "").join(" / ").localeCompare(b.legs.map(l => l.trainsetModel || "").join(" / "), "zh-CN", { numeric: true });
       else if (filters.sort === "duration") order = a.duration - b.duration;

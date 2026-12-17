@@ -1,3 +1,4 @@
+import { trainComfort } from "./rail-comfort";
 import type { EquipmentFields } from "./rail-equipment";
 export type Station = { name: string; code: string; pinyin: string; city?: string; cityCode?: string; officialName?: string };
 export type Seat = { label: string; value: string; available: boolean; price?: number; priceMax?: number };
@@ -7,10 +8,10 @@ export type Train = EquipmentFields & {
   fromCode?: string; toCode?: string; date?: string; originDate?: string; trainNo?: string;
   fareStatus?: "available" | "missing" | "error";
 };
-export type TrainSort = "departure" | "arrival" | "duration" | "price" | "seats" | "model";
+export type TrainSort = "departure" | "arrival" | "duration" | "price" | "seats" | "model" | "comfort";
 export type TrainFilters = { sort: TrainSort; model: string; availableOnly: boolean; seat: string };
 export const DEFAULT_TRAIN_FILTERS: TrainFilters = { sort: "departure", model: "", availableOnly: false, seat: "任意席别" };
-export const SORT_OPTIONS: [TrainSort, string][] = [["departure", "出发时间"], ["arrival", "到达时间"], ["duration", "总耗时"], ["price", "总票价"], ["seats", "余票优先"], ["model", "车型"]];
+export const SORT_OPTIONS: [TrainSort, string][] = [["departure", "出发时间"], ["arrival", "到达时间"], ["duration", "总耗时"], ["price", "总票价"], ["seats", "余票优先"], ["model", "车型"], ["comfort", "舒适度"]];
 export function matchingSeats(train: Train, seat: string) {
   return train.seats.filter(item => item.available && (seat === "任意席别" || item.label === seat));
 }
@@ -45,10 +46,12 @@ export function trainIdentity(train: Train, date = "") {
   return `${train.trainNo || train.code}/${train.date || date}/${train.fromCode || train.from}/${train.toCode || train.to}/${train.departure}`;
 }
 export function sortTrains(trains: Train[], filters: TrainFilters) {
-  return trains.filter(t => (!filters.availableOnly || seatScore(t, filters.seat) > 0) && (!filters.model || t.trainsetModel === filters.model))
-    .sort((a, b) => {
+  const candidates = trains.filter(t => (!filters.availableOnly || seatScore(t, filters.seat) > 0) && (!filters.model || t.trainsetModel === filters.model));
+  const comfort = filters.sort === "comfort" ? new Map(candidates.map(train => [train, -(trainComfort(train.trainsetModel)?.score ?? 0)])) : null;
+  return candidates.sort((a, b) => {
       let order = 0;
-      if (filters.sort === "price") order = compareNullable(trainPrice(a, filters.seat), trainPrice(b, filters.seat));
+      if (comfort) order = comfort.get(a)! - comfort.get(b)!;
+      else if (filters.sort === "price") order = compareNullable(trainPrice(a, filters.seat), trainPrice(b, filters.seat));
       else if (filters.sort === "seats") order = seatScore(b, filters.seat) - seatScore(a, filters.seat);
       else if (filters.sort === "model") order = a.trainsetModel ? b.trainsetModel ? a.trainsetModel.localeCompare(b.trainsetModel, "zh-CN", { numeric: true }) : -1 : b.trainsetModel ? 1 : 0;
       else if (filters.sort === "arrival") order = compareNullable(minutes(a.departure) == null || minutes(a.duration) == null ? null : minutes(a.departure)! + minutes(a.duration)!, minutes(b.departure) == null || minutes(b.duration) == null ? null : minutes(b.departure)! + minutes(b.duration)!);

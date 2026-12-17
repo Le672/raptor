@@ -9,6 +9,7 @@ import type { TransferSettings, TransferResult, TransferProgress } from "../lib/
 import { DEFAULT_TRAIN_FILTERS, durationLabel, money, trainIdentity } from "../lib/rail-tickets";
 import type { Station, Train, TrainFilters } from "../lib/rail-tickets";
 import { RailResultControls, TrainFare } from "./RailResultControls";
+import { tripComfort } from "../lib/rail-comfort";
 import { TrainIllustration } from "./TrainIllustration";
 import { UrbanRailRoute } from "./UrbanRailRoute";
 import { CityTransferRoute } from "./CityTransferRoute";
@@ -238,8 +239,11 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
       <p className="rail-transfer-help">总耗时包含乘车、等待与站群步行；总票价按所选席别逐程相加，“任意席别”取各程最低适用票价。余票按最少的一程排序，“有”表示未提供精确数量。未知价格排在已知总价之后。</p>
       {details && details.done < details.total && <p className="rail-transfer-loading" role="status"><RefreshCw size={13} className="rail-spin"/> 正在补充车型及缺失票价：{details.done} / {details.total}；筛选结果会随资料更新。</p>}
       {result.warnings.length > 0 && <details className="rail-transfer-warnings" open={!result.trips.length}><summary>查询范围与未完成区间（{result.warnings.length}）</summary><ul>{result.warnings.map(w => <li key={w}>{w}</li>)}</ul></details>}
-      {!shown.length ? <div className="rail-transfer-empty">{hiddenByFare > 0 ? "已找到方案，但当前结果被直达票价筛选隐藏。取消勾选可查看。" : selectedTrips.length ? "没有符合当前行程类型、车型或余票筛选的方案。" : result.serviceUnavailable ? "12306 暂时无法完成查询，请稍后重试；不能据此判断没有可行中转。" : baseTrips.length ? "已找到候选方案，但复核后这些换乘的预留时间不足。" : "当前查询范围内暂无符合预留时间的方案，可调整时间或指定中转站。"}</div> : shown.map(trip => <article className="rail-trip" key={trip.id}>
+      {!shown.length ? <div className="rail-transfer-empty">{hiddenByFare > 0 ? "已找到方案，但当前结果被直达票价筛选隐藏。取消勾选可查看。" : selectedTrips.length ? "没有符合当前行程类型、车型或余票筛选的方案。" : result.serviceUnavailable ? "12306 暂时无法完成查询，请稍后重试；不能据此判断没有可行中转。" : baseTrips.length ? "已找到候选方案，但复核后这些换乘的预留时间不足。" : "当前查询范围内暂无符合预留时间的方案，可调整时间或指定中转站。"}</div> : shown.map(trip => {
+        const comfort = currentFilters.sort === "comfort" ? tripComfort(trip.legs) : null;
+        return <article className="rail-trip" key={trip.id}>
         <header className="rail-trip-header"><div><strong>{hasUrban(trip) ? "预估行程 · " : ""}{chinaDateTime(trip.departureAt).replace("T", " ")} → {chinaDateTime(trip.arrivalAt).replace("T", " ")}</strong><span>{durationLabel(trip.duration)} · {trip.urbanOnly ? "纯轨道备选" : trip.legs.length === 1 ? "1 程铁路" : `${trip.legs.length - 1} 次铁路中转`}{hasUrban(trip) ? " · 含城市轨道（运营待确认）" : trip.connections.some(c => c.kind === "city") ? " · 含站外换乘" : ""}</span></div><div className="rail-trip-total"><strong>{tripTotalLabel(trip, seat)}</strong>{trip.legs.length > 0 && (hasUrban(trip) || trip.connections.some(link => link.kind === "city")) && <span>铁路小计 {money(tripRailFare(trip, seat))}{tripFare(trip, seat) == null ? " · 其余费用见明细" : " · 接驳费用已计入"}</span>}{Object.values(trip.fareQuotes || {}).some(value => value.kind === "entered") && <span>含手动核实金额</span>}<span>{!trip.legs.length ? "轨道班次及余票暂无实时数据" : tripSeats(trip, seat) > 0 ? hasUrban(trip) ? "铁路段有关注席别余票 · 轨道段待确认" : "全程有关注席别余票" : "部分铁路车次暂无关注席别余票"}</span></div></header>
+        {currentFilters.sort === "comfort" && <p className="rail-transfer-help">{comfort ? `舒适度参考：${comfort.score} / 100 · ${comfort.label}` : trip.legs.length ? "舒适度待评估：至少一程车型未知" : "纯城市轨道方案不参与车型评分"}</p>}
         {trip.urbanOnly && <UrbanRailRoute route={trip.urbanOnly} title="城市轨道行程（备选）"/>}
         {trip.access && <div className="rail-trip-connection"><b>{trip.access.urban ? "出发轨道接驳" : "出发站群"}：{trip.access.from.name} → {trip.access.to.name}</b><span>至少预留 {trip.access.minimum} 分钟（含进站）</span>{trip.access.kind === "city" ? <CityTransferRoute link={trip.access} availableMinutes={trip.access.minimum} onResolved={route => resolveRoute(trip.access!, route)}/> : trip.access.urban ? <UrbanRailRoute route={trip.access.urban}/> : <small>{trip.access.note}</small>}</div>}
         {trip.legs.map((leg, index) => <div className="rail-trip-leg-block" key={trainIdentity(leg)}>
@@ -255,7 +259,7 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
         {trip.egress && <div className="rail-trip-connection"><b>{trip.egress.urban ? "到达轨道接驳" : "到达站群"}：{trip.egress.from.name} → {trip.egress.to.name}</b><span>预估至少 {trip.egress.minimum} 分钟</span>{trip.egress.kind !== "city" && (trip.egress.urban ? <UrbanRailRoute route={trip.egress.urban}/> : <small>{trip.egress.note}</small>)}</div>}
         {trip.egress?.kind === "city" && <CityTransferRoute link={trip.egress} railwayReserveMinutes={0} availableMinutes={trip.egress.minimum} onResolved={route => resolveRoute(trip.egress!, route)}/>}
         <TripPriceBreakdown trip={trip} seat={seat} onQuote={(id, value) => quote(trip.id, id, value)}/>
-      </article>)}
+      </article>; })}
       {pages > 1 && <nav className="rail-trip-pagination" aria-label="中转结果分页"><button disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>上一页</button><span>{currentPage} / {pages} · 每页 20 个</span><button disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>下一页</button></nav>}
       <p className="rail-transfer-help">已请求 {result.queryCount} 个区间，本次选取 {result.hubs.length} / {result.candidateCount} 个全国候选站 · {new Date(result.checkedAt).toLocaleString("zh-CN", { hour12: false })}。未完成区间见上方提示；本次结果不保证穷尽所有组合，可扩大范围或指定任意官方中转站补查，余票与检票截止以 12306 和车站现场为准。</p>
       {settings.allowUrban && <p className="rail-urban-credit">轨道网络数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors · ODbL</a>；全国已收录线路，不保证无遗漏。</p>}
