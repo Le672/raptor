@@ -1,3 +1,5 @@
+import { handleSpeed, temporarilyPauseSpeed } from '../speed/cloudflare/api.mjs';
+import { chooseSpeedBackend } from '../speed/cloudflare/backend-mode.mjs';
 import {localizedWorker} from '../shared/i18n/worker.mjs';
 import { canonicalPageUrl } from '../speed/src/site-routing.mjs';
 
@@ -22,6 +24,9 @@ const siteWorker = {
   async fetch(request, env) {
     const { hostname, pathname } = new URL(request.url);
     if (hostname === 'dev.yukino.bond') return retiredDev();
+    const mode=chooseSpeedBackend(hostname,pathname,env,request.method);
+    if(mode==='drain'||mode==='blocked')return temporarilyPauseSpeed(request);
+    if(mode==='d1')return handleSpeed(request,{DB:env.SPEED_DB});
     const read = request.method === 'GET' || request.method === 'HEAD';
     if (pathname.startsWith('/yukino-shell/')) return env.ASSETS.fetch(request);
     if (['tools.yukino.bond', 'draw.yukino.bond'].includes(hostname) && /^\/lab-brand[^/]*\.js$/.test(pathname)) {

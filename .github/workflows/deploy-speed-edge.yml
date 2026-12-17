@@ -15,6 +15,16 @@ on:
       - 'vps-content/edge-frontend.mjs'
       - '.github/workflows/deploy-speed-edge.yml'
   workflow_dispatch:
+    inputs:
+      statistics_backend:
+        type: choice
+        description: Leave origin traffic unchanged, temporarily drain writes, or activate verified D1
+        default: unchanged
+        options: [unchanged, origin, drain, d1]
+      confirm_history_verified:
+        description: 'Only set for a separately reconciled D1 cutover'
+        type: boolean
+        default: false
 concurrency:
   group: speed-edge-production
   cancel-in-progress: true
@@ -35,10 +45,27 @@ jobs:
         run: |
           node ../node_modules/typescript/bin/tsc --noEmit
           node ../node_modules/vitest/vitest.mjs run
-          node --test test/native.test.mjs test/system-fetch.test.mjs test/catalog.test.mjs test/api.test.mjs test/storage.test.mjs
+          node --test test/native.test.mjs test/system-fetch.test.mjs test/catalog.test.mjs test/api.test.mjs test/storage.test.mjs test/cloudflare-migration.test.mjs
           node ../node_modules/vite/bin/vite.js build --base=/
       - run: node scripts/prepare-pwa.mjs speed speed/dist
-      - run: node scripts/build-edge-frontends.mjs --site=speed
+      - name: Build Speed without changing its current statistics backend by default
+        run: |
+          case "$REQUESTED_BACKEND" in
+            origin|drain|d1) export SPEED_BACKEND="$REQUESTED_BACKEND" ;;
+            *) export SPEED_BACKEND="$CURRENT_BACKEND" ;;
+          esac
+          if [ "$SPEED_BACKEND" = d1 ]; then
+            if [ "$REQUESTED_BACKEND" = d1 ] && [ "$IMPORT_CHECKED" != true ]; then
+              echo 'History reconciliation is required' >&2; exit 1
+            fi
+            export SPEED_MIGRATION_VERIFIED=1
+          fi
+          node scripts/build-edge-frontends.mjs --site=speed
+        env:
+          REQUESTED_BACKEND: ${{ inputs.statistics_backend }}
+          CURRENT_BACKEND: ${{ vars.SPEED_BACKEND }}
+          SPEED_D1_DATABASE_ID: ${{ vars.SPEED_D1_DATABASE_ID }}
+          IMPORT_CHECKED: ${{ inputs.confirm_history_verified }}
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

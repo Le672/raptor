@@ -9,6 +9,11 @@ function cors(request) {
   return { 'Access-Control-Allow-Origin': origin && (ORIGINS.includes(origin) || /^https:\/\/(?:[a-z0-9-]+\.)?yukino\.bond$/.test(origin) || origin === 'null' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) ? origin : 'https://speed.yukino.bond', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' };
 }
 function json(request, value, status = 200) { return new Response(JSON.stringify(value), { status, headers: { ...cors(request), 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }); }
+export function temporarilyPauseSpeed(request) {
+  return Response.json({error:'统计写入短暂暂停，客户端可稍后重试。'},{
+    status:503, headers:{...cors(request),'Cache-Control':'no-store','Retry-After':'30'},
+  });
+}
 async function hash(value) { const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))); return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join(''); }
 export async function totals(db) {
   const value = await db.prepare('SELECT bytes,sessions FROM speed_totals WHERE id=1').first();
