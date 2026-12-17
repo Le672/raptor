@@ -33,7 +33,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ] || git diff-tree --no-commit-id --name-only -r HEAD | grep -Eq '^(shared/(shell|i18n|pwa)/|src/(styles/|pages/[^/]+\.(tsx|css)$|components/[^/]+\.(tsx|css)$|main\.tsx$)|scripts/(check-responsive-live|responsive-entrypoints|prepare-site-shell)\.mjs$|\.github/workflows/check-responsive\.yml$)'; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] || git diff-tree --no-commit-id --name-only -r HEAD | grep -Eq '^(shared/(shell|i18n|pwa)/|src/(styles/|pages/[^/]+\.(tsx|css)$|components/[^/]+\.(tsx|css)$|main\.tsx$|test/(portal-subdomain|site-enhancements)\.test\.tsx$)|scripts/(check-responsive-live|responsive-entrypoints|prepare-site-shell)\.mjs$|\.github/workflows/check-responsive\.yml$)'; then
             echo run_checks=true >> "$GITHUB_OUTPUT"
           fi
   responsive:
