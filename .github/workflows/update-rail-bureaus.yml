@@ -1,0 +1,48 @@
+name: Refresh railway bureau reference
+on:
+  schedule:
+    - cron: '0 18 * * 6' # Sunday 02:00 Beijing
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/update-rail-bureaus.yml'
+      - 'scripts/build-rail-bureaus.mjs'
+      - 'scripts/test-build-rail-bureaus.mjs'
+permissions:
+  contents: write
+concurrency:
+  group: rail-bureau-weekly-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 295
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/test-build-rail-bureaus.mjs
+      - name: Refresh dated roster reference with a serial budget
+        run: |
+          mkdir -p .rail-bureaus
+          git fetch --depth=1 origin refs/heads/rail-national-data
+          git show FETCH_HEAD:schedule.json > .rail-bureaus/schedule.json
+          parent=$(git ls-remote origin refs/heads/rail-bureau-data | cut -f1)
+          if [[ -n "$parent" ]]; then
+            git fetch --depth=1 origin "$parent"
+            git show "$parent:bureaus.json" > .rail-bureaus/previous.json
+          fi
+          node scripts/build-rail-bureaus.mjs .rail-bureaus/schedule.json .rail-bureaus/previous.json .rail-bureaus/bureaus.json
+          if [[ ! -s .rail-bureaus/bureaus.json ]]; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/rail-bureau.index"
+          blob=$(git hash-object -w .rail-bureaus/bureaus.json)
+          git update-index --add --cacheinfo "100644,$blob,bureaus.json"
+          tree=$(git write-tree)
+          parents=()
+          if [[ -n "$parent" ]]; then parents=(-p "$parent"); fi
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Update railway bureau reference")
+          git push origin "$commit:refs/heads/rail-bureau-data"

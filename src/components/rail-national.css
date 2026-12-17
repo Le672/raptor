@@ -119,9 +119,17 @@
   .rail-national-station-detail { padding-inline: 12px; }
 }
 
-.rail-national-bureau{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-width:0}
-.rail-national-bureau label{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#c2d5e3}
-.rail-national-bureau select{min-height:42px;background:#142e3b;color:#f2f8fc;border:1px solid #2f5161;border-radius:8px;padding:5px 8px;font-size:16px}
-.rail-national-bureau small{font-size:11px;color:#acc5d6}
-.rail-national-bureau button:disabled{opacity:.55;cursor:not-allowed}
-@media(max-width:700px){.rail-national-bureau{flex-basis:100%}.rail-national-bureau select,.rail-national-bureau button{min-height:44px}}
+/* Align separate toolbar roles without sharing a single crowded flex row. */
+.rail-national-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(18rem,1.25fr) auto;align-items:center;gap:14px}
+.rail-national-filter-group,.rail-national-bureau{min-width:0}
+.rail-national-filter-group{display:grid;gap:7px}
+.rail-national-control-label{display:block;font-size:12px;font-weight:650;color:#c2d5e3;line-height:1.4}
+.rail-national-bureau{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:10px;padding:10px 12px;background:#132b37;border:1px solid #365361;border-radius:10px}
+.rail-national-bureau label{display:grid;gap:6px;min-width:0}
+.rail-national-bureau select{width:100%;max-width:100%;min-width:0;min-height:44px;background:#102634;color:#f2f8fc;border:1px solid #416174;border-radius:8px;padding:6px 8px;font-size:16px}
+.rail-national-bureau-meta{display:grid;gap:3px;color:#dce9ef;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.rail-national-bureau-meta small{font-size:11px;color:#adc5d6}
+.rail-national-view-actions{justify-content:flex-end}
+@media(max-width:1000px){.rail-national-toolbar{grid-template-columns:minmax(0,1fr) auto}.rail-national-bureau{grid-column:1/-1;grid-row:2}}
+@media(max-width:540px){.rail-national-toolbar{grid-template-columns:minmax(0,1fr);gap:10px}.rail-national-bureau{grid-column:auto;grid-row:auto}.rail-national-view-actions{justify-content:flex-start}}
+@media(max-width:360px){.rail-national-bureau{grid-template-columns:minmax(0,1fr)}}

@@ -7,8 +7,7 @@ import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
-import { buildBureauIndex, bureauKey } from "../lib/rail-bureau";
-import { useBureauChecks } from "../hooks/useBureauChecks";
+import { buildBureauIndex, buildBureauReferences, bureauKey, bureauReferenceKey, type BureauSnapshot } from "../lib/rail-bureau";
 import "./rail-national.css";
 
 const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
@@ -27,16 +26,21 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [bureau, setBureau] = useState("all");
   const [bureauIndex, setBureauIndex] = useState<Map<string, string>>(() => new Map());
   const [bureauError, setBureauError] = useState(false);
-  const [bureauReady, setBureauReady] = useState(false);
+  const [snapshot, setSnapshot] = useState<BureauSnapshot | null>(null);
+  const [bureauLoaded, setBureauLoaded] = useState(false);
+  const references = useMemo(() => buildBureauReferences(snapshot?.references), [snapshot]);
+  const bureauFor = useCallback((train: NationalTrain) => bureauIndex.get(bureauKey(train)) || references.get(bureauReferenceKey(train)), [bureauIndex, references]);
   const readId = useRef(0);
   const readBureaus = useCallback(async (signal?: AbortSignal) => {
     const id = ++readId.current;
     try {
-      const res = await fetch("/api/rail-bureaus", { cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
+      const res = await fetch("/api/rail-bureaus", { signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
       if (!res.ok) throw Error();
       const data = await res.json();
       if (data.source !== "12306" || !Array.isArray(data.rows)) throw Error();
-      if (!signal?.aborted && id === readId.current) { setBureauReady(true); setBureauIndex(buildBureauIndex(data.rows)); setBureauError(false); }
+      if (!signal?.aborted && id === readId.current) { setBureauLoaded(true); setBureauIndex(buildBureauIndex(data.rows)); setBureauError(false);
+        const meta = data.snapshot;
+        setSnapshot(meta && typeof meta.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(meta.date) && Number.isSafeInteger(meta.eligible) && Number.isSafeInteger(meta.confirmed) && Array.isArray(meta.references) ? meta : null); }
       return true;
     } catch {
       if (!signal?.aborted && id === readId.current) setBureauError(true);
@@ -46,8 +50,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   useEffect(() => {
     const controller = new AbortController();
     void readBureaus(controller.signal);
-    const timer = window.setInterval(() => { if (!document.hidden) void readBureaus(controller.signal); }, 60000);
-    return () => { controller.abort(); window.clearInterval(timer); };
+    return () => { controller.abort(); };
   }, [readBureaus]);
   const [selectedId, setSelectedId] = useState("");
   const [page, setPage] = useState(0);
@@ -101,16 +104,16 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const bureauCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const train of baseMatches) {
-      const name = bureauIndex.get(bureauKey(train));
+      const name = bureauFor(train);
       if (name) counts.set(name, (counts.get(name) || 0) + 1);
     }
     return counts;
-  }, [baseMatches, bureauIndex]);
+  }, [baseMatches, bureauFor]);
   const known = [...bureauCounts.values()].reduce((a,b)=>a+b,0);
   const filtered = useMemo(() => baseMatches.filter(train => {
-    const value = bureauIndex.get(bureauKey(train));
+    const value = bureauFor(train);
     return bureau === "all" || (bureau === "unknown" ? !value : value === bureau);
-  }), [baseMatches, bureauIndex, bureau]);
+  }), [baseMatches, bureauFor, bureau]);
   const selected = filtered.find(train => train.id === selectedId);
   const { geometry, arrivals, equipment } = useNationalRailDetail(view, filtered, selected);
   const station = view?.station ? data?.stations.find(item => item[0] === view.station) : undefined;
@@ -126,8 +129,6 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const detailZoom = view?.zoom ?? 0;
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages - 1);
-  const checks = useBureauChecks(baseMatches, bureauIndex, bureauReady && !bureauError, readBureaus,
-    filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE));
   const mapped = active.reduce((count, train) => count + Number(!!train.point), 0);
   const inMotion = active.reduce((count, train) => count + Number(!train.stopped), 0);
   const recentDays = data?.days.filter(([date]) => date <= today && Date.parse(today) - Date.parse(date) <= 4 * 86400_000);
@@ -153,15 +154,15 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
         <div><strong>{todayPlan ? mapped.toLocaleString("zh-CN") : "—"}</strong><span>地图可定位</span></div>
       </div>
       <div className="rail-national-toolbar">
-        <div className="rail-national-filters" role="group" aria-label="列车类别">
+        <div className="rail-national-filter-group"><span className="rail-national-control-label">列车类别</span><div className="rail-national-filters" role="group" aria-label="列车类别">
           <button type="button" aria-pressed={category === "all"} onClick={() => { setCategory("all"); setPage(0); }}>全部</button>
           {(Object.entries(nationalCategories) as [NationalCategory, typeof nationalCategories[NationalCategory]][]).map(([id, value]) =>
             <button key={id} type="button" aria-pressed={category === id} onClick={() => { setCategory(id); setPage(0); }}>
               <i style={{ background: value.color }} />{value.label}
             </button>)}
-        </div>
+        </div></div>
         <div className="rail-national-bureau">
-          <label>担当铁路局
+          <label><span className="rail-national-control-label">担当铁路局</span>
             <select value={bureau} onChange={event => { setBureau(event.target.value); setPage(0); setSelectedId(""); }}>
               <option value="all">全部局</option>
               <option value="unknown">未确认（{baseMatches.length - known}）</option>
@@ -169,11 +170,10 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               {[...bureauCounts].sort(([a],[b]) => a.localeCompare(b,"zh-CN")).map(([name,count]) => <option key={name} value={name}>{name}（{count}）</option>)}
             </select>
           </label>
-          <button type="button" aria-pressed={checks.enabled} onClick={checks.toggle}>
-            {checks.enabled ? "暂停自动核对" : "继续自动核对"}
-          </button>
-          <small title="担当为客运运营单位，不是始发站、途经局或车辆配属。">{bureauError ? "担当资料暂不可用" : `已确认 ${known}/${baseMatches.length} 趟 · 12306 参考`}</small>
-          {checks.enabled && !bureauError && <small>{checks.delayed ? "查询暂缓，稍后自动重试" : checks.busy ? "正在核对担当局…" : "自动核对已开启"}</small>}
+          <div className="rail-national-bureau-meta" title="12306 参考归属；按车次和列车编号匹配，不是始发站或车辆配属。">
+            <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前已标注 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
+            <small>{snapshot ? `快照 ${snapshot.date} · 每周更新` : "每周更新 · 未标注不推断"}</small>
+          </div>
         </div>
         <div className="rail-national-view-actions">
           <button type="button" aria-pressed={!showBasemap} onClick={() => setShowBasemap(value => !value)}><Layers size={16} /> 仅铁路</button>
@@ -206,7 +206,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             <div><strong>{selected.code}</strong><span>{selected.stopped ? "中途停站" : "区间行驶"}</span></div>
             <p>{selected.from} → {selected.to}</p>
             <p>{selected.stopped ? `停靠 ${selected.previous}` : `${selected.previous} → ${selected.next}`}</p>
-            <p>担当铁路局：{bureauIndex.get(bureauKey(selected)) || "未确认"}</p>
+            <p>担当铁路局：{bureauFor(selected) || "未确认"}</p>
             <p>下一站 {selected.next} · 计划 {stopClock.format(selected.nextAt)}</p>
             {selectedAssignment?.platform && <p>12306 站台 {selectedAssignment.platform}{selectedAssignment.wicket ? ` · 检票口 ${selectedAssignment.wicket}` : ""}</p>}
             {selectedLength && <p>{selectedLength.source === "12306" ? "" : "约 "}{selectedLength.meters} 米

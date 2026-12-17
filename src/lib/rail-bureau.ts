@@ -22,3 +22,19 @@ export function buildBureauIndex(input: unknown): Map<string, string> {
   }
   return index;
 }
+
+export type BureauSnapshot = { date: string; eligible: number; confirmed: number; references: [string, string, string][] };
+export function bureauReferenceKey(value: BureauIdentity) { return `${value.code}/${value.trainNo || ""}`; }
+export function buildBureauReferences(input: unknown) {
+  const index = new Map<string, string>(), conflicts = new Set<string>();
+  if (!Array.isArray(input) || input.length > 25000) return index;
+  for (const row of input) {
+    if (!Array.isArray(row) || typeof row[0] !== "string" || typeof row[1] !== "string" ||
+        !/^(?:[A-Z]\d{1,4}[A-Z]?|\d{4})$/.test(row[0]) || !/^[A-Z0-9]{6,24}$/i.test(row[1])) continue;
+    const key = `${row[0]}/${row[1]}`, bureau = bureauFromOperator(row[2]);
+    if (!bureau || conflicts.has(key)) continue;
+    if (index.has(key) && index.get(key) !== bureau) { index.delete(key); conflicts.add(key); }
+    else index.set(key, bureau);
+  }
+  return index;
+}

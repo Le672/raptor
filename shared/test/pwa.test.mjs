@@ -94,3 +94,15 @@ test('installer offsets against the real corner control and clears the offset wh
     assert.equal(vars.size,0);
   }
 });
+
+test('normal website login links are not intercepted by the install panel', async () => {
+  const runtime=await readFile(new URL('../pwa/client.js',import.meta.url),'utf8');
+  const listener=runtime.match(/document.addEventListener\('click', event => \{([\s\S]*?)\n    \}, true\);/)?.[1];
+  assert.ok(listener,'expected shared click handler');
+  for(const appWindow of [false,true]){
+    let intercepted=false,opened=false;
+    const event={button:0,target:{closest:s=>s==='a[href]'?{href:'https://www.yukino.bond/login?returnTo=https%3A%2F%2Fcr.yukino.bond%2Ftransfer',hasAttribute:()=>false}:null},preventDefault:()=>{intercepted=true;},stopPropagation(){}};
+    runInNewContext(`(event=>{${listener}})(event)`,{event,hasAccount:true,isHub:()=>false,installed:()=>appWindow,URL,location:new URL('https://cr.yukino.bond/transfer'),open:()=>{opened=true;}});
+    assert.equal(intercepted,appWindow);assert.equal(opened,appWindow);
+  }
+});
