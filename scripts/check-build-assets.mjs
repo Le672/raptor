@@ -23,3 +23,19 @@ for (const file of files) {
   }
 }
 console.log(`Verified ${checked} ${mode} JS/CSS asset references for ${mode === "web" ? "nested web routes" : "file:// desktop loading"}.`);
+
+if (mode === "web") {
+  const entry = readFileSync(resolve(directory, "index.html"), "utf8");
+  const iconTag = entry.match(/<link\b[^>]*\brel="icon"[^>]*>/i)?.[0];
+  if (!iconTag || !iconTag.includes('href="/favicon-96.png"') || !iconTag.includes('sizes="96x96"')) {
+    throw new Error("The server-rendered homepage must declare its square search favicon.");
+  }
+  const png = readFileSync(resolve(directory, "favicon-96.png"));
+  if (png.length < 24 || png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" || png.toString("ascii", 12, 16) !== "IHDR" || png.readUInt32BE(16) !== 96 || png.readUInt32BE(20) !== 96) {
+    throw new Error("Expected a real 96 × 96 PNG favicon.");
+  }
+  const ico = readFileSync(resolve(directory, "favicon.ico"));
+  if (ico.length < 22 || ico.readUInt16LE(0) !== 0 || ico.readUInt16LE(2) !== 1 || ico.readUInt16LE(4) === 0) {
+    throw new Error("Cloudflare's /favicon.ico must be a real icon, not the SPA HTML fallback.");
+  }
+}
