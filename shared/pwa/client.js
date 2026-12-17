@@ -60,6 +60,7 @@
       nodes.password.value = '';
       user = await status(); if (!user) throw new Error('浏览器未保存登录会话，请允许本站 Cookie 后重试。');
       signalSession('login'); await checkAccount(); say('登录成功，此设备会在有效期内恢复会话。');
+      if (nodes.dialog.open) nodes.dialog.close();
       if (app.auth === 'content') location.reload();
     } catch (error) { say(error.message || '网络暂时不可用，请稍后再试。', true); }
     finally { nodes.submit.disabled = false; }
@@ -180,7 +181,12 @@
       // Normal browser navigation always uses the site's own login page.
       if (!installed() || !hasAccount || isHub() || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target.closest?.('a[href]'); if (!anchor || anchor.hasAttribute('data-yukino-direct-login')) return; let url; try { url = new URL(anchor.href, location.href); } catch { return; }
-      if (url.pathname === '/login' && [location.origin, 'https://www.yukino.bond'].includes(url.origin)) { event.preventDefault(); event.stopPropagation(); open(true); }
+      if (!/^\/(?:cn\/|en\/|jp\/)?login\/?$/.test(url.pathname) || ![location.origin, 'https://www.yukino.bond'].includes(url.origin)) return;
+      const intended = url.searchParams.get('returnTo') || url.searchParams.get('next');
+      if (intended) {
+        try { if (new URL(intended, url.origin).href !== location.href) return; } catch { return; }
+      }
+      event.preventDefault(); event.stopPropagation(); open(true);
     }, true);
     document.documentElement.classList.add('yukino-install-ready');
     observeAppWindow(active=>{applyAppWindowLayout(active,document);refresh();},window);

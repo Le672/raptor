@@ -99,10 +99,10 @@ test('normal website login links are not intercepted by the install panel', asyn
   const runtime=await readFile(new URL('../pwa/client.js',import.meta.url),'utf8');
   const listener=runtime.match(/document.addEventListener\('click', event => \{([\s\S]*?)\n    \}, true\);/)?.[1];
   assert.ok(listener,'expected shared click handler');
-  for(const appWindow of [false,true]){
+  for(const [appWindow,destination,expected] of [[false,"https://cr.yukino.bond/transfer",false],[true,"https://cr.yukino.bond/transfer",true],[true,"https://cr.yukino.bond/ticket?z=1#results",false]]){
     let intercepted=false,opened=false;
-    const event={button:0,target:{closest:s=>s==='a[href]'?{href:'https://www.yukino.bond/login?returnTo=https%3A%2F%2Fcr.yukino.bond%2Ftransfer',hasAttribute:()=>false}:null},preventDefault:()=>{intercepted=true;},stopPropagation(){}};
+    const event={button:0,target:{closest:s=>s==='a[href]'?{href:'https://www.yukino.bond/login?returnTo='+encodeURIComponent(destination),hasAttribute:()=>false}:null},preventDefault:()=>{intercepted=true;},stopPropagation(){}};
     runInNewContext(`(event=>{${listener}})(event)`,{event,hasAccount:true,isHub:()=>false,installed:()=>appWindow,URL,location:new URL('https://cr.yukino.bond/transfer'),open:()=>{opened=true;}});
-    assert.equal(intercepted,appWindow);assert.equal(opened,appWindow);
+    assert.equal(intercepted,expected);assert.equal(opened,expected);
   }
 });

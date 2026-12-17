@@ -41,7 +41,7 @@ function LoginNote({admin}:{admin:boolean}){
    <div className="hub-card-icon"><LockKeyhole size={20} aria-hidden="true"/></div>
    <h2 id="hub-login-title">{admin?'登录管理台':'欢迎回来'}</h2>
    <p>{admin?'使用现有管理员账号，查看统计并管理站点内容。':'使用现有 Yukino 账号，继续整理你的资料和收藏。'}</p>
-   <a className="primary-button hub-primary" data-yukino-direct-login href={hubLoginHref(window.location.hostname,admin?'admin':'personal')}><LogIn size={17} aria-hidden="true"/>登录 Yukino<ArrowRight size={15} aria-hidden="true"/></a>
+   <a className="primary-button hub-primary" data-yukino-direct-login href={hubLoginHref(window.location.hostname,admin?'admin':'personal',window.location.href)}><LogIn size={17} aria-hidden="true"/>登录 Yukino<ArrowRight size={15} aria-hidden="true"/></a>
   </section>
   <ul className="portal-card glass-panel hub-card hub-feature-list" aria-label={admin?'管理台功能':'个人中心功能'}>{features.map(({Icon,title,caption})=><li key={title}><span className="hub-card-icon"><Icon size={18} aria-hidden="true"/></span><div><strong>{title}</strong><p>{caption}</p></div></li>)}</ul>
  </div>;

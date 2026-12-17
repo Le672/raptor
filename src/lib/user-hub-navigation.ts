@@ -1,3 +1,4 @@
+import { portalLoginHref, safeAuthReturn } from "./auth-return";
 const host = "user.yukino.bond";
 const main = "https://www.yukino.bond";
 
@@ -8,7 +9,8 @@ export function hubSection(hostname: string, path: string): "personal" | "admin"
   return null;
 }
 
-export function hubLoginHref(hostname: string, section: "personal" | "admin") {
+export function hubLoginHref(hostname: string, section: "personal" | "admin", page?: string) {
+  if (page && safeAuthReturn(page)) return portalLoginHref(page);
   const admin = section === "admin";
   return main + "/login?" + (hostname === host
     ? "returnTo=" + encodeURIComponent("https://" + host + (admin ? "/admin" : "/"))

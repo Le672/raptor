@@ -1,3 +1,4 @@
+import { portalLoginHref } from "@/lib/auth-return";
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowRightLeft, RefreshCw, X, ExternalLink } from "lucide-react";
@@ -41,7 +42,8 @@ function initialSettings(): { settings: TransferSettings; notice: string | null 
 export function RailTransfer({ stations, onPosition, onTickets }: { stations: Station[]; onPosition: (train: string, date: string) => void; onTickets?: () => void }) {
   const urbanHelpId = useId();
   const canSeeDetails = useAuthStore(state => !!state.user && !state.isLoading);
-  const loginHref = "https://www.yukino.bond/login?returnTo=" + encodeURIComponent("https://cr.yukino.bond/transfer");
+  const loginHref = portalLoginHref(window.location.hostname.endsWith(".yukino.bond") || window.location.hostname === "yukino.bond"
+    ? window.location.href : "https://cr.yukino.bond/transfer");
   const [initial] = useState(initialSettings);
   const [settings, setSettings] = useState(initial.settings), [dateNotice, setDateNotice] = useState(initial.notice);
   const [result, setResult] = useState<TransferResult | null>(null);

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { SiteLink as Link } from "@/components/SiteLink";
 import { useSiteNavigate as useNavigate } from "@/hooks/useSiteNavigate";
 import { ArrowLeft, Plus, Pencil, Trash2 } from "lucide-react";
@@ -28,6 +29,7 @@ const CATEGORIES = [
 export default function AdminBox() {
   useDocumentMeta("资源管理", "管理公开资源链接与分类。");
   const navigate = useNavigate();
+  const { pathname, search, hash } = useLocation();
   const { user } = useAuthStore();
   const [items, setItems] = useState<BoxItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,7 +49,7 @@ export default function AdminBox() {
 
   useEffect(() => {
     if (user?.role !== "admin") {
-      navigate("/login?next=%2Fadmin%2Fbox", { replace: true });
+      navigate("/login?" + new URLSearchParams({ next: pathname + search + hash }), { replace: true });
       return;
     }
     loadItems();

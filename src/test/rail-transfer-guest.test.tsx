@@ -31,7 +31,7 @@ it("shows both train numbers but does not load or render connection details for 
   expect(screen.queryByText("站外换乘")).not.toBeInTheDocument();
   const link = screen.getByRole("link", { name: "登录查看中转详情" }) as HTMLAnchorElement;
   expect(safeAuthReturn(new URL(link.href).searchParams.get("returnTo"))).toBe("https://cr.yukino.bond/transfer");
-  expect(safeAuthReturn("https://cr.yukino.bond/elsewhere")).toBeNull();
+  expect(safeAuthReturn("https://unknown.yukino.bond/elsewhere")).toBeNull();
   expect(fetchMock).not.toHaveBeenCalled();
   act(() => useAuthStore.setState({ user: { id: 1, name: "Test", email: "test@example.invalid", role: "user" }, isLoading: false }));
   const detailCard = screen.getByRole("article", { name: "方案 01" });

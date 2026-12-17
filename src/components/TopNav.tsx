@@ -9,10 +9,11 @@ import { api } from "@/lib/api";
 import { QuickSearch } from "@/components/QuickSearch";
 import { siteNavigation } from "@/data/navigation";
 import { isRailHost, isRailPath } from "@/lib/rail-navigation";
-import { SUBDOMAIN_ROUTES, isPortalHost } from "@/lib/site-routing";
+import { SUBDOMAIN_ROUTES, isPortalHost, isLocalHost } from "@/lib/site-routing";
 import "@/styles/chrome-refresh.css";
 import {localizedHref,splitLocalePath} from '../../shared/i18n/routes.mjs';
-import { hubLoginHref, hubSection } from "@/lib/user-hub-navigation";
+import { portalLoginHref, safeLocalAuthReturn } from "@/lib/auth-return";
+import { hubSection } from "@/lib/user-hub-navigation";
 
 const navigationIcons: Record<string, LucideIcon> = {
   "/": Home, "/notes": FileText, "/tools": Code2, "/draw": PenTool, "/drop": Upload, "/mail": Mail, "/links": LayoutGrid,
@@ -41,6 +42,9 @@ export function TopNav() {
   const [accountOpen,setAccountOpen]=useState(false);
   const accountRef=useRef<HTMLDivElement>(null);
   const accountTrigger=useRef<HTMLButtonElement>(null);
+  const loginHref = isLocalHost(hostname)
+    ? "/login?" + new URLSearchParams({next: safeLocalAuthReturn(location.pathname + location.search + location.hash) || "/"})
+    : portalLoginHref(window.location.href);
   const accountHref=(href:string)=>localizedHref(href,splitLocalePath(window.location.pathname).language||'original');
   useEffect(()=>setAccountOpen(false),[location.pathname,location.search]);
   useEffect(()=>{const outside=(event:PointerEvent)=>{if(!accountRef.current?.contains(event.target as Node))setAccountOpen(false);};const key=(event:KeyboardEvent)=>{if(event.key==='Escape'&&accountOpen){setAccountOpen(false);accountTrigger.current?.focus();}};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);};},[accountOpen]);
@@ -154,7 +158,7 @@ export function TopNav() {
                 <button role="menuitem" onClick={handleLogout} disabled={loggingOut}>{loggingOut?'退出中…':'退出'}</button>
                 {logoutError&&<span role="alert">{logoutError}</span>}
               </> : <>
-                <a role="menuitem" data-yukino-direct-login href={accountHref(hub?hubLoginHref(hostname,hub):'https://www.yukino.bond/login')}>登录</a>
+                <a role="menuitem" data-yukino-direct-login href={loginHref}>登录</a>
                 <a role="menuitem" href={accountHref('https://www.yukino.bond/register')}>注册</a>
               </>}
             </div>}
