@@ -4,7 +4,7 @@ import {parseVideo,publicArchiveFiles,publicCommonsFile} from './resolve.mjs';
 const get=id=>document.getElementById(id);
 const result=get('result'), title=get('result-title'), kind=get('kind'), message=get('message'), actions=get('actions'), player=get('player');
 let request;
-const report=(detail)=>window.dispatchEvent(new CustomEvent('yukino-feature',{detail}));
+const report=(detail)=>{if(typeof CustomEvent==='function')globalThis.dispatchEvent?.(new CustomEvent('yukino-feature',{detail}));};
 function action(label,url){
  const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);
 }
