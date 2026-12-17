@@ -10,6 +10,7 @@ it.each([
   "https://user.yukino.bond/en/admin#stats",
   "https://cinema.yukino.bond/watch/example?resume=1#player",
   "https://speed.yukino.bond/?region=jp",
+  "https://mail.yukino.bond/",
 ])("keeps exact origin, pathname, query and hash for %s", page => {
   const url = new URL(portalLoginHref(page));
   expect(url.origin).toBe("https://www.yukino.bond");

@@ -120,6 +120,6 @@ describe("safe content login return", () => {
     for (const name of ["novel", "comic", "cinema"]) expect(safeAuthReturn(`https://${name}.yukino.bond/book/1?tab=2#chapter`)).toBe(`https://${name}.yukino.bond/book/1?tab=2#chapter`);
   });
   it("rejects outside domains, userinfo, ports, relative links and control/backslash ambiguities", () => {
-    for (const value of [null, "/", "//novel.yukino.bond", "https:novel.yukino.bond", "http://novel.yukino.bond", "https://novel.yukino.bond.evil.example", "https://mail.yukino.bond/", "https://evil@novel.yukino.bond/", "https://novel.yukino.bond:8443/", "https://novel.yukino.bond\\@evil.example/", "https://novel.yukino.bond/%5cfoo", "https://novel.yukino.bond/%0afoo", "\nhttps://novel.yukino.bond/"]) expect(safeAuthReturn(value)).toBeNull();
+    for (const value of [null, "/", "//novel.yukino.bond", "https:novel.yukino.bond", "http://novel.yukino.bond", "https://novel.yukino.bond.evil.example", "https://mail.yukino.bond/login", "https://unknown.yukino.bond/", "https://evil@novel.yukino.bond/", "https://novel.yukino.bond:8443/", "https://novel.yukino.bond\\@evil.example/", "https://novel.yukino.bond/%5cfoo", "https://novel.yukino.bond/%0afoo", "\nhttps://novel.yukino.bond/"]) expect(safeAuthReturn(value)).toBeNull();
   });
 });
