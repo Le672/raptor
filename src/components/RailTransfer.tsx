@@ -193,6 +193,7 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
   const filter = (value: TrainFilters) => { setFilters(value); setPage(1); };
   return <section className="rail-transfer" aria-label="中转行程查询">
     <div className="rail-transfer-intro"><span className="rail-overline">NATIONWIDE TRANSFER / 12306</span><h2>中转行程</h2><p>全国铁路、高铁、普速与 12306 城际／市域列车一起规划，默认按价格比较，可选城市轨道接驳。</p></div>
+    <p className="rail-transfer-help" role="note">此工具仅用于中转查询。</p>
     <form className="rail-transfer-form" onSubmit={event => { event.preventDefault(); void run(); }}>
       <div className="rail-transfer-fields">
         <label>首程乘车日期<span className="rail-transfer-native-picker"><input type="date" required min={dateRange.min} max={dateRange.max} value={settings.date} onChange={e => update({ date: e.target.value })}/></span></label>

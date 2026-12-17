@@ -172,6 +172,7 @@ it("exposes nationwide city transfers and expands the automatic station search w
 
 it("keeps both station fields railway-only even when automatic urban transfers are enabled", async () => {
   render(<RailTransfer stations={stations} onPosition={vi.fn()}/>);
+  expect(screen.getByRole("note")).toHaveTextContent("此工具仅用于中转查询。");
   const fields = [screen.getByLabelText("出发站"), screen.getByLabelText("到达站")];
   for (const field of fields) expect(field).toHaveAttribute("placeholder", "请输入国铁车站");
   fireEvent.click(screen.getByLabelText("城市轨道交通（可选，默认关闭）"));
