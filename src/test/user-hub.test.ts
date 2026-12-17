@@ -30,6 +30,11 @@ test('rejects signed-out and ordinary users before privileged table queries', as
  expect((await onRequest({request:request('GET','stats'),env})).status).toBe(401);
  auth.mockResolvedValueOnce(viewer);
  expect((await onRequest({request:request('GET','stats'),env})).status).toBe(403);
+ for(const action of ['analytics','speed-stats']){
+  auth.mockResolvedValueOnce(null).mockResolvedValueOnce(viewer);
+  expect((await onRequest({request:request('GET',action),env})).status).toBe(401);
+  expect((await onRequest({request:request('GET',action),env})).status).toBe(403);
+ }
  expect(calls).toEqual([]);
 });
 test('starts empty, uses signed-in owner, and never returns email',async()=>{

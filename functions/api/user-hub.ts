@@ -1,5 +1,6 @@
+import { readAdminAnalytics } from "../_utils/admin-analytics";
 import {readDomainVisits} from '../_utils/domain-visits';
-import {getCurrentUser, sameOriginMutation} from '../_utils/auth';
+import {getCurrentUser, getAuthToken, sameOriginMutation} from '../_utils/auth';
 
 type Row=Record<string,unknown>;
 type SQL={bind(...args:unknown[]):SQL; first():Promise<Row|null>; all():Promise<{results?:Row[]}>; run():Promise<{meta?:{changes?:number}}>};
@@ -48,8 +49,28 @@ const counts=[
  ['resources','资源条目','SELECT count(*) AS n FROM box_items'],
  ['votes','F1 投票','SELECT count(*) AS n FROM f1_leclerc_votes'],
  ['sync','已启用同步的账号','SELECT count(*) AS n FROM user_hub_profile WHERE sync=1'],
+ ['profiles','已设置个人资料','SELECT count(*) AS n FROM user_hub_profile'],
+ ['savedItems','云收藏条目','SELECT count(*) AS n FROM user_hub_item WHERE favorite=1'],
+ ['inProgress','云进度条目','SELECT count(*) AS n FROM user_hub_item WHERE percent>0'],
+ ['drafts','文章草稿','SELECT count(*) AS n FROM posts WHERE published=0'],
  ['visits','主站累计访问量','SELECT visits AS n FROM site_visit_total WHERE id=1'],
 ] as const;
+const speedBase='https://speed.yukino.bond/api/speed/';
+async function speedStats(request:Request,days:7|30){
+ const token=getAuthToken(request);
+ const load=async(path:string,headers:Record<string,string>={})=>{
+   try{
+     const response=await fetch(speedBase+path,{headers,redirect:'manual',signal:AbortSignal.timeout(6000)});
+     return response.ok?await response.json():null;
+   }catch{return null;}
+ };
+ const [total,detail]=await Promise.all([load('totals'),token?load('analytics?days='+days,{Authorization:'Bearer '+token}):null]);
+ return {
+   total:total?.source==='anonymous-client-reports'&&number(total.bytes)!==null&&number(total.sessions)!==null
+     ?{bytes:total.bytes,sessions:total.sessions}:null,
+   detail:Array.isArray(detail?.days)&&Array.isArray(detail?.distribution)?detail:null,
+ };
+}
 async function stats(db:DB){
  const metrics=await Promise.all(counts.map(async([key,label,sql])=>{
    try{return {key,label,value:number((await db.prepare(sql).first())?.n)};}catch{return {key,label,value:null};}
@@ -77,6 +98,11 @@ export async function onRequest({request,env}:Context){
   if(read&&action==='stats'){
    if(user.role!=='admin')return fail('仅管理员可查看',403);
    return reply(await stats(db));
+  }
+  if(read&&(action==='analytics'||action==='speed-stats')){
+   if(user.role!=='admin')return fail('仅管理员可查看',403);
+   const days=url.searchParams.get('days')==='30'?30:7;
+   return reply(action==='speed-stats'?await speedStats(request,days):await readAdminAnalytics(db,days,url.searchParams.get('site')));
   }
   const owner=user.userId;
   if(read&&action===''){

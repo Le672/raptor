@@ -1,6 +1,6 @@
 import {VISIT_SITES} from '../../shared/analytics/sites.mjs';
 
-type SQL={bind(...values:unknown[]):SQL;run():Promise<unknown>;all():Promise<{results?:Record<string,unknown>[]}>};
+type SQL={bind(...values:unknown[]):SQL;run():Promise<{meta?:{changes?:number}}>;all():Promise<{results?:Record<string,unknown>[]}>};
 export type DomainVisitDB={prepare(sql:string):SQL};
 const ready=new WeakMap<object,Promise<void>>();
 export async function prepareDomainVisits(db:DomainVisitDB){

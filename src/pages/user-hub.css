@@ -68,3 +68,17 @@
 @media (hover:hover){.hub-workspace-link:hover{background:var(--pastel-blue);border-color:#bdcfe2}}
 @media(max-width:730px){.hub-welcome,.hub-columns{grid-template-columns:1fr}.hub-welcome{gap:11px}.hub-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.hub-fields{grid-template-columns:1fr}.hub-page .hub-heading-links{gap:4px}}
+
+.hub-analytics{display:grid;gap:1rem;min-width:0}
+.hub-analytics-head{display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.hub-analytics-head p{margin:.3rem 0 0}
+.hub-analytics-filters{display:flex;gap:.65rem;flex-wrap:wrap}
+.hub-analytics-filters label{display:flex;gap:.4rem;align-items:center;color:var(--ink)}
+.hub-analytics-filters select{min-height:42px;max-width:100%;padding:.3rem .55rem;border:1px solid #d6e1ec;border-radius:.5rem;background:#fff}
+.hub-analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.9rem,3vw,2rem);margin-top:.85rem}
+.hub-analytics-grid h3{font-weight:650;font-size:.95rem;margin-bottom:.5rem}
+.hub-analytics-kpis{display:flex;align-items:baseline;gap:.65rem 1rem;flex-wrap:wrap;padding:.65rem 0}
+.hub-analytics-kpis strong{font-size:clamp(1.15rem,2vw,1.45rem)}
+.hub-analytics-bars li{grid-template-columns:minmax(5.5rem,1fr) minmax(2rem,2fr) auto}
+.hub-analytics-bars li span{overflow-wrap:anywhere}
+@media(max-width:730px){.hub-analytics-grid{grid-template-columns:minmax(0,1fr)}}

@@ -15,6 +15,7 @@ type ChangelogEntry = {
 };
 
 const changelog: ChangelogEntry[] = [
+  { date: "2026-12-17", type: "feature", title: "管理台新增访问与服务分布", changes: ["查看按站访问趋势、地区和匿名网段，区分铁路查询类型、结果与热门区间，并接入 Speed 报告统计。"] },
   { date: "2026-12-17", type: "fix", title: "登录后返回原页面", changes: ["主站与子站的账户入口保留原网址、筛选参数和页内位置；安装版登录不会截断跨站回跳。"] },
   { date: "2026-12-17", type: "improvement", title: "重做主站登录页", changes: ["以 Yukino 品牌区搭配紧凑表单，去掉重复说明，移动端改为单列；原有两种登录方式保留。"] },
   { date: "2026-12-17", type: "improvement", title: "全国运行图担当局改走每周缓存", changes: ["路局筛选独立排版，首屏读取快照，不再逐趟发请求；无法核实的车次继续列为未确认。"] },

@@ -36,7 +36,7 @@ describe('canonical site navigation', () => {
     expect(nav.getByRole('link',{name:'首页'})).not.toHaveAttribute('aria-current');
     expect(nav.getByRole('link',{name:'姬漫'})).toHaveAttribute('target','_blank');
     fireEvent.click(screen.getByRole('button',{name:'账户菜单'}));
-    expect(screen.getByRole('menuitem',{name:'登录'})).toHaveAttribute('href','https://www.yukino.bond/login');
+    expect(screen.getByRole('menuitem',{name:'登录'})).toHaveAttribute('href','https://www.yukino.bond/login?returnTo=https%3A%2F%2Fip.yukino.bond%2F');
     const footer = within(screen.getByRole('navigation',{name:'页脚导航'}));
     expect(footer.getByRole('link',{name:'订阅'})).toHaveAttribute('href','https://rss.yukino.bond/');
     for (const link of screen.getAllByRole('link',{name:'Yukino.'})) expect(link).toHaveAttribute('href','https://www.yukino.bond/');

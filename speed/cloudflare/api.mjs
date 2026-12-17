@@ -1,3 +1,7 @@
+import { createAccessGuard } from '../../shared/content-access.mjs';
+import { readSpeedAnalytics } from './analytics.mjs';
+const adminGuard = createAccessGuard('speed');
+const privateJSON=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'private, no-store',Vary:'Cookie, Authorization','X-Content-Type-Options':'nosniff'}});
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ORIGINS = ['https://speed.yukino.bond', 'https://www.yukino.bond', 'https://yukino.bond', 'https://raptor.pages.dev', 'https://yukino-speed.pages.dev'];
 function cors(request) {
@@ -16,6 +20,7 @@ async function initialize(db) {
   if (!initializedDatabases.has(db)) initializedDatabases.set(db, (async () => {
     await db.prepare('CREATE TABLE IF NOT EXISTS speed_runs (id TEXT PRIMARY KEY,token_hash TEXT NOT NULL,bytes INTEGER NOT NULL DEFAULT 0,duration_ms INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,finished INTEGER NOT NULL DEFAULT 0)').run();
     await db.prepare('CREATE INDEX IF NOT EXISTS speed_runs_updated ON speed_runs(updated_at)').run();
+    await db.prepare('CREATE INDEX IF NOT EXISTS speed_runs_created ON speed_runs(created_at)').run();
     await db.prepare('CREATE TABLE IF NOT EXISTS speed_totals (id INTEGER PRIMARY KEY CHECK(id=1),bytes INTEGER NOT NULL,sessions INTEGER NOT NULL)').run();
     // Seed once for old databases; thereafter each report adjusts one aggregate
     // row in the same transaction as the monotonic run update.
@@ -47,8 +52,23 @@ async function servers(q) {
   const value = { servers: list, source: 'Speedtest public server directory', checkedAt: new Date().toISOString() };
   directoryCache.set(key, { until: Date.now() + 300000, value }); return value;
 }
-export async function handleSpeed(request, env) {
+export async function handleSpeed(request, env, { adminStatus = adminGuard.status } = {}) {
   const route = new URL(request.url).pathname.replace(/^\/api\/speed/, '').replace(/\/$/, '') || '/';
+  if (route === '/analytics') {
+    if (request.method !== 'GET') return privateJSON({error:'仅允许读取'},405);
+    try {
+      const access=await adminStatus(request);
+      if (!access.ok) return privateJSON({error:'登录服务暂不可用'},503);
+      const { user }=await access.json();
+      if (!user) return privateJSON({error:'请先登录'},401);
+      if (user.role!=='admin') return privateJSON({error:'仅管理员可查看'},403);
+      if (!env.DB) return privateJSON({error:'测速数据库暂不可用'},503);
+      await initialize(env.DB);
+      const days=new URL(request.url).searchParams.get('days')==='30'?30:7;
+      const details=await readSpeedAnalytics(env.DB,days);
+      return privateJSON(details);
+    } catch { return privateJSON({error:'测速分布暂不可用'},503); }
+  }
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(request) });
   try {
     if (request.method === 'GET' && route === '/servers') return json(request, await servers((new URL(request.url).searchParams.get('q') || '').trim().slice(0, 80)));

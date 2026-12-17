@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { HomeLink } from '@/components/HomeLink';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { hubLoginHref } from '@/lib/user-hub-navigation';
+import { AdminAnalytics } from '@/components/AdminAnalytics';
 import './user-hub.css';
 
 type Profile={displayName:string;bio:string;accent:string;sync:boolean};
@@ -148,6 +149,7 @@ function Dashboard(){
   {err&&<p className="hub-feedback" role="alert">{err}</p>}
   {stats&&<>
    <section className="hub-metrics" aria-label="站点指标">{stats.metrics.map(m=><div key={m.key} className="portal-card hub-card"><span>{m.label}</span><strong>{m.value===null?'无数据':number(m.value)}</strong></div>)}</section>
+   <AdminAnalytics sites={stats.sites} epoch={epoch}/>
    {stats.sites&&<section className="portal-card hub-card"><h2 className="hub-label">各子域访问统计</h2><p>已收到 {stats.sites.filter(site=>site.views!==null).length}/{stats.sites.length} 个站点的访问记录。从本次启用后累计，不代表独立访客数。尚未收到记录的站点显示“无数据”。</p><ul className="hub-status-list">{stats.sites.map(site=><li key={site.site}><span><strong>{site.name}</strong><small style={{display:'block',overflowWrap:'anywhere'}}>{site.site}</small></span><span>今日 {site.today===null?'—':number(site.today)} · 累计 {site.views===null?'无数据':number(site.views)}</span></li>)}</ul></section>}
    <section className="portal-card hub-card"><h2 className="hub-label"><BarChart3 size={18} aria-hidden="true"/>主站访问趋势</h2><p>只展示数据库仍保留的日期；没有记录的日期不补成零。最近一天可能尚未结束。</p>
     {!stats.trend?.length?<p className="hub-empty">暂无可用历史。</p>:<ul className="hub-bars">{stats.trend.map(d=><li key={d.day}><span>{d.day.slice(5)}</span><meter min={0} max={max} value={d.visits} aria-label={d.day+'浏览量'}/><strong>{number(d.visits)}</strong></li>)}</ul>}
@@ -157,6 +159,6 @@ function Dashboard(){
    {statusErr&&<p role="alert">状态源暂时无法读取，不代表服务都异常。</p>}
    {status?<><p>检测时间：{new Date(status.checkedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})}</p><ul className="hub-bars">{states.map(([key,label])=>{const count=status.services.filter(x=>x.state===key).length;return <li key={key} data-state={key}><span>{label}</span><meter min={0} max={Math.max(1,status.services.length)} value={count} aria-label={label}/><strong>{count}</strong></li>;})}</ul><details><summary>查看各项服务</summary><ul className="hub-health">{status.services.map((s,i)=><li key={i}><span>{s.name}</span><strong>{states.find(([key])=>key===s.state)?.[1]??'未确认'}</strong></li>)}</ul></details></>:!statusErr?<p role="status">正在读取状态…</p>:null}
   </section>
-  <p className="hub-coverage"><ShieldCheck size={16} aria-hidden="true"/>访问趋势目前只覆盖主站；统计不展示个人收藏或观看记录。</p>
+  <p className="hub-coverage"><ShieldCheck size={16} aria-hidden="true"/>访问统计从各站接入之日开始，不回填历史；不展示任何个人收藏或观看明细。</p>
  </>;
 }

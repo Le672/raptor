@@ -1,11 +1,18 @@
+import { recordRailUsage, trackedAPI, type AnalyticsDB } from "./_utils/admin-analytics";
 import { canonicalPageUrl } from '../speed/src/site-routing.mjs';
 import {localeRequest,localeResponse,shellAccount} from '../shared/i18n/worker.mjs';
 import {splitLocalePath} from '../shared/i18n/routes.mjs';
-export async function onRequest({ request, next }: { request: Request; next: (input?:Request|string) => Promise<Response> }) {
+export async function onRequest({ request, next, env, waitUntil }: { request: Request; next: (input?:Request|string) => Promise<Response>; env?: {DB?: AnalyticsDB}; waitUntil?: (work:Promise<unknown>)=>void }) {
   if (new URL(request.url).hostname === 'dev.yukino.bond') return new Response('此子域名已关闭。', { status: 410, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   const identity=await shellAccount(request);if(identity)return identity;
   const localized=localeRequest(request);if(localized.response)return localized.response;
-  const forward=()=>next(localized.request);
+  const forward=async()=>{
+    const started=Date.now(), response=await next(localized.request);
+    if(env?.DB&&waitUntil&&['GET','POST'].includes(request.method)&&trackedAPI(new URL(request.url))){
+      waitUntil(recordRailUsage(env.DB,request,response.status,Date.now()-started).catch(()=>{}));
+    }
+    return response;
+  };
   if (!['GET', 'HEAD'].includes(request.method)) return forward();
   const url = new URL(request.url);
   if (/^\/yukino-app-assets\/control-(?:v2-)?[a-f0-9]{14}\.css$/.test(url.pathname)) {

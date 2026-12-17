@@ -1,3 +1,4 @@
+import { recordVisitor } from "../_utils/admin-analytics";
 import {visitSite} from '../../shared/analytics/sites.mjs';
 import {prepareDomainVisits,type DomainVisitDB} from '../_utils/domain-visits';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -22,7 +23,8 @@ export async function onRequest({request,env}:{request:Request;env:{DB?:DomainVi
   try{
     await prepareDomainVisits(env.DB);
     const day=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
-    await env.DB.prepare('INSERT OR IGNORE INTO domain_visit_events(id,site,day) VALUES(?,?,?)').bind(id,site,day).run();
+    const written=await env.DB.prepare('INSERT OR IGNORE INTO domain_visit_events(id,site,day) VALUES(?,?,?)').bind(id,site,day).run();
+    if(written.meta?.changes===1)await recordVisitor(env.DB,site,request).catch(()=>{});
     return response(origin,204);
   }catch{return response(origin,503);}
 }
