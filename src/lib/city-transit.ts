@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/hooks/useAuthStore";
 import type { Station } from "./rail-tickets";
 import type { RailAnchor, UrbanNetwork, UrbanRoute, UrbanStop } from "./urban-rail-types";
 import { metres, UrbanRailPlanner } from "./urban-rail";
@@ -122,7 +123,8 @@ export async function planCityTransfer(from: Station, to: Station, metro: UrbanR
     const subscribers: BusRequest["subscribers"] = new Set();
     const promise = queueBusRequest(async () => {
       if (![...subscribers].some(subscriber => !subscriber.signal?.aborted)) throw new DOMException("公交查询不再需要", "AbortError");
-      const response = await fetch(endpoint, { signal: AbortSignal.timeout(25000), headers: { Accept: "application/json" } });
+      const token = useAuthStore.getState().token;
+      const response = await fetch(endpoint, { signal: AbortSignal.timeout(25000), cache: "no-store", headers: { Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
       let value: CityTransitResult;
       try { value = await readRailResponse<CityTransitResult>(response); }
       catch (error) {

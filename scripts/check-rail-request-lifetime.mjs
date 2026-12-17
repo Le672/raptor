@@ -5,12 +5,15 @@ import { Miniflare } from "miniflare";
 const compiled = await build({ stdin: { contents: `
 import { onRequestGet } from './functions/api/rail';
 import { onRequestPost as fareRequest } from './functions/api/urban-fare';
+import { signJWT } from './functions/_utils/auth';
 export default { async fetch(request, env) {
   const url = new URL(request.url);
   const query = new URL('https://cr.yukino.bond/api/rail');
   const date = new Date(Date.now()+8*3600000).toISOString().slice(0,10);
   query.search = new URLSearchParams({ mode: url.pathname === '/warm' ? 'stations' : env.TEST_MODE === 'board' ? 'board' : 'query', date, station: 'IZQ', from: 'IZQ', to: 'XWQ' });
-  const task = env.TEST_MODE === 'urban-fare' && url.pathname !== '/warm' ? fareRequest({ request: new Request('https://example.com/api/urban-fare', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ city: '杭州', date, route: { id: 'lifetime', rides: [{ lineId:'test', line:'1号线', mode:'subway', from:'武林广场', to:'龙翔桥', stops:['武林广场','龙翔桥'] }] } }) }) }) : onRequestGet({ request: new Request(query) });
+  const fareEnv = { JWT_SECRET: "local-worker-test-only", DB: { prepare: () => ({ bind: () => ({ first: async () => ({ id: 1, name: "Test", email: "test@example.invalid", role: "user" }) }) }) } };
+  const token = env.TEST_MODE === 'urban-fare' ? await signJWT({ userId: 1, email: "test@example.invalid", name: "Test", role: "user" }, fareEnv) : '';
+  const task = env.TEST_MODE === 'urban-fare' && url.pathname !== '/warm' ? fareRequest({ env: fareEnv, request: new Request('https://example.com/api/urban-fare', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ city: '杭州', date, route: { id: 'lifetime', rides: [{ lineId:'test', line:'1号线', mode:'subway', from:'武林广场', to:'龙翔桥', stops:['武林广场','龙翔桥'] }] } }) }) }) : onRequestGet({ request: new Request(query) });
   if (url.pathname === '/abandon') { void task.catch(() => {}); await new Promise(resolve => setTimeout(resolve, 50)); return new Response('ended', { status: 202 }); }
   return Promise.race([task, new Promise(resolve => setTimeout(() => resolve(new Response('Request reused abandoned work', { status: 504 })), 2000))]);
 } };`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, platform: "browser", format: "esm", write: false });

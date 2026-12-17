@@ -1,3 +1,4 @@
+import { getCurrentUser } from "../_utils/auth";
 import { busNetwork, cityCoordinateSources, resolveCityPoint } from "../../src/lib/city-transit";
 import type { CityTransitResult } from "../../src/lib/city-transit";
 import { metres, UrbanRailPlanner } from "../../src/lib/urban-rail";
@@ -10,15 +11,15 @@ import { fetchAmapBusRoute } from "../_lib/amap-bus";
 const OVERPASS = "https://overpass-api.de/api/interpreter";
 const OVERPASS_BACKUP = "https://maps.mail.ru/osm/tools/overpass/api/interpreter";
 const TRANSIENT = new Set([500, 502, 503, 504]);
-type Env = { AMAP_BUS_WEB_SERVICE_KEY?: string };
+type Env = { AMAP_BUS_WEB_SERVICE_KEY?: string; JWT_SECRET?: string; DB?: unknown };
 const MAX_BYTES = 4 * 1024 * 1024;
 const cache = new Map<string, { until: number; result: CityTransitResult }>();
 const clients = new Map<string, { at: number; count: number }>();
 const slots = requestSlots(2, 30000);
 let nextStart = 0;
 
-function reply(body: unknown, status = 200, ttl = 0) {
-  return Response.json(body, { status, headers: { "Cache-Control": ttl ? `public, max-age=${ttl}` : "no-store", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", ...(status === 429 ? { "Retry-After": "15" } : {}) } });
+function reply(body: unknown, status = 200) {
+  return Response.json(body, { status, headers: { "Cache-Control": "private, no-store", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", ...(status === 429 ? { "Retry-After": "15" } : {}) } });
 }
 
 export function transitBounds(from: { lat: number; lon: number }, to: { lat: number; lon: number }) {
@@ -94,16 +95,17 @@ async function queryBus(from: Station, to: Station, env?: Env): Promise<CityTran
 }
 
 export async function onRequestGet({ request, env }: { request: Request; env?: Env }) {
+  if (!await getCurrentUser(request, env).catch(() => null)) return reply({ error: "请先登录查看公交接驳详情。" }, 401);
   const params = new URL(request.url).searchParams;
   const from: Station = { code: params.get("from") || "", name: params.get("fromName") || "", city: params.get("city") || "", pinyin: "" };
   const to: Station = { code: params.get("to") || "", name: params.get("toName") || "", city: from.city, pinyin: "" };
   const allowed = new Set(["from", "to", "fromName", "toName", "city"]);
   if ([...params.keys()].some(key => !allowed.has(key) || params.getAll(key).length !== 1) || ![from, to].every(station => /^[A-Z]{3}$/.test(station.code) && station.name.length > 0 && station.name.length <= 60) || !from.city || from.city.length > 40 || from.code === to.code) return reply({ error: "请提供两个不同的官方铁路站代码、站名与同城名称；不接受坐标或外部查询地址。" }, 400);
   const published = publishedCityBus(from, to);
-  if (published) return reply({ route: published, reason: "" }, 200, 3600);
+  if (published) return reply({ route: published, reason: "" });
   const key = JSON.stringify([from.code, from.name, to.code, to.name, from.city]);
   const cached = cache.get(key);
-  if (cached && cached.until > Date.now()) return reply(cached.result, 200, Math.max(1, Math.floor((cached.until - Date.now()) / 1000)));
+  if (cached && cached.until > Date.now()) return reply(cached.result);
   const ip = request.headers.get("CF-Connecting-IP") || "unknown", now = Date.now();
   const client = clients.get(ip);
   const budget = client && now - client.at < 60000 ? client : { at: now, count: 0 };
@@ -119,7 +121,11 @@ export async function onRequestGet({ request, env }: { request: Request; env?: E
     const ttl = result.route ? 21600 : 900;
     if (cache.size >= 64) cache.delete(cache.keys().next().value!);
     cache.set(key, { until: Date.now() + ttl * 1000, result });
-    return reply(result, 200, ttl);
+    return reply(result);
   } catch { return reply({ error: "公交开放数据超时、不完整或暂不可用；未生成路线，请打开地图核实。" }, 503); }
   finally { slots.release(slot); }
+}
+
+export function onRequestOptions() {
+  return new Response(null, { status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "Authorization", "Access-Control-Max-Age": "86400" } });
 }

@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/hooks/useAuthStore";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowRightLeft, RefreshCw, X, ExternalLink, TriangleAlert } from "lucide-react";
 import { SEAT_OPTIONS } from "../hooks/useRailMonitor";
@@ -37,6 +38,8 @@ function initialSettings(): { settings: TransferSettings; notice: string | null 
 }
 export function RailTransfer({ stations, onPosition }: { stations: Station[]; onPosition: (train: string, date: string) => void }) {
   const urbanHelpId = useId();
+  const canSeeDetails = useAuthStore(state => !!state.user && !state.isLoading);
+  const loginHref = "https://www.yukino.bond/login?returnTo=" + encodeURIComponent("https://cr.yukino.bond/transfer");
   const [initial] = useState(initialSettings);
   const [settings, setSettings] = useState(initial.settings), [dateNotice, setDateNotice] = useState(initial.notice);
   const [result, setResult] = useState<TransferResult | null>(null);
@@ -60,6 +63,15 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
   }, []);
   useEffect(() => () => { controller.current?.abort(); generation.current++; }, []);
+  const previousAccess = useRef(canSeeDetails);
+  useEffect(() => {
+    if (previousAccess.current && !canSeeDetails) {
+      controller.current?.abort(); generation.current++;
+      setChecking(false); setProgress(null); setDetails(null); setResolvedRoutes({}); setFareQuotes({});
+      setFareGeneration(value => value + 1);
+    }
+    previousAccess.current = canSeeDetails;
+  }, [canSeeDetails]);
   const update = (patch: Partial<TransferSettings>) => {
     controller.current?.abort(); generation.current++;
     if (patch.date !== undefined) setDateNotice(null);
@@ -69,7 +81,8 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
     setFareGeneration(value => value + 1); setFareStopped(false);
     setResolvedRoutes({});
   };
-  const run = async (query = settings) => {
+  const run = async (requested = settings) => {
+    const query: TransferSettings = canSeeDetails ? requested : { ...requested, maxChanges: 1, via2: "", via2Departure: "", allowUrban: false };
     controller.current?.abort(); const current = ++generation.current, abort = new AbortController(); controller.current = abort;
     setChecking(true); setError(null); setResult(null); setDetails(null); setPage(1); setShowAlternatives(false); setJourneyKind("all");
     setMissedConnections(new Set());
@@ -128,6 +141,7 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
     const publish = (value: TransferResult) => {
       if (current !== generation.current || abort.signal.aborted) return;
       setResult(merge(value));
+      if (!canSeeDetails) return;
       for (const leg of [...value.directTrains || [], ...value.trips.flatMap(trip => trip.legs), ...value.alternatives?.flatMap(trip => trip.legs) || []]) {
         const key = trainIdentity(leg);
         if (!priced.has(key)) { priced.add(key); priceQueue.push(leg); }
@@ -160,9 +174,9 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
       const date = chinaDateTime(charge.at).slice(0, 10), city = charge.link?.from.city, key = urbanFareKey(charge.route, date, city);
       tasks.set(key, { key, date, city, route: charge.route });
     }
-    return [...tasks.values()];
-  }, [baseTrips, seat]);
-  const automaticFares = useUrbanFareQuotes(fareTasks, fareGeneration, fareStopped);
+    return canSeeDetails ? [...tasks.values()] : [];
+  }, [baseTrips, seat, canSeeDetails]);
+  const automaticFares = useUrbanFareQuotes(fareTasks, fareGeneration, fareStopped || !canSeeDetails);
   const pricedTrips = useMemo(() => baseTrips.map(trip => {
     const quotes = { ...trip.fareQuotes }, fareNotes: Record<string, string> = {};
     for (const charge of tripCharges(trip, seat)) {
@@ -192,6 +206,8 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
   const sorted = useMemo(() => eligible.filter(trip => journeyKind === "all" || (journeyKind === "urban" ? hasUrban(trip) : !hasUrban(trip))), [eligible, journeyKind]);
   const pages = Math.max(1, Math.ceil(sorted.length / 20)), currentPage = Math.min(page, pages), shown = sorted.slice((currentPage - 1) * 20, currentPage * 20);
   const trains = useMemo(() => [...result?.trips || [], ...result?.alternatives || []].flatMap(t => t.legs), [result]);
+  const trainPreviews = useMemo(() => canSeeDetails ? [] : (result?.trips || []).filter(trip => trip.legs.length === 2), [canSeeDetails, result]);
+  const previewPages = Math.max(1, Math.ceil(trainPreviews.length / 20)), previewPage = Math.min(page, previewPages);
   const filter = (value: TrainFilters) => { setFilters(value); setPage(1); };
   return <section className="rail-transfer" aria-label="中转行程查询">
     <header className="rail-transfer-intro">
@@ -199,6 +215,7 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
       <h2>中转行程</h2>
       <p className="rail-transfer-purpose" role="note"><TriangleAlert size={15} aria-hidden="true" /><span>此工具仅用于中转查询。</span></p>
       <p>查询全国铁路中转，覆盖高铁、普速和 12306 城际／市域列车。</p>
+      {!canSeeDetails && <p className="rail-transfer-purpose"><span>游客可看两程铁路车次。<a href={loginHref}>登录查看中转详情</a>，包括站外接驳、换乘预留和费用。</span></p>}
     </header>
     <form className="rail-transfer-form" onSubmit={event => { event.preventDefault(); void run(); }}>
       <div className="rail-transfer-fields">
@@ -206,12 +223,12 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
         <label>出发站<input list="rail-transfer-origins" required placeholder="请输入国铁车站" value={settings.from} onChange={e => update({ from: e.target.value })}/></label>
         <label>到达站<input list="rail-transfer-destinations" required placeholder="请输入国铁车站" value={settings.to} onChange={e => update({ to: e.target.value })}/></label>
         <label>最早出发<span className="rail-transfer-native-picker"><input type="time" required value={settings.earliest} onChange={e => update({ earliest: e.target.value })}/></span></label>
-        <label>最多中转<select value={settings.maxChanges} onChange={e => update({ maxChanges: Number(e.target.value) as 1 | 2, via2: e.target.value === "1" ? "" : settings.via2, via2Departure: e.target.value === "1" ? "" : settings.via2Departure })}><option value={1}>1 次 · 最多 2 程</option><option value={2}>2 次 · 最多 3 程</option></select></label>
+        <label>最多中转<select disabled={!canSeeDetails} value={canSeeDetails ? settings.maxChanges : 1} onChange={e => update({ maxChanges: Number(e.target.value) as 1 | 2, via2: e.target.value === "1" ? "" : settings.via2, via2Departure: e.target.value === "1" ? "" : settings.via2Departure })}><option value={1}>1 次 · 最多 2 程</option><option value={2}>2 次 · 最多 3 程</option></select></label>
         <label>搜索范围<select value={settings.hubLimit ?? 64} onChange={e => update({ hubLimit: Number(e.target.value) })}><option value={64}>标准 · 64 个候选站</option><option value={128}>扩展 · 128 个候选站</option><option value={256}>深度 · 256 个候选站</option><option value={512}>广域 · 512 个候选站（耗时较长）</option></select></label>
         <label>换乘 1 到达站（可选）<input list="rail-transfer-via1" placeholder="上一程到达的 B 站，留空自动搜索" value={settings.via} onChange={e => update({ via: e.target.value })}/></label>
         <label>换乘 1 继续乘车站（可选）<input list="rail-transfer-via1-departure" placeholder="A–B，C–D：中转站填 B，此处填 C" value={settings.viaDeparture || ""} onChange={e => update({ viaDeparture: e.target.value })}/></label>
-        {settings.maxChanges === 2 && <label>换乘 2 到达站（可选）<input list="rail-transfer-via2" placeholder="第二次换乘前铁路到达站" value={settings.via2} onChange={e => update({ via2: e.target.value })}/></label>}
-        {settings.maxChanges === 2 && <label>换乘 2 继续乘车站（可选）<input list="rail-transfer-via2-departure" placeholder="留空自动选择同站、相邻站或同城车站" value={settings.via2Departure || ""} onChange={e => update({ via2Departure: e.target.value })}/></label>}
+        {canSeeDetails && settings.maxChanges === 2 && <label>换乘 2 到达站（可选）<input list="rail-transfer-via2" placeholder="第二次换乘前铁路到达站" value={settings.via2} onChange={e => update({ via2: e.target.value })}/></label>}
+        {canSeeDetails && settings.maxChanges === 2 && <label>换乘 2 继续乘车站（可选）<input list="rail-transfer-via2-departure" placeholder="留空自动选择同站、相邻站或同城车站" value={settings.via2Departure || ""} onChange={e => update({ via2Departure: e.target.value })}/></label>}
         <label>同站最短预留（分钟）<input type="number" min={10} max={180} required value={settings.minimum} onChange={e => update({ minimum: Number(e.target.value) })}/></label>
         <label>单次最长等待（分钟）<input type="number" min={settings.minimum} max={1440} required value={settings.maximumWait} onChange={e => update({ maximumWait: Number(e.target.value) })}/></label>
         <label>站外预留（分钟）<input type="number" min={45} max={360} required value={settings.cityMinutes} onChange={e => update({ cityMinutes: Number(e.target.value) })}/></label>
@@ -227,13 +244,24 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
         <legend className="sr-only">接驳选项</legend>
         <label><input type="checkbox" checked={settings.stationGroupEndpoints} onChange={e => update({ stationGroupEndpoints: e.target.checked })}/>起终点也纳入相邻站群</label>
         <label><input type="checkbox" checked={settings.allowCity} onChange={e => update({ allowCity: e.target.checked })}/>允许全国同城异站换乘（需站外交通）</label>
-        <label><input type="checkbox" checked={!!settings.allowUrban} aria-describedby={urbanHelpId} onChange={e => update({ allowUrban: e.target.checked })}/>城市轨道交通（可选，默认关闭）</label>
+        <label><input type="checkbox" disabled={!canSeeDetails} checked={canSeeDetails && !!settings.allowUrban} aria-describedby={urbanHelpId} onChange={e => update({ allowUrban: e.target.checked })}/>城市轨道交通（可选，默认关闭）</label>
         <span className="rail-urban-option-help" id={urbanHelpId}>仅在查询时自动规划接驳</span>
       </fieldset>
       <div className="rail-transfer-actions"><button className="rail-transfer-primary" disabled={checking || !stations.length} type="submit"><ArrowRightLeft size={16}/>{checking ? "正在规划" : result ? "重新查询 / 刷新余票" : "查询中转"}</button>{checking && <button type="button" onClick={() => { controller.current?.abort(); generation.current++; setChecking(false); setProgress(null); setDetails(null); setFareStopped(true); }}><X size={15}/>取消查询</button>}{(!stations.length || progress) && <span>{!stations.length ? "正在加载官方车站表…" : `${progress!.queryCount} 个区间 · ${progress!.text}`}</span>}</div>
     </form>
     {error && <div className="rail-error" role="alert">{error}</div>}
-    {result && <div className="rail-transfer-results">
+    {result && !canSeeDetails && <div className="rail-transfer-results" aria-label="铁路车次预览">
+      <div className="rail-transfer-results-heading"><h3>{result.from} → {result.to}</h3><span>{result.date} · 铁路车次预览</span></div>
+      {trainPreviews.slice((previewPage - 1) * 20, previewPage * 20).map(trip => <article className="rail-trip" key={trip.id}>
+        {trip.legs.map((leg, index) => <div className="rail-trip-leg" key={trainIdentity(leg)}>
+          <div className="rail-trip-leg-title"><span>第 {index + 1} 程 · {leg.date}</span><div><strong>{leg.code}</strong></div></div>
+          <div className="rail-trip-leg-times"><div><strong>{leg.departure}</strong><span>{leg.from}</span></div><span aria-hidden="true">→</span><div><strong>{leg.arrival}</strong><span>{leg.to}</span></div></div>
+        </div>)}
+      </article>)}
+      {!trainPreviews.length && <p className="rail-transfer-empty">{result.serviceUnavailable ? "12306 暂时无法完成查询，请稍后重试。" : "当前范围内暂无两程铁路方案。"}</p>}
+      {previewPages > 1 && <nav className="rail-trip-pagination" aria-label="铁路车次预览分页"><button disabled={previewPage === 1} onClick={() => setPage(previewPage - 1)}>上一页</button><span>{previewPage} / {previewPages} · 每页 20 个</span><button disabled={previewPage === previewPages} onClick={() => setPage(previewPage + 1)}>下一页</button></nav>}
+    </div>}
+    {result && canSeeDetails && <div className="rail-transfer-results">
       <div className="rail-transfer-results-heading"><h3>{result.from} → {result.to}</h3><span>{result.date} · 找到 {baseTrips.length} 个候选方案</span></div>
       {!!result.alternatives?.length && <div className="rail-transfer-alternatives"><div className="rail-transfer-actions" role="group" aria-label="中转条件方案"><button type="button" aria-pressed={!showAlternatives} onClick={() => { setShowAlternatives(false); setJourneyKind("all"); setPage(1); }}>指定中转站方案（{result.trips.length}）</button><button type="button" aria-pressed={showAlternatives} onClick={() => { setShowAlternatives(true); setJourneyKind("all"); setPage(1); }}>减少中转备选（{result.alternatives.length}）</button></div><p className="rail-transfer-help">{showAlternatives ? `以下备选经过 ${settings.via} 或相邻站群，不限定第二中转站 ${result.omittedVia}，可直接衔接城际等后续铁路。` : `另找到 ${result.alternatives.length} 个经过第一中转站或相邻站群、无需经过 ${result.omittedVia} 的备选，可切换查看。`}</p></div>}
       {result.incomplete && <p className="rail-transfer-loading" role="status">{checking ? "已确认的方案先行展示，其余区间及车型票价资料仍在查询中。" : "查询已停止，以下保留已确认的部分方案；其余区间与缺失资料尚未完成。"}</p>}

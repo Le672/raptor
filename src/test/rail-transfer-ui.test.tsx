@@ -1,11 +1,13 @@
+import { useAuthStore } from "../hooks/useAuthStore";
+import { fixtureUser } from "./rail-auth-fixture";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { RailTransfer } from "../components/RailTransfer";
 import type { Train, Station } from "../lib/rail-tickets";
 const stations: Station[] = [{ name: "深圳北", code: "IOQ", pinyin: "", city: "深圳" }, { name: "广州南", code: "IZQ", pinyin: "", city: "广州" }, { name: "番禺", code: "PYA", pinyin: "", city: "广州" }, { name: "西平西", code: "EGQ", pinyin: "", city: "东莞" }];
 const make = (code: string, fromCode: string, toCode: string, departure: string, arrival: string, duration: string, price: number, model: string, value = "有"): Train => ({ code, trainNo: `TRAIN${code}`, fromCode, toCode, from: stations.find(s => s.code === fromCode)!.name, to: stations.find(s => s.code === toCode)!.name, departure, arrival, duration, saleStatus: "Y", trainsetModel: model, date: "2026-10-04", originDate: code === "G2" ? "2026-10-03" : "2026-10-04", seats: [{ label: "二等座", value, available: value === "有", price }] });
-beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-10-04T08:00:00+08:00")); });
-afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+beforeEach(() => { useAuthStore.setState({ user: fixtureUser, token: null, isLoading: false }); vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-10-04T08:00:00+08:00")); });
+afterEach(() => { cleanup(); useAuthStore.getState().logout(); localStorage.clear(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 it("searches arrival and onward stations independently with mixed pinyin", () => {
   const { container } = render(<RailTransfer stations={[...stations, { name: "广州新塘", code: "XWQ", pinyin: "guangzhouxintang" }]} onPosition={vi.fn()}/>);

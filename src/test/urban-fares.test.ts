@@ -1,6 +1,8 @@
+import { railAuthenticated } from "./rail-auth-fixture";
 import { describe, expect, it } from "vitest";
 import { lookupUrbanFare, urbanFareCoverage } from "../lib/urban-fares";
-import { onRequestPost } from "../../functions/api/urban-fare";
+import { onRequestPost as endpoint } from "../../functions/api/urban-fare";
+const onRequestPost = async ({ request }: { request: Request }) => endpoint(await railAuthenticated(request));
 import matrix from "../lib/urban-fares-guangzhou.json";
 import { loadUrbanRail } from "../lib/urban-rail";
 

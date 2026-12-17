@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/hooks/useAuthStore";
 import { railApiUrl, readRailResponse, retryRailGateway } from "./rail-api";
 import type { UrbanRoute } from "./urban-rail-types";
 import type { TripFareQuote } from "./rail-trip-prices";
@@ -31,7 +32,8 @@ export async function requestUrbanFare(task: FareTask, signal: AbortSignal): Pro
   const endpoint = railApiUrl(new URLSearchParams()).replace(/\/api\/rail\?$/, "/api/urban-fare");
   const body = JSON.stringify({ city, date: task.date, route: task.route });
   const data = await retryRailGateway(async () => {
-    const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body, signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]), cache: "no-store" });
+    const token = useAuthStore.getState().token;
+    const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body, signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]), cache: "no-store" });
     return readRailResponse<{ quote?: { amount?: unknown; currency?: string; kind?: string; source?: string; ticket?: string; url?: string; routeId?: string; routeDate?: string; checkedAt?: string }; reason?: string }>(response);
   }, signal);
   const quote = data.quote;

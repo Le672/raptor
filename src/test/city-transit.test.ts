@@ -1,9 +1,11 @@
+import { railAuthenticated } from "./rail-auth-fixture";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { busNetwork, cityMapUrl, planCityTransfer, resolveCityPoint, transferFeasibility } from "../lib/city-transit";
 import { UrbanRailPlanner } from "../lib/urban-rail";
 import type { UrbanNetwork } from "../lib/urban-rail-types";
 import * as cityTransit from "../lib/city-transit";
-import { onRequestGet, transitBounds } from "../../functions/api/city-transit";
+import { onRequestGet as endpoint, transitBounds } from "../../functions/api/city-transit";
+const onRequestGet = async ({ request }: { request: Request }) => endpoint(await railAuthenticated(request));
 
 const from = { code: "AAA", name: "甲站", city: "测试市", pinyin: "" };
 const to = { code: "BBB", name: "乙站", city: "测试市", pinyin: "" };
@@ -147,11 +149,18 @@ describe("concrete city transport", () => {
   it("TTL-caches completed requests, preserves unknown fares and refuses concurrent bursts", async () => {
     vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-10T09:00:00Z"));
     vi.spyOn(cityTransit, "cityCoordinateSources").mockResolvedValue({ anchors, coordinates: {} });
-    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(payload)));
+    let unblock!: () => void, entered!: () => void;
+    const blocked = new Promise<void>(resolve => { unblock = resolve; });
+    const started = new Promise<void>(resolve => { entered = resolve; });
+    const fetchMock = vi.fn().mockImplementation(async () => { entered(); await blocked; return new Response(JSON.stringify(payload)); });
     vi.stubGlobal("fetch", fetchMock);
     const params = new URLSearchParams({ from: "AAA", fromName: from.name, to: "BBB", toName: to.name, city: "测试市" });
     const request = () => new Request(`https://www.yukino.bond/api/city-transit?${params}`);
-    const responses = await Promise.all([onRequestGet({ request: request() }), onRequestGet({ request: request() })]);
+    const first = onRequestGet({ request: request() });
+    await started;
+    const concurrent = await onRequestGet({ request: request() });
+    unblock();
+    const responses = [await first, concurrent];
     expect(responses.map(response => response.status)).toEqual([200, 429]);
     const result = await responses[0].json();
     expect(result.route.fare).toBeNull(); expect(result.route.operationVerified).toBe(false);

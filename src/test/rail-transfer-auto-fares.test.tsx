@@ -1,3 +1,5 @@
+import { useAuthStore } from "../hooks/useAuthStore";
+import { fixtureUser } from "./rail-auth-fixture";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { RailTransfer } from "../components/RailTransfer";
@@ -6,8 +8,8 @@ import { searchTransfers } from "../lib/rail-transfer";
 import type { TransferResult } from "../lib/rail-transfer";
 vi.mock("../lib/rail-transfer", async original => ({ ...await original<typeof import("../lib/rail-transfer")>(), searchTransfers: vi.fn() }));
 const stations = [{ name: "北京南", code: "VNP", city: "北京", pinyin: "beijingnan" }, { name: "北京西", code: "BXP", city: "北京", pinyin: "beijingxi" }];
-beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-09T08:00:00+08:00")); });
-afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+beforeEach(() => { useAuthStore.setState({ user: fixtureUser, token: null, isLoading: false }); vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-09T08:00:00+08:00")); });
+afterEach(() => { cleanup(); useAuthStore.getState().logout(); localStorage.clear(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 async function setup(directPrice?: number, tripCount = 1) {
   const planner = await loadUrbanRail(), route = planner.route(stations[0], stations[1])!;
   const departureAt = Date.parse("2026-12-10T10:00:00+08:00");
