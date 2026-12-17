@@ -32,7 +32,7 @@ it("updates an expired saved date while preserving stations and transfer choices
   expect(screen.getByLabelText("首程乘车日期")).toHaveAttribute("max", "2026-10-18");
 });
 
-it("hides a named-via transfer exceeding the available direct fare", async () => {
+it("explains why a higher-fare named-via transfer is hidden and lets users reveal it", async () => {
   const services = [make("G9301", "IOQ", "EGQ", "09:00", "11:00", "02:00", 80, "CR400AF"), make("G9302", "IOQ", "IZQ", "09:00", "10:00", "01:00", 60, "CR400AF"), make("G9303", "IZQ", "EGQ", "10:30", "11:30", "01:00", 60, "CR400AF")];
   vi.stubGlobal("fetch", vi.fn(async input => {
     const params = new URL(String(input), "https://cr.yukino.bond").searchParams;
@@ -42,8 +42,14 @@ it("hides a named-via transfer exceeding the available direct fare", async () =>
   for (const [label, value] of [["首程乘车日期", "2026-10-06"], ["出发站", "深圳北"], ["到达站", "西平西"], ["换乘 1 到达站（可选）", "广州南"]]) fireEvent.change(screen.getByLabelText(label), { target: { value } });
   fireEvent.click(screen.getByRole("button", { name: "查询中转" }));
   await screen.findByText(/同日有票直达最低 ¥80/);
+  expect(await screen.findByText("已找到方案，但当前结果被直达票价筛选隐藏。取消勾选可查看。")).toBeVisible();
+  expect(screen.getByText(/已隐藏 1 个贵于有票直达的方案/)).toBeVisible();
   expect(screen.queryByText("G9302")).not.toBeInTheDocument();
   expect(screen.getByLabelText("排序")).toHaveValue("price");
+  const filter = screen.getByRole("checkbox", { name: "隐藏贵于有票直达的方案" });
+  expect(filter).toBeChecked();
+  fireEvent.click(filter);
+  expect(await screen.findByText("G9302")).toBeVisible();
 });
 
 it("retains a saved future travel date", () => {

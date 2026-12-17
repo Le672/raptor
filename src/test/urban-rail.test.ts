@@ -46,14 +46,13 @@ describe("optional urban rail routing", () => {
     const route = p.route({ name: from, code: from, city, pinyin: "" }, { name: to, code: to, city, pinyin: "" });
     expect(route).not.toBeNull(); expect(route!.rides.every(ride => ride.stops.length >= 2)).toBe(true); expect(route!.minutes).toBeGreaterThan(0);
   });
-  it("finds a local urban-only route without issuing railway or third-party trip queries", async () => {
-    const p = await loadUrbanRail();
-    const from = p.stations().find(s => s.pinyin === "天安门东" && s.city?.includes("北京"))!, to = p.stations().find(s => s.pinyin === "王府井" && s.city?.includes("北京"))!;
-    expect(from).toBeDefined(); expect(to).toBeDefined();
-    const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+  it("rejects manually selected metro endpoints without loading the query network or requesting tickets", async () => {
+    const fetchMock = vi.fn(), progress = vi.fn(); vi.stubGlobal("fetch", fetchMock);
     try {
-      const result = await searchTransfers({ ...DEFAULT_TRANSFER, date, from: from.name, to: to.name, earliest: "10:00", allowUrban: true }, [], new AbortController().signal, vi.fn());
-      expect(result.trips[0].urbanOnly?.rides.length).toBeGreaterThan(0); expect(result.queryCount).toBe(0); expect(fetchMock).not.toHaveBeenCalled();
+      await expect(searchTransfers({ ...DEFAULT_TRANSFER, date, from: "天安门东", to: "王府井", earliest: "10:00", allowUrban: true }, [], new AbortController().signal, progress))
+        .rejects.toThrow("出发站和到达站请输入国铁车站");
+      expect(progress).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
     } finally { vi.unstubAllGlobals(); }
   });
   it("assembles rail + urban + rail with official telecodes and rejects connections shorter than travel plus boarding reserve", async () => {
