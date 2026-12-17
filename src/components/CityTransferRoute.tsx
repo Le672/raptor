@@ -47,10 +47,10 @@ export function CityTransferRoute({ link, availableMinutes, mode = "auto", railw
     {current?.error && <p role="status">{current.error}；未生成交通路线，请打开地图核实。</p>}
     {current?.result && !route && <p>{current.result.reason}</p>}
     {route && <>
-      <UrbanRailRoute route={route} title={route.rides.some(ride => ride.mode === "bus") ? "公交接驳（开放站序估算）" : "城市轨道接驳（优先）"}/>
-      <p role={feasible === false ? "alert" : undefined}>交通预估 {route.minutes} 分钟 + 铁路进站预留 {railwayReserveMinutes} 分钟{availableMinutes != null ? `；可用 ${Math.floor(availableMinutes)} 分钟` : "；可用换乘时间未知"}。{feasible === false ? "时间不足：此衔接不可行。" : "不保证赶上列车，请核实当日运营与路况。"}</p>
+      <UrbanRailRoute route={route} title={route.sourceUrl ? "公交接驳（公布线路，耗时估算）" : route.id.startsWith("amap:") ? "公交接驳（高德路线，耗时参考）" : route.rides.some(ride => ride.mode === "bus") ? "公交接驳（开放站序估算）" : "城市轨道接驳（优先）"}/>
+      <p role={feasible === false ? "alert" : undefined}>交通预估 {Math.ceil(route.minutes)} 分钟 + 铁路进站预留 {railwayReserveMinutes} 分钟{availableMinutes != null ? `；可用 ${Math.floor(availableMinutes)} 分钟` : "；可用换乘时间未知"}。{feasible === false ? "时间不足：此衔接不可行。" : "不保证赶上列车，请核实当日运营与路况。"}</p>
     </>}
     <p><a href={cityMapUrl(link.from, link.to)} target="_blank" rel="noopener noreferrer">在百度地图核实 {link.from.name} → {link.to.name}</a></p>
-    <small>仅查询已收录开放网络，未找到不表示没有地铁／公交。首末班、停运、路况与票价未知；步行按距离估算，不保证通道可通行。© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors（ODbL）</a></small>
+    <small>没有查到可核实的路线，不表示当地没有公交。所选日期的实际班次、路况及票价仍需核实。© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors（ODbL）</a></small>
   </section>;
 }

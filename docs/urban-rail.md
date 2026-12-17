@@ -40,3 +40,9 @@
 维护者运行 `node scripts/update-urban-rail.mjs` 读取一次全国快照并重新构图，或提供先前保存的 Overpass JSON 作为参数。公共服务失败、超时、数据意外为空或过小时保留旧文件，不发布空网络。默认读取轨道关系、成员站点、实际轨道类型、城市标签与铁路坐标；邻国线路按区域边界排除。可通过 `URBAN_OVERPASS_URL` 指定自有或授权数据服务。
 
 也可从 [Geofabrik 区域数据](https://download.geofabrik.de/asia/china.html) 下载完整 PBF，安装官方 `osmium` Python 库后运行 `python scripts/extract-urban-pbf.py output.json china.osm.pbf [taiwan.osm.pbf]`，再用 `node scripts/update-urban-rail.mjs output.json` 转换。更新后检查交通类型、真实路线与测试，通过发布流程同步各端。
+
+### 公交数据来源
+
+`/api/city-transit` 按国铁站代码和站名解析已收录坐标。全国使用同一套逻辑：没有适用的城市轨道接驳时，可按同城国铁站对查公交；查询 OpenStreetMap 有向公交关系，遇来源暂时故障时尝试一个 [公开 Overpass 备用节点](https://wiki.openstreetmap.org/wiki/Zh-hans:Overpass_API)。成功的空结果不是故障，不转投其他 OSM 节点；拒绝和限流也不转投。开放数据并不覆盖所有城市或车站；页面保留地图核对入口。部分经公开资料核实的站对可展示直达公交，未列出的中间站不当作一站处理。
+
+可选部署项：仅在许可、免费用量与超额计费均已确认后，才由站点管理员在 Cloudflare Pages 生产环境设置服务端密钥 `AMAP_BUS_WEB_SERVICE_KEY`。默认未启用，不会向高德发请求。此适配器按国铁站坐标请求高德返回的**纯公交与步行**方案，未返回的票价不推算；接口不可用则仍尝试开放数据。浏览器不会收到密钥。未配密钥时，测试只验证适配器，不代表实网数据覆盖。

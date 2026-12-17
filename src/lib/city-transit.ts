@@ -1,14 +1,32 @@
 import type { Station } from "./rail-tickets";
 import type { RailAnchor, UrbanNetwork, UrbanRoute, UrbanStop } from "./urban-rail-types";
 import { metres, UrbanRailPlanner } from "./urban-rail";
-import { railApiUrl } from "./rail-api";
+import { publishedCityBus } from "./published-city-bus";
+import { railApiUrl, readRailResponse } from "./rail-api";
 
 export type CityTransitMode = "auto" | "metro" | "bus";
 export type CityTransitResult = { route: UrbanRoute | null; reason: string; checkedAt?: string };
-const busRequests = new Map<string, Promise<CityTransitResult>>();
+type BusRequest = { promise: Promise<CityTransitResult>; subscribers: Set<{ signal?: AbortSignal }> };
+const busRequests = new Map<string, BusRequest>();
+let busQueue: Promise<unknown> = Promise.resolve();
+let nextBusStart = 0;
+
+function queueBusRequest<T>(run: () => Promise<T>): Promise<T> {
+  const enqueuedAt = Date.now();
+  const job = busQueue.then(async () => {
+    const delay = nextBusStart - Date.now();
+    if (delay > 0) await new Promise<void>(resolve => setTimeout(resolve, Math.min(delay, 1100)));
+    if (Date.now() - enqueuedAt > 45000) throw new Error("公交查询繁忙，请打开地图核实");
+    const result = run();
+    nextBusStart = Date.now() + 1050;
+    return result;
+  });
+  busQueue = job.catch(() => undefined);
+  return job;
+}
 const busResults = new Map<string, { at: number; value: CityTransitResult }>();
 type CoordinateIndex = Record<string, { name: string; coordinate: number[] }>;
-type OsmElement = { type: string; id: number; lat?: number; lon?: number; tags?: Record<string, string>; members?: { type: string; ref: number; role: string }[] };
+type OsmElement = { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string>; members?: { type: string; ref: number; role: string }[] };
 const normalized = (name: string) => name.replace(/\s/g, "").replace(/站$/, "");
 const validPoint = (point: { lat: number; lon: number }) => Number.isFinite(point.lat) && Number.isFinite(point.lon) && Math.abs(point.lat) <= 90 && Math.abs(point.lon) <= 180;
 
@@ -32,7 +50,7 @@ export async function cityCoordinateSources() {
 export function busNetwork(payload: unknown, anchors: RailAnchor[], city: string): UrbanNetwork {
   const raw = payload as { elements?: OsmElement[]; remark?: string };
   if (!raw || raw.remark || !Array.isArray(raw.elements) || raw.elements.length > 30000) throw new Error("公交数据不完整或超出查询上限");
-  const nodes = new Map(raw.elements.filter(element => element.type === "node").map(element => [element.id, element]));
+  const entities = new Map(raw.elements.filter(element => element.type === "node" || element.type === "way").map(element => [`${element.type}:${element.id}`, element]));
   const stops = new Map<string, UrbanStop>();
   const lines: UrbanNetwork["lines"] = [];
   let excluded = 0;
@@ -40,15 +58,28 @@ export function busNetwork(payload: unknown, anchors: RailAnchor[], city: string
     const tags = relation.tags || {}, members = relation.members || [];
     if (tags.type !== "route" || tags.route !== "bus") continue;
     const stopMembers = members.filter(member => /^(stop|platform)(_|$)/.test(member.role));
-    if (tags["public_transport:version"] !== "2" || members.length > 2000 || stopMembers.some(member => member.type !== "node" || !["stop", "platform"].includes(member.role))) { excluded++; continue; }
+    if (tags["public_transport:version"] !== "2" || members.length > 2000 || stopMembers.some(member => !["stop", "platform"].includes(member.role) || (member.role === "stop" ? member.type !== "node" : !["node", "way"].includes(member.type)))) { excluded++; continue; }
     const positions = stopMembers.filter(member => member.role === "stop");
-    const selected = positions.length ? positions : stopMembers;
+    const platforms = stopMembers.filter(member => member.role === "platform");
+    const pointOf = (member: (typeof members)[number]) => {
+      const entity = entities.get(`${member.type}:${member.ref}`);
+      const point = entity?.type === "way" ? entity.center : { lat: entity?.lat ?? NaN, lon: entity?.lon ?? NaN };
+      if (!point || !validPoint(point)) return null;
+      return { ...point, name: entity?.tags?.["name:zh"] || entity?.tags?.name };
+    };
+    // PTv2 can pair an unnamed stop-position node with a named platform area.
+    // Only borrow names when the full list pairs by order and physical proximity.
+    const paired = positions.length > 0 && positions.length === platforms.length && positions.every((position, index) => {
+      const a = pointOf(position), b = pointOf(platforms[index]);
+      return !!a && !!b && metres(a, b) <= 160;
+    });
+    const selected = positions.length ? positions : platforms;
     const sequence: UrbanStop[] = [];
     let broken = selected.length < 2 || selected.length > 400;
-    for (const member of selected) {
-      const node = nodes.get(member.ref), name = node?.tags?.["name:zh"] || node?.tags?.name;
-      if (!node || !name || !validPoint({ lat: node.lat!, lon: node.lon! })) { broken = true; break; }
-      const stop: UrbanStop = { id: `bus:${node.id}`, name, lat: node.lat!, lon: node.lon!, area: city };
+    for (const [index, member] of selected.entries()) {
+      const point = pointOf(member), name = point?.name || (paired ? pointOf(platforms[index])?.name : undefined);
+      if (!point || !name) { broken = true; break; }
+      const stop: UrbanStop = { id: member.type === "node" ? `bus:${member.ref}` : `bus:way:${member.ref}`, name, lat: point.lat, lon: point.lon, area: city };
       const previous = sequence.at(-1);
       if (previous?.id === stop.id) continue;
       if (previous && metres(previous, stop) > 5000) { broken = true; break; }
@@ -80,16 +111,24 @@ export async function planCityTransfer(from: Station, to: Station, metro: UrbanR
     if (route) return { route, reason: "" };
     if (mode === "metro") return { route: null, reason: "开放轨道网络未找到可核实接驳，不代表当地没有地铁。" };
   }
+  const published = publishedCityBus(from, to);
+  if (published) return { route: published, reason: "" };
   const query = new URLSearchParams({ from: from.code, fromName: from.officialName || from.name, to: to.code, toName: to.officialName || to.name, city: from.city || to.city || "" });
   const endpoint = railApiUrl(query).replace("/api/rail?", "/api/city-transit?");
   const cached = busResults.get(endpoint);
   if (cached && Date.now() - cached.at < 5 * 60000) return cached.value;
   let request = busRequests.get(endpoint);
   if (!request) {
-    request = (async () => {
+    const subscribers: BusRequest["subscribers"] = new Set();
+    const promise = queueBusRequest(async () => {
+      if (![...subscribers].some(subscriber => !subscriber.signal?.aborted)) throw new DOMException("公交查询不再需要", "AbortError");
       const response = await fetch(endpoint, { signal: AbortSignal.timeout(25000), headers: { Accept: "application/json" } });
-      const value = await response.json() as CityTransitResult & { error?: string };
-      if (!response.ok || value.error) throw new Error(value.error || "公交查询暂不可用");
+      let value: CityTransitResult;
+      try { value = await readRailResponse<CityTransitResult>(response); }
+      catch (error) {
+        if (error instanceof Error && error.message.includes("铁路查询")) throw new Error(`公交资料暂不可用（HTTP ${response.status}）`);
+        throw error;
+      }
       if (value.route && (!Array.isArray(value.route.rides) || !value.route.rides.length || !Number.isFinite(value.route.minutes) || value.route.rides.some(ride => ride.mode !== "bus" || ride.stops.length < 2))) throw new Error("公交站序资料不完整");
       const result = { route: value.route || null, reason: value.reason || "开放数据未找到可核实公交站序，不代表没有公交。", checkedAt: value.checkedAt };
       if (result.route) {
@@ -97,9 +136,16 @@ export async function planCityTransfer(from: Station, to: Station, metro: UrbanR
         busResults.set(endpoint, { at: Date.now(), value: result });
       }
       return result;
-    })();
+    });
+    request = { promise, subscribers };
+    const created = request;
+    void promise.finally(() => {
+      if (busRequests.get(endpoint) === created) busRequests.delete(endpoint);
+    }).catch(() => undefined);
     busRequests.set(endpoint, request);
   }
-  try { const result = await request; signal?.throwIfAborted(); return result; }
-  finally { if (busRequests.get(endpoint) === request) busRequests.delete(endpoint); }
+  const subscriber = { signal };
+  request.subscribers.add(subscriber);
+  try { const result = await request.promise; signal?.throwIfAborted(); return result; }
+  finally { request.subscribers.delete(subscriber); }
 }

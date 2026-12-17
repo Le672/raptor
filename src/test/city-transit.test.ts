@@ -49,6 +49,57 @@ describe("concrete city transport", () => {
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ route: new UrbanRailPlanner(bus).route(from, to), reason: "" })));
     expect((await planCityTransfer(from, to, empty)).route?.rides[0].mode).toBe("bus");
   });
+  it("paces distinct station-pair queries rather than starting a burst of requests", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2099-12-11T09:00:00Z"));
+    let finish!: (response: Response) => void;
+    const unknown = () => new Response(JSON.stringify({ route: null, reason: "未收录" }));
+    const fetchMock = vi.fn().mockImplementationOnce(() => new Promise<Response>(resolve => { finish = resolve; }))
+      .mockImplementationOnce(async () => unknown());
+    vi.stubGlobal("fetch", fetchMock);
+    const first = planCityTransfer({ ...from, code: "ABC" }, to, null);
+    const second = planCityTransfer({ ...from, code: "ABD" }, to, null);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    finish(unknown());
+    await first;
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(await second).toMatchObject({ route: null, reason: "未收录" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+  it("returns published buses in Huizhou without a metro network or a live Overpass call", async () => {
+    const fetchMock = vi.fn(); vi.stubGlobal("fetch", fetchMock);
+    for (const [code, name, line] of [["KNA", "惠州南", "54路"], ["BOA", "博罗", "L3路"]] as const) {
+      for (const [a, b] of [
+        [{ code: "HUA", name: "惠州北" }, { code, name }],
+        [{ code, name }, { code: "HUA", name: "惠州北" }],
+      ]) {
+        const params = new URLSearchParams({ from: a.code, fromName: a.name, to: b.code, toName: b.name, city: "惠州" });
+        const response = await onRequestGet({ request: new Request(`https://cr.yukino.bond/api/city-transit?${params}`) });
+        expect(response.status).toBe(200);
+        const { route } = await response.json();
+        expect(route?.rides[0]).toMatchObject({ line, mode: "bus", endpointsOnly: true });
+        expect(route?.rides[0].from).toContain(a.name);
+        expect(route?.rides[0].to).toContain(b.name);
+        expect(route.sourceUrl).toMatch(/^https:\/\//);
+        expect(route.fare).toBeNull();
+        expect(route.operationVerified).toBe(false);
+      }
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("accepts complete PTv2 platform ways when their ordered stop positions are unnamed", () => {
+    const complete = relation(20, [1, 2, 3, 4, 5]);
+    // The complete list uses boarding platforms mapped as areas rather than named stop nodes.
+    const areas = nodes.map((n, i) => ({ type: "way", id: 101 + i, center: { lat: n.lat, lon: n.lon }, tags: n.tags }));
+    const members = complete.members.flatMap((m, i) => [m, { type: "way", ref: 101 + i, role: "platform" }]);
+    const elements = [...nodes.map(n => ({ ...n, tags: {} })), ...areas, { ...complete, members }];
+    const planner = new UrbanRailPlanner(busNetwork({ elements }, anchors, "测试市"));
+    expect(planner.route(from, to)?.rides[0].stops).toEqual(["站1", "站2", "站3", "站4", "站5"]);
+    expect(planner.route(to, from)).toBeNull();
+    const withoutMiddle = elements.filter(e => !(e.type === "way" && e.id === 103));
+    expect(busNetwork({ elements: withoutMiddle }, anchors, "测试市").lines).toHaveLength(0);
+  });
   it("offers precise Baidu name/city queries, not invented routes, and checks the railway entry reserve", () => {
     const url = new URL(cityMapUrl(from, to));
     expect(url.origin + url.pathname).toBe("https://api.map.baidu.com/direction");
@@ -71,8 +122,30 @@ describe("concrete city transport", () => {
     expect(transitBounds({ lat: 30, lon: 120 }, { lat: 35, lon: 120 })).toBeNull();
     expect(transitBounds({ lat: NaN, lon: 120 }, { lat: 30, lon: 120 })).toBeNull();
   });
+  it("uses the secondary public source for upstream outages for any city", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-09T09:00:00Z"));
+    vi.spyOn(cityTransit, "cityCoordinateSources").mockResolvedValue({ anchors, coordinates: {} });
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response("upstream offline", { status: 503 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(payload)));
+    vi.stubGlobal("fetch", fetchMock);
+    const params = new URLSearchParams({ from: from.code, fromName: from.name, to: to.code, toName: to.name, city: "其他无地铁城市" });
+    const response = await onRequestGet({ request: new Request(`https://www.yukino.bond/api/city-transit?${params}`) });
+    expect(response.status).toBe(200);
+    expect((await response.json()).route.rides[0].mode).toBe("bus");
+    expect(new URL(fetchMock.mock.calls[1][0]).hostname).toBe("maps.mail.ru");
+  });
+  it.each([429, 403, 200])("does not rotate sources on policy refusal or valid empty data (%i)", async status => {
+    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(`2026-12-09T${status === 429 ? "10" : status === 403 ? "11" : "12"}:00:00Z`));
+    vi.spyOn(cityTransit, "cityCoordinateSources").mockResolvedValue({ anchors, coordinates: {} });
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ elements: [] }), { status }));
+    vi.stubGlobal("fetch", fetchMock);
+    const params = new URLSearchParams({ from: from.code, fromName: from.name, to: to.code, toName: to.name, city: `不通地铁${status}` });
+    const response = await onRequestGet({ request: new Request(`https://www.yukino.bond/api/city-transit?${params}`) });
+    expect(response.status).toBe(status === 200 ? 200 : 503);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
   it("TTL-caches completed requests, preserves unknown fares and refuses concurrent bursts", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-08T09:00:00Z"));
+    vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-10T09:00:00Z"));
     vi.spyOn(cityTransit, "cityCoordinateSources").mockResolvedValue({ anchors, coordinates: {} });
     const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(payload)));
     vi.stubGlobal("fetch", fetchMock);
@@ -86,10 +159,10 @@ describe("concrete city transport", () => {
     expect((await onRequestGet({ request: request() })).status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe("https://overpass-api.de/api/interpreter");
-    expect(fetchMock.mock.calls[0][1].body.get("data")).toMatch(/\[timeout:15\]\[maxsize:8388608\]/);
+    expect(fetchMock.mock.calls[0][1].body.get("data")).toMatch(/\[timeout:7\]\[maxsize:8388608\]/);
     params.set("city", "另一市");
     expect((await onRequestGet({ request: request() })).status).toBe(429);
-    vi.setSystemTime(new Date("2026-12-08T16:00:00Z")); params.set("city", "测试市");
+    vi.setSystemTime(new Date("2026-12-10T16:00:00Z")); params.set("city", "测试市");
     expect((await onRequestGet({ request: request() })).status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
