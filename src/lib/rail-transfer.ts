@@ -102,11 +102,10 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
   stations = officialStationCatalog(stations);
   const dateError = ticketDateError(settings.date);
   if (dateError) throw new Error(dateError);
-  let urban: UrbanRailPlanner | undefined;
-  if (settings.allowUrban) { onProgress({ queryCount: 0, text: "载入全国城市轨道网络" }); urban = await loadUrbanRail(); signal.throwIfAborted(); }
-  const from = findStation(stations, settings.from) || urban?.findStation(settings.from), to = findStation(stations, settings.to) || urban?.findStation(settings.to);
+  const from = findStation(stations, settings.from), to = findStation(stations, settings.to);
+  if (!from || !to || isUrbanStation(from) || isUrbanStation(to)) throw new Error("出发站和到达站请输入国铁车站；城市轨道接驳由系统自动查找。");
   const hubLimit = settings.hubLimit ?? 64, queryLimit = hubLimit * 8;
-  if (!from || !to || from.code === to.code || !isJourneyDate(settings.date) || minutes(settings.earliest) == null || minutes(settings.earliest)! >= 1440 ||
+  if (from.code === to.code || !isJourneyDate(settings.date) || minutes(settings.earliest) == null || minutes(settings.earliest)! >= 1440 ||
       ![1, 2].includes(settings.maxChanges) || !Number.isInteger(settings.minimum) || settings.minimum < 10 || settings.minimum > 180 ||
       !Number.isInteger(settings.maximumWait) || settings.maximumWait < settings.minimum || settings.maximumWait > 1440 || !Number.isInteger(settings.cityMinutes) || settings.cityMinutes < 45 || settings.cityMinutes > 360 || !Number.isInteger(hubLimit) || hubLimit < 32 || hubLimit > 512) throw new Error("请选择两个不同车站、有效日期和时间；同站预留 10–180 分钟，最长等待不超过 1440 分钟，站外预留 45–360 分钟。");
   const manual = [settings.via, settings.via2].filter(Boolean).map(value => findStation(stations, value));
@@ -115,6 +114,8 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
   if (departureNames.some((name, index) => name?.trim() && (!manual[index] || !manualDepartures[index]))) throw new Error("继续乘车站须使用官方站名，并填写对应的换乘到达站。");
   if (manual.some(s => !s) || (settings.via2 && !settings.via) || (settings.via2 && settings.maxChanges !== 2)) throw new Error("请使用官方站名填写中转站；第二中转站需要允许两次中转。");
   if (manual.some(s => s!.code === from.code || s!.code === to.code) || manual.length === 2 && manual[0]!.code === manual[1]!.code) throw new Error("中转站不能与起终点或另一中转站相同。");
+  let urban: UrbanRailPlanner | undefined;
+  if (settings.allowUrban) { onProgress({ queryCount: 0, text: "载入全国城市轨道网络" }); urban = await loadUrbanRail(); signal.throwIfAborted(); }
   const warnings = new Set<string>(), local = new Map<string, Promise<Leg[]>>(), trips = new Map<string, Trip>(), alternatives = new Map<string, Trip>();
   let directTrains: Leg[] = [];
   const required = manual.map(s => new Set(stationVariants(s!, stations).map(s => s.code)));
@@ -124,20 +125,13 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
     return route ? { from: a, to: b, kind: "urban", minimum: route.minutes + (enteringRail ? settings.minimum : 0), note: route.note, urban: route } : null;
   };
   const accessLinks = new Map<string, TransferLink>(), egressLinks = new Map<string, TransferLink>();
-  const originRail = isUrbanStation(from) ? [] : settings.stationGroupEndpoints ? stationVariants(from, stations) : [from];
-  const destinationRail = isUrbanStation(to) ? [] : settings.stationGroupEndpoints ? stationVariants(to, stations) : [to];
+  const originRail = settings.stationGroupEndpoints ? stationVariants(from, stations) : [from];
+  const destinationRail = settings.stationGroupEndpoints ? stationVariants(to, stations) : [to];
   const gatewayLimit = Math.min(32, Math.max(8, Math.floor(hubLimit / 8)));
   const coverage: UrbanSearchCoverage = { limit: gatewayLimit, from: { reachable: 0, selected: 0 }, to: { reachable: 0, selected: 0 }, interchangePairs: 0, selectedInterchangePairs: 0 };
   const discoveredPairs = new Set<string>(), selectedPairs = new Set<string>();
   let orderGateways = (gateways: UrbanGateway[]) => gateways;
   const directUrban = urban && !manual.length ? urban.route(from, to, signal) : null;
-  if (directUrban && isUrbanStation(from) && isUrbanStation(to)) {
-    const departureAt = earliestDeparture(settings);
-    // A local urban-rail journey does not require hundreds of unrelated 12306 queries.
-    return { date: settings.date, from: from.name, to: to.name, checkedAt: new Date().toISOString(), trips: [{ id: directUrban.id, legs: [], connections: [], urbanOnly: directUrban, departureAt, arrivalAt: departureAt + directUrban.minutes * 60000, duration: directUrban.minutes }],
-      hubs: [], warnings: [directUrban.note], queryCount: 0, candidateCount: 0, hubLimit,
-      urban: { lines: urban!.network.lines.length, stops: urban!.stations().length, sourceDate: urban!.network.sourceDate } };
-  }
   if (urban) {
     const ranking = nationalHubRanking(from, to, stations), railwayHubs = new Set(ranking.hubs.map(s => s.code));
     orderGateways = gateways => [...gateways].sort((a, b) => Number(railwayHubs.has(b.station.code)) - Number(railwayHubs.has(a.station.code)) ||
@@ -163,7 +157,6 @@ export async function searchTransfers(settings: TransferSettings, stations: Stat
       trips.set(route.id, { id: route.id, legs: [], connections: [], urbanOnly: route, departureAt, arrivalAt: departureAt + route.minutes * 60000, duration: route.minutes });
     }
     warnings.add("城市轨道为可选的估算方案；没有对应日期的班次、首末班或停运资料时，不保证可赶上衔接列车，轨道票价未知时不会把铁路小计当作总价。");
-    if (!originRail.length || !destinationRail.length) warnings.add("所选轨道站暂无已核实坐标与可达线路的铁路接驳节点；仍展示可找到的纯轨道方案，未收录线路不代表没有轨道服务。");
   }
   let queryCount = 0, active = 0, consecutiveFailures = 0, serviceUnavailable = false;
   let lastPartialAt = -Infinity;

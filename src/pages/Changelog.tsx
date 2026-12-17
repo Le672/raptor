@@ -15,6 +15,7 @@ type ChangelogEntry = {
 };
 
 const changelog: ChangelogEntry[] = [
+  { date: "2026-12-17", type: "improvement", title: "简化中转查询车站选择", changes: ["出发和到达仅支持国铁车站，移除输入框示例；城市轨道只在查询时由系统自动查找接驳。"] },
   { date: "2026-12-17", type: "fix", title: "补齐网站图标", changes: ["首页声明正方形图标，并补齐 Cloudflare 验证页读取的 ICO 文件；保留原站标和现有验证规则。"] },
   { date: "2026-12-17", type: "fix", title: "修复广佛跨城接驳票价", changes: ["按线路、运营方和站序匹配广佛两市官方票价表，补上此前漏算的佛山地铁和广佛线站对；票价源暂时故障时有限重试，未核实票价不计入总价。"] },
   { date: "2026-12-15", type: "improvement", title: "调整全站导航顺序", changes: ["邮箱、首页、余票排在最前面，姬漫至新闻的九个入口紧随其后；其余入口的相对顺序不变。"] },

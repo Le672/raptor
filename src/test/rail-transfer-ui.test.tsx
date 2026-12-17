@@ -163,3 +163,16 @@ it("exposes nationwide city transfers and expands the automatic station search w
   expect(screen.getByLabelText("搜索范围")).toHaveValue("128");
   expect(screen.queryByRole("button", { name: "扩大范围重新查询" })).toBeNull();
 });
+
+it("keeps both station fields railway-only even when automatic urban transfers are enabled", async () => {
+  render(<RailTransfer stations={stations} onPosition={vi.fn()}/>);
+  const fields = [screen.getByLabelText("出发站"), screen.getByLabelText("到达站")];
+  for (const field of fields) expect(field).toHaveAttribute("placeholder", "请输入国铁车站");
+  fireEvent.click(screen.getByLabelText("城市轨道交通（可选，默认关闭）"));
+  for (const field of fields) expect(field).toHaveAttribute("placeholder", "请输入国铁车站");
+  expect(screen.getByRole("button", { name: "查询中转" })).toBeEnabled();
+  fireEvent.change(fields[0], { target: { value: "裕丰围" } });
+  fireEvent.change(fields[1], { target: { value: "深圳北" } });
+  fireEvent.click(screen.getByRole("button", { name: "查询中转" }));
+  expect(await screen.findByText("出发站和到达站请输入国铁车站；城市轨道接驳由系统自动查找。")).toBeInTheDocument();
+});
