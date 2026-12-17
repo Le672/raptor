@@ -24,8 +24,8 @@ export async function readRailResponse<T>(response: Response): Promise<T> {
   try { value = await response.json(); }
   catch { throw gatewayError(response, `铁路查询服务暂时不可用${response.ok ? "" : `（HTTP ${response.status}）`}，请稍后重试`); }
   if (!value || typeof value !== "object") throw new Error("铁路查询返回的资料不完整，请稍后重试");
-  const error = (value as { error?: unknown }).error;
-  if (!response.ok || error) throw gatewayError(response, typeof error === "string" ? error : `铁路查询失败（HTTP ${response.status}），请稍后重试`);
+  const { error, reason } = value as { error?: unknown; reason?: unknown };
+  if (!response.ok || error) throw gatewayError(response, typeof error === "string" ? error : typeof reason === "string" && reason.trim() ? reason : `铁路查询失败（HTTP ${response.status}），请稍后重试`);
   return value as T;
 }
 
@@ -42,11 +42,17 @@ function waitForRetry(milliseconds: number, signal?: AbortSignal) {
 /** Recover transient gateway/network failures at most twice; validation errors are never retried. */
 export type RailRetry = { attempt: number; delayMs: number; status?: number };
 export async function requestRailData<T>(params: URLSearchParams, signal?: AbortSignal, onRetry?: (retry: RailRetry) => void): Promise<T> {
+  return retryRailGateway(async () => {
+    const response = await fetch(railApiUrl(params), { method: "POST", headers: { Accept: "application/json" }, cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000) });
+    return readRailResponse<T>(response);
+  }, signal, onRetry);
+}
+
+export async function retryRailGateway<T>(request: () => Promise<T>, signal?: AbortSignal, onRetry?: (retry: RailRetry) => void): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     signal?.throwIfAborted();
     try {
-      const response = await fetch(railApiUrl(params), { method: "POST", headers: { Accept: "application/json" }, cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000) });
-      return await readRailResponse<T>(response);
+      return await request();
     } catch (error) {
       signal?.throwIfAborted();
       const transient = error instanceof RailGatewayError ? [429, 502, 503, 504, 521, 522, 523, 524].includes(error.status) :

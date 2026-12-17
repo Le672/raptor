@@ -57,3 +57,23 @@ it("retains completed prices when cancellation stops the remaining lookups", asy
   expect(result.current.retained.quote?.amount).toBe(4);
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it("recovers a temporarily busy fare lookup without losing the quote", async () => {
+  const fetcher = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ quote: null, reason: "繁忙" }, { status: 503, headers: { "Retry-After": "0" } }))
+    .mockResolvedValueOnce(response("temporary"));
+  vi.stubGlobal("fetch", fetcher);
+  const result = await requestUrbanFare(task("temporary"), new AbortController().signal);
+  expect(result.quote?.amount).toBe(4);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+it("does not retry fares that are unavailable for the route or requests rejected as invalid", async () => {
+  const fetcher = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ quote: null, reason: "暂无公开票价" }))
+    .mockResolvedValueOnce(Response.json({ error: "站序无效" }, { status: 400 }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await requestUrbanFare(task("not-covered"), new AbortController().signal)).toEqual({ quote: null, reason: "暂无公开票价" });
+  await expect(requestUrbanFare(task("invalid-request"), new AbortController().signal)).rejects.toThrow("站序无效");
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});

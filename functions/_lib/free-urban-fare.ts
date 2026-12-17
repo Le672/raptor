@@ -6,7 +6,7 @@ import { quoteNamedMetroFare } from "./free-metro-name-fares";
 import { lookupUrbanBusFare } from "../../src/lib/urban-bus-fares";
 import { quoteMacauFare } from "./macau-fares";
 
-type Result = { quote: UrbanFareQuote | null; reason: string };
+type Result = { quote: UrbanFareQuote | null; reason: string; retryable?: boolean };
 type ObjectValue = Record<string, unknown>;
 const object = (value: unknown): value is ObjectValue => !!value && typeof value === "object" && !Array.isArray(value);
 const normal = (name: string) => name.trim().replace(/\s/g, "").replace(/站$/, "");
@@ -153,5 +153,5 @@ export async function quoteFreeUrbanFare(value: unknown, fetcher: typeof fetch =
       return { quote: null, reason: "北京地铁未返回可确认的该站对票价" };
     }
     return { quote: null, reason: "当地官方免费票价接口尚未接入，未采用估算金额" };
-  } catch { return { quote: null, reason: "官方票价查询暂不可用，可稍后重试" }; }
+  } catch { return { quote: null, reason: "官方票价查询暂不可用，可稍后重试", retryable: true }; }
 }

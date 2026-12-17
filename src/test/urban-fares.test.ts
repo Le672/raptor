@@ -72,3 +72,23 @@ describe("urban fare endpoint", () => {
     expect((await onRequestPost({ request: new Request("https://example.test", { method: "POST", headers: { "Content-Type": "text/plain" }, body: "{}" }) })).status).toBe(415);
   });
 });
+
+it("prices the actual cross-city Foshan Line 2 data in both directions", async () => {
+  const { default: network } = await import("../data/urban-rail-network.json");
+  const names = new Map(network.stops.map(stop => [stop.id, stop.name]));
+  for (const [id, city] of [["13604443", "广州"], ["13604444", "佛山"]] as const) {
+    const line = network.lines.find(line => line.id === id)!;
+    const stops = line.stops.map(stop => names.get(stop)!);
+    const segment = { lineId: id, line: line.name, mode: line.mode, operator: line.operator, from: stops[0], to: stops.at(-1)!, stops };
+    const route = { id: "cross-city-" + id, rides: [segment] };
+    expect(lookupUrbanFare({ ...query, city, route }).quote).toMatchObject({ amount: 7, currency: "CNY", operator: "佛山市地铁运营有限公司" });
+    expect(lookupUrbanFare({ ...query, city: "北京", route }).quote).toBeNull();
+    expect(lookupUrbanFare({ ...query, city, route: { ...route, rides: [{ ...segment, operator: "广州地铁" }] } }).quote).toBeNull();
+  }
+});
+
+it("accepts a Foshan city hint on the shared Guangfo line", () => {
+  const stops = ["新城东", "东平", "世纪莲", "澜石", "魁奇路"];
+  const route = { id: "guangfo", rides: [{ ...ride, lineId: "7944797", line: "地铁 广佛线：新城东 → 沥滘", from: stops[0], to: stops.at(-1)!, stops }] };
+  expect(lookupUrbanFare({ ...query, city: "佛山地铁", route }).quote?.amount).toBeGreaterThan(0);
+});

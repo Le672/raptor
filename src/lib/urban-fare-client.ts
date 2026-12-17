@@ -1,4 +1,4 @@
-import { railApiUrl, readRailResponse } from "./rail-api";
+import { railApiUrl, readRailResponse, retryRailGateway } from "./rail-api";
 import type { UrbanRoute } from "./urban-rail-types";
 import type { TripFareQuote } from "./rail-trip-prices";
 
@@ -29,8 +29,11 @@ export async function requestUrbanFare(task: FareTask, signal: AbortSignal): Pro
   signal.throwIfAborted();
   if (!city) return { quote: null, reason: "尚未找到唯一的乘车城市，未套用其他城市票价" };
   const endpoint = railApiUrl(new URLSearchParams()).replace(/\/api\/rail\?$/, "/api/urban-fare");
-  const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ city, date: task.date, route: task.route }), signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]), cache: "no-store" });
-  const data = await readRailResponse<{ quote?: { amount?: unknown; currency?: string; kind?: string; source?: string; ticket?: string; url?: string; routeId?: string; routeDate?: string; checkedAt?: string }; reason?: string }>(response);
+  const body = JSON.stringify({ city, date: task.date, route: task.route });
+  const data = await retryRailGateway(async () => {
+    const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body, signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]), cache: "no-store" });
+    return readRailResponse<{ quote?: { amount?: unknown; currency?: string; kind?: string; source?: string; ticket?: string; url?: string; routeId?: string; routeDate?: string; checkedAt?: string }; reason?: string }>(response);
+  }, signal);
   const quote = data.quote;
   const amount = quote?.amount;
   const valid = quote?.routeId === task.route.id && quote.routeDate === task.date && ["CNY", "HKD", "MOP"].includes(quote.currency || "") && typeof amount === "number" && Number.isFinite(amount) && amount >= 0 && amount <= 1000000 && Math.abs(amount * 100 - Math.round(amount * 100)) < .00001 && typeof quote.source === "string" && quote.source.trim();
