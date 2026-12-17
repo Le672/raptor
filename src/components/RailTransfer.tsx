@@ -1,6 +1,6 @@
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowRightLeft, RefreshCw, X, ExternalLink, TriangleAlert } from "lucide-react";
+import { ArrowRightLeft, RefreshCw, X, ExternalLink } from "lucide-react";
 import { SEAT_OPTIONS } from "../hooks/useRailMonitor";
 import { enrichTrainFares, enrichTrainList, mergeTrainDetails } from "../lib/rail-enrichment";
 import { chinaDateTime, isJourneyDate } from "../lib/train-position";
@@ -24,6 +24,7 @@ import type { UrbanRoute } from "../lib/urban-rail-types";
 import type { TransferLink } from "../lib/rail-station-groups";
 import { RailStationOptions } from "./RailStationOptions";
 import { equipmentLabel, equipmentTitle } from "../lib/rail-equipment";
+import { RailQueryNotice } from "./RailQueryNotice";
 import "./rail-transfer.css";
 const STORAGE = "yukino-rail-transfer-v1";
 function initialSettings(): { settings: TransferSettings; notice: string | null } {
@@ -36,7 +37,7 @@ function initialSettings(): { settings: TransferSettings; notice: string | null 
       notice: expired ? `上次保存的乘车日期 ${saved.date} 已过期，已更新为今天 ${today}，请核对出行日期。` : null };
   } catch { return { settings: defaults, notice: null }; }
 }
-export function RailTransfer({ stations, onPosition }: { stations: Station[]; onPosition: (train: string, date: string) => void }) {
+export function RailTransfer({ stations, onPosition, onTickets }: { stations: Station[]; onPosition: (train: string, date: string) => void; onTickets?: () => void }) {
   const urbanHelpId = useId();
   const canSeeDetails = useAuthStore(state => !!state.user && !state.isLoading);
   const loginHref = "https://www.yukino.bond/login?returnTo=" + encodeURIComponent("https://cr.yukino.bond/transfer");
@@ -213,7 +214,7 @@ export function RailTransfer({ stations, onPosition }: { stations: Station[]; on
     <header className="rail-transfer-intro">
       <span className="rail-overline">NATIONWIDE TRANSFER / 12306</span>
       <h2>中转行程</h2>
-      <p className="rail-transfer-purpose" role="note"><TriangleAlert size={15} aria-hidden="true" /><span>此工具仅用于中转查询。</span></p>
+      <RailQueryNotice feature="transfer" onSwitch={onTickets}/>
       <p>查询全国铁路中转，覆盖高铁、普速和 12306 城际／市域列车。</p>
       {!canSeeDetails && <p className="rail-transfer-purpose"><span>游客可看两程铁路车次。<a href={loginHref}>登录查看中转详情</a>，包括站外接驳、换乘预留和费用。</span></p>}
     </header>

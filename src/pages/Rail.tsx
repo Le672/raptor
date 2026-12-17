@@ -1,3 +1,4 @@
+import { RailQueryNotice } from "../components/RailQueryNotice";
 import { RailStationOptions } from "../components/RailStationOptions";
 import { resolveStation } from "../lib/rail-station-search";
 import { ArrowLeft, Bell, BellOff, Clock3, Download, ExternalLink, RefreshCw, TrainFront } from "lucide-react";
@@ -50,6 +51,7 @@ export default function Rail() {
           <button type="button" aria-pressed={feature === "national"} onClick={() => setFeature("national")}>全国运行图</button>
         </div>
         <div hidden={feature !== "tickets"}>
+        <RailQueryNotice feature="tickets" onSwitch={() => setFeature("transfer")}/>
         {storageError && <p role="status" className="rail-note mb-4">浏览器无法保存查询条件，本次查询和监控仍可使用；刷新页面后需要重新填写。</p>}
         <div className="rail-layout">
           <section className="rail-card rail-form" aria-labelledby="rail-settings-title">
@@ -106,7 +108,7 @@ export default function Rail() {
         </section>
         </div>
         {feature === "board" && <StationBoard stations={stations} onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })}/>}
-        {feature === "transfer" && <RailTransfer stations={stations} onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })}/>}
+        {feature === "transfer" && <RailTransfer stations={stations} onTickets={() => setFeature("tickets")} onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })}/>}
         {feature === "position" && <RailPosition key={`${positionSelection.train}/${positionSelection.date}`} initialTrain={positionSelection.train} initialDate={positionSelection.date} autoQuery={positionSelection.autoQuery} onQuery={(train, date) => navigate(railFeatureUrl("position", window.location, { train, date }), { replace: true })} />}
         {feature === "national" && <Suspense fallback={<p className="rail-empty" role="status">正在打开全国运行图…</p>}>
           <NationalRail onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })} />

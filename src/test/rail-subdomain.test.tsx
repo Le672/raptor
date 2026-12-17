@@ -41,6 +41,21 @@ describe("rail subdomain routes", () => {
     fireEvent.click(screen.getByRole("button", { name: "余票查询与监控" })); expect(screen.getByLabelText("车次")).toHaveValue("G1039");
     expect(vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes("mode=stations"))).toHaveLength(requests);
   }, 15000);
+  it("links the two query modes directly from matching scope notices", async () => {
+    vi.stubGlobal("scrollTo", vi.fn());
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(() => new Promise(() => {})));
+    window.history.replaceState({}, "", "/transfer"); render(<App />);
+    const direct = await screen.findByRole("link", { name: "余票查询与监控" }, { timeout: 10000 });
+    expect(direct).toHaveAttribute("href", "/ticket");
+    expect(direct.closest('[role="note"]')).toHaveTextContent("此工具仅用于中转查询。");
+    fireEvent.click(direct);
+    await waitFor(() => expect(window.location.pathname).toBe("/ticket"));
+    const transfer = await screen.findByRole("link", { name: "中转行程" });
+    expect(transfer).toHaveAttribute("href", "/transfer");
+    expect(transfer.closest('[role="note"]')).toHaveTextContent("此工具仅用于直达车次的余票查询与监控。");
+    fireEvent.click(transfer);
+    await waitFor(() => expect(window.location.pathname).toBe("/transfer"));
+  }, 15000);
   it("migrates a legacy board URL while retaining the selected station", async () => {
     vi.stubGlobal("scrollTo", vi.fn()); vi.stubGlobal("fetch", vi.fn().mockImplementation(() => new Promise(() => {})));
     window.history.replaceState({}, "", "/cr?view=board&station=IZQ"); render(<App />);
