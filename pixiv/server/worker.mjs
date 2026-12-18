@@ -191,6 +191,10 @@ export async function cachedApi(request, { cache, ctx, fetcher = fetch, now = ()
   if (request.method !== 'GET' || !cache) return handleApi(request, fetcher);
   const url = new URL(request.url), requestKey = new Request(url.href);
   const kind = url.pathname === '/api/image' ? 'image' : 'metadata';
+  if (kind === 'image') {
+    try { imageSource(url.searchParams.get('url') || ''); }
+    catch { return handleApi(request, fetcher); }
+  } else if (!/^\/api\/(?:search|ranking|(?:artworks|users)\/[1-9]\d{0,11})$/.test(url.pathname)) return handleApi(request, fetcher);
   const internalKey = suffix => new Request(new URL('/__pixiv_cache_v2/' + suffix, url.origin));
   const gateKey = internalKey('cooldown/' + kind);
   const save = (key, response) => {

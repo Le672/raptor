@@ -75,6 +75,12 @@ test('edge backoff honors Retry-After across valid metadata requests and exposes
   const limited = await get('/api/search?q=landscape');
   assert.equal(limited.status,429); assert.equal(limited.headers.get('Retry-After'),'90'); assert.equal(calls,2);
   time+=91000; await get('/api/search?q=landscape'); assert.equal(calls,3);
+  assert.equal((await get('/api/not-a-route')).status,404);
+  assert.equal((await get('/api/artworks/000')).status,400);
+  assert.equal((await get('/api/image?' + new URLSearchParams({url:image}))).status,429);
+  assert.equal((await get('/api/image?url=https%3A%2F%2F127.0.0.1%2Fa.jpg')).status,400);
+  assert.equal(calls,4);
+
 });
 
 test('ranking keeps actual source date and rank after public visibility filtering', async () => {
