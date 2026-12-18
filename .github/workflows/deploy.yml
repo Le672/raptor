@@ -134,6 +134,10 @@ jobs:
           version=$(jq -er .version dist/rail-network/manifest.json)
           folder="dist/rail-network/$version/national-types-v2"
           jq -e --arg version "$version" '.version == $version and (.tiles | length > 100) and (.geometry | length > 0) and (.trackTypes | length > 0)' "$folder/index.json" >/dev/null
+          jq -en --arg version "$version" --slurpfile index "$folder/index.json" --slurpfile raster "$folder/raster.json" '
+            ($raster[0].version == $version) and ($raster[0].tiles == $index[0].tiles)
+          ' >/dev/null
+          test "$(wc -c < "$folder/raster.json")" -lt 65000
           while IFS= read -r tile; do
             [[ "$tile" =~ ^[0-9]+-[0-9]+-[0-9]+$ ]]
             test -s "$folder/$tile.png"
@@ -277,6 +281,8 @@ jobs:
             if curl -fsSL --max-time 20 "$url/manifest.json?verify=$GITHUB_SHA" |
                 jq -e --arg version "$expected" '.version == $version' >/dev/null &&
                 curl -fsSL --max-time 20 "$url/$folder/index.json?verify=$GITHUB_SHA" |
+                jq -e --arg version "$expected" --arg tile "$tile" '.version == $version and (.tiles | index($tile)) != null' >/dev/null &&
+                curl -fsSL --max-time 20 "$url/$folder/raster.json?verify=$GITHUB_SHA" |
                 jq -e --arg version "$expected" --arg tile "$tile" '.version == $version and (.tiles | index($tile)) != null' >/dev/null &&
                 [[ $(curl -fsSL -o "$RUNNER_TEMP/rail-classified-smoke.png" -w '%{content_type}' --max-time 20 "$url/$folder/$tile.png?verify=$GITHUB_SHA") == image/png* ]]; then
               healthy=true

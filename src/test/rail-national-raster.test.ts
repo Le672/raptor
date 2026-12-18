@@ -9,6 +9,6 @@ it("loads only the compact same-site index before drawing the overview", async (
   vi.stubGlobal("fetch", fetch);
   const index = await loadNationalRasterIndex();
   expect(fetch).toHaveBeenCalledTimes(1);
-  expect(fetch.mock.calls[0]?.[0]).toMatch(/^\/rail-network\/[^/]+\/national-types-v1\/raster\.json$/);
+  expect(fetch.mock.calls[0]?.[0]).toMatch(/^\/rail-network\/[^/]+\/national-types-v2\/raster\.json$/);
   expect(index).toMatchObject({ tiles: ["4-12-6"], classified: true });
 });
