@@ -121,7 +121,6 @@ jobs:
           NATIONS_PLAYWRIGHT_MODULE: file://${{ github.workspace }}/.wrangler/nations-browser-tools/node_modules/@playwright/test/index.mjs
 
       - name: Generate classified railway display tiles
-        continue-on-error: true # The original neutral rail tiles remain usable.
         run: |
           python -m pip install Pillow==12.2.0
           python -m unittest discover -s scripts -p test_rail_network_colors.py
@@ -129,6 +128,16 @@ jobs:
           python scripts/build-national-rail-overview.py --classified
 
       - run: npm run build
+
+      - name: Require the classified map in the Pages build
+        run: |
+          version=$(jq -er .version dist/rail-network/manifest.json)
+          folder="dist/rail-network/$version/national-types-v2"
+          jq -e --arg version "$version" '.version == $version and (.tiles | length > 100) and (.geometry | length > 0) and (.trackTypes | length > 0)' "$folder/index.json" >/dev/null
+          while IFS= read -r tile; do
+            [[ "$tile" =~ ^[0-9]+-[0-9]+-[0-9]+$ ]]
+            test -s "$folder/$tile.png"
+          done < <(jq -r '.tiles[]' "$folder/index.json")
 
       - name: Check Fog Harbor Files complete case, persistent saves and offline recovery
         run: node .wrangler/nations-browser-tools/node_modules/@playwright/test/cli.js test --config games/fog-harbor-files/playwright.config.mjs
@@ -256,14 +265,20 @@ jobs:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bash scripts/bind-user-hub-domain.sh
 
-      - name: Verify the deployed railway map version
-        if: steps.rail-map.outputs.generated == 'true'
+      - name: Verify the deployed railway map and classified tiles
+        if: github.event_name == 'workflow_run' || env.SNAPSHOT_REFRESH != 'true' || steps.rail-map.outputs.generated == 'true' || steps.f1-version.outputs.changed == 'true'
         run: |
-          expected="${{ steps.rail-map.outputs.version }}"
+          expected=$(jq -er .version dist/rail-network/manifest.json)
+          url="https://cr.yukino.bond/rail-network"
+          folder="$expected/national-types-v2"
+          tile=$(jq -er '.tiles[0]' "dist/rail-network/$folder/index.json")
           healthy=false
           for attempt in {1..8}; do
-            if curl -fsSL --max-time 20 "https://cr.yukino.bond/rail-network/manifest.json?verify=$expected" |
-                jq -e --arg version "$expected" '.version == $version' >/dev/null; then
+            if curl -fsSL --max-time 20 "$url/manifest.json?verify=$GITHUB_SHA" |
+                jq -e --arg version "$expected" '.version == $version' >/dev/null &&
+                curl -fsSL --max-time 20 "$url/$folder/index.json?verify=$GITHUB_SHA" |
+                jq -e --arg version "$expected" --arg tile "$tile" '.version == $version and (.tiles | index($tile)) != null' >/dev/null &&
+                [[ $(curl -fsSL -o "$RUNNER_TEMP/rail-classified-smoke.png" -w '%{content_type}' --max-time 20 "$url/$folder/$tile.png?verify=$GITHUB_SHA") == image/png* ]]; then
               healthy=true
               break
             fi
