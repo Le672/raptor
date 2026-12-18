@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LocateFixed, Search, TrainFront } from "lucide-react";
 import { NationalRailMap } from "./NationalRailMap";
-import { beijingDay, categoryOf, nationalCategories, nationalTrainsAt, parseNationalTimetable } from "../lib/rail-national";
+import { beijingDay, categoryOf, nationalCategories, nationalCategoryOptions, nationalTrainsAt, parseNationalTimetable } from "../lib/rail-national";
 import type { NationalCategory, NationalTimetable, NationalTrain } from "../lib/rail-national";
 import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
@@ -182,12 +182,15 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
         <div><strong>{todayPlan ? mapped.toLocaleString("zh-CN") : "—"}</strong><span>地图可定位</span></div>
       </div>
       <div className="rail-national-toolbar">
-        <div className="rail-national-filter-group"><span className="rail-national-control-label">列车类别</span><div className="rail-national-filters" role="group" aria-label="列车类别">
+        <div className="rail-national-filter-group"><span className="rail-national-control-label" title="按列车始发日期使用相应车次规则；跨夜列车沿用始发日规则。">列车类别</span><div className="rail-national-filters" role="group" aria-label="列车类别">
           <button type="button" aria-pressed={category === "all"} onClick={() => { setCategory("all"); setPage(0); }}>全部</button>
-          {(Object.entries(nationalCategories) as [NationalCategory, typeof nationalCategories[NationalCategory]][]).map(([id, value]) =>
+          {nationalCategoryOptions(today).map(value => {
+            const { id } = value;
+            return (
             <button key={id} type="button" aria-pressed={category === id} onClick={() => { setCategory(id); setPage(0); }}>
               <i style={{ background: value.color }} />{value.label}
-            </button>)}
+            </button>);
+          })}
         </div></div>
         <div className="rail-national-bureau">
           <label><span className="rail-national-control-label">担当局／运营方</span>
@@ -299,13 +302,13 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           {activeDwell.map(row => {
             const train = active.find(item => item.stationCode === station[0] && dwellForTrain(item, [row]));
             const code = train?.code || row.train;
-            const length = symbolLength({ code, category: categoryOf(code) }, equipment[equipmentKey({ code, date: row.originDate })]);
+            const length = symbolLength({ code, category: categoryOf(code, row.originDate) }, equipment[equipmentKey({ code, date: row.originDate })]);
             const mapped = geometry?.data && row.platform ? platformTrainBody(geometry.data, row.platform, length.meters) : null;
             return <li key={`${row.trainNo}/${row.originDate}`}>
               <div><strong>{row.train}</strong><span>{row.platform ? `${row.platform} · 12306` : "站台未提供"}</span></div>
               <p>{row.from} → {row.to}</p>
               <p>{stopClock.format(row.arrivalAt)} 到 · {stopClock.format(row.departureAt)} 发{row.wicket ? ` · 检票口 ${row.wicket}` : ""}</p>
-              <div className="rail-national-length-bar" aria-hidden="true"><i style={{ width: `${length.meters / 8}%`, background: nationalCategories[categoryOf(code)].color }} /></div>
+              <div className="rail-national-length-bar" aria-hidden="true"><i style={{ width: `${length.meters / 8}%`, background: nationalCategories[categoryOf(code, row.originDate)].color }} /></div>
               <small>{length.source === "12306" ? "" : "约 "}{length.meters} 米{length.coaches ? ` · ${length.coaches} 辆` : ""} · {length.source}
                 {row.platform && !mapped ? " · 站台号未匹配地图几何" : mapped && !mapped.track ? " · 车身沿站台示意" : ""}</small>
               <button type="button" onClick={() => {
