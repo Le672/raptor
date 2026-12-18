@@ -70,3 +70,12 @@ export function buildBureauReferences(input: unknown) {
   }
   return index;
 }
+
+export function resolveNationalRailOperator(
+  train: BureauIdentity & { guangdongIntercity?: boolean },
+  daily: ReadonlyMap<string, string>,
+  references: ReadonlyMap<string, string>,
+) {
+  const official = daily.get(bureauKey(train)) ?? references.get(bureauReferenceKey(train));
+  return { official, operator: displayRailOperator(official, train.guangdongIntercity === true) };
+}

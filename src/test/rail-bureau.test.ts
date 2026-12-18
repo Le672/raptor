@@ -1,5 +1,5 @@
 import {expect,it} from "vitest";
-import {bureauFromOperator, buildBureauIndex, bureauKey, isGuangdongIntercity, displayRailOperator} from "../lib/rail-bureau";
+import {bureauFromOperator, buildBureauIndex, bureauKey, isGuangdongIntercity, displayRailOperator, resolveNationalRailOperator} from "../lib/rail-bureau";
 it("reads actual official bureau names, never infers from a station, depot or train number",()=>{
  expect(bureauFromOperator("上海局 · 上海客运段")).toBe("上海局");
  expect(bureauFromOperator("中国铁路广州局集团有限公司")).toBe("广州局");
@@ -26,4 +26,13 @@ it("separates Guangdong's municipal intercity services from Guangzhou Railway Gr
  expect(displayRailOperator("广州局", isGuangdongIntercity("C4701", ["广州白云", "长沙"]))).toBe("广州局");
  expect(displayRailOperator("上海局", true)).toBe("上海局");
  expect(bureauFromOperator("广东城际铁路运营有限公司")).toBe("广州地铁");
+});
+
+it("groups documented Guangdong Intercity under Guangzhou Metro without replacing the 12306 bureau", () => {
+ const trip = {date:"2026-12-18", code:"C4721", trainNo:"6C0000C47211", guangdongIntercity:true};
+ const daily = new Map([[bureauKey(trip), "广州局"]]);
+ expect(resolveNationalRailOperator(trip, daily, new Map())).toEqual({official:"广州局", operator:"广州地铁"});
+ expect(resolveNationalRailOperator(trip, new Map(), new Map())).toEqual({official:undefined, operator:"广州地铁"});
+ expect(resolveNationalRailOperator({...trip, guangdongIntercity:false}, daily, new Map())).toEqual({official:"广州局", operator:"广州局"});
+ expect(resolveNationalRailOperator({...trip, trainNo:"6C0000C47212",guangdongIntercity:false}, daily, new Map())).toEqual({official:undefined, operator:undefined});
 });

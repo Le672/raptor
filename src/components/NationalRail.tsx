@@ -7,7 +7,7 @@ import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
-import { buildBureauIndex, buildBureauReferences, bureauKey, bureauReferenceKey, type BureauSnapshot } from "../lib/rail-bureau";
+import { buildBureauIndex, buildBureauReferences, resolveNationalRailOperator, type BureauSnapshot } from "../lib/rail-bureau";
 import { passengerOperatorCompany } from "../lib/nonbureau-operator";
 import { railwayGradeLabels, railwayStationGrade, stationDisplayModel } from "../lib/rail-national-stations";
 import type { StationDisplay } from "../lib/rail-national-stations";
@@ -35,7 +35,8 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [snapshot, setSnapshot] = useState<BureauSnapshot | null>(null);
   const [bureauLoaded, setBureauLoaded] = useState(false);
   const references = useMemo(() => buildBureauReferences(snapshot?.references), [snapshot]);
-  const bureauFor = useCallback((train: NationalTrain) => bureauIndex.get(bureauKey(train)) ?? references.get(bureauReferenceKey(train)), [bureauIndex, references]);
+  const operatorFor = useCallback((train: NationalTrain) => resolveNationalRailOperator(train, bureauIndex, references), [bureauIndex, references]);
+  const bureauFor = useCallback((train: NationalTrain) => operatorFor(train).operator, [operatorFor]);
   const readId = useRef(0);
   const readBureaus = useCallback(async (signal?: AbortSignal) => {
     const id = ++readId.current;
@@ -122,7 +123,8 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
     return bureau === "all" || (bureau === "unknown" ? !value : value === bureau);
   }), [baseMatches, bureauFor, bureau]);
   const selected = filtered.find(train => train.id === selectedId);
-  const selectedOperator = selected ? bureauFor(selected) : undefined;
+  const selectedAssignmentInfo = selected ? operatorFor(selected) : undefined;
+  const selectedOperator = selectedAssignmentInfo?.operator;
   const selectedCompany = passengerOperatorCompany(selectedOperator);
   const filterCompany = passengerOperatorCompany(bureau);
   const { geometry, arrivals, equipment } = useNationalRailDetail(view, filtered, selected);
@@ -259,6 +261,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             <p>{selected.from} → {selected.to}</p>
             <p>{selected.stopped ? `停靠 ${selected.previous}` : `${selected.previous} → ${selected.next}`}</p>
             <p>担当局／运营方：{selectedOperator || "未确认"}</p>
+            {selectedAssignmentInfo?.official && selectedAssignmentInfo.official !== selectedOperator && <p>12306 担当局：{selectedAssignmentInfo.official}</p>}
             {selectedCompany && <p>运营公司：{selectedCompany}</p>}
             <p>下一站 {selected.next} · 计划 {stopClock.format(selected.nextAt)}</p>
             {selectedAssignment?.platform && <p>12306 站台 {selectedAssignment.platform}{selectedAssignment.wicket ? ` · 检票口 ${selectedAssignment.wicket}` : ""}</p>}
