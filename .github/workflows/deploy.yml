@@ -8,6 +8,10 @@ on:
     - cron: '0 20 * * 6'
     # Daily 03:35 in Asia/Shanghai; publish F1 only when content changed.
     - cron: '35 19 * * *'
+  workflow_run:
+    workflows: ['Refresh railway bureau reference']
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
     inputs:
       refresh_rail_map:
@@ -21,13 +25,14 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     permissions:
       contents: write # Create validated map-data releases; no branch writes.
       deployments: write
     env:
       RAIL_MAP_REFRESH: ${{ github.event.schedule == '0 20 * * 6' || inputs.refresh_rail_map == true }}
-      SNAPSHOT_REFRESH: ${{ github.event_name == 'schedule' || inputs.refresh_rail_map == true }}
+      SNAPSHOT_REFRESH: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_run' || inputs.refresh_rail_map == true }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -228,7 +233,7 @@ jobs:
           fi
 
       - name: Deploy to Cloudflare Pages
-        if: env.SNAPSHOT_REFRESH != 'true' || steps.rail-map.outputs.generated == 'true' || steps.f1-version.outputs.changed == 'true'
+        if: github.event_name == 'workflow_run' || env.SNAPSHOT_REFRESH != 'true' || steps.rail-map.outputs.generated == 'true' || steps.f1-version.outputs.changed == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
