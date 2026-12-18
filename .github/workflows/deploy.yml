@@ -59,6 +59,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      - name: Rebuild on the first deployment of whole-line speed colors
+        if: github.event_name == 'push'
+        run: |
+          if ! git cat-file -e HEAD^:scripts/rail_line_operating_speeds.py 2>/dev/null || git diff --name-only HEAD^ HEAD -- src/data/rail-line-operating-speeds.json | grep -q .; then
+            if ! jq -e '.lineIdentity | type == "object"' public/rail-network/manifest.json >/dev/null; then
+              echo "RAIL_MAP_REFRESH=true" >> "$GITHUB_ENV"
+              echo "SNAPSHOT_REFRESH=true" >> "$GITHUB_ENV"
+            fi
+          fi
+
       - name: Restore the latest validated F1 fallback
         run: bash scripts/refresh-f1-release.sh restore
         env:

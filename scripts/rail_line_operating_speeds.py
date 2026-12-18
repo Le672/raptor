@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 import unicodedata
 from urllib.parse import urlsplit
 
-THRESHOLDS = (80, 120, 160, 200, 250, 310, 350, 400)
+THRESHOLDS = (80, 120, 160, 200, 250, 300, 310, 350, 400)
 OUT_OF_SCOPE = 2 | 4 | 16  # service tracks, industrial/test, and preserved
 
 

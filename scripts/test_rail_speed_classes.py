@@ -1,4 +1,6 @@
 import unittest
+import json
+from pathlib import Path
 from datetime import date
 from rail_line_operating_speeds import OperatingSpeedRegistry, speed_class, way_identity
 
@@ -7,8 +9,18 @@ def entry(identity, speed, **more):
                 sourceUrl="https://example.com/official", **more)
 
 class RailLineSpeedTests(unittest.TestCase):
+    def test_registry_resolves_both_example_corridors_to_distinct_speeds(self):
+        root = Path(__file__).resolve().parent.parent
+        payload = json.loads((root / "src/data/rail-line-operating-speeds.json").read_text(encoding="utf-8"))
+        registry = OperatingSpeedRegistry(payload, as_of=date(2026, 12, 18))
+        south = registry.resolve(631439369, 0)[0]
+        coast = registry.resolve(444758134, 0)[0]
+        self.assertEqual((south, coast), ("nanguang", "guangshengang"))
+        self.assertEqual([registry.lines[key]["maxOperatingSpeedKmh"] for key in (south, coast)], [250, 300])
+        self.assertEqual(registry.resolve(444758134, 2), (None, "excluded"))
+
     def test_thresholds(self):
-        for speed, expected in ((None, 0),(79,1),(80,2),(120,3),(160,4),(200,5),(250,6),(310,7),(350,8),(400,9)):
+        for speed, expected in ((None, 0),(79,1),(80,2),(120,3),(160,4),(200,5),(250,6),(299,6),(300,7),(309,7),(310,8),(350,9),(400,10)):
             self.assertEqual(speed_class(speed), expected)
 
     def test_whole_line_membership_never_uses_segment_speed_or_proximity(self):

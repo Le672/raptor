@@ -46,6 +46,6 @@ class RailNetworkColorTests(unittest.TestCase):
         ways = [[10, ["南广线"], [], []], [11, ["南广线联络线"], [], []], [12, [], [], [88]]]
         with tempfile.TemporaryDirectory() as tmp, patch.dict(collect.__globals__, ROOT=Path(tmp)):
             classes, audit = collect(self.make(Path(tmp), ways=ways), registry)
-        self.assertEqual(classes, [6,6,0,8,0])
+        self.assertEqual(classes, [6,6,0,9,0])
         self.assertEqual(audit["match"]["relationId"]["edges"], 1)
         self.assertIn(("南广线联络线", 1), audit["topUnresolvedWayNames"])
