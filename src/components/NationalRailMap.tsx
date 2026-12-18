@@ -1,3 +1,4 @@
+import { removeLeafletMap } from "../lib/leaflet-map-lifecycle";
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { wgs84togcj02 } from "coordtransform";
@@ -442,7 +443,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       cancelAnimationFrame(frame);
       window.clearTimeout(refreshTimer);
       trackWorker?.terminate();
-      instance.remove();
+      removeLeafletMap(instance);
       map.current = null;
       line.current = null;
       stationsLayer.current = null;

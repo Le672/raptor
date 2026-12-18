@@ -23,6 +23,19 @@ describe("full map layer controls", () => {
     } finally { view.unmount(); mapFactory.mockRestore(); }
   });
 
+  it("cancels Leaflet's pending wheel zoom when the map is immediately unmounted", async () => {
+    const factory = vi.spyOn(L, "map");
+    const view = render(<RailMap journey={null} route={null} position={null} fix={null} match={null} gpsEnabled={false} />);
+    const instance = factory.mock.results.at(-1)!.value as L.Map;
+    const anchoredZoom = vi.spyOn(instance, "setZoomAround").mockReturnValue(instance);
+    try {
+      fireEvent.wheel(screen.getByRole("region"), { deltaY: -120, cancelable: true });
+      view.unmount();
+      await new Promise(resolve => setTimeout(resolve, 80));
+      expect(anchoredZoom).not.toHaveBeenCalled();
+    } finally { view.unmount(); factory.mockRestore(); }
+  });
+
   it("preserves manual zoom as live fixes and asynchronously enriched route data arrive", async () => {
     const original = { canvas: L.Browser.canvas, svg: L.Browser.svg };
     Object.assign(L.Browser, { canvas: false, svg: true });

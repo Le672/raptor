@@ -1,3 +1,4 @@
+import { removeLeafletMap } from "../lib/leaflet-map-lifecycle";
 import L from "leaflet";
 import { LocateFixed, Map as MapIcon, Maximize2, Satellite } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -92,7 +93,7 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
       zoomControls?.removeEventListener("click", stopFollowing, true);
       instance.off("dragstart dblclick", stopFollowing);
       instance.off("zoom", onZoom);
-      instance.remove(); map.current = null; tracks.current = null; markers.current = null; networkTracks.current = null;
+      removeLeafletMap(instance); map.current = null; tracks.current = null; markers.current = null; networkTracks.current = null;
     };
   }, []);
   useEffect(() => {
