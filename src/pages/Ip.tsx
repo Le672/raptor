@@ -30,9 +30,9 @@ export default function Ip() {
   const network = sources.find(source => source.status === "ok" && source.asn);
   const identities = [...new Set(sources.filter(s => s.status === "ok" && s.asn).map(s => s.asn))];
   return <div className="ip-page">
-    <header className="ip-hero">
-      <div><p className="eyebrow"><span className="status-dot" /> 网络工具</p>
-        <h1>IP 地址查询</h1><p>查看你的公网出口，或查询任意公网 IP 的网络归属和风险记录。</p></div>
+    <header className="portal-heading ip-hero">
+      <div><p className="eyebrow">网络工具</p>
+        <h1>IP 地址查询</h1><p>查询公网 IP 的网络归属与公开记录，也可以检测当前网络出口。</p></div>
       <div className="ip-hero-note"><Globe2 size={17} aria-hidden="true" /><span>IPv4 / IPv6 · {PUBLIC_IP_SOURCE_COUNT} 个公开数据来源</span><a href="https://speed.yukino.bond/" className="text-link" target="_blank" rel="noreferrer">网络测速 <ArrowUpRight size={15} /></a></div>
     </header>
     <div className="ip-workspace">
@@ -52,7 +52,7 @@ export default function Ip() {
             <button className="ip-text-button" type="button" onClick={visitor.refresh}><RefreshCw size={13} aria-hidden="true" /> 重新读取</button>
           </>}
         </div>
-        <p className="ip-query-hint">使用代理时，这里显示的可能是代理出口。主动检测会把目标地址发送给数据提供方。</p>
+        <p className="ip-query-hint">如果使用代理，这里可能显示代理出口。</p>
       </section>
       <section className="ip-panel ip-query-panel" aria-labelledby="ip-lookup-title">
         <div className="ip-utility-title"><Search size={21} aria-hidden="true" /><div><h2 id="ip-lookup-title">查询指定 IP</h2><p>查归属、纯净度及代理或滥用标记</p></div></div>
@@ -61,7 +61,7 @@ export default function Ip() {
           <div className="ip-lookup-controls"><input id="ip-address" autoComplete="off" spellCheck={false} placeholder="例如 8.8.8.8" value={input} onChange={event => { setInput(event.target.value); if (error) setError(null); }} disabled={loading} aria-describedby="ip-query-hint" />
             <button type="submit" className="ip-primary-button" disabled={loading}><Search size={16} aria-hidden="true" /> {loading ? "查询中…" : "查询纯净度"}</button></div>
           <div className="ip-input-tools"><button className="ip-text-button" type="button" disabled={loading} onClick={() => { setInput("1.1.1.1"); setError(null); }}>IPv4 示例</button><button className="ip-text-button" type="button" disabled={loading} onClick={() => { setInput("2606:4700:4700::1111"); setError(null); }}>IPv6 示例</button></div>
-          <p id="ip-query-hint" className="ip-query-hint">只支持一个公网地址。点击查询后，才会把目标地址发送给数据提供方。</p>
+          <p id="ip-query-hint" className="ip-query-hint">每次查询一个公网地址。只有主动检测或查询，才会把该地址发送给数据提供方。</p>
           {error && !activeIp && <p className="ip-error" role="alert">{error}</p>}
         </form>
       </section>
