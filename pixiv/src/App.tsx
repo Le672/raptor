@@ -1,3 +1,4 @@
+import {useSiteAppearance} from '../../shared/theme/react';
 import { recordFeature } from "../../shared/analytics/client.mjs";
 import {splitLocalePath,localePath} from '../../shared/i18n/routes.mjs';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
@@ -131,7 +132,7 @@ export default function App() {
   const [route, setRoute] = useState(() => readPageUrl());
   const [library, setLibrary] = useState(readLibrary), libraryRef = useRef(library);
   const [keyword, setKeyword] = useState(() => new URLSearchParams(location.search).get('q') || '');
-  const [theme, setTheme] = useState(() => { try { return localStorage.getItem('yukino-pixiv-theme') || 'light'; } catch { return 'light'; } });
+  const [theme,setTheme]=useSiteAppearance('light');
   const [toast, setToast] = useState(''), [localQuery, setLocalQuery] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
   const notify = useCallback((value: string) => setToast(value), []);

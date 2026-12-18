@@ -6,6 +6,7 @@ import './index.css'
 import './enhancements.css'
 import './styles/visual-system.css'
 import '../shared/shell/design.css'
+import '../shared/theme/controls.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

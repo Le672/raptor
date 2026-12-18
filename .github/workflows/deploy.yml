@@ -57,6 +57,9 @@ jobs:
       - name: Check railway snapshot publication guards
         run: python -m unittest discover -s scripts -p test_rail_map_refresh.py
 
+      - name: Check site theme and edge timezone
+        run: node --test shared/test/site-theme.test.mjs
+
       - name: Check website behavior
         run: npm run test -- src/test
 

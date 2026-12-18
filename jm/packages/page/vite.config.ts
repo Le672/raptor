@@ -1,3 +1,4 @@
+import {transformThemeColors} from '../../../shared/theme/postcss.mjs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'node:path';
@@ -10,6 +11,7 @@ const require = createRequire(import.meta.url);
 const ortModule = require.resolve('onnxruntime-web/ort-wasm-simd-threaded.jsep.mjs');
 
 export default defineConfig({
+  css: {postcss: {plugins:[transformThemeColors()]}},
   plugins: [react(), {
     name: 'offline-shell-and-compressed-wasm',
     async closeBundle() { await preparePwa(resolve(__dirname, 'dist'), 'jm'); },

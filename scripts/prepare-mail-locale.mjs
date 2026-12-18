@@ -71,3 +71,7 @@ await patch('views/login/index.vue', [
 }
 .register-turnstile { min-width: 0; }`],
 ]);
+
+// Vite hashes the mailbox styles after applying the common color conversion.
+await writeFile('mailbox/mail-vue/postcss.config.mjs',
+  "import {transformThemeColors} from '../../shared/theme/postcss.mjs';\nexport default {plugins:[transformThemeColors()]};\n");

@@ -1,3 +1,4 @@
+import {appearanceAt} from '../theme/appearance.mjs';
 import {splitLocalePath,localePath,isPagePath,languageCookie,localizedHref} from './routes.mjs';
 
 // A small same-origin identity view for the common header. No credentials,
@@ -18,6 +19,13 @@ export async function shellAccount(request,get=fetch) {
     if(!user||typeof user.name!=='string'||!['admin','user'].includes(user.role))throw Error('Invalid identity');
     return Response.json({user:{name:user.name.slice(0,100),role:user.role}},{headers});
   }catch{return Response.json({user:null,unavailable:true},{headers});}
+}
+export function shellTheme(request,date=new Date()) {
+  if(new URL(request.url).pathname!=='/api/yukino-shell/theme')return null;
+  const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
+  if(request.method!=='GET')return Response.json({error:'Method not allowed'},{status:405,headers:{...headers,Allow:'GET'}});
+  const zone=request.cf?.timezone;
+  return Response.json({theme:typeof zone==='string'&&zone?appearanceAt(zone,date):null},{headers});
 }
 export function localeRequest(request) {
   const url=new URL(request.url),locale=splitLocalePath(url.pathname);
@@ -45,6 +53,7 @@ export function localeResponse(response,originalRequest,language) {
 }
 export function localizedWorker(worker) {
   return {...worker,async fetch(request,env,ctx){
+    const appearance=shellTheme(request);if(appearance)return appearance;
     const identity=await shellAccount(request);if(identity)return identity;
     const route=localeRequest(request);if(route.response)return route.response;
     return localeResponse(await worker.fetch.call(worker,route.request,env,ctx),request,route.language);

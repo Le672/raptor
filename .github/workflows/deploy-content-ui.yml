@@ -7,6 +7,7 @@ on:
       - 'comic/**'
       - 'shared/shell/**'
       - 'shared/i18n/**'
+      - 'shared/theme/**'
       - 'shared/analytics/**'
       - 'shared/pwa/**'
       - 'shared/turnstile/**'

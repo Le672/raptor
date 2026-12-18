@@ -1,9 +1,10 @@
 import { recordRailUsage, trackedAPI, type AnalyticsDB } from "./_utils/admin-analytics";
 import { canonicalPageUrl } from '../speed/src/site-routing.mjs';
-import {localeRequest,localeResponse,shellAccount} from '../shared/i18n/worker.mjs';
+import {localeRequest,localeResponse,shellAccount,shellTheme} from '../shared/i18n/worker.mjs';
 import {splitLocalePath} from '../shared/i18n/routes.mjs';
 export async function onRequest({ request, next, env, waitUntil }: { request: Request; next: (input?:Request|string) => Promise<Response>; env?: {DB?: AnalyticsDB}; waitUntil?: (work:Promise<unknown>)=>void }) {
   if (new URL(request.url).hostname === 'dev.yukino.bond') return new Response('此子域名已关闭。', { status: 410, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  const appearance=shellTheme(request);if(appearance)return appearance;
   const identity=await shellAccount(request);if(identity)return identity;
   const localized=localeRequest(request);if(localized.response)return localized.response;
   const forward=async()=>{

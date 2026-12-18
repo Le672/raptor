@@ -1,3 +1,5 @@
+import postcss from 'postcss';
+import {transformThemeColors} from '../shared/theme/postcss.mjs';
 import {requestHumanProof} from '../shared/turnstile/browser.mjs';
 import {isAppWindow,observeAppWindow,applyAppWindowLayout} from '../shared/pwa/display-mode.mjs';
 import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises';
@@ -44,8 +46,9 @@ export async function preparePwa(directory, id = 'portal', options = {}) {
   if (!css) throw new Error('PWA control stylesheet missing');
   // Rotate the URL once to escape old CDN entries that cached the HTML
   // fallback under the original immutable CSS path.
-  const cssPath = `/yukino-app-assets/control-v2-${hash(css[1])}.css`;
-  await writeFile(resolve(root, '.' + cssPath), css[1]);
+  const controlStyles = (await postcss([transformThemeColors()]).process(css[1],{from:undefined})).css;
+  const cssPath = `/yukino-app-assets/control-v2-${hash(controlStyles)}.css`;
+  await writeFile(resolve(root, '.' + cssPath), controlStyles);
   runtime = runtime.replace(css[0], `<link rel="stylesheet" href="${cssPath}">`);
   const configurations = {};
   const assetEntries = [...scripts(html), ...(shell?.files || [])], directoryAssets = await readdir(resolve(root, 'assets')).catch(() => []);
