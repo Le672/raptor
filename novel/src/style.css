@@ -14,3 +14,15 @@
 @media(max-width:760px){.book-title{font-size:12px;min-height:41px}.book-author{font-size:10px}.book-updated{font-size:9px}.sync-note{font-size:9px}.catalog-footnote{font-size:9px}.description,.detail-copy .description{font-size:11px}.hero p{font-size:11px}.search-form input{font-size:11px}.source-explanation,.settings-card p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition:none!important}}
 .novel-account{margin-left:auto;display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:150px;padding:8px 11px;border:1px solid var(--line);border-radius:7px;font-size:11px;color:var(--deep);background:var(--panel)}.novel-account>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topbar>.novel-account+.icon-button{margin-left:0;flex-shrink:0}.novel-login-notice{display:flex;align-items:center;gap:12px;padding:15px 18px;margin-bottom:22px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--deep);font-size:12px}.novel-login-notice>p{flex:1;margin:0;line-height:1.9}.novel-login-notice a{display:inline-flex;gap:5px;align-items:center;margin-left:10px;text-decoration:underline;text-underline-offset:3px}.novel-login-notice>.icon-button{flex-shrink:0}.login-required{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:24px 0;min-height:310px}.login-required>p{max-width:470px;line-height:1.9}.login-required>small{display:block;margin-top:18px;color:var(--muted);font-size:11px}@media(max-width:760px){.novel-account{font-size:10px;max-width:100px;padding:7px 9px}.novel-login-notice{padding:13px 12px;gap:9px;font-size:11px}.novel-login-notice a{margin-left:0;display:flex}.login-required{margin:20px 0}.login-required>small{font-size:10px}}
+
+/* In a regular browser the portal owns account/branding, while the reader
+   has one local navigation. App windows retain their standalone toolbar. */
+#root .reader-hosted-action{display:none}
+body.yukino-independent #root .app>.main>.topbar{display:none!important}
+body.yukino-independent #root .sidebar>nav .reader-hosted-action{display:inline-flex}
+body.yukino-independent #root .reader-nav-theme{color:var(--muted);border:0;background:transparent;cursor:pointer;font:inherit}
+body.yukino-independent #root .sidebar>nav .reader-nav-theme{margin-inline-start:auto;min-width:44px}
+@media(max-width:760px){
+ body.yukino-independent #root .mobile-nav .reader-hosted-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+ body.yukino-independent #root .mobile-nav :is(a,button){flex:1;min-width:0;min-height:44px;font-size:9px}
+}
