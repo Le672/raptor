@@ -16,3 +16,18 @@ test('stops on an upstream refusal and retains only matched verified observation
   assert.deepEqual(requested,['G1','G2']);
   assert.equal(batch.updated,1);assert.equal(batch.rows.length,2);assert.ok(!batch.rows.some(row=>row[0]==='G2'));assert.equal(batch.stopped,'upstream-refused-or-throttled');
 });
+
+test('a catch-up pass queries only missing exact IDs and retains the verified cache', async () => {
+  const roster=[['G1','24000000G10A'],['G2','24000000G20B'],['G3','24000000G30A']];
+  const now=1_798_000_000_000, requested=[];
+  const previous={rows:[['G1','24000000G10A','北京局',now-1000],['G2','24000000G20A','北京局',now-1000]]};
+  const batch=await collect(roster,previous,{missingOnly:true,now:()=>now,pause:async()=>{},lookup:async code=>{
+    requested.push(code);return {name:code==='G2'?'上海局':null};
+  }});
+  assert.deepEqual(requested,['G2','G3']);
+  assert.equal(batch.eligible,3);
+  assert.equal(batch.rows.length,2);
+  assert.equal(batch.attempted,2);
+  assert.equal(batch.updated,1);
+  assert.equal(batch.rows[0][3],now-1000);
+});

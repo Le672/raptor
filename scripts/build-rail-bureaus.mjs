@@ -24,7 +24,7 @@ export function dutyName(payload){
   return bureauNames.has(name)?name:null;
 }
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-export async function collect(roster,previous,{lookup,pause=sleep,now=Date.now,budget=16500000,gap=1300}){
+export async function collect(roster,previous,{lookup,pause=sleep,now=Date.now,budget=16500000,gap=1300,missingOnly=false}){
   const started=now(), maxAge=21*86400000;
   const previousRows=Array.isArray(previous?.rows)?previous.rows:[];
   const valid=new Map(previousRows.filter(row=>Array.isArray(row)&&validCode.test(row[0])&&validTrainNo.test(row[1])&&bureauNames.has(row[2])&&Number.isSafeInteger(row[3])&&row[3]<=started&&started-row[3]<=maxAge).map(row=>[`${row[0]}/${row[1]}`,row]));
@@ -32,6 +32,7 @@ export async function collect(roster,previous,{lookup,pause=sleep,now=Date.now,b
   const result=new Map(ordered.filter(x=>valid.has(x.key)).map(x=>[x.key,valid.get(x.key)]));
   let attempted=0,updated=0,failures=0,stopped=null;
   for(const item of ordered){
+    if(missingOnly&&valid.has(item.key))continue;
     if(now()-started>=budget){stopped="time-budget";break;}
     if(attempted)await pause(gap);
     if(now()-started>=budget){stopped="time-budget";break;}
@@ -62,7 +63,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const roster=candidates(JSON.parse(await readFile(input,"utf8")));
   if(roster.length<4000)throw new Error("Roster incomplete; keep the last snapshot");
   const previous=await readFile(prior,"utf8").then(JSON.parse).catch(error=>{if(error.code==="ENOENT")return null;throw error;});
-  const batch=await collect(roster,previous,{lookup});
+  const batch=await collect(roster,previous,{lookup,missingOnly:process.env.RAIL_BUREAU_MISSING_ONLY==="1"});
   console.log(JSON.stringify({...batch,rows:batch.rows.length}));
   if(!batch.updated||!batch.rows.length){
     console.log("No validated update. The published data will not be overwritten.");

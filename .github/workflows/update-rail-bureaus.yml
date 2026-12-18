@@ -25,6 +25,8 @@ jobs:
           node-version: '22'
       - run: node --test scripts/test-build-rail-bureaus.mjs
       - name: Refresh dated roster reference with a serial budget
+        env:
+          RAIL_BUREAU_MISSING_ONLY: ${{ github.event_name != 'schedule' && '1' || '0' }}
         run: |
           mkdir -p .rail-bureaus
           git fetch --depth=1 origin refs/heads/rail-national-data

@@ -212,6 +212,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      - name: Bundle the latest published railway bureau reference as an origin fallback
+        run: |
+          if git fetch --depth=1 origin refs/heads/rail-bureau-data; then
+            git show FETCH_HEAD:bureaus.json > "$RUNNER_TEMP/rail-bureaus.json"
+            node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from "node:fs";
+          const body = readFileSync(process.env.RUNNER_TEMP + "/rail-bureaus.json", "utf8");
+          const data = JSON.parse(body);
+          if (body.length > 2500000 || data.schema !== 1 || !Array.isArray(data.rows) ||
+              !data.rows.length || data.rows.length > data.eligible) throw Error("Invalid railway bureau snapshot");
+          writeFileSync("functions/_utils/rail-bureau-snapshot.ts",
+            "export const bundledBureauSnapshot: string | null = " + JSON.stringify(body) + ";\n");
+          NODE
+          fi
+
       - name: Deploy to Cloudflare Pages
         if: env.SNAPSHOT_REFRESH != 'true' || steps.rail-map.outputs.generated == 'true' || steps.f1-version.outputs.changed == 'true'
         uses: cloudflare/wrangler-action@v3
@@ -297,7 +312,6 @@ jobs:
       - name: Package drop with shared Yukino interface
         if: env.SNAPSHOT_REFRESH != 'true'
         run: node scripts/build-edge-frontends.mjs --site=drop
-
       - name: Publish drop on its existing Worker
         if: env.SNAPSHOT_REFRESH != 'true'
         uses: cloudflare/wrangler-action@v3
@@ -327,7 +341,6 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
       - name: Attach F1 subdomain
         if: env.SNAPSHOT_REFRESH != 'true'
         run: node scripts/ensure-f1-domain.mjs
