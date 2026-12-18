@@ -75,17 +75,17 @@ describe("AI website risk with independent network and region evidence", () => {
     const failed = assessAiSites(report([source("list", { kind: "threat-list", status: "error", risk: null, signals: { drop: true } })]));
     expect(failed.network.level).toBe("unknown");
   });
-  it("keeps limitations visible even when the result already warrants a warning", () => {
+  it("does not promote contradictory or single-source scores to a warning", () => {
     const conflicting = assessAiSites(report([source("first"), source("second", { risk: 80 })]));
-    expect(conflicting.network.level).toBe("caution");
+    expect(conflicting.network.level).toBe("unknown");
     expect(conflicting.network.reasons.join(" ")).toContain("有分歧");
     const partial = assessAiSites(report([source("first", { risk: 80 })]));
-    expect(partial.network.level).toBe("high");
+    expect(partial.network.level).toBe("unknown");
     expect(partial.network.reasons.join(" ")).toContain("不足两家");
   });
-  it("warns about hosting despite high purity without inventing a ban probability", () => {
+  it("shows hosting as an attribute without turning it into an AI risk warning", () => {
     const result = assessAiSites(report([source("first", { signals: { hosting: true } }), source("second", { signals: { hosting: true } })]));
-    expect(result.network.level).toBe("caution");
+    expect(result.network.level).toBe("unknown");
     expect(result.network.reasons.join(" ")).toContain("机房 / 托管");
     expect(result.network.reasons.join(" ")).toContain("80 / 100");
   });
@@ -118,5 +118,29 @@ describe("AI website risk with independent network and region evidence", () => {
     expect(forSite(result, "poe").policy.features).toContain("点数");
     expect(forSite(result, "gemini").policy.account).toContain("管理员");
     expect(forSite(result, "perplexity").policy.account).toContain("Cloudflare");
+  });
+});
+
+describe("Datacenter reports are not platform-specific decisions", () => {
+  it("shows the reproduced hosting-only Canadian report as inconclusive network evidence, not ten warnings", () => {
+    const signals = { vpn: false, proxy: false, tor: false, hosting: true };
+    const result = assessAiSites(report([
+      source("IPQuery", { country: "Canada", countryCode: "CA", risk: 0, signals }),
+      source("Layer3", { country: "Canada", countryCode: "CA", risk: 50, signals }),
+      source("unavailable", { status: "error", risk: null }),
+    ], "8.8.4.4"));
+    expect(result.network.level).toBe("unknown");
+    expect(result.network.reasons.join(" ")).toContain("机房 / 托管");
+    expect(result.evidence.find(item => item.id === "anonymity")?.label).toBe("检测到托管属性");
+    expect(result.sites.filter(item => item.level === "low")).toHaveLength(3);
+    expect(result.sites.filter(item => item.level === "unknown")).toHaveLength(7);
+    expect(result.sites.some(item => item.level === "caution" || item.level === "high")).toBe(false);
+    expect(forSite(result, "chatgpt").label).toBe("地区名单内");
+  });
+  it("keeps a real threat prominent without claiming an AI service has acted", () => {
+    const result = assessAiSites(report([source("spamhaus", { kind: "threat-list", signals: { drop: true } }), source("geo")]));
+    expect(result.network.level).toBe("high");
+    expect(forSite(result, "chatgpt")).toMatchObject({ label: "地区名单内", level: "low" });
+    expect(forSite(result, "chatgpt").conclusion).toContain("未检测");
   });
 });

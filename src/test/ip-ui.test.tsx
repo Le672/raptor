@@ -38,7 +38,7 @@ describe("IP visitor and purity UI", () => {
     expect(screen.queryByTestId("ai-risk-chatgpt")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "检测我的 IP" }));
     const ai = await screen.findByTestId("ai-risk-chatgpt");
-    expect(within(ai).getAllByText("网络风险较高").length).toBeGreaterThan(0);
+    expect(within(screen.getByTestId("ip-ai-risk")).getByText("共享网络证据：部分网络线索需核对")).toBeVisible(); expect(within(ai).getByText("地区待核实")).toBeVisible();
     expect(within(ai).getByText("位置未提供")).toBeVisible();
     for (const id of ["claude", "gemini", "copilot", "perplexity", "grok", "deepseek", "qwen", "mistral", "poe"]) expect(screen.getByTestId(`ai-risk-${id}`)).toBeVisible();
     expect(queryIp).toHaveBeenCalledTimes(1);
@@ -49,8 +49,8 @@ describe("IP visitor and purity UI", () => {
     mount(<Ip />); await screen.findByRole("button", { name: "检测我的 IP" });
     fireEvent.click(screen.getByRole("button", { name: "IPv4 示例" })); fireEvent.click(screen.getByRole("button", { name: "查询纯净度" }));
     const ai = await screen.findByTestId("ai-risk-chatgpt");
-    expect(within(ai).getByText("地区访问风险较高")).toBeVisible();
-    expect(within(ai).getByText("网络风险较低")).toBeVisible();
+    expect(within(ai).getByText("地区有限制")).toBeVisible();
+    expect(within(screen.getByTestId("ip-ai-risk")).getByText("共享网络证据：网络风险较低")).toBeVisible();
     expect(within(screen.getByTestId("ai-risk-gemini")).getByText("个人版名单外")).toBeVisible();
     expect(screen.getByTestId("ip-ai-risk")).toHaveTextContent("核对地址 1.1.1.1");
     expect(screen.getByRole("region", { name: "我的公网 IP" })).toHaveTextContent(current.ip);
@@ -68,9 +68,9 @@ describe("IP visitor and purity UI", () => {
     expect(within(poe).getAllByText("未检测")).toHaveLength(2);
     fireEvent.click(within(poe).getByText("查看账号、功能与排查建议"));
     expect(within(poe).getByText(/不同机器人消耗不同点数/)).toBeVisible();
-    fireEvent.click(within(screen.getByRole("group", { name: "筛选 AI 风险" })).getByRole("button", { name: /网络线索较低/ }));
+    fireEvent.click(within(screen.getByRole("group", { name: "筛选 AI 服务地区规则" })).getByRole("button", { name: /地区名单内/ }));
     expect(screen.queryByTestId("ai-risk-poe")).not.toBeInTheDocument();
-    fireEvent.click(within(screen.getByRole("group", { name: "筛选 AI 风险" })).getByRole("button", { name: /全部服务/ }));
+    fireEvent.click(within(screen.getByRole("group", { name: "筛选 AI 服务地区规则" })).getByRole("button", { name: /全部服务/ }));
     expect(screen.getByTestId("ai-risk-poe")).toBeVisible(); expect(queryIp).toHaveBeenCalledTimes(1);
   });
   it("filters failed sources and uses the queried target in manual review links", async () => {

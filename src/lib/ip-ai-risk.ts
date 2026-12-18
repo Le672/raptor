@@ -52,19 +52,26 @@ export function assessAiNetwork(report: IpReport): AiNetworkRisk {
   if (assessment.disagreement) reasons.push("来源评分或网络标记有分歧，需要核对原始结果。");
   const unavailable = report.sources.filter(source => source.status === "error" || source.status === "unsupported");
   if (unavailable.length) reasons.push(`${unavailable.length} 个来源未完成或不覆盖此地址类型，未把缺失项按安全处理。`);
-  const strong: IpSignal[] = ["tor", "compromised", "malware", "drop", "abuse"];
-  if (positive.some(signal => strong.includes(signal.signal)) || (assessment.risk !== null && assessment.risk >= 60)) {
+  const threatSignals: IpSignal[] = ["compromised", "malware", "drop", "abuse"];
+  const anonymizers: IpSignal[] = ["vpn", "proxy", "tor", "anonymous"];
+  const confirmed = positive.filter(signal => !signal.disagreement);
+  const agreeingScores = assessment.scoredSources >= 2 && !assessment.disagreement;
+  const score = agreeingScores ? assessment.baselineRisk : null;
+  if (confirmed.some(signal => threatSignals.includes(signal.signal)) || (score !== null && score >= 60)) {
     if (assessment.purity === null) reasons.push("风险数据库未给出完整分数，已命中的名单或网络标记仍保留提示。");
-    return { level: "high", label: "网络风险较高", reasons };
+    return { level: "high", label: "有较强网络风险线索", reasons };
   }
-  if (positive.length || (assessment.risk !== null && assessment.risk >= 25)) return { level: "caution", label: "存在验证风险", reasons };
+  if (confirmed.some(signal => anonymizers.includes(signal.signal)) || (score !== null && score >= 25)) {
+    return { level: "caution", label: "部分网络线索需核对", reasons };
+  }
+  if (positive.some(item => item.signal === "hosting")) reasons.push("机房 / 托管是出口类型，不等于代理、滥用或平台封禁。");
   const essential: IpSignal[] = ["vpn", "proxy", "tor", "hosting"];
   const missing = essential.filter(key => assessment.signals.find(signal => signal.signal === key)?.detected == null);
   if (assessment.scoredSources < 2 || assessment.purity === null || assessment.disagreement || missing.length) {
     if (missing.length) reasons.push(`尚未覆盖：${missing.map(key => IP_SIGNAL_LABELS[key]).join("、")}。`);
-    return { level: "unknown", label: "网络资料不足", reasons };
+    return { level: "unknown", label: assessment.disagreement ? "网络证据有分歧" : "网络资料不足", reasons };
   }
-  reasons.push("两家风险评分及已覆盖的网络标记未显示较高风险，仍可能遇到验证码或账号核验。");
+  reasons.push("已核对的评分及网络标记未显示明确风险；未覆盖的名单及平台内部状态仍未知。");
   return { level: "low", label: "网络风险较低", reasons };
 }
 
@@ -92,27 +99,27 @@ export function assessAiEvidence(report: IpReport, countries = getIpCountries(re
     const detected = signals.filter(signal => signal.detected === true), covered = signals.filter(signal => signal.detected !== null);
     const sourceNames = [...new Set(signals.flatMap(signal => [...signal.positive, ...signal.negative]))];
     const conflict = signals.some(signal => signal.disagreement), missing = keys.filter(key => !covered.some(signal => signal.signal === key));
+    const hostingOnly = id === "anonymity" && detected.length === 1 && detected[0].signal === "hosting";
+    if (hostingOnly) return { id, title, level: "unknown", label: "检测到托管属性", detail: "属于出口类型，不等于代理或平台封禁；其他网络标记按各来源的实际覆盖判断。", sources: sourceNames };
     return { id, title, level: detected.length ? positiveLevel : missing.length || conflict ? "unknown" : "low", label: detected.length ? "有公开风险线索" : missing.length || conflict ? "覆盖不完整" : clearLabel,
       detail: detected.length ? `${detected.map(signal => IP_SIGNAL_LABELS[signal.signal]).join("、")}被检出${conflict ? "，来源有分歧" : ""}；名单命中不等于平台已经封禁。` : missing.length ? `尚未覆盖 ${missing.map(key => IP_SIGNAL_LABELS[key]).join("、")}；已核对的非命中仅说明这些项目。` : "已覆盖的公开检查未检出标记；未查询的平台内部记录仍然未知。", sources: sourceNames };
   };
   const reputation: AiEvidenceDimension = { id: "reputation", title: "原始风险评分", level: scores.length < 2 || report.assessment.disagreement ? "unknown" : report.assessment.baselineRisk! >= 60 ? "high" : report.assessment.baselineRisk! >= 25 ? "caution" : "low", label: scores.length < 2 ? "评分来源不足" : report.assessment.disagreement ? "来源有分歧" : `${scores.length} 家有效评分`, detail: scores.length ? scores.map(source => `${source.name} ${source.risk}/100`).join(" · ") + "；不是 AI 封禁概率。" : "没有有效的广义风险分数，不能生成安全承诺。", sources: scores.map(source => source.name) };
   const geography: AiEvidenceDimension = { id: "geography", title: "出口位置一致性", level: countries.length === 1 ? "low" : "unknown", label: !countries.length ? "位置未提供" : countries.length > 1 ? "位置有分歧" : "地区资料一致", detail: countries.length ? countries.map(country => `${country.label} (${country.code})`).join(" / ") + "；数据库位置不证明实际居住地。" : "没有可识别的 IP 位置资料，ASN 注册国家不用于替代。", sources: [...new Set(countries.flatMap(country => country.sources))] };
-  return [reputation, dimension("anonymity", "匿名网络与出口类型", ["vpn", "proxy", "tor", "hosting"], "caution", "未检出匿名属性"), dimension("threats", "公开威胁与滥用记录", ["malware", "drop", "abuse", "compromised"], "high", "已覆盖项未命中"), geography];
+  return [reputation, dimension("anonymity", "匿名网络与出口类型", ["vpn", "proxy", "tor", "anonymous", "hosting"], "caution", "未检出匿名属性"), dimension("threats", "公开威胁与滥用记录", ["malware", "drop", "abuse", "compromised"], "high", "已覆盖项未命中"), geography];
 }
 
 export function assessAiSites(report: IpReport): { countries: IpCountryEvidence[]; network: AiNetworkRisk; evidence: AiEvidenceDimension[]; sites: AiSiteAssessment[] } {
   const countries = getIpCountries(report.sources), network = assessAiNetwork(report);
   const sites = AI_SITE_POLICIES.map(policy => {
     const region = assessAiRegion(policy, countries);
-    const level = region.status === "restricted" ? "high" : network.level === "low" && region.status !== "listed" ? "unknown" : network.level;
-    const label = region.status === "restricted" ? "地区访问风险较高" : level === "unknown" && network.level === "low" ? "地区仍需核对" : network.label;
-    const conclusion = region.status === "restricted" ? `${policy.name} 首先存在地区资格风险；即使网络纯净度较高，也不能据此判断允许访问。`
-      : region.status === "conflict" ? `位置来源有分歧，暂不判断 ${policy.name} 的地区资格。${network.level === "high" || network.level === "caution" ? "同时保留已检出的网络风险提示。" : ""}`
-      : network.level === "high" ? `公开记录提示较高网络风险，使用 ${policy.name} 时需留意验证或访问限制；平台是否已限制此 IP 未检测。`
-      : network.level === "caution" ? `匿名网络、出口属性或原始评分带来验证风险；${policy.name} 的账号与功能资格仍需单独核对。`
-      : network.level === "unknown" ? `当前网络资料不足，不能为 ${policy.name} 给出低风险结论。`
-      : region.status !== "listed" ? `网络侧线索较低，但 ${policy.name} 地区范围尚未核实，不能保证可用。`
-      : `当前网络线索较低，且 IP 地区位于 ${policy.name} 公开网页名单内；实际账号、设备及功能资格未检测。`;
+    // These badges describe published regional eligibility, not a prediction of platform enforcement.
+    const level = region.status === "restricted" ? "high" : region.status === "listed" ? "low" : "unknown";
+    const label = region.status === "restricted" ? "地区有限制" : region.status === "listed" ? "地区名单内" : "地区待核实";
+    const conclusion = region.status === "restricted" ? `${policy.name} 的公开地区规则有明确限制，账号与实际访问状态未检测。`
+      : region.status === "conflict" ? `位置来源有分歧，暂不判断 ${policy.name} 的地区资格。实际访问状态未检测。`
+      : region.status === "listed" ? `IP 地区在 ${policy.name} 的公开网页名单内。账号、设备、功能及实际访问状态未检测。`
+      : `${policy.name} 的地区范围尚未核实，不能判断可用或不可用；实际访问状态未检测。`;
     const nextSteps = [...policy.checks];
     if (region.status === "conflict") nextSteps.unshift("先核对位置分歧，提供方对同一出口的地区判断可能不同。");
     if (report.assessment.signals.some(signal => signal.detected && ["abuse", "drop", "malware", "compromised"].includes(signal.signal))) nextSteps.unshift("核对名单日期、地址或网段范围；若记录与实际情况不符，可向名单维护方或网络服务商申请复核。");
