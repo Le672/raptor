@@ -16,3 +16,11 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
 .source-status .partial{color:#b18d68}.source-status .partial .dot{background:#c4a080}.episode-step>.muted{display:flex;align-items:center;gap:7px}.filters{flex-wrap:wrap;justify-content:flex-end}@media(max-width:560px){.filters select{min-width:100px}.filters{row-gap:7px}}
+
+/* Only the catalogue cards and their loading placeholders scroll horizontally. */
+.catalog-section > .catalog-rail { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:clamp(132px, 23vw, 212px); max-width:100%; min-width:0; overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x proximity; padding:4px 2px 13px; scrollbar-width:thin; }
+.catalog-rail > * { min-width:0; scroll-snap-align:start; }
+.catalog-rail:focus-visible { outline:2px solid var(--accent, #50769c); outline-offset:2px; }
+.catalog-rail-nav { display:flex; gap:7px; align-items:center; align-self:end; }
+.catalog-rail-nav button { display:grid; place-items:center; padding:0; }
+@media (prefers-reduced-motion: reduce) { .catalog-rail { scroll-behavior:auto; } }
