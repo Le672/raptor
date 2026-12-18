@@ -43,7 +43,7 @@ export function RailTransfer({ stations, onPosition, onTickets, pageHeading = fa
   const urbanHelpId = useId();
   const canSeeDetails = useAuthStore(state => !!state.user && !state.isLoading);
   const loginHref = portalLoginHref(window.location.hostname.endsWith(".yukino.bond") || window.location.hostname === "yukino.bond"
-    ? window.location.href : "https://cr.yukino.bond/transfer");
+    ? window.location.href : "https://cr.yukino.bond/transfer", { interactive: true });
   const [initial] = useState(initialSettings);
   const [settings, setSettings] = useState(initial.settings), [dateNotice, setDateNotice] = useState(initial.notice);
   const [result, setResult] = useState<TransferResult | null>(null);

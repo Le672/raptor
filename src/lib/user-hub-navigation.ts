@@ -10,9 +10,9 @@ export function hubSection(hostname: string, path: string): "personal" | "admin"
 }
 
 export function hubLoginHref(hostname: string, section: "personal" | "admin", page?: string) {
-  if (page && safeAuthReturn(page)) return portalLoginHref(page);
+  if (page && safeAuthReturn(page)) return portalLoginHref(page, { interactive: true });
   const admin = section === "admin";
   return main + "/login?" + (hostname === host
     ? "returnTo=" + encodeURIComponent("https://" + host + (admin ? "/admin" : "/"))
-    : "next=" + encodeURIComponent(admin ? "/admin" : "/user"));
+    : "next=" + encodeURIComponent(admin ? "/admin" : "/user")) + "&interactive=1";
 }

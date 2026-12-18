@@ -38,10 +38,11 @@ export function safeLocalAuthReturn(value) {
   return isReturnPage(new URL(value, PORTAL).pathname) ? value : null;
 }
 
-export function portalLoginHref(page) {
+export function portalLoginHref(page, { interactive = false } = {}) {
   const destination = safeAuthReturn(page);
   const locale = destination ? splitLocalePath(new URL(destination).pathname).base : '';
   const login = new URL(locale + '/login', PORTAL);
   if (destination) login.searchParams.set('returnTo', destination);
+  if (interactive) login.searchParams.set('interactive', '1');
   return login.href;
 }

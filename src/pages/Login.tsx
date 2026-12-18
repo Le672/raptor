@@ -25,11 +25,14 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const returnTo = safeAuthReturn(params.get("returnTo"));
   const next = safeLocalAuthReturn(params.get("next"));
-  const [checkingSession, setCheckingSession] = useState(Boolean(returnTo || next));
+  const restoreSession = params.get("interactive") !== "1" && Boolean(returnTo || next);
+  const [checkingSession, setCheckingSession] = useState(restoreSession);
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
   useEffect(() => {
-    if (!returnTo && !next) { setCheckingSession(false); return; }
+    // A user-initiated account login must stay on the form even if a session exists.
+    // Only an automatic gate can restore an existing session and continue.
+    if (!restoreSession) { setCheckingSession(false); return; }
     let active = true;
     setCheckingSession(true);
     // The server validates stored Bearer sessions and migrates their remaining
@@ -41,7 +44,7 @@ export default function Login() {
       else if (next) navigateRef.current(next, { replace: true });
     }).catch(() => {}).finally(() => { if (active) setCheckingSession(false); });
     return () => { active = false; };
-  }, [returnTo, next, setUser, token]);
+  }, [restoreSession, returnTo, next, setUser, token]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

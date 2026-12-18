@@ -43,8 +43,8 @@ export function TopNav() {
   const accountRef=useRef<HTMLDivElement>(null);
   const accountTrigger=useRef<HTMLButtonElement>(null);
   const loginHref = isLocalHost(hostname)
-    ? "/login?" + new URLSearchParams({next: safeLocalAuthReturn(location.pathname + location.search + location.hash) || "/"})
-    : portalLoginHref(window.location.href);
+    ? "/login?" + new URLSearchParams({next: safeLocalAuthReturn(location.pathname + location.search + location.hash) || "/", interactive: "1"})
+    : portalLoginHref(window.location.href, { interactive: true });
   const accountHref=(href:string)=>localizedHref(href,splitLocalePath(window.location.pathname).language||'original');
   useEffect(()=>setAccountOpen(false),[location.pathname,location.search]);
   useEffect(()=>{const outside=(event:PointerEvent)=>{if(!accountRef.current?.contains(event.target as Node))setAccountOpen(false);};const key=(event:KeyboardEvent)=>{if(event.key==='Escape'&&accountOpen){setAccountOpen(false);accountTrigger.current?.focus();}};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key);};},[accountOpen]);

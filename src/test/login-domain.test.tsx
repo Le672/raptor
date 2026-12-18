@@ -64,11 +64,11 @@ it("announces invalid account names without submitting", () => {
   expect(api.login).not.toHaveBeenCalled();
 });
 
-it("continues to the requested page on success even for an administrator", async () => {
+it("continues to the requested page on deliberate sign-in even for an administrator", async () => {
   const user = { id: 1, name: "Admin", email: "a@example.test", role: "admin" as const };
   vi.mocked(api.login).mockResolvedValueOnce({ token: "test", user });
   const destination = "/f1?tab=leclerc#vote";
-  setup("/login?" + new URLSearchParams({ next: destination }));
+  setup("/login?" + new URLSearchParams({ next: destination, interactive: "1" }));
   enter("邮箱账号", "alice");
   enter("密码", "example");
   const button = await screen.findByRole("button", {name: "登录"});
@@ -83,4 +83,16 @@ it("continues to the requested page when an existing session is restored", async
   setup("/login?" + new URLSearchParams({ next: destination }));
   await waitFor(() => expect(navigate).toHaveBeenCalledWith(destination, { replace: true }));
   expect(api.login).not.toHaveBeenCalled();
+});
+
+it("does not silently return when a visitor deliberately opens the login form", async () => {
+  const user = { id: 1, name: "Reader", email: "a@example.test", role: "user" as const };
+  vi.mocked(api.getMe).mockResolvedValueOnce({ user });
+  const destination = "/uses?section=hardware#devices";
+  setup("/login?" + new URLSearchParams({ next: destination, interactive: "1" }));
+  const form = await screen.findByRole("button", { name: "登录" });
+  expect(form).not.toBeDisabled();
+  expect(api.getMe).not.toHaveBeenCalled();
+  expect(navigate).not.toHaveBeenCalled();
+  vi.mocked(api.getMe).mockReset().mockRejectedValue(new Error("not signed in"));
 });

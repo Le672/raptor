@@ -6,7 +6,7 @@ export const LOGIN_EVENT='yukino:comic:login-required';
 export function loginUrl(path=typeof window==='undefined'?'/':window.location.pathname+window.location.search+window.location.hash){
   let target=new URL('/',SITE);
   try{const candidate=new URL(path,SITE);if(path.startsWith('/')&&!path.startsWith('//')&&!/[\\\u0000-\u0020\u007f]/.test(path)&&candidate.origin===SITE)target=candidate;}catch{/* Return to the site root for an invalid route. */}
-  const url=new URL('https://www.yukino.bond/login');url.searchParams.set('returnTo',target.href);return url.href;
+  const url=new URL('https://www.yukino.bond/login');url.searchParams.set('returnTo',target.href);url.searchParams.set('interactive','1');return url.href;
 }
 export class ApiError extends Error{
   readonly status:number;readonly code?:string;readonly loginUrl?:string;

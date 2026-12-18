@@ -108,7 +108,7 @@ export default function Uses() {
           )}
         </div>
         {!editing && <p className="mt-3 max-w-xl whitespace-pre-wrap text-sm leading-7 text-stone-600">{content.description}</p>}
-        {!token && !user && <Link to="/login?next=/uses" className="mt-3 inline-block text-xs text-stone-500 underline underline-offset-4">管理员登录</Link>}
+        {!token && !user && <Link to="/login?next=/uses&interactive=1" className="mt-3 inline-block text-xs text-stone-500 underline underline-offset-4">管理员登录</Link>}
         {updatedAt && !editing && <p className="mt-3 text-xs text-stone-400">最近更新：<time dateTime={updatedAt}>{contentDate(updatedAt)}</time></p>}
       </div>
 

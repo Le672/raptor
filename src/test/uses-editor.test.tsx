@@ -20,7 +20,7 @@ it("keeps the list readable and hides editing from visitors and ordinary logged-
   const view = mount();
   await screen.findByText("自组装 PC");
   expect(screen.queryByRole("button", { name: "编辑清单" })).not.toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "管理员登录" })).toHaveAttribute("href", "/login?next=/uses");
+  expect(screen.getByRole("link", { name: "管理员登录" })).toHaveAttribute("href", "/login?next=/uses&interactive=1");
   auth.token = "ordinary-user-session";
   view.rerender(<MemoryRouter><Uses /></MemoryRouter>);
   await waitFor(() => expect(api.getUses).toHaveBeenCalledTimes(2));

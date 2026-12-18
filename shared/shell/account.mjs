@@ -9,9 +9,9 @@ export function startAccountMenu(host) {
     button.textContent=user?(Array.from(user.name).length<=5?user.name:Array.from(user.name).slice(0,2).join('')):'访';menu.replaceChildren();
     if(user){const name=document.createElement('span');name.className='account-name';name.translate=false;name.textContent=user.name;menu.append(name);}
     const entries=user?[['个人中心','https://user.yukino.bond/'],...(user.role==='admin'?[['管理台','https://user.yukino.bond/admin']]:[])]:[['登录','https://www.yukino.bond/login'],['注册','https://www.yukino.bond/register']];
-    for(const [text,href]of entries){const a=document.createElement('a');a.setAttribute('role','menuitem');a.textContent=text;if(href==='https://www.yukino.bond/login'){a.dataset.yukinoDirectLogin='';a.href=portalLoginHref(location.href);}else a.href=localizedHref(href,splitLocalePath(location.pathname).language||'original');menu.append(a);}
+    for(const [text,href]of entries){const a=document.createElement('a');a.setAttribute('role','menuitem');a.textContent=text;if(href==='https://www.yukino.bond/login'){a.dataset.yukinoDirectLogin='';a.href=portalLoginHref(location.href, { interactive: true });}else a.href=localizedHref(href,splitLocalePath(location.pathname).language||'original');menu.append(a);}
   };
-  const syncLoginHref=()=>{const login=menu.querySelector('[data-yukino-direct-login]');if(login)login.href=portalLoginHref(location.href);};
+  const syncLoginHref=()=>{const login=menu.querySelector('[data-yukino-direct-login]');if(login)login.href=portalLoginHref(location.href, { interactive: true });};
   render(null);
   button.addEventListener('click',()=>{const open=menu.hidden;close();if(open){syncLoginHref();menu.hidden=false;button.setAttribute('aria-expanded','true');menu.querySelector('a')?.focus();}});
   document.addEventListener('pointerdown',event=>{if(!host.contains(event.target))close();});
