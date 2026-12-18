@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import Ip from "../pages/Ip";
@@ -20,23 +20,23 @@ describe("IP visitor and purity UI", () => {
     mount(<VisitorNetwork />); expect(await screen.findByText(current.ip)).toBeVisible(); expect(screen.getByText("AS13335")).toBeVisible();
     expect(screen.getByRole("link", { name: "IP 纯净度" })).toHaveAttribute("href", "/ip"); expect(queryIp).not.toHaveBeenCalled();
   });
-  it("fills the current IPv6 address and retains successful evidence when another source fails", async () => {
-    mount(<Ip />); await waitFor(() => expect(screen.getByLabelText("要查询的公网 IP")).toHaveValue(current.ip));
-    fireEvent.click(screen.getByRole("button", { name: "查询纯净度" }));
+  it("checks the current IPv6 address explicitly and retains evidence when another source fails", async () => {
+    mount(<Ip />); await screen.findByRole("button", { name: "检测我的 IP" });
+    fireEvent.click(screen.getByRole("button", { name: "检测我的 IP" }));
     expect(await screen.findByRole("img", { name: "综合纯净度 20 分" })).toBeVisible();
     expect(screen.getByText("数据源今日额度受限")).toBeVisible(); expect(screen.getByText("结果需交叉核对")).toBeVisible();
     expect(queryIp).toHaveBeenCalledWith(current.ip, expect.any(AbortSignal));
   });
   it("keeps invalid input local and lets the visitor select an IPv4 example", async () => {
-    mount(<Ip />); await screen.findByRole("button", { name: "使用我的 IP" });
-    fireEvent.change(screen.getByLabelText("要查询的公网 IP"), { target: { value: "192.168.1.1" } }); fireEvent.click(screen.getByRole("button", { name: "查询纯净度" }));
+    mount(<Ip />); await screen.findByRole("button", { name: "检测我的 IP" });
+    fireEvent.change(screen.getByLabelText("公网 IPv4 或 IPv6"), { target: { value: "192.168.1.1" } }); fireEvent.click(screen.getByRole("button", { name: "查询纯净度" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("不支持内网地址"); expect(queryIp).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "IPv4 示例" })); expect(screen.getByLabelText("要查询的公网 IP")).toHaveValue("1.1.1.1");
+    fireEvent.click(screen.getByRole("button", { name: "IPv4 示例" })); expect(screen.getByLabelText("公网 IPv4 或 IPv6")).toHaveValue("1.1.1.1");
   });
   it("shows all AI risk cards after one lookup without sending platform probes", async () => {
-    mount(<Ip />); await waitFor(() => expect(screen.getByLabelText("要查询的公网 IP")).toHaveValue(current.ip));
+    mount(<Ip />); await screen.findByRole("button", { name: "检测我的 IP" });
     expect(screen.queryByTestId("ai-risk-chatgpt")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "查询纯净度" }));
+    fireEvent.click(screen.getByRole("button", { name: "检测我的 IP" }));
     const ai = await screen.findByTestId("ai-risk-chatgpt");
     expect(within(ai).getAllByText("网络风险较高").length).toBeGreaterThan(0);
     expect(within(ai).getByText("位置未提供")).toBeVisible();
@@ -46,24 +46,24 @@ describe("IP visitor and purity UI", () => {
   it("labels regional restrictions for the queried target while retaining the visitor identity", async () => {
     const targetSources = sources.map((source, index) => ({ ...source, status: "ok" as const, risk: 0, signals: { vpn: false, proxy: false, tor: false, hosting: false }, country: "China", countryCode: "CN", id: `cn-${index}` }));
     vi.mocked(queryIp).mockResolvedValue({ ip: "1.1.1.1", version: "IPv4", checkedAt: current.checkedAt, model: "yukino-ip-v1", sources: targetSources, assessment: assessIp(targetSources) });
-    mount(<Ip />); await waitFor(() => expect(screen.getByLabelText("要查询的公网 IP")).toHaveValue(current.ip));
+    mount(<Ip />); await screen.findByRole("button", { name: "检测我的 IP" });
     fireEvent.click(screen.getByRole("button", { name: "IPv4 示例" })); fireEvent.click(screen.getByRole("button", { name: "查询纯净度" }));
     const ai = await screen.findByTestId("ai-risk-chatgpt");
     expect(within(ai).getByText("地区访问风险较高")).toBeVisible();
     expect(within(ai).getByText("网络风险较低")).toBeVisible();
     expect(within(screen.getByTestId("ai-risk-gemini")).getByText("个人版名单外")).toBeVisible();
     expect(screen.getByTestId("ip-ai-risk")).toHaveTextContent("核对地址 1.1.1.1");
-    expect(screen.getByLabelText("当前访问者连接")).toHaveTextContent(current.ip);
+    expect(screen.getByRole("region", { name: "我的公网 IP" })).toHaveTextContent(current.ip);
   });
   it("does not turn a total service failure into a score and permits another query", async () => {
     vi.mocked(queryIp).mockRejectedValueOnce(new Error("本次查询超时")); mount(<Ip />);
-    await waitFor(() => expect(screen.getByLabelText("要查询的公网 IP")).toHaveValue(current.ip)); fireEvent.click(screen.getByRole("button", { name: "查询纯净度" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("本次查询超时"); expect(screen.getByRole("img", { name: "尚无可用的纯净度评分" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "查询纯净度" })); expect(await screen.findByRole("img", { name: "综合纯净度 20 分" })).toBeVisible();
+    await screen.findByRole("button", { name: "检测我的 IP" }); fireEvent.click(screen.getByRole("button", { name: "检测我的 IP" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("本次查询超时"); expect(screen.queryByRole("img", { name: /纯净度评分/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "检测我的 IP" })); expect(await screen.findByRole("img", { name: "综合纯净度 20 分" })).toBeVisible();
   });
   it("expands service-specific analysis and filters without launching another lookup", async () => {
-    mount(<Ip />); await waitFor(() => expect(screen.getByLabelText("要查询的公网 IP")).toHaveValue(current.ip));
-    fireEvent.click(screen.getByRole("button", { name: "查询纯净度" }));
+    mount(<Ip />); await screen.findByRole("button", { name: "检测我的 IP" });
+    fireEvent.click(screen.getByRole("button", { name: "检测我的 IP" }));
     const poe = await screen.findByTestId("ai-risk-poe");
     expect(within(poe).getAllByText("未检测")).toHaveLength(2);
     fireEvent.click(within(poe).getByText("查看账号、功能与排查建议"));
@@ -75,7 +75,7 @@ describe("IP visitor and purity UI", () => {
   });
   it("filters failed sources and uses the queried target in manual review links", async () => {
     vi.mocked(queryIp).mockResolvedValue({ ip: "1.1.1.1", version: "IPv4", checkedAt: current.checkedAt, model: "yukino-ip-v2", sources, assessment: assessIp(sources) });
-    mount(<Ip />); await waitFor(() => expect(screen.getByLabelText("要查询的公网 IP")).toHaveValue(current.ip));
+    mount(<Ip />); await screen.findByRole("button", { name: "检测我的 IP" });
     fireEvent.click(screen.getByRole("button", { name: "IPv4 示例" })); fireEvent.click(screen.getByRole("button", { name: "查询纯净度" }));
     await screen.findByTestId("ip-source-one");
     expect(screen.getByRole("link", { name: /Scamalytics/ })).toHaveAttribute("href", "https://scamalytics.com/ip/1.1.1.1");
