@@ -40,7 +40,7 @@ test('worker wrapping preserves event handlers and forwards original API method,
 });
 test('common account view forwards only the shared cookie and returns only the name and role',async()=>{
   let calls=0;
-  const get=async request=>{calls++;assert.equal(request.url,'https://www.yukino.bond/api/auth/me');assert.equal(request.headers.get('Cookie'),'__Secure-yukino_session=fixture');assert.equal(request.headers.get('Authorization'),null);return Response.json({user:{id:1,email:'private@example.test',name:'admin',role:'admin'},token:'never-return'});};
+  const get=async request=>{calls++;assert.equal(request.redirect,'manual');assert.equal(request.url,'https://www.yukino.bond/api/auth/me');assert.equal(request.headers.get('Cookie'),'__Secure-yukino_session=fixture');assert.equal(request.headers.get('Authorization'),null);return Response.json({user:{id:1,email:'private@example.test',name:'admin',role:'admin'},token:'never-return'});};
   const url='https://ln.yukino.bond/api/yukino-shell/account';
   for(const cookie of ['', '__Secure-yukino_session=a; __Secure-yukino_session=b'])assert.deepEqual(await(await shellAccount(new Request(url,{headers:{Cookie:cookie}}),get)).json(),{user:null});
   assert.equal(calls,0);
@@ -49,4 +49,16 @@ test('common account view forwards only the shared cookie and returns only the n
   assert.match(response.headers.get('Cache-Control'),/no-store/);assert.equal(response.headers.get('Access-Control-Allow-Origin'),null);
   assert.equal((await shellAccount(new Request(url,{method:'POST'}),get)).status,405);
   assert.deepEqual(await(await shellAccount(new Request(url,{headers:{Cookie:'__Secure-yukino_session=fixture'}}),async()=>new Response(null,{status:401}))).json(),{user:null});
+});
+
+test('account lookup does not follow redirects or report a challenge as guest',async()=>{
+ const request=new Request('https://ln.yukino.bond/api/yukino-shell/account',{headers:{Cookie:'__Secure-yukino_session=fixture'}});
+ for(const result of [
+   new Response(null,{status:302,headers:{Location:'https://example.test/wrong'}}),
+   new Response(null,{status:403,headers:{'cf-mitigated':'challenge'}}),
+ ]){
+   let calls=0;
+   const response=await shellAccount(request,async subrequest=>{calls++;assert.equal(subrequest.redirect,'manual');return result;});
+   assert.deepEqual(await response.json(),{user:null,unavailable:true});assert.equal(calls,1);
+ }
 });

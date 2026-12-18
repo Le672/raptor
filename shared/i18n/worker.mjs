@@ -9,7 +9,9 @@ export async function shellAccount(request,get=fetch) {
   const cookie=(request.headers.get('Cookie')||'').split(';').map(v=>v.trim()).filter(v=>v.startsWith('__Secure-yukino_session='));
   if(cookie.length!==1)return Response.json({user:null},{headers});
   try{
-    const response=await get(new Request('https://www.yukino.bond/api/auth/me',{headers:{Cookie:cookie[0],Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(6000)}));
+    // Use manual so older Worker compatibility dates can construct the request.
+    // Non-OK redirects are rejected below; the session never follows Location.
+    const response=await get(new Request('https://www.yukino.bond/api/auth/me',{headers:{Cookie:cookie[0],Accept:'application/json'},redirect:'manual',signal:AbortSignal.timeout(6000)}));
     if(response.status===401)return Response.json({user:null},{headers});
     if(!response.ok)throw Error('Identity unavailable');
     const value=await response.json(),user=value?.user;
