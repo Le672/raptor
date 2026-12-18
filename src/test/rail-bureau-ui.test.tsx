@@ -23,8 +23,12 @@ it("filters the plotted trains and list together, including a separate unknown o
  const side=within(screen.getByRole("complementary",{name:"车次列表"}));
  expect(side.getByText("G1")).toBeInTheDocument();
  expect(side.queryByText("G3")).not.toBeInTheDocument();
+ expect(screen.getByText("运营公司：中国铁路上海局集团有限公司")).toBeVisible();
+ fireEvent.click(side.getByRole("button",{name:/G1/}));
+ expect(side.getByText("运营公司：中国铁路上海局集团有限公司")).toBeVisible();
  fireEvent.change(selector,{target:{value:"unknown"}});
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^K5$/);
+ expect(screen.queryByText(/^运营公司：/)).not.toBeInTheDocument();
 });
 
 it("moves a Guangdong Intercity train out of Guangzhou Railway Group in both map and list", async () => {
@@ -47,6 +51,6 @@ it("moves a Guangdong Intercity train out of Guangzhou Railway Group in both map
  fireEvent.click(side.getByRole("button",{name:/C7515/}));
  expect(side.getByText("运营公司：广东城际铁路运营有限公司")).toBeVisible();
  fireEvent.change(selector,{target:{value:"广州局"}});
- expect(screen.queryByText(/^运营公司：/)).not.toBeInTheDocument();
+ expect(screen.getByText("运营公司：中国铁路广州局集团有限公司")).toBeVisible();
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G6502$/);
 });

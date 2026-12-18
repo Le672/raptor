@@ -1,4 +1,4 @@
-import { GUANGZHOU_METRO } from "./rail-bureau";
+import { GUANGZHOU_METRO, railBureauCompany } from "./rail-bureau";
 
 // Legal operating company names for confirmed independent operators.
 // https://tjj.gz.gov.cn/gkmlpt/content/10/10781/post_10781229.html
@@ -13,7 +13,7 @@ const passengerOperatorCompanies: ReadonlyMap<string, string> = new Map([
 ]);
 
 export function passengerOperatorCompany(operator: string | undefined): string | undefined {
-  return operator ? passengerOperatorCompanies.get(operator) : undefined;
+  return operator ? passengerOperatorCompanies.get(operator) ?? railBureauCompany(operator) : undefined;
 }
 
 // Independent passenger operators, not infrastructure owners. MTR marks its

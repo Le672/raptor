@@ -18,11 +18,21 @@ it("uses exact snapshot identities and keeps alternating or unknown services out
   expect(referencedPassengerOperator({ code: "V411", trainNo: "240000V41100", date: "2026-12-18", from: "北京丰台", to: "威海" })).toBeUndefined();
 });
 
-it("shows registered company names only for confirmed independent operator groups", () => {
+it("shows registered company names for established operator groups and none for unconfirmed ones", () => {
   expect(passengerOperatorCompany("广州地铁")).toBe("广东城际铁路运营有限公司");
   expect(passengerOperatorCompany("港铁")).toBe("香港铁路有限公司");
   expect(passengerOperatorCompany("金温铁道")).toBe("浙江金温铁道开发有限公司");
   expect(passengerOperatorCompany("桃威铁路")).toBe("威海桃威铁路有限公司");
-  expect(passengerOperatorCompany("广州局")).toBeUndefined();
+  expect(passengerOperatorCompany("all")).toBeUndefined();
+  expect(passengerOperatorCompany("unknown")).toBeUndefined();
+  expect(passengerOperatorCompany("虚构局")).toBeUndefined();
   expect(passengerOperatorCompany(undefined)).toBeUndefined();
+});
+
+const regularBureaus = "哈尔滨 沈阳 北京 太原 呼和浩特 郑州 武汉 西安 济南 上海 南昌 广州 南宁 成都 昆明 兰州 乌鲁木齐".split(" ");
+it.each(regularBureaus)("displays the registered company name for %s局", (name) => {
+  expect(passengerOperatorCompany(name + "局")).toBe("中国铁路" + name + "局集团有限公司");
+});
+it("uses the official Qinghai–Tibet Group name without 局", () => {
+  expect(passengerOperatorCompany("青藏局")).toBe("中国铁路青藏集团有限公司");
 });

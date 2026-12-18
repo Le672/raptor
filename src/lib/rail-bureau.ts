@@ -1,4 +1,14 @@
 const bureaus = ["哈尔滨","沈阳","北京","太原","呼和浩特","郑州","武汉","西安","济南","上海","南昌","广州","南宁","成都","昆明","兰州","乌鲁木齐","青藏"];
+// Registered names in the national railway group's list of subsidiaries:
+// https://rczp.china-railway.com.cn/
+const bureauCompanies: ReadonlyMap<string, string> = new Map(bureaus.map(name => [
+  name + "局", name === "青藏" ? "中国铁路青藏集团有限公司" : `中国铁路${name}局集团有限公司`,
+]));
+
+export function railBureauCompany(operator: string): string | undefined {
+  return bureauCompanies.get(operator);
+}
+
 export const GUANGZHOU_METRO = "广州地铁";
 
 // Guangdong Intercity's six operating lines, corroborated by the published
