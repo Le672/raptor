@@ -173,3 +173,16 @@ h1, h2, h3, p { margin-top: 0; }
 @media(max-width: 560px) { .jm-content { padding-inline: 20px; } .jm-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .jm-hero { padding: 28px 25px; } .jm-hero h1 { font-size: 32px; } .jm-search { gap: 7px; padding-left: 11px; } .jm-search input { font-size: 11px; } .jm-search button { padding: 10px 11px; font-size: 11px; } }
 @media(max-width: 370px) { .jm-content { padding-inline: 16px; } .jm-hero { padding: 25px 20px; } .jm-hero h1 { font-size: 29px; } .jm-search > svg { width: 15px; } .jm-search button > svg { display:none; } .jm-book-hero { grid-template-columns: 100px minmax(0,1fr); gap: 14px; } }
 @media(prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+
+/* Home recommendations use the same panels and spacing as the reader. */
+.jm-recommend-topics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.jm-recommend-topics button { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 13px 14px; min-height: 59px; border: 1px solid var(--line); border-radius: 8px; text-align: left; color: var(--ink); background: var(--panel); }
+.jm-recommend-topics button:hover { border-color: var(--accent-deep); }
+.jm-recommend-topics small { display: block; margin-top: 4px; color: var(--muted); }
+.jm-recommend-topics svg { flex: none; color: var(--accent-deep); }
+.jm-recommendations h3 { margin: 24px 0 14px; font-size: 16px; }
+.jm-recommend-state { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); padding: 13px 0; font-size: 13px; }
+@media(max-width: 680px) { .jm-recommend-topics { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(46%, 190px); gap:8px; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:6px; } .jm-recommend-topics > * { scroll-snap-align:start; } }
+
+.jm-recommend-rail { display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:clamp(132px, 22vw, 170px); overflow-x:auto; overscroll-behavior-inline:contain; scroll-snap-type:x proximity; padding:4px 2px 12px; }
+.jm-recommend-rail > * { min-width:0; scroll-snap-align:start; }

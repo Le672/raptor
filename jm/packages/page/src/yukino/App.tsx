@@ -5,6 +5,7 @@ import { exportChapters, type ExportType } from './export';
 import { pageBlob, pageObjectUrl } from './images';
 import { favorites, history, saveProgress, setFavorites, setSetting, setting } from './library';
 import { readText, translateText, type TranslationOptions } from './translation';
+import { loadRecommendations, recommendationTopics } from './recommendations';
 import './style.css';
 
 type Route = { kind: 'home' } | { kind: 'book'; id: string } | { kind: 'read'; bookId: string; chapterId: string };
@@ -190,6 +191,10 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [searchResult, setSearchResult] = useState<SearchPage | null>(null);
   const [searchBusy, setSearchBusy] = useState(false);
+  const [recommendations, setRecommendations] = useState<BookCard[] | null>(null);
+  const [recommendationRetry, setRecommendationRetry] = useState(0);
+  const hasRecommendations = Boolean(recommendations?.length);
+  const showRecommendations = route.kind === 'home' && view === 'discover' && !submitted;
   const [error, setError] = useState('');
   const [book, setBook] = useState<Book | null>(null);
   const [bookBusy, setBookBusy] = useState(false);
@@ -217,6 +222,21 @@ export default function App() {
     return () => controller.abort();
   }, [route]);
 
+  useEffect(() => {
+    if (!showRecommendations || hasRecommendations) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      controller.abort();
+      setRecommendations([]);
+    }, 18_000);
+    loadRecommendations(findBooks, controller.signal).then(items => {
+      if (!controller.signal.aborted) setRecommendations(items);
+    }).catch(() => {
+      if (!controller.signal.aborted) setRecommendations([]);
+    }).finally(() => window.clearTimeout(timer));
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [showRecommendations, recommendationRetry, hasRecommendations]);
+
   const saveTranslation = (next: TranslationOptions) => { setTranslation(next); setSetting('translation', next); };
   const toggleFavorite = () => {
     if (!book) return;
@@ -230,6 +250,15 @@ export default function App() {
     window.dispatchEvent(new CustomEvent('yukino-feature',{detail:'search'}));
     if (/^\d+$/.test(value)) { navigate(`/book/${value}`); return; }
     setView('discover'); setPage(1); setSubmitted(value); navigate('/');
+  };
+  const openDiscover = () => {
+    setView('discover'); setQuery(''); setSubmitted(''); setSearchResult(null);
+    setError(''); setSearchBusy(false); setPage(1); setCategory('0'); setOrder('mr'); setTime('a');
+    navigate('/');
+  };
+  const selectRecommendation = (value: string) => {
+    setView('discover'); setError(''); setSearchResult(null); setQuery(value); setSubmitted(value);
+    setPage(1); setCategory('0'); setOrder('mv'); setTime('w'); navigate('/');
   };
   const changeFilter = (key: 'category' | 'order' | 'time', value: string) => {
     setPage(1);
@@ -254,10 +283,10 @@ export default function App() {
 
   return <div className={`jm-app ${isDesktop ? 'jm-desktop' : ''}`}>
     <aside className="jm-sidebar">
-      <button className="jm-brand" onClick={() => { navigate('/'); setView('discover'); }}><span className="jm-logo"><BookOpen size={25} /></span><span><strong>Yukino <em>JM</em></strong><small>{isDesktop ? 'COMIC STUDIO' : 'READING ROOM'}</small></span></button>
+      <button className="jm-brand" onClick={openDiscover}><span className="jm-logo"><BookOpen size={25} /></span><span><strong>Yukino <em>JM</em></strong><small>{isDesktop ? 'COMIC STUDIO' : 'READING ROOM'}</small></span></button>
       <div className="jm-nav-label">浏览</div>
       <nav aria-label="漫画馆导航">
-        <button className={route.kind === 'home' && view === 'discover' ? 'active' : ''} onClick={() => { navigate('/'); setView('discover'); }}><LayoutGrid size={18} /> 发现作品</button>
+        <button className={route.kind === 'home' && view === 'discover' ? 'active' : ''} onClick={openDiscover}><LayoutGrid size={18} /> 发现作品</button>
         <button className={route.kind === 'home' && view === 'library' ? 'active' : ''} onClick={() => { navigate('/'); setView('library'); }}><BookHeart size={18} /> 我的书架 <span>{saved.length}</span></button>
         <button className={route.kind === 'home' && view === 'settings' ? 'active' : ''} onClick={() => { navigate('/'); setView('settings'); }}><Settings2 size={18} /> 阅读设置</button>
       </nav>
@@ -278,14 +307,22 @@ export default function App() {
             <div className="jm-chapter-list">{book.chapters.map((item, index) => <div className="jm-chapter" key={item.id}><input aria-label={`选择 ${item.title}`} type="checkbox" checked={selected.includes(item.id)} onChange={event => setSelected(event.target.checked ? [...selected, item.id] : selected.filter(id => id !== item.id))} /><button onClick={() => navigate(`/read/${book.id}/${item.id}`)}><span>{String(index + 1).padStart(2, '0')}</span><strong>{item.title}</strong>{marks[book.id]?.chapterId === item.id && <small>读到第 {marks[book.id].page + 1} 页</small>}<ChevronRight size={17} /></button></div>)}</div>
           </section></>}
       </div> : view === 'discover' ? <div className="jm-content"><section className="jm-hero"><div><span className="jm-eyebrow">YUKINO READING ROOM</span><h1>在故事里，<br /><em>慢慢翻一页。</em></h1><p>搜索作品、保存喜欢的漫画，随时继续阅读。</p><form className="jm-search" onSubmit={search}><Search size={20} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索标题、作者、标签或输入作品 ID" aria-label="搜索漫画" /><button type="submit">搜索 <ChevronRight size={17} /></button></form></div><div className="jm-hero-art" aria-hidden="true"><div className="jm-art-circle"><BookOpen size={100} strokeWidth={.8} /></div><span>阅读 · 收藏 · 下载</span></div></section>
-        <section className="jm-section"><div className="jm-section-head"><div><span className="jm-eyebrow">DISCOVER</span><h2>{submitted ? `“${submitted}” 的结果` : '开始探索'}</h2></div>{searchResult && <span>找到 {searchResult.total.toLocaleString()} 部作品</span>}</div>
+        {showRecommendations && <section className="jm-section jm-recommendations" aria-labelledby="jm-recommendations-heading">
+          <div className="jm-section-head"><div><h2 id="jm-recommendations-heading">首页推荐</h2></div></div>
+          <div className="jm-recommend-topics" role="group" aria-label="推荐主题">
+            {recommendationTopics.map(topic => <button key={topic.query} onClick={() => selectRecommendation(topic.query)} type="button"><span><strong>{topic.label}</strong><small>{topic.description}</small></span><ChevronRight size={18} aria-hidden="true" /></button>)}
+          </div>
+          <h3>本周热门作品</h3>
+          {recommendations?.length ? <div className="jm-grid jm-recommend-rail" tabIndex={0} aria-label="本周热门，左右浏览">{recommendations.map(item => <BookTile key={item.id} item={item} saved={savedMap.has(item.id)} onOpen={() => navigate(`/book/${item.id}`)} />)}</div>
+          : <div className="jm-recommend-state" role="status">{recommendations === null ? <><LoaderCircle size={16} className="spin" aria-hidden="true" /> 正在载入作品…</> : <><span>暂时没有热门作品，可以先浏览上面的主题。</span><button type="button" className="small-button" onClick={() => { setRecommendations(null); setRecommendationRetry(value => value + 1); }}>重新加载</button></>}</div>}
+        </section>}
+        {submitted && <section className="jm-section"><div className="jm-section-head"><div><span className="jm-eyebrow">DISCOVER</span><h2>{`“${submitted}” 的结果`}</h2></div>{searchResult && <span>找到 {searchResult.total.toLocaleString()} 部作品</span>}</div>
           <div className="jm-filters"><label>分类 <select value={category} onChange={event => changeFilter('category', event.target.value)}>{categoryOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label>排序 <select value={order} onChange={event => changeFilter('order', event.target.value)}>{orderOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label>时间 <select value={time} onChange={event => changeFilter('time', event.target.value)}>{timeOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
           {error && <div className="jm-alert" role="alert">{error}</div>}
           {searchBusy && <div className="jm-empty"><LoaderCircle className="spin" /> 正在搜索…</div>}
-          {!submitted && <div className="jm-start"><Search size={28} /><h3>想读什么？</h3><p>输入关键词或作品 ID，开启你的漫画书房。</p></div>}
           {submitted && !searchBusy && searchResult && <>{searchResult.directId && <button className="jm-direct" onClick={() => navigate(`/book/${searchResult.directId}`)}><BookOpen size={18} /> 直接打开作品 #{searchResult.directId} <ChevronRight size={18} /></button>}<div className="jm-grid">{searchResult.items.map(item => <BookTile key={item.id} item={item} saved={savedMap.has(item.id)} onOpen={() => navigate(`/book/${item.id}`)} />)}</div>{!searchResult.items.length && <div className="jm-empty">没有找到相关作品。试试更短的关键词。</div>}<div className="jm-pagination"><button disabled={page <= 1} onClick={() => setPage(page - 1)}>上一页</button><span>第 {page} 页</span><button disabled={searchResult.items.length === 0 || page * searchResult.pageSize >= searchResult.total} onClick={() => setPage(page + 1)}>下一页</button></div></>}
-        </section></div> : view === 'library' ? <div className="jm-content"><div className="jm-page-heading"><span className="jm-eyebrow">YOUR SHELF</span><h1>我的书架</h1><p>收藏和阅读进度保存在这台设备上。</p></div>{saved.length ? <div className="jm-grid">{saved.map(item => <BookTile key={item.id} item={item} saved onOpen={() => navigate(`/book/${item.id}`)} />)}</div> : <div className="jm-start"><BookHeart size={30} /><h3>书架还是空的</h3><p>打开喜欢的作品，点「加入书架」即可收藏。</p><button className="jm-primary" onClick={() => setView('discover')}>去发现作品</button></div>}</div> : <div className="jm-content"><div className="jm-page-heading"><span className="jm-eyebrow">PREFERENCES</span><h1>阅读设置</h1><p>调整翻译服务与界面偏好。</p></div><section className="jm-settings-panel"><h2><WandSparkles size={20} /> 漫画翻译</h2><p>本地 OCR 提取文字，使用你提供的兼容 OpenAI 的 API 翻译。密钥只保存在当前设备，发起翻译时经本站 Worker 转发。</p><label>API 地址<input type="url" value={translation.endpoint} placeholder="https://api.example.com/v1/chat/completions" onChange={event => saveTranslation({ ...translation, endpoint: event.target.value })} /></label><label>API 密钥<input type="password" value={translation.apiKey} autoComplete="off" placeholder="sk-…" onChange={event => saveTranslation({ ...translation, apiKey: event.target.value })} /></label><div className="jm-setting-row"><label>模型<input value={translation.model} placeholder="gpt-4o-mini" onChange={event => saveTranslation({ ...translation, model: event.target.value })} /></label><label>目标语言<input value={translation.language} onChange={event => saveTranslation({ ...translation, language: event.target.value })} /></label></div><div className="jm-note"><CircleHelp size={17} /> OCR 模型首次使用需要下载；离线时已缓存的漫画仍可阅读。</div></section><section className="jm-settings-panel"><h2><Sun size={20} /> 外观</h2><div className="jm-theme-buttons"><button className={theme === 'light' ? 'active' : ''} onClick={() => setTheme('light')}><Sun size={18} /> 浅色</button><button className={theme === 'dark' ? 'active' : ''} onClick={() => setTheme('dark')}><Moon size={18} /> 深色</button></div></section></div>}
+        </section>}</div> : view === 'library' ? <div className="jm-content"><div className="jm-page-heading"><span className="jm-eyebrow">YOUR SHELF</span><h1>我的书架</h1><p>收藏和阅读进度保存在这台设备上。</p></div>{saved.length ? <div className="jm-grid">{saved.map(item => <BookTile key={item.id} item={item} saved onOpen={() => navigate(`/book/${item.id}`)} />)}</div> : <div className="jm-start"><BookHeart size={30} /><h3>书架还是空的</h3><p>打开喜欢的作品，点「加入书架」即可收藏。</p><button className="jm-primary" onClick={() => setView('discover')}>去发现作品</button></div>}</div> : <div className="jm-content"><div className="jm-page-heading"><span className="jm-eyebrow">PREFERENCES</span><h1>阅读设置</h1><p>调整翻译服务与界面偏好。</p></div><section className="jm-settings-panel"><h2><WandSparkles size={20} /> 漫画翻译</h2><p>本地 OCR 提取文字，使用你提供的兼容 OpenAI 的 API 翻译。密钥只保存在当前设备，发起翻译时经本站 Worker 转发。</p><label>API 地址<input type="url" value={translation.endpoint} placeholder="https://api.example.com/v1/chat/completions" onChange={event => saveTranslation({ ...translation, endpoint: event.target.value })} /></label><label>API 密钥<input type="password" value={translation.apiKey} autoComplete="off" placeholder="sk-…" onChange={event => saveTranslation({ ...translation, apiKey: event.target.value })} /></label><div className="jm-setting-row"><label>模型<input value={translation.model} placeholder="gpt-4o-mini" onChange={event => saveTranslation({ ...translation, model: event.target.value })} /></label><label>目标语言<input value={translation.language} onChange={event => saveTranslation({ ...translation, language: event.target.value })} /></label></div><div className="jm-note"><CircleHelp size={17} /> OCR 模型首次使用需要下载；离线时已缓存的漫画仍可阅读。</div></section><section className="jm-settings-panel"><h2><Sun size={20} /> 外观</h2><div className="jm-theme-buttons"><button className={theme === 'light' ? 'active' : ''} onClick={() => setTheme('light')}><Sun size={18} /> 浅色</button><button className={theme === 'dark' ? 'active' : ''} onClick={() => setTheme('dark')}><Moon size={18} /> 深色</button></div></section></div>}
     </main>
-    <nav className="jm-mobile-nav" aria-label="移动导航"><button className={view === 'discover' ? 'active' : ''} onClick={() => { navigate('/'); setView('discover'); }}><Search size={19} />发现</button><button className={view === 'library' ? 'active' : ''} onClick={() => { navigate('/'); setView('library'); }}><Heart size={19} />书架</button><button className={view === 'settings' ? 'active' : ''} onClick={() => { navigate('/'); setView('settings'); }}><Settings2 size={19} />设置</button></nav>
+    <nav className="jm-mobile-nav" aria-label="移动导航"><button className={view === 'discover' ? 'active' : ''} onClick={openDiscover}><Search size={19} />发现</button><button className={view === 'library' ? 'active' : ''} onClick={() => { navigate('/'); setView('library'); }}><Heart size={19} />书架</button><button className={view === 'settings' ? 'active' : ''} onClick={() => { navigate('/'); setView('settings'); }}><Settings2 size={19} />设置</button></nav>
   </div>;
 }
