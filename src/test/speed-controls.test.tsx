@@ -61,3 +61,23 @@ it('keeps consumption limits and allows the same former Windows preset there', a
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: '开始消耗' })); });
   expect(start).toHaveBeenLastCalledWith(expect.objectContaining({ threads: 8, durationMs: 0, limitBytes: 1e9 }));
 });
+
+it('reuses the portal shell without dropping useful actions when its header is hidden in app windows', async () => {
+  const portal = document.createElement('header');
+  portal.id = 'yukino-global-header';
+  await act(async () => { render(<SpeedApp />); });
+  expect(screen.getByText('WEB EDITION')).toBeInTheDocument();
+  try {
+    await act(async () => { document.body.prepend(portal); });
+    expect(screen.queryByText('WEB EDITION')).toBeNull();
+    expect(screen.queryByRole('navigation', { name: '工具导航' })).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Windows 版' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: /开源代码|GitHub 源码/ })).toHaveLength(1);
+    await act(async () => { portal.hidden = true; });
+    expect(screen.queryByText('WEB EDITION')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Windows 版' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '开始测速' })).toBeInTheDocument();
+  } finally {
+    await act(async () => { portal.remove(); });
+  }
+});

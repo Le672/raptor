@@ -274,3 +274,10 @@ body:has(>.ys-app),body:has(#root>.ys-app) { margin:0; }
   .ys-section-heading button { gap:4px; font-size:9px; white-space:nowrap; }
   .ys-section-heading button svg { width:12px; }
 }
+
+/* The shared header can mount immediately before the React layout updates. */
+body:has(> #yukino-global-header) .ys-web .ys-header { display:none; }
+.ys-intro-actions { display:flex; flex-wrap:wrap; gap:8px 13px; }
+.ys-intro-actions a { display:inline-flex; align-items:center; gap:6px; min-height:34px; font-size:12px; color:#486580; white-space:nowrap; }
+.ys-intro-actions a:hover { text-decoration:underline; }
+@media(max-width:720px) { .ys-intro-actions { margin-top:12px; } }
