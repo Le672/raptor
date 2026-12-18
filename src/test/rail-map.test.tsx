@@ -8,6 +8,54 @@ import { k123, k123Map } from "./fixtures/conventional-position";
 import * as networkLoader from "../lib/rail-network";
 import type { RailwayNetworkManifest } from "../lib/rail-network";
 describe("full map layer controls", () => {
+  it("zooms at the wheel pointer on the map without trapping wheel events outside it", async () => {
+    const mapFactory = vi.spyOn(L, "map");
+    const view = render(<RailMap journey={null} route={null} position={null} fix={null} match={null} gpsEnabled={false} />);
+    try {
+      const instance = mapFactory.mock.results.at(-1)!.value as L.Map;
+      const anchoredZoom = vi.spyOn(instance, "setZoomAround");
+      const canvas = screen.getByRole("region");
+      const initialZoom = instance.getZoom();
+      expect(fireEvent.wheel(screen.getByRole("group", { name: "地图图层" }), { deltaY: -120, cancelable: true })).toBe(true);
+      expect(fireEvent.wheel(canvas, { deltaY: -120, clientX: 130, clientY: 84, cancelable: true })).toBe(false);
+      await waitFor(() => expect(instance.getZoom()).toBeGreaterThan(initialZoom));
+      expect(anchoredZoom).toHaveBeenCalledWith(expect.objectContaining({ x: 130, y: 84 }), expect.any(Number));
+    } finally { view.unmount(); mapFactory.mockRestore(); }
+  });
+
+  it("preserves manual zoom as live fixes and asynchronously enriched route data arrive", async () => {
+    const original = { canvas: L.Browser.canvas, svg: L.Browser.svg };
+    Object.assign(L.Browser, { canvas: false, svg: true });
+    const now = Date.parse("2026-09-30T09:36:00+08:00");
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    const mapFactory = vi.spyOn(L, "map");
+    const journey = parseJourney(k123, "K123", "2026-09-29", now);
+    const stations = parseRailwayMap(k123Map, journey).stations.map(point => point ? gcjToWgs84(point) : null);
+    const props = { journey, stations, route: null, position: locateJourney(journey, now), match: null, gpsEnabled: true };
+    const fix = { latitude: 32.26, longitude: 111.59, accuracy: 20, speed: 20, heading: 270, timestamp: now };
+    const view = render(<RailMap {...props} fix={null} />);
+    try {
+      const instance = mapFactory.mock.results.at(-1)!.value as L.Map;
+      fireEvent.wheel(screen.getByRole("region"), { deltaY: -120, cancelable: true });
+      const fit = vi.spyOn(instance, "fitBounds");
+      const center = vi.spyOn(instance, "setView");
+      const pan = vi.spyOn(instance, "panTo");
+      view.rerender(<RailMap {...props} journey={{ ...journey }} stations={[...stations]} fix={fix} />);
+      expect(fit).not.toHaveBeenCalled();
+      expect(center).not.toHaveBeenCalled();
+      expect(pan).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: "当前位置" })).toHaveAttribute("aria-pressed", "false");
+      fireEvent.click(screen.getByRole("button", { name: "当前位置" }));
+      expect(screen.getByRole("button", { name: "当前位置" })).toHaveAttribute("aria-pressed", "true");
+      fireEvent.wheel(screen.getByRole("region"), { deltaY: -120, cancelable: true });
+      expect(screen.getByRole("button", { name: "当前位置" })).toHaveAttribute("aria-pressed", "false");
+      await waitFor(() => expect(center).toHaveBeenCalled());
+      fireEvent.click(screen.getByRole("button", { name: "全程" }));
+      expect(fit).toHaveBeenCalledOnce();
+    } finally { view.unmount(); mapFactory.mockRestore(); clock.mockRestore(); Object.assign(L.Browser, original); }
+  });
+
+
   it("draws the cached railway network even without a train route and lets the user hide it", async () => {
     const original = { canvas: L.Browser.canvas, svg: L.Browser.svg };
     Object.assign(L.Browser, { canvas: false, svg: true });

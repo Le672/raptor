@@ -44,6 +44,7 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
   const displaySystem = useRef<MapCoordinates>(system);
   const latLng = useMemo(() => (point: Coordinate) => displayLatLng(point, system), [system]);
   const fittedData = useRef<{ key: string; route: Wgs84RailwayRoute | null; stops: (Coordinate | null)[] } | null>(null);
+  const manualViewport = useRef(false);
   const [following, setFollowing] = useState(false);
   const [tileError, setTileError] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -59,18 +60,40 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
   const pointRef = useRef(point); pointRef.current = point;
   useEffect(() => {
     if (!host.current) return;
-    const instance = L.map(host.current, { center: displayLatLng([111, 29.5], displaySystem.current), zoom: 5, minZoom: 2, maxZoom: 19,
-      preferCanvas: true, attributionControl: true, zoomControl: false, scrollWheelZoom: false });
+    const instance = L.map(host.current, { center: displayLatLng([111, 29.5], displaySystem.current), zoom: 5, minZoom: 2, maxZoom: 19, zoomSnap: .5,
+      preferCanvas: true, attributionControl: true, zoomControl: false, scrollWheelZoom: true });
     map.current = instance;
     instance.attributionControl.setPrefix(false);
-    L.control.zoom({ zoomInTitle: "放大一级", zoomOutTitle: "缩小一级" }).addTo(instance);
+    const canvas = instance.getContainer();
+    const zoom = L.control.zoom({ zoomInTitle: "放大一级", zoomOutTitle: "缩小一级" }).addTo(instance);
+    const zoomControls = zoom.getContainer();
+    const stopFollowing = () => { manualViewport.current = true; setFollowing(false); };
+    const onWheel = (event: WheelEvent) => { if (L.DomEvent.getWheelDelta(event) !== 0) stopFollowing(); };
+    const onKey = (event: KeyboardEvent) => {
+      if (["+", "-", "=", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) stopFollowing();
+    };
+    const onZoom = (event: L.LeafletEvent) => { if ("pinch" in event && event.pinch) stopFollowing(); };
+    // Listen only inside the map; Leaflet owns all actual gesture handling.
+    canvas.addEventListener("wheel", onWheel, { capture: true, passive: true });
+    canvas.addEventListener("keydown", onKey, true);
+    zoomControls?.addEventListener("click", stopFollowing, true);
+    instance.on("dragstart dblclick", stopFollowing);
+    instance.on("zoom", onZoom);
     L.control.scale({ imperial: false, position: "bottomleft" }).addTo(instance);
     networkTracks.current = L.layerGroup().addTo(instance);
     tracks.current = L.layerGroup().addTo(instance); markers.current = L.layerGroup().addTo(instance);
     instance.on("dragstart", () => setFollowing(false));
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => instance.invalidateSize({ pan: false }));
     resize?.observe(host.current);
-    return () => { resize?.disconnect(); instance.remove(); map.current = null; tracks.current = null; markers.current = null; networkTracks.current = null; };
+    return () => {
+      resize?.disconnect();
+      canvas.removeEventListener("wheel", onWheel, true);
+      canvas.removeEventListener("keydown", onKey, true);
+      zoomControls?.removeEventListener("click", stopFollowing, true);
+      instance.off("dragstart dblclick", stopFollowing);
+      instance.off("zoom", onZoom);
+      instance.remove(); map.current = null; tracks.current = null; markers.current = null; networkTracks.current = null;
+    };
   }, []);
   useEffect(() => {
     const instance = map.current;
@@ -140,8 +163,9 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
     });
     const bounds = route?.points ?? availableStops;
     const key = `${journey.train}/${journey.date}`;
+    if (fittedData.current && fittedData.current.key !== key) manualViewport.current = false;
     const alreadyFitted = fittedData.current?.key === key && fittedData.current.route === route && fittedData.current.stops === stopPoints;
-    if (bounds.length && !gpsCentered.current && !alreadyFitted) instance.fitBounds(L.latLngBounds(bounds.map(latLng)), { padding: [26, 30], maxZoom: 11, animate: false });
+    if (bounds.length && !manualViewport.current && !gpsCentered.current && !alreadyFitted) instance.fitBounds(L.latLngBounds(bounds.map(latLng)), { padding: [26, 30], maxZoom: 11, animate: false });
     fittedData.current = { key, route, stops: stopPoints };
   }, [route, journey, stopPoints, availableStops, latLng]);
   useEffect(() => {
@@ -165,14 +189,14 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
       L.circleMarker(latLng(trainPoint), { radius: 9, color: "#fffefb", fillColor: "#315c42", fillOpacity: .95, weight: 3 })
         .bindTooltip(tooltip(`${journey?.codes.join(" / ") || "列车"} · ${basis}`), { permanent: true, direction: "top", offset: [0,-10], className: "rail-train-map-label" }).addTo(group);
     }
-    if (liveFix && !gpsCentered.current) {
+    if (liveFix && !gpsCentered.current && !manualViewport.current) {
       gpsCentered.current = true;
       instance.setView(latLng([liveFix.longitude, liveFix.latitude]), Math.max(12, instance.getZoom()), { animate: false });
       setFollowing(true);
     } else if (following && point) instance.panTo(latLng(point), { animate: false });
   }, [route, journey, stopPoints, position, liveFix, match, plannedPoint, trainPoint, following, point?.[0], point?.[1], latLng]);
   const locate = () => { const target = pointRef.current; if (target && map.current) { map.current.setView(latLng(target), Math.max(12, map.current.getZoom())); setFollowing(true); } };
-  const overview = () => { setFollowing(false); const bounds = route?.points ?? availableStops; if (map.current && bounds.length) map.current.fitBounds(L.latLngBounds(bounds.map(latLng)), { padding: [26, 30], maxZoom: 11 }); };
+  const overview = () => { manualViewport.current = true; setFollowing(false); const bounds = route?.points ?? availableStops; if (map.current && bounds.length) map.current.fitBounds(L.latLngBounds(bounds.map(latLng)), { padding: [26, 30], maxZoom: 11 }); };
 
   return <div className={`rail-map-shell${expanded ? " is-expanded" : ""}`}>
     <div className="rail-map-toolbar">
@@ -185,7 +209,7 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
         <label className="rail-map-network-toggle"><input type="checkbox" checked={showNetwork} onChange={event => setShowNetwork(event.target.checked)} />铁路网</label>
         <button type="button" onClick={overview} disabled={!route && !availableStops.length}>全程</button>
         <button type="button" onClick={locate} disabled={!point} aria-pressed={following}><LocateFixed size={14} />当前位置</button>
-        <button type="button" disabled={!trainPoint} onClick={() => { if (trainPoint && map.current) { setFollowing(false); map.current.setView(latLng(trainPoint), Math.max(12, map.current.getZoom())); } }}>列车位置</button>
+        <button type="button" disabled={!trainPoint} onClick={() => { if (trainPoint && map.current) { manualViewport.current = true; setFollowing(false); map.current.setView(latLng(trainPoint), Math.max(12, map.current.getZoom())); } }}>列车位置</button>
         <button type="button" onClick={() => setExpanded(!expanded)} aria-label={expanded ? "收起地图区域" : "展开地图区域"}><Maximize2 size={14} /></button>
       </div>
     </div>
