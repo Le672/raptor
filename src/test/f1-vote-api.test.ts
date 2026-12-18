@@ -57,7 +57,14 @@ describe("Leclerc next Grand Prix authenticated voting", () => {
     vi.stubGlobal("fetch",vi.fn(async (address: string) => Response.json({MRData:{RaceTable:{Races:address.includes("/2027.") ? [race("2027","1","2027-03-07")] : []}}})));
     expect((await (await get()).json()).poll.key).toBe("2027:1");
   });
-  it("does not invent an open poll when both published calendars are empty", async () => {
+  it("uses the published Formula 1 calendar if Jolpica has not added next season", async () => {
+    races = [];
+    expect((await (await get()).json()).poll).toMatchObject({
+      key: "2027:1", race: { raceName: "Bahrain Grand Prix", date: "2027-03-14" },
+    });
+  });
+  it("does not invent an open poll when neither season has a published calendar", async () => {
+    vi.setSystemTime(new Date("2028-01-15T12:00:00Z"));
     races = [];
     expect((await (await get()).json()).poll).toBeNull();
     expect((await vote((await user()).token)).status).toBe(409);
