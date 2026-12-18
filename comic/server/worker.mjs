@@ -45,7 +45,13 @@ const siteWorker = {
       if(mediaRequest)return privateMedia(await serveMedia(request,env,url));
       let match=url.pathname.match(/^\/api\/cover\/([^/]+)$/);if(match){if(!splitId(match[1]))return json({error:'番剧编号无效'},400);return await cover(env,match[1]);}
       if(!protectedRequest&&limited(request))return new Response(JSON.stringify({error:'操作频繁，请稍后再试'}),{status:429,headers:{'Content-Type':'application/json','Retry-After':'60','Cache-Control':'no-store'}});
-      if(url.pathname==='/api/catalog')return json(await catalog(env,url.searchParams));
+      if(url.pathname==='/api/catalog'){
+        // Other requests can share the in-flight catalog read. Keep its originating
+        // Worker context alive when a quick filter change disconnects that viewer.
+        const task=catalog(env,url.searchParams);
+        ctx?.waitUntil?.(task.then(()=>undefined,()=>undefined));
+        return json(await task);
+      }
       if(url.pathname==='/api/sources')return json({data:SOURCES.map(({id,name,home,categories})=>({id,name,home,categories:Object.keys(categories)})),scheduledMinutes:60,cacheMinutes:5});
       match=url.pathname.match(/^\/api\/anime\/([^/]+)(?:\/(play))?$/);
       if(!match||!splitId(match[1]))return json({error:'没有这个接口或番剧编号无效'},404);

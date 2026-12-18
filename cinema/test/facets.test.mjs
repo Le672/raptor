@@ -59,3 +59,35 @@ test('public Cinema and Anime endpoints combine the three facets at the requeste
   }
   assert.deepEqual(calls,['3','3']);
 });
+
+test('keeps a coalesced public catalog loader alive if its first viewer disconnects',async(t)=>{
+  const {default: cinemaWorker}=await import('../server/worker.mjs');
+  const {default: animeWorker}=await import('../../comic/server/worker.mjs');
+  for(const [site,worker] of [['cinema',cinemaWorker],['comic',animeWorker]]){
+    const isAnime=site==='comic',hold=[];
+    const firstClient=new AbortController();
+    let release, started, calls=0;
+    const provider=new Promise(resolve=>{release=resolve;});
+    const ready=new Promise(resolve=>{started=resolve;});
+    const stub=t.mock.method(globalThis,'fetch',async()=>{
+      calls++;started();await provider;
+      if(firstClient.signal.aborted&&!hold.length)throw new Error('Simulated platform interruption after originating request disconnected');
+      return Response.json({code:1,pagecount:1,list:[{vod_id:119,type_id:isAnime?41:26,type_name:isAnime?'日韩动漫':'剧情片',vod_name:'缓存的目录标题',vod_year:'2024',vod_area:'日本',vod_class:'奇幻'}]});
+    });
+    const root='https://'+site+'.yukino.bond/api/catalog?q=catalog-race-cache-test&source=bf';
+    try{
+      const first=worker.fetch(new Request(root,{signal:firstClient.signal}),{},{waitUntil(promise){hold.push(promise);}});
+      await ready;
+      firstClient.abort();
+      const second=worker.fetch(new Request(root+'&region=jp&year=2024&topic=fantasy'),{},{waitUntil(){}});
+      release();
+      const [firstResult,secondResult]=await Promise.all([first,second]);
+      assert.equal(firstResult.status,200,site+' first loader outlives the disconnected browser');
+      assert.equal(secondResult.status,200,site+' coalesced viewer is served');
+      assert.equal(hold.length,1,site+' registers lifetime exactly once on the original request');
+      await hold[0];
+      assert.deepEqual((await secondResult.json()).data.map(item=>item.title),['缓存的目录标题']);
+      assert.equal(calls,1,site+' does not start duplicate upstream fetches');
+    }finally{release();stub.mock.restore();}
+  }
+});
