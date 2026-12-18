@@ -17,3 +17,10 @@
 @media(max-width:760px){
  .yukino-independent #root:has(.mobile-nav) :is(.sidebar,.jm-sidebar){display:none!important}
 }
+
+/* Hosted pages already have the portal identity. Keep app-specific tabs,
+   reader sessions and theme controls; standalone windows keep their chrome. */
+.yukino-independent #root :is(.topbar,.jm-topbar) :is(.mobile-brand,.jm-mobile-brand,.jm-breadcrumb){display:none!important}
+.yukino-independent[data-yukino-site=cinema] #root .topbar .account-control,
+.yukino-independent[data-yukino-site=comic] #root .topbar .account-control{display:none}
+.yukino-independent #root :is(.topbar,.jm-topbar)>.icon-button{margin-inline-start:auto}

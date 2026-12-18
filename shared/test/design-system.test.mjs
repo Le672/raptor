@@ -22,3 +22,9 @@ test('all active applications, standalone feature entrypoints, and guest gates e
    assert.ok(entries.find(entry=>entry.url===url),url);
  assert.ok(siteNavigation.some(entry=>entry.href==='https://videodl.yukino.bond/'));
 });
+test('hosted readers and media avoid repeating portal brand and account chrome',()=>{
+ const css=read('shared/shell/independent.css');
+ assert.match(css,/\.yukino-independent[^\n]+#root[^\n]+\.jm-mobile-brand/);
+ assert.match(css,/\.yukino-independent\[data-yukino-site=cinema\][^\n]+\.account-control/);
+ assert.match(css,/\.yukino-independent\[data-yukino-site=comic\][^\n]+\.account-control/);
+});

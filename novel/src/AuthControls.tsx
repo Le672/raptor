@@ -30,8 +30,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const changed = useCallback((next: Access['user']) => {
     ++revision.current; controller.current?.abort(); setUser(next); setLoading(false); setUnavailable(false);
     if (!next) window.dispatchEvent(new Event('novel-session-cleared'));
-    // An event marker crosses tabs; credentials and account data never do.
-    try { localStorage.setItem('yukino-novel-session-event', Date.now() + ':' + Math.random()); } catch { /* Storage may be disabled. */ }
+    window.dispatchEvent(new CustomEvent('yukino-app-session', { detail: { action: next ? 'login' : 'logout' } }));
+    // An event marker crosses same-origin tabs; credentials and account data never do.
+    try { const marker = Date.now() + ':' + Math.random(); localStorage.setItem('yukino-novel-session-event', marker); localStorage.setItem('yukino-app-session-event', marker); } catch { /* Storage may be disabled. */ }
   }, []);
   useEffect(() => {
     const refresh = () => { void check(); }, expired = () => { ++revision.current; controller.current?.abort(); setUser(null); setLoading(false); setUnavailable(false); };
