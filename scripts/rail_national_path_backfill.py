@@ -160,7 +160,9 @@ def _matches_coarse_corridor(old, line):
         dx=(bx-ax)*.924; dy=by-ay
         fraction=max(0,min(1,((px-ax)*.924*dx+(py-ay)*dy)/(dx*dx+dy*dy))) if dx or dy else 0
         return _packed_distance(p,(ax+(bx-ax)*fraction,ay+(by-ay)*fraction))
-    any_bad = False
+    coarse_difference = False
+    divergence = []
+    progress = 0
     for a,b in zip(old,old[1:]):
         length=_packed_distance(a,b)
         for f in (.25,.5,.75):
@@ -168,8 +170,14 @@ def _matches_coarse_corridor(old, line):
             gap=min(separation(u,v,p) for u,v in zip(line,line[1:]))
             if gap>350:
                 return False
-            any_bad |= length>=1800 and gap>20
-    return any_bad
+            if gap>20:
+                coarse_difference |= length>=1800
+                at=progress+f*length
+                # Do not mistake station-anchor offsets for a bad approach.
+                if min(_packed_distance(p,line[0]),_packed_distance(p,line[-1]))>180:
+                    divergence.append(at)
+        progress+=length
+    return coarse_difference or len(divergence)>=2 and divergence[-1]-divergence[0]>=180
 
 
 def append_futian_paths(trains, stations, paths, network):

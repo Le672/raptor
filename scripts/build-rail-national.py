@@ -344,7 +344,7 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
     network = Path(__file__).resolve().parent.parent / "public" / "rail-network"
     inferred = append_inferred_paths(trains, stations, paths, network)
     try:
-        audited, audit_report = backfill_supported_corridors(trains, stations, paths, network)
+        audited, audit_report = backfill_supported_corridors(trains, stations, paths, network, protected_path_ids=inferred)
         inferred.update(audited)
     except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
         print(f"::warning::Nationwide corridor audit skipped: {error}")

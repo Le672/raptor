@@ -11,15 +11,40 @@ MAX_ALT_GAP = 45
 SAMPLE = 180
 
 
-def distance_to_path(point, line):
-    px,py = point
-    result = math.inf
-    for (ax,ay),(bx,by) in zip(line,line[1:]):
-        dx,dy=bx-ax,by-ay
-        f=max(0,min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy))) if dx or dy else 0
-        result=min(result,math.hypot(px-ax-f*dx,py-ay-f*dy))
-    return result
+def _segment_distance(point, segment):
+    px,py=point
+    ax,ay,dx,dy,span=segment
+    f=max(0,min(1,((px-ax)*dx+(py-ay)*dy)/span)) if span else 0
+    return math.hypot(px-ax-f*dx,py-ay-f*dy)
 
+
+def _segment(a,b):
+    dx,dy=b[0]-a[0],b[1]-a[1]
+    return a[0],a[1],dx,dy,dx*dx+dy*dy
+
+
+def distance_to_path(point, line):
+    return min((_segment_distance(point,_segment(a,b)) for a,b in zip(line,line[1:])),default=math.inf)
+
+
+def bounded_distances(line, radius, cell=350):
+    """Exact segment distance inside radius; never excludes a near segment."""
+    cells=defaultdict(list)
+    for a,b in zip(line,line[1:]):
+        n=max(1,math.ceil(math.dist(a,b)/cell))
+        for i in range(n):
+            p=tuple(x+(y-x)*i/n for x,y in zip(a,b))
+            q=tuple(x+(y-x)*(i+1)/n for x,y in zip(a,b))
+            segment=_segment(p,q)
+            x0,x1=(math.floor((min(p[0],q[0])-radius)/cell),math.floor((max(p[0],q[0])+radius)/cell))
+            y0,y1=(math.floor((min(p[1],q[1])-radius)/cell),math.floor((max(p[1],q[1])+radius)/cell))
+            for x in range(x0,x1+1):
+                for y in range(y0,y1+1):
+                    cells[x,y].append(segment)
+    def nearest(point):
+        candidates=cells.get((math.floor(point[0]/cell),math.floor(point[1]/cell)),())
+        return min((_segment_distance(point,s) for s in candidates),default=math.inf)
+    return nearest
 
 def samples(line):
     for a,b in zip(line,line[1:]):
@@ -33,16 +58,39 @@ def path_length(line):
     return sum(math.dist(a,b) for a,b in zip(line,line[1:]))
 
 
+def discovery_prior(points, tolerance=45):
+    """Build a search envelope without mutating the precision source."""
+    if len(points)<=2:
+        return points
+    keep={0,len(points)-1}
+    pending=[(0,len(points)-1)]
+    while pending:
+        a,b=pending.pop()
+        if b-a<=1:
+            continue
+        chord=(points[a],points[b])
+        gap,i=max((distance_to_path(points[j],chord),j) for j in range(a+1,b))
+        if gap>tolerance:
+            keep.add(i)
+            pending.extend(((a,i),(i,b)))
+    return [points[i] for i in sorted(keep)]
+
+
 def choose_supported_route(prior,nodes,edges,starts,ends):
     """All feasible edges must support one geometric alignment, not one track."""
     if not starts or not ends:
         return None,"unanchored"
     max_len=path_length(prior)*1.12+400
+    search_distance=bounded_distances(discovery_prior(prior),MAX_GAP+45)
+    fine_distance=bounded_distances(prior,MAX_GAP)
     adj=defaultdict(list)
     for a,b,line in edges:
         if a==b or len(line)<2 or nodes[a]!=line[0] or nodes[b]!=line[-1]:
             continue
-        if any(distance_to_path(p,prior)>MAX_GAP for p in samples(line)):
+        # Fast broad discovery, then exact support against the native path.
+        if any(search_distance(p)>MAX_GAP+45 for p in (line[0],line[-1])):
+            continue
+        if any(fine_distance(p)>MAX_GAP for p in samples(line)):
             continue
         weight=path_length(line)
         adj[a].append((b,weight,line)); adj[b].append((a,weight,line[::-1]))
@@ -74,7 +122,8 @@ def choose_supported_route(prior,nodes,edges,starts,ends):
         aligned.extend(line[1:])
     if math.dist(aligned[0],prior[0])>220 or math.dist(aligned[-1],prior[-1])>220:
         return None,"unanchored"
-    deviations=[distance_to_path(p,aligned) for p in samples(prior)]
+    aligned_distance=bounded_distances(aligned,MAX_GAP)
+    deviations=[aligned_distance(p) for p in samples(prior)]
     if max(deviations)>MAX_GAP:
         return None,"mismatch"
     if sum(d>40 for d in deviations)<2:
@@ -83,6 +132,7 @@ def choose_supported_route(prior,nodes,edges,starts,ends):
     # Inspect all edges that can be visited on a bounded start-to-end walk,
     # not just the arbitrary second shortest path. Nearby rails count as the
     # same corridor; a competing route or crossover outside it blocks export.
+    alternate_distance=bounded_distances(aligned,MAX_ALT_GAP)
     for a,links in adj.items():
         if a not in ds:
             continue
@@ -90,7 +140,7 @@ def choose_supported_route(prior,nodes,edges,starts,ends):
             if ds[a]+length+de.get(b,math.inf)>max_len:
                 continue
             if any(min(math.dist(p,prior[0]),math.dist(p,prior[-1]))>180
-                   and distance_to_path(p,aligned)>MAX_ALT_GAP for p in samples(line)):
+                   and alternate_distance(p)>MAX_ALT_GAP for p in samples(line)):
                 return None,"ambiguous"
     return aligned,"corrected"
 
@@ -135,10 +185,11 @@ class BuildGraph:
                     yield (u,v,[project(p) for p in line])
 
 
-def backfill_supported_corridors(trains,stations,paths,network,max_shapes=None,max_vertices=50000):
+def backfill_supported_corridors(trains,stations,paths,network,max_shapes=None,max_vertices=50000,protected_path_ids=None):
     """Audit bounded passenger corridors; leave unmatched rows byte-for-byte unchanged."""
     requests=defaultdict(list)
     report=Counter()
+    protected=protected_path_ids or {}
     for tr in trains:
         code,_,stops,legs,*_=tr
         highspeed_only=code.startswith(("G","X"))
@@ -147,17 +198,14 @@ def backfill_supported_corridors(trains,stations,paths,network,max_shapes=None,m
             if not 0<=pid<len(paths) or len(paths[pid])<2:
                 report["missing_geometry"]+=1
                 continue
-            if len(paths[pid])>6:
-                report["denser_source_retained"]+=1
+            if str(pid) in protected:
+                report["graph_paths_preserved"]+=1
                 continue
             if not 0<=a[0]<len(stations) or not 0<=b[0]<len(stations):
                 report["unanchored"]+=1
                 continue
             ja,jb=stations[a[0]],stations[b[0]]
             old=paths[pid]
-            if max(math.dist(x,y) for x,y in zip(old,old[1:]))<480:
-                report["short_chords_retained"]+=1
-                continue
             requests[(pid,tuple(ja[:2]),tuple(jb[:2]),highspeed_only)].append((legs,i,b[1]-a[2]))
     meta={}
     pending=[]
@@ -204,6 +252,8 @@ def backfill_supported_corridors(trains,stations,paths,network,max_shapes=None,m
             report["not_screened_output_budget"]+=len(viable)
             continue
         report["corrected"]+=len(viable)
+        if len(old)>6:
+            report["corrected_from_dense"]+=len(viable)
         vertex_count+=len(routed)
         index=len(paths)+len(pending)
         packed=[[round((x/sx+lon)*10000,3),round((y/111195+lat)*10000,3)] for x,y in routed]
