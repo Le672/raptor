@@ -14,6 +14,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from rail_national_path_backfill import append_inferred_paths
+from rail_national_corridor import backfill_supported_corridors
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -340,8 +341,14 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
 
     paths = list(path_index)
     supplement = supplement_trains(trains, days, rosters, stations, roster_directory, today, official_fetcher, official_limit, previous)
-    inferred = append_inferred_paths(trains, stations, paths,
-                                     Path(__file__).resolve().parent.parent / "public" / "rail-network")
+    network = Path(__file__).resolve().parent.parent / "public" / "rail-network"
+    inferred = append_inferred_paths(trains, stations, paths, network)
+    try:
+        audited, audit_report = backfill_supported_corridors(trains, stations, paths, network)
+        inferred.update(audited)
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
+        print(f"::warning::Nationwide corridor audit skipped: {error}")
+        audit_report = {"sourceUnavailable": 1}
     coverage = [0] * len(days)
     matched = [set() for _ in days]
     for code, mask, _, _, train_id in trains:
@@ -372,6 +379,7 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
                  for i, day in enumerate(days)],
         "stations": stations, "trains": trains, "paths": paths,
         **({"pathProvenance": inferred} if inferred else {}),
+        **({"corridorAudit": dict(audit_report)} if audit_report else {}),
     }
 
 

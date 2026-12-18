@@ -7,6 +7,8 @@ on:
       - '.github/workflows/update-rail-national.yml'
       - 'scripts/build-rail-national.py'
       - 'scripts/rail_national_path_backfill.py'
+      - 'scripts/rail_national_corridor.py'
+      - 'scripts/test_rail_national_corridor.py'
       - 'scripts/test_build_rail_national.py'
   schedule:
     - cron: '23 0,6,12,18 * * *'
@@ -26,7 +28,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Test dated timetable discovery and transition safety
-        run: python -m unittest discover -s scripts -p test_build_rail_national.py
+        run: |
+          python -m unittest discover -s scripts -p test_build_rail_national.py
+          python -m unittest discover -s scripts -p test_rail_national_corridor.py
       - name: Download the open national timetable and dated 12306 roster
         env:
           GH_TOKEN: ${{ github.token }}
