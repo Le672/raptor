@@ -36,7 +36,7 @@ def distance_squared(point, other, longitude_scale):
 
 
 def simplify(points, scale):
-    """Keep turns to within roughly 350 m at map scale."""
+    """Keep bends to within roughly 11 m before timetable coordinate quantization."""
     keep = {0, len(points) - 1}
     pending = [(0, len(points) - 1)]
     while pending:
@@ -45,7 +45,7 @@ def simplify(points, scale):
         bx, by = points[last]
         dx, dy = (bx - ax) * scale, by - ay
         length = dx * dx + dy * dy
-        farthest, threshold = 0, .003**2
+        farthest, threshold = 0, .0001**2
         for i in range(first + 1, last):
             x, y = (points[i][0] - ax) * scale, points[i][1] - ay
             fraction = min(1, max(0, (x * dx + y * dy) / length)) if length else 0

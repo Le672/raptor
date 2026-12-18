@@ -14,6 +14,10 @@ spec.loader.exec_module(feed)
 
 
 class NationalFeedTests(unittest.TestCase):
+    def test_timetable_geometry_keeps_real_bend_below_old_threshold(self):
+        points = [(114.0, 22.50), (114.02, 22.5005), (114.04, 22.50)]
+        self.assertEqual(feed.simplify(points, .92), ((1140000, 225000), (1140200, 225005), (1140400, 225000)))
+
     def test_futian_coarse_chord_is_replaced_in_both_directions(self):
         stations = [("NZQ", "福田"), ("IOQ", "深圳北")]
         coarse = [[1140511,225417],[1140467,225896],[1140240,226118]]

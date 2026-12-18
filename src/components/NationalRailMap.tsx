@@ -470,12 +470,14 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
     }
   }, [geometry]);
   const path = selected?.path;
+  const graphMatched = selected?.pathInferred === true;
   useEffect(() => {
     line.current?.remove();
     line.current = map.current && path ? L.polyline(path.map(latLng), {
-      color: "#90f4ff", weight: 3, opacity: .92, interactive: false,
+      color: "#90f4ff", weight: 3, opacity: graphMatched ? .92 : .65, interactive: false,
+      smoothFactor: 0, dashArray: graphMatched ? undefined : "5 7",
     }).addTo(map.current) : null;
-  }, [path]);
+  }, [path, graphMatched]);
   useEffect(() => { if (reset) map.current?.fitBounds(nationalBounds, { padding: [14, 14] }); }, [reset]);
   useEffect(() => { if (focus && map.current) map.current.setView(latLng(focus.point), Math.max(focus.zoom ?? 8, map.current.getZoom())); }, [focus]);
 
