@@ -1,6 +1,6 @@
 export async function requestHumanProof(mount, action, configUrl, signal) {
   // This function is also serialized into the shared PWA bundle; keep it self-contained.
-  const lang = (document.documentElement.lang || 'zh').toLowerCase().split('-')[0];
+  const lang = (document.documentElement?.lang || 'zh').toLowerCase().split('-')[0];
   const strings = {
     zh:['安全验证','完成下方 Cloudflare 验证后继续当前操作。','取消','已取消人机验证。','人机验证暂时无法连接，请检查网络后重试。','人机验证失败，请重新验证后再提交。','人机验证已过期，请重试。'],
     en:['Security check','Complete the Cloudflare check below to continue.','Cancel','Verification canceled.','Cannot connect to verification. Check your connection and retry.','Verification failed. Submit again to retry.','Verification expired. Please try again.'],
