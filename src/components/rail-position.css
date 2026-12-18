@@ -44,8 +44,6 @@
 .rail-gps-status.is-matched { border-color: #bbd4e2; background: #f1f8fc; }
 .rail-gps-status.is-matched strong { color: #286486; }
 .rail-gps-status small { font-size: 10px; }
-.rail-gps-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, .55fr); gap: 14px; margin-top: 18px; align-items: stretch; }
-.rail-gps-overview .rail-gps-status { margin-top: 0; align-content: start; }
 .rail-speed-card { min-width: 0; padding: 16px 18px; border: 1px solid #dce5d6; border-radius: 12px; background: #f8faf4; color: #84927b; }
 .rail-speed-card.is-available { border-color: #b6cbb0; background: #f1f6ea; }
 .rail-speed-heading { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #61765a; }
@@ -55,8 +53,6 @@
 .rail-speed-source { font-size: 11px; color: #57744e; }
 .rail-speed-card p { margin: 8px 0; font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
 .rail-speed-updated { display: block; font-size: 10px; line-height: 1.7; color: #8b9982; }
-@media (max-width: 760px) { .rail-gps-overview { grid-template-columns: minmax(0, 1fr); } }
-.rail-gps-privacy { margin: 12px 0 0; color: #8b9982; font-size: 11px; line-height: 1.8; }
 .rail-gps-late { display: block; margin-top: 8px; color: #9a793d !important; }
 .rail-map-shell { min-width: 0; overflow: hidden; border: 1px solid #dce5d6; border-radius: 13px; background: #f8faf4; }
 .rail-map-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; }
@@ -138,3 +134,68 @@
 .rail-detection-candidates strong { font-size: 1.15rem; }
 .rail-detection-candidates small { color: #758376; line-height: 1.5; }
 .rail-train-map-label { color: #315c42; border-color: #acc2a1; background: #fffefb; font-weight: 600; width: max-content; max-width: min(250px, 65vw); white-space: normal; overflow-wrap: anywhere; }
+
+/* The web tracker uses the CR shell's colors; the desktop controller keeps its own theme. */
+.rail-position-section { container-type: inline-size; }
+.rail-position-panel-heading { margin-bottom: 16px; }
+.rail-position-panel-heading > .rail-small { display: inline-flex; align-items: center; gap: 6px; }
+.rail-position-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.rail-position-submit { grid-column: 1 / -1; align-self: end; }
+.rail-position-options { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line, #dce5d6); }
+.rail-position-options .rail-clock-option { display: flex; align-items: center; gap: 7px; min-height: 34px; font-size: 13px; cursor: pointer; }
+.rail-position-custom { display: grid; gap: 4px; min-width: 0; max-width: 100%; font-size: 13px; }
+.rail-position-custom input { border: 1px solid var(--line, #dce5d6); border-radius: 8px; padding: 5px 9px; background: var(--paper, #fafbf7); color: var(--ink, #334e38); font: inherit; }
+.rail-position-form-hint, .rail-position-source, .rail-position-loading { color: var(--ink-soft, #556958); font-size: 13px; line-height: 1.65; }
+.rail-position-form-hint { margin: 5px 0 0; }
+.rail-position-source { padding: 8px 2px; }
+.rail-position-source summary { cursor: pointer; font-weight: 600; width: fit-content; }
+.rail-position-source p { margin: 8px 0 0; }
+.rail-position-loading { margin: 0; }
+.rail-position-result { grid-template-columns: minmax(0, 1fr); align-items: start; }
+.rail-position-identity { margin-bottom: 6px; }
+.rail-position-summary .rail-speed-card { margin-top: 16px; }
+.rail-position-summary > .rail-small, .rail-position-observed { margin-block: 6px 12px; }
+.rail-position-route .rail-map-shell { border-radius: 8px; }
+.rail-position-route .rail-map-canvas { height: clamp(295px, 52vh, 510px); }
+.rail-position-route .rail-map-shell.is-expanded .rail-map-canvas { height: min(78vh, 800px); }
+.rail-position-timetable .rail-timetable-scroll { border: 1px solid var(--line, #e6ecdf); border-radius: 8px; margin-top: 0; }
+.rail-position-timetable tr { --stop-row: #fff; background: var(--stop-row); }
+.rail-position-timetable thead tr { --stop-row: #f1f5fa; }
+.rail-position-timetable .is-next { --stop-row: #fff5df; background: var(--stop-row); }
+.rail-position-timetable .is-current { --stop-row: #eaf3ff; background: var(--stop-row); }
+.rail-position-timetable :is(thead, tbody) th:first-child { position: sticky; inset-inline-start: 0; background: var(--stop-row); box-shadow: 1px 0 var(--line, #dce5d6); }
+.rail-position-timetable tbody th > span { width: auto; margin-inline-end: 8px; }
+.site-refresh .rail-position-section { --live-accent: #365e85; --live-tint: #eef5fd; color: var(--ink); }
+.site-refresh .rail-position-section :is(.rail-position-identity h3, .rail-next-stop strong, .rail-speed-value, .rail-position-timetable h3) { color: var(--ink); }
+.site-refresh .rail-position-section :is(.rail-position-status, .rail-position-current, .rail-position-departure, .rail-position-observed, .rail-position-progress small, .rail-speed-source, .rail-speed-updated, .rail-gps-status, .rail-gps-status strong, .rail-current-clock, .rail-position-fields label, .rail-map-legend, .rail-map-note, .rail-position-explanation, .rail-next-stop > span, .rail-next-stop p, .rail-next-stop small, .rail-position-timetable .rail-hint) { color: var(--ink-soft); }
+.site-refresh .rail-position-section :is(.rail-next-stop, .rail-position-status, .rail-speed-card, .rail-gps-status, .rail-train-detection, .rail-map-shell, .rail-map-modes) { background: var(--live-tint); border-color: var(--line); }
+.site-refresh .rail-position-section :is(.rail-gps-button, .rail-map-toolbar button, .rail-map-provider select, .rail-detection-candidates button) { background: white; border-color: var(--line); color: var(--live-accent); }
+.site-refresh .rail-position-section :is(.rail-gps-button, .rail-map-toolbar button)[aria-pressed="true"] { background: #dceaff; color: #2d5178; border-color: #b8cff0; }
+.site-refresh .rail-position-section :is(.rail-speed-heading, .rail-map-provider, .rail-map-network-toggle, .rail-position-timetable thead th) { color: var(--live-accent); }
+.site-refresh .rail-position-section .rail-map-canvas { background: #e8eef4; }
+.site-refresh .rail-position-section .rail-speed-value { font-size: 36px; }
+.site-refresh .rail-position-section .rail-map-legend { font-size: 12px; }
+.site-refresh .rail-position-section .rail-map-toolbar button { min-height: 36px; font-size: 12px; }
+.site-refresh .rail-position-section .rail-map-provider select { min-height: 36px; }
+.site-refresh .rail-position-section .rail-map-view-actions { margin-inline-start: auto; }
+.site-refresh .rail-position-section .rail-map-view-actions button { flex-shrink: 0; }
+.site-refresh .rail-position-section .rail-map-legend .is-train { background: #315c42; }
+@container (min-width: 760px) {
+  .rail-position-fields { grid-template-columns: minmax(0, 1fr) minmax(155px, .64fr) auto; }
+  .rail-position-submit { grid-column: auto; }
+  .rail-position-result { grid-template-columns: minmax(260px, .65fr) minmax(0, 1.35fr); }
+  .rail-position-result.is-unselected:not(:has(.rail-position-summary)) .rail-position-route { grid-column: 1 / -1; }
+  .rail-position-timetable { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+  .rail-position-section { gap: 12px; }
+  .rail-position-submit > button { flex: 1 1 130px; min-height: 44px; padding-inline: 7px; }
+  .rail-position-fields label { align-content: start; }
+  .rail-position-options { column-gap: 12px; }
+  .rail-position-options .rail-clock-option { min-height: 44px; }
+  .rail-position-panel-heading > .rail-small { font-size: 12px; }
+  .rail-position-section .rail-map-view-actions { display: flex; justify-content: flex-start; gap: 6px; }
+}
+@media (max-width: 380px) {
+  .rail-position-fields { grid-template-columns: minmax(0, 1fr); }
+}

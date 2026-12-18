@@ -39,7 +39,7 @@ function initialSettings(): { settings: TransferSettings; notice: string | null 
       notice: expired ? `上次保存的乘车日期 ${saved.date} 已过期，已更新为今天 ${today}，请核对出行日期。` : null };
   } catch { return { settings: defaults, notice: null }; }
 }
-export function RailTransfer({ stations, onPosition, onTickets }: { stations: Station[]; onPosition: (train: string, date: string) => void; onTickets?: () => void }) {
+export function RailTransfer({ stations, onPosition, onTickets, pageHeading = false }: { stations: Station[]; onPosition: (train: string, date: string) => void; onTickets?: () => void; pageHeading?: boolean }) {
   const urbanHelpId = useId();
   const canSeeDetails = useAuthStore(state => !!state.user && !state.isLoading);
   const loginHref = portalLoginHref(window.location.hostname.endsWith(".yukino.bond") || window.location.hostname === "yukino.bond"
@@ -213,45 +213,55 @@ export function RailTransfer({ stations, onPosition, onTickets }: { stations: St
   const trainPreviews = useMemo(() => canSeeDetails ? [] : (result?.trips || []).filter(trip => trip.legs.length === 2), [canSeeDetails, result]);
   const previewPages = Math.max(1, Math.ceil(trainPreviews.length / 20)), previewPage = Math.min(page, previewPages);
   const filter = (value: TrainFilters) => { setFilters(value); setPage(1); };
-  return <section className="rail-transfer" aria-label="中转行程查询">
-    <header className="rail-transfer-intro">
-      <span className="rail-overline">NATIONWIDE TRANSFER / 12306</span>
-      <div className="rail-query-heading"><h2>中转行程</h2><RailQueryNotice feature="transfer" onSwitch={onTickets}/></div>
-      <p>查询全国铁路中转，覆盖高铁、普速和 12306 城际／市域列车。</p>
-      {!canSeeDetails && <p className="rail-transfer-purpose"><span>游客可看两程铁路车次。<a href={loginHref}>登录查看中转详情</a>，包括站外接驳、换乘预留和费用。</span></p>}
-    </header>
-    <form className="rail-transfer-form" onSubmit={event => { event.preventDefault(); void run(); }}>
-      <div className="rail-transfer-fields">
-        <label>首程乘车日期<span className="rail-transfer-native-picker"><input type="date" required min={dateRange.min} max={dateRange.max} value={settings.date} onChange={e => update({ date: e.target.value })}/></span></label>
-        <label>出发站<input list="rail-transfer-origins" required placeholder="请输入国铁车站" value={settings.from} onChange={e => update({ from: e.target.value })}/></label>
-        <label>到达站<input list="rail-transfer-destinations" required placeholder="请输入国铁车站" value={settings.to} onChange={e => update({ to: e.target.value })}/></label>
-        <label>最早出发<span className="rail-transfer-native-picker"><input type="time" required value={settings.earliest} onChange={e => update({ earliest: e.target.value })}/></span></label>
-        <label>最多中转<select disabled={!canSeeDetails} value={canSeeDetails ? settings.maxChanges : 1} onChange={e => update({ maxChanges: Number(e.target.value) as 1 | 2, via2: e.target.value === "1" ? "" : settings.via2, via2Departure: e.target.value === "1" ? "" : settings.via2Departure })}><option value={1}>1 次 · 最多 2 程</option><option value={2}>2 次 · 最多 3 程</option></select></label>
-        <label>搜索范围<select value={settings.hubLimit ?? 64} onChange={e => update({ hubLimit: Number(e.target.value) })}><option value={64}>标准 · 64 个候选站</option><option value={128}>扩展 · 128 个候选站</option><option value={256}>深度 · 256 个候选站</option><option value={512}>广域 · 512 个候选站（耗时较长）</option></select></label>
-        <label>换乘 1 到达站（可选）<input list="rail-transfer-via1" placeholder="上一程到达的 B 站，留空自动搜索" value={settings.via} onChange={e => update({ via: e.target.value })}/></label>
-        <label>换乘 1 继续乘车站（可选）<input list="rail-transfer-via1-departure" placeholder="A–B，C–D：中转站填 B，此处填 C" value={settings.viaDeparture || ""} onChange={e => update({ viaDeparture: e.target.value })}/></label>
-        {canSeeDetails && settings.maxChanges === 2 && <label>换乘 2 到达站（可选）<input list="rail-transfer-via2" placeholder="第二次换乘前铁路到达站" value={settings.via2} onChange={e => update({ via2: e.target.value })}/></label>}
-        {canSeeDetails && settings.maxChanges === 2 && <label>换乘 2 继续乘车站（可选）<input list="rail-transfer-via2-departure" placeholder="留空自动选择同站、相邻站或同城车站" value={settings.via2Departure || ""} onChange={e => update({ via2Departure: e.target.value })}/></label>}
-        <label>同站最短预留（分钟）<input type="number" min={10} max={180} required value={settings.minimum} onChange={e => update({ minimum: Number(e.target.value) })}/></label>
-        <label>单次最长等待（分钟）<input type="number" min={settings.minimum} max={1440} required value={settings.maximumWait} onChange={e => update({ maximumWait: Number(e.target.value) })}/></label>
-        <label>站外预留（分钟）<input type="number" min={45} max={360} required value={settings.cityMinutes} onChange={e => update({ cityMinutes: Number(e.target.value) })}/></label>
-      </div>
-      <p className="rail-transfer-help rail-transfer-date-help" role={dateNotice ? "status" : undefined}>{dateNotice || `余票查询范围：${dateRange.min} 至 ${dateRange.max}（含当天 15 天）；已过期的保存日期会自动更新为今天。`}</p>
-      <datalist id="rail-transfer-origins"><RailStationOptions stations={stations} value={settings.from}/></datalist>
-      <datalist id="rail-transfer-destinations"><RailStationOptions stations={stations} value={settings.to}/></datalist>
-      <datalist id="rail-transfer-via1"><RailStationOptions stations={stations} value={settings.via}/></datalist>
-      <datalist id="rail-transfer-via2"><RailStationOptions stations={stations} value={settings.via2}/></datalist>
-      <datalist id="rail-transfer-via1-departure"><RailStationOptions stations={stations} value={settings.viaDeparture || ""}/></datalist>
-      <datalist id="rail-transfer-via2-departure"><RailStationOptions stations={stations} value={settings.via2Departure || ""}/></datalist>
-      <fieldset className="rail-transfer-options">
-        <legend className="sr-only">接驳选项</legend>
-        <label><input type="checkbox" checked={settings.stationGroupEndpoints} onChange={e => update({ stationGroupEndpoints: e.target.checked })}/>起终点也纳入相邻站群</label>
-        <label><input type="checkbox" checked={settings.allowCity} onChange={e => update({ allowCity: e.target.checked })}/>允许全国同城异站换乘（需站外交通）</label>
-        <label><input type="checkbox" disabled={!canSeeDetails} checked={canSeeDetails && !!settings.allowUrban} aria-describedby={urbanHelpId} onChange={e => update({ allowUrban: e.target.checked })}/>城市轨道交通（可选，默认关闭）</label>
-        <span className="rail-urban-option-help" id={urbanHelpId}>仅在查询时自动规划接驳</span>
-      </fieldset>
-      <div className="rail-transfer-actions"><button className="rail-transfer-primary" disabled={checking || !stations.length} type="submit"><ArrowRightLeft size={16}/>{checking ? "正在规划" : result ? "重新查询 / 刷新余票" : "查询中转"}</button>{checking && <button type="button" onClick={() => { controller.current?.abort(); generation.current++; setChecking(false); setProgress(null); setDetails(null); setFareStopped(true); }}><X size={15}/>取消查询</button>}{(!stations.length || progress) && <span>{!stations.length ? "正在加载官方车站表…" : `${progress!.queryCount} 个区间 · ${progress!.text}`}</span>}</div>
-    </form>
+  const Heading = pageHeading ? "h1" : "h2";
+  return <div className="rail-transfer">
+    <section className="rail-card rail-transfer-panel" aria-label="中转行程查询">
+      <header className="rail-transfer-intro rail-card-heading">
+        <div><span className="rail-overline">RAIL WATCH / 12306</span>
+          <div className="rail-query-heading"><Heading>中转行程</Heading><RailQueryNotice feature="transfer" onSwitch={onTickets}/></div>
+          <p className="rail-transfer-summary">查询全国铁路中转，比较车次、时间和接驳方式。</p>
+        </div>
+        <span className="rail-small">数据来自 12306</span>
+      </header>
+      {!canSeeDetails && <p className="rail-transfer-purpose"><span>游客可看两程铁路车次。<a href={loginHref}>登录查看中转详情</a>。</span></p>}
+      <form className="rail-transfer-form" onSubmit={event => { event.preventDefault(); void run(); }}>
+        <div className="rail-transfer-fields rail-transfer-primary-fields">
+          <label>出发站<input list="rail-transfer-origins" required placeholder="请输入国铁车站" value={settings.from} onChange={e => update({ from: e.target.value })}/></label>
+          <label>到达站<input list="rail-transfer-destinations" required placeholder="请输入国铁车站" value={settings.to} onChange={e => update({ to: e.target.value })}/></label>
+          <label>首程乘车日期<span className="rail-transfer-native-picker"><input type="date" required min={dateRange.min} max={dateRange.max} value={settings.date} onChange={e => update({ date: e.target.value })}/></span></label>
+          <label>最早出发<span className="rail-transfer-native-picker"><input type="time" required value={settings.earliest} onChange={e => update({ earliest: e.target.value })}/></span></label>
+        </div>
+        <details className="rail-transfer-advanced" onInvalidCapture={event => { event.currentTarget.open = true; }}>
+          <summary>换乘条件</summary>
+          <div className="rail-transfer-fields">
+            <label>最多中转<select disabled={!canSeeDetails} value={canSeeDetails ? settings.maxChanges : 1} onChange={e => update({ maxChanges: Number(e.target.value) as 1 | 2, via2: e.target.value === "1" ? "" : settings.via2, via2Departure: e.target.value === "1" ? "" : settings.via2Departure })}><option value={1}>1 次 · 最多 2 程</option><option value={2}>2 次 · 最多 3 程</option></select></label>
+            <label>搜索范围<select value={settings.hubLimit ?? 64} onChange={e => update({ hubLimit: Number(e.target.value) })}><option value={64}>标准 · 64 个候选站</option><option value={128}>扩展 · 128 个候选站</option><option value={256}>深度 · 256 个候选站</option><option value={512}>广域 · 512 个候选站（耗时较长）</option></select></label>
+            <label>换乘 1 到达站（可选）<input list="rail-transfer-via1" placeholder="上一程到达的 B 站，留空自动搜索" value={settings.via} onChange={e => update({ via: e.target.value })}/></label>
+            <label>换乘 1 继续乘车站（可选）<input list="rail-transfer-via1-departure" placeholder="A–B，C–D：中转站填 B，此处填 C" value={settings.viaDeparture || ""} onChange={e => update({ viaDeparture: e.target.value })}/></label>
+            {canSeeDetails && settings.maxChanges === 2 && <label>换乘 2 到达站（可选）<input list="rail-transfer-via2" placeholder="第二次换乘前铁路到达站" value={settings.via2} onChange={e => update({ via2: e.target.value })}/></label>}
+            {canSeeDetails && settings.maxChanges === 2 && <label>换乘 2 继续乘车站（可选）<input list="rail-transfer-via2-departure" placeholder="留空自动选择同站、相邻站或同城车站" value={settings.via2Departure || ""} onChange={e => update({ via2Departure: e.target.value })}/></label>}
+            <label>同站最短预留（分钟）<input type="number" min={10} max={180} required value={settings.minimum} onChange={e => update({ minimum: Number(e.target.value) })}/></label>
+            <label>单次最长等待（分钟）<input type="number" min={settings.minimum} max={1440} required value={settings.maximumWait} onChange={e => update({ maximumWait: Number(e.target.value) })}/></label>
+            <label>站外预留（分钟）<input type="number" min={45} max={360} required value={settings.cityMinutes} onChange={e => update({ cityMinutes: Number(e.target.value) })}/></label>
+          </div>
+        </details>
+        <fieldset className="rail-transfer-options">
+          <legend className="sr-only">接驳选项</legend>
+          <label><input type="checkbox" checked={settings.stationGroupEndpoints} onChange={e => update({ stationGroupEndpoints: e.target.checked })}/>起终点也纳入相邻站群</label>
+          <label><input type="checkbox" checked={settings.allowCity} onChange={e => update({ allowCity: e.target.checked })}/>允许全国同城异站换乘（需站外交通）</label>
+          <label><input type="checkbox" disabled={!canSeeDetails} checked={canSeeDetails && !!settings.allowUrban} aria-describedby={urbanHelpId} onChange={e => update({ allowUrban: e.target.checked })}/>城市轨道交通（可选，默认关闭）</label>
+          <span className="rail-urban-option-help" id={urbanHelpId}>仅在查询时自动规划接驳</span>
+        </fieldset>
+        <p className="rail-transfer-help rail-transfer-date-help" role={dateNotice ? "status" : undefined}>{dateNotice || `余票查询范围：${dateRange.min} 至 ${dateRange.max}（含当天 15 天）；已过期的保存日期会自动更新为今天。`}</p>
+        <datalist id="rail-transfer-origins"><RailStationOptions stations={stations} value={settings.from}/></datalist>
+        <datalist id="rail-transfer-destinations"><RailStationOptions stations={stations} value={settings.to}/></datalist>
+        <datalist id="rail-transfer-via1"><RailStationOptions stations={stations} value={settings.via}/></datalist>
+        <datalist id="rail-transfer-via2"><RailStationOptions stations={stations} value={settings.via2}/></datalist>
+        <datalist id="rail-transfer-via1-departure"><RailStationOptions stations={stations} value={settings.viaDeparture || ""}/></datalist>
+        <datalist id="rail-transfer-via2-departure"><RailStationOptions stations={stations} value={settings.via2Departure || ""}/></datalist>
+        <div className="rail-transfer-actions"><button className="rail-transfer-primary" disabled={checking || !stations.length} type="submit"><ArrowRightLeft size={16}/>{checking ? "正在规划" : result ? "重新查询 / 刷新余票" : "查询中转"}</button>{checking && <button type="button" onClick={() => { controller.current?.abort(); generation.current++; setChecking(false); setProgress(null); setDetails(null); setFareStopped(true); }}><X size={15}/>取消查询</button>}{(!stations.length || progress) && <span>{!stations.length ? "正在加载官方车站表…" : `${progress!.queryCount} 个区间 · ${progress!.text}`}</span>}</div>
+      </form>
+    </section>
     {error && <div className="rail-error" role="alert">{error}</div>}
     {result && !canSeeDetails && <div className="rail-transfer-results" aria-label="铁路车次预览">
       <div className="rail-transfer-results-heading"><h3>{result.from} → {result.to}</h3><span>{result.date} · 铁路车次预览</span></div>
@@ -312,5 +322,5 @@ export function RailTransfer({ stations, onPosition, onTickets }: { stations: St
       <p className="rail-transfer-help">已请求 {result.queryCount} 个区间，本次选取 {result.hubs.length} / {result.candidateCount} 个全国候选站 · {new Date(result.checkedAt).toLocaleString("zh-CN", { hour12: false })}。未完成区间见上方提示；本次结果不保证穷尽所有组合，可扩大范围或指定任意官方中转站补查，余票与检票截止以 12306 和车站现场为准。</p>
       {settings.allowUrban && <p className="rail-urban-credit">轨道网络数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors · ODbL</a>；按已收录线路估算，可能不完整。</p>}
     </div>}
-  </section>;
+  </div>;
 }

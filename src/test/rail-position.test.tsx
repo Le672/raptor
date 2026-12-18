@@ -26,6 +26,18 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("position query user workflow", () => {
+  it("keeps the map mounted and groups the next station with the speed after querying", async () => {
+    render(<RailPosition initialTrain="G6003" initialDate="2026-09-29" />);
+    const map = screen.getByText("完整交互地图");
+    expect(screen.queryByRole("group", { name: "实时速度" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("跟随当前时间"));
+    fireEvent.change(screen.getByLabelText("观察时间（北京时间）"), { target: { value: "2026-09-29T10:01" } });
+    fireEvent.click(screen.getByRole("button", { name: "查询位置" }));
+    const result = await screen.findByRole("region", { name: "行程概览" });
+    expect(result).toContainElement(screen.getByLabelText("下一停靠站"));
+    expect(result).toContainElement(screen.getByRole("group", { name: "实时速度" }));
+    expect(screen.getByText("完整交互地图")).toBe(map);
+  });
   it("identifies a sufficiently distinct train and next station with GPS, without a typed train", async () => {
     const now = Date.parse("2026-09-29T10:01:00+08:00");
     vi.spyOn(Date, "now").mockReturnValue(now);

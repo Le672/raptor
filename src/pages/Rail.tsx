@@ -20,9 +20,13 @@ const NationalRail = lazy(() => import("../components/NationalRail"));
 
 export default function Rail() {
   const { desktop, settings, dateRange, dateNotice, stations, result, error, storageError, checking, feature, setFeature: setScreen, positionSelection, setPositionSelection, permission, matched, update, runCheck, toggleMonitor } = useRailMonitor();
-  useDocumentMeta(feature === "national" ? "全国铁路运行图" : "余票提醒", feature === "national"
-    ? "按北京时间查看全国铁路客运列车的时刻表估算位置和下一站。"
-    : "查询 12306 余票，按自定间隔监控意向车次并提醒。");
+  const page = feature === "position"
+    ? { title: "列车位置与下一站", description: "查看当前区间、下一停靠站和停站时刻；乘车时可开启 GPS 定位。" }
+    : feature === "transfer"
+      ? { title: "中转行程", description: "查询全国铁路中转方案，比较车次、时间和接驳方式。" }
+      : { title: "余票提醒", description: "查询余票、查看列车位置与下一站，或打开车站到发大屏。余票变化时，及时收到提醒。" };
+  useDocumentMeta(feature === "national" ? "全国铁路运行图" : page.title, feature === "national"
+    ? "按北京时间查看全国铁路客运列车的时刻表估算位置和下一站。" : page.description);
   const navigate = useNavigate();
   const setFeature = useRailPageNavigation(setScreen, navigate, setPositionSelection);
   const { filters, setFilters, visibleTrains } = useTrainListing(result?.trains, settings.seat);
@@ -33,14 +37,14 @@ export default function Rail() {
           <span className="rail-domain">cr.yukino.bond</span>
           <button className="rail-install-trigger" type="button" data-yukino-app-launcher><Download size={15} aria-hidden="true" /> 安装应用</button>
         </div>
-        <header className="rail-hero">
+        {feature !== "transfer" && <header className="rail-hero">
           <div>
             <p className="eyebrow"><span className="status-dot" /> RAIL WATCH / 12306</p>
-            <h1>余票提醒<span>.</span></h1>
-            <p>查询余票、查看列车位置与下一站，或打开车站到发大屏。余票变化时，及时收到提醒。</p>
+            <h1>{page.title}<span aria-hidden="true">.</span></h1>
+            <p>{page.description}</p>
           </div>
           <div className="rail-hero-icon" aria-hidden="true"><TrainFront size={54} strokeWidth={1.25} /></div>
-        </header>
+        </header>}
         <div className="rail-feature-tabs rail-web-tabs" role="group" aria-label="功能选择">
           <button type="button" aria-pressed={feature === "tickets"} onClick={() => setFeature("tickets")}>余票查询与监控</button>
           <button type="button" aria-pressed={feature === "transfer"} onClick={() => setFeature("transfer")}>中转行程</button>
@@ -105,7 +109,7 @@ export default function Rail() {
         </section>
         </div>
         {feature === "board" && <StationBoard stations={stations} onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })}/>}
-        {feature === "transfer" && <RailTransfer stations={stations} onTickets={() => setFeature("tickets")} onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })}/>}
+        {feature === "transfer" && <RailTransfer pageHeading stations={stations} onTickets={() => setFeature("tickets")} onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })}/>}
         {feature === "position" && <RailPosition key={`${positionSelection.train}/${positionSelection.date}`} initialTrain={positionSelection.train} initialDate={positionSelection.date} autoQuery={positionSelection.autoQuery} onQuery={(train, date) => navigate(railFeatureUrl("position", window.location, { train, date }), { replace: true })} />}
         {feature === "national" && <Suspense fallback={<p className="rail-empty" role="status">正在打开全国运行图…</p>}>
           <NationalRail onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })} />

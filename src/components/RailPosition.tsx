@@ -1,4 +1,4 @@
-import { Clock3, LocateFixed, MapPin, RefreshCw } from "lucide-react";
+import { Clock3, LocateFixed, MapPin, RefreshCw, TrainFront } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadDelays, loadJourney, loadJourneyEquipment, loadRailway } from "../lib/rail-position-data";
 import { chinaDateTime, locateJourney, observationTime } from "../lib/train-position";
@@ -170,27 +170,35 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
   const next = journey && position?.nextIndex !== null && position?.nextIndex !== undefined ? journey.stops[position.nextIndex] : null;
   const status = !position ? "" : position.phase === "before" ? "尚未发车" : position.phase === "arrived" ? "已到终点" : position.phase === "stopped" ? gpsPosition ? "停靠站附近" : "停站中" : "区间运行中";
 
+  const speedPanel = <RailSpeed reading={speed} estimate={motion} enabled={gps.enabled} live={live} matched={Boolean(gpsPosition)} now={now} error={gps.error} />;
+
   return <section className="rail-position-section" aria-labelledby="rail-position-title">
     <div className="rail-card rail-position-form">
-      <div className="rail-card-heading"><div><span className="rail-overline">ON BOARD / NEXT STOP</span><h2 id="rail-position-title">列车位置与下一站</h2></div><span className="rail-small">北京时间 · UTC+8</span></div>
-      <p className="rail-search-help">可直接输入车次，也可留空后开启 GPS，结合运行方向、铁路线路与 12306 时刻表推断候选车次和下一站。</p>
+      <header className="rail-card-heading rail-position-panel-heading">
+        <div><span className="rail-overline">01 / SEARCH</span><h2 id="rail-position-title">查询车次</h2></div>
+        <div className="rail-current-clock"><Clock3 size={16} aria-hidden="true" /><span>北京时间{live && <> · <time dateTime={new Date(now).toISOString()}>{timeLabel(now)}</time></>}</span></div>
+      </header>
       <form onSubmit={event => { event.preventDefault(); void queryPosition(); }}>
         <div className="rail-position-fields">
-          <label>定位车次（可留空）<input aria-label="定位车次" placeholder="留空自动识别，或输入 G6003、K123" value={train} onChange={event => { invalidate(); setAutoIdentify(!event.target.value.trim()); setTrain(event.target.value.toUpperCase()); }} /></label>
-          <label>始发日期<input type="date" value={date} onChange={event => { invalidate(); setDate(event.target.value); }} required /></label>
-          <label className="rail-clock-option"><input type="checkbox" checked={live} onChange={event => { gps.stop(); setLive(event.target.checked); setNow(Date.now()); setCustomTime(chinaDateTime()); }} />跟随当前时间</label>
-          {live && <label className="rail-clock-option"><input type="checkbox" checked={autoIdentify} onChange={event => { setAutoIdentify(event.target.checked); if (event.target.checked) { invalidate(); setTrain(""); } }} />根据 GPS 识别车次</label>}
-          {live ? <div className="rail-current-clock"><Clock3 size={16} /><span>{timeLabel(now)}<small>每秒更新位置估算</small></span></div> :
-            <label>观察时间（北京时间）<input type="datetime-local" value={customTime} onChange={event => setCustomTime(event.target.value)} required /></label>}
+          <label>车次<input aria-label="定位车次" placeholder="例如 G6003" value={train} onChange={event => { invalidate(); setAutoIdentify(!event.target.value.trim()); setTrain(event.target.value.toUpperCase()); }} /></label>
+          <label>始发日期<input type="date" aria-describedby="rail-position-origin-hint" value={date} onChange={event => { invalidate(); setDate(event.target.value); }} required /></label>
+          <div className="rail-actions rail-position-submit">
+            <button className="rail-primary" type="submit" disabled={loading}><RefreshCw size={16} aria-hidden="true" className={loading ? "rail-spin" : ""} />{loading ? "正在查时刻表" : "查询位置"}</button>
+            <button className="rail-gps-button" type="button" aria-pressed={gps.enabled} onClick={() => { if (gps.enabled) gps.stop(); else { setLive(true); setNow(Date.now()); gps.start(); } }}><LocateFixed size={16} aria-hidden="true" />{gps.enabled ? "停止 GPS 定位" : "开启 GPS 实时定位"}</button>
+          </div>
         </div>
-        <div className="rail-actions"><button className="rail-primary" type="submit" disabled={loading}><RefreshCw size={16} className={loading ? "rail-spin" : ""} />{loading ? "正在查时刻表" : "查询位置"}</button>
-          <button className="rail-gps-button" type="button" aria-pressed={gps.enabled} onClick={() => { if (gps.enabled) gps.stop(); else { setLive(true); setNow(Date.now()); gps.start(); } }}><LocateFixed size={16} />{gps.enabled ? "停止 GPS 定位" : "开启 GPS 实时定位"}</button></div>
+        <div className="rail-position-options">
+          <label className="rail-clock-option"><input type="checkbox" checked={live} onChange={event => { gps.stop(); setLive(event.target.checked); setNow(Date.now()); setCustomTime(chinaDateTime()); }} />跟随当前时间</label>
+          {live ? <label className="rail-clock-option"><input type="checkbox" checked={autoIdentify} onChange={event => { setAutoIdentify(event.target.checked); if (event.target.checked) { invalidate(); setTrain(""); } }} />根据 GPS 识别车次</label>
+            : <label className="rail-position-custom">观察时间（北京时间）<input type="datetime-local" value={customTime} onChange={event => setCustomTime(event.target.value)} required /></label>}
+        </div>
+        <p className="rail-position-form-hint" id="rail-position-origin-hint">跨日车次请填首站发车日期；不知道车次时可留空开启 GPS。</p>
       </form>
-      <div className="rail-gps-overview"><div className={`rail-gps-status${gpsPosition ? " is-matched" : ""}`} role="status">
+      {(gps.enabled || gps.error) && <div className={`rail-gps-status${gpsPosition ? " is-matched" : ""}`} role="status">
         <strong>{gps.enabled ? freshFix ? `定位精度 ±${Math.round(freshFix.accuracy)} 米` : "正在等待 GPS／设备定位信号" : "GPS 未开启"}</strong>
-        <span>{gps.error || gpsMatch?.reason || (gpsPosition ? `${gpsMatch?.approximate ? "低精度 GPS 铁路近似匹配" : "已匹配本车次线路"} · 距线路约 ${Math.round(gpsMatch!.errorMeters)} 米` : gps.enabled ? journey ? route ? "等待有效定位后判断下一站。" : detailsLoading ? "正在读取铁路线路，暂按时刻表显示。" : freshFix ? "地图显示设备 GPS 位置；完整线路暂缺，下一站按时刻表判断。" : "等待 GPS 信号后显示设备位置；完整线路暂缺，下一站按时刻表判断。" : autoIdentify ? "正在根据定位与官方到发车次推断，连续移动轨迹有助于区分车次。" : "输入车次并查询后，将用定位匹配下一站。" : "仅在乘坐此车次时开启；GPS 未开启时按时刻表估算。")}</span>
+        <span>{gps.error || gpsMatch?.reason || (gpsPosition ? `${gpsMatch?.approximate ? "低精度 GPS 铁路近似匹配" : "已匹配本车次线路"} · 距线路约 ${Math.round(gpsMatch!.errorMeters)} 米` : journey ? route ? "等待有效定位后判断下一站。" : detailsLoading ? "正在读取铁路线路，暂按时刻表显示。" : freshFix ? "地图显示设备 GPS 位置；完整线路暂缺，下一站按时刻表判断。" : "等待 GPS 信号后显示设备位置；完整线路暂缺，下一站按时刻表判断。" : autoIdentify ? "正在根据定位与官方到发车次推断，连续移动轨迹有助于区分车次。" : "输入车次并查询后，将用定位匹配下一站。")}</span>
         {gps.fix && gps.enabled && <small>定位更新于 {timeLabel(gps.fix.timestamp)}</small>}
-      </div><RailSpeed reading={speed} estimate={motion} enabled={gps.enabled} live={live} matched={Boolean(gpsPosition)} now={now} error={gps.error} /></div>
+      </div>}
       {autoIdentify && gps.enabled && live && <div className="rail-train-detection" aria-label="GPS 车次识别">
         <div className="rail-card-heading"><h3>{gpsIdentified ? "GPS 推断车次" : "GPS 车次识别"}</h3><span className="rail-small">{detection.loading ? "正在比对" : "持续校核定位"}</span></div>
         <p role="status">{detection.error || (!freshFix ? "等待定位信号后自动查询附近车站的到发车次。" : detection.candidates.length ? detection.automatic ? `当前高概率车次：${detection.automatic.journey.codes.join(" / ")}，已自动显示行程。` : "当前定位无法唯一确定车次，以下列出相符的候选行程。" : detection.loading ? "正在查询官方时刻表与铁路线路，候选结果会逐步显示。" : "暂未找到相符车次。继续移动并等待新定位，或直接输入已知车次。")}</p>
@@ -201,14 +209,13 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
         </button>)}</div>}
         <small>已比对 {detection.progress.stations} 个附近车站、{detection.progress.timetables} 份时刻表。{detection.progress.failed > 0 && ` ${detection.progress.failed} 项资料暂不可用。`}{detection.progress.truncated && " 高密度区先比对时间最接近的候选，尚未穷尽全部车次。"}同一线路与时刻重合的列车无法仅凭 GPS 区分；推断结果不代表官方列车身份。</small>
       </div>}
-      <p className="rail-gps-privacy">定位在设备上匹配，不保存位置历史或上传到本站。地图服务会接收当前视野的瓦片请求；精度取决于 GPS 和系统定位，车厢或隧道内可能暂时无信号。</p>
-      <p className="rail-hint">跨日普速车请填列车从首站发车的日期，可能早于你的乘车日期。下一站仅指本车次实际停靠站；自定义观察时间按计划时刻推算。</p>
     </div>
     {error && <div role="alert" className="rail-error">{error}</div>}
     {journey && !Number.isFinite(observation) && <div role="alert" className="rail-error">请填写完整的观察日期和时间。</div>}
     {stale && <div role="alert" className="rail-error">时刻表超过 20 分钟未能刷新，已暂停位置推算。请重新查询。</div>}
-    {journey && position && <div className="rail-position-result">
-      <div className="rail-position-summary rail-card">
+    {loading && <p role="status" className="rail-position-loading">正在读取停站时刻表…</p>}
+    <div className={`rail-position-result${journey && position ? "" : " is-unselected"}`}>
+      {journey && position ? <section className="rail-position-summary rail-card" aria-label="行程概览">
         <div className="rail-position-identity"><div><span className="rail-overline">{journey.date} 始发</span><h3>{journey.codes.join(" / ")}</h3></div><TrainIllustration model={journey.model} /></div>
         <p className="rail-small" title={equipmentTitle({ trainsetModel: journey.model, trainsetSource: journey.modelSource, trainsetScope: journey.modelScope, trainsetDate: journey.modelDate, trainsetNumber: journey.modelNumber, trainsetHistory: journey.modelHistory })}>{equipmentLabel({ trainsetModel: journey.model, trainsetOwner: journey.owner, trainOperator: journey.operator, trainsetScope: journey.modelScope, trainsetHistory: journey.modelHistory })}</p>
         {gpsIdentified && <p className="rail-small">车次来自 GPS 轨迹推断{!detection.automatic && " · 当前信号尚不足以唯一确认"}</p>}
@@ -222,13 +229,18 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
         {position.departureAt !== null && <p className="rail-position-departure">{position.phase === "before" ? "预计始发" : "预计开车"} {stopClock(position.departureAt, journey.date)}</p>}
         {position.phase === "running" && <div className="rail-position-progress"><progress max="1" value={position.progress} aria-label="当前停站区间运行进度" /><small>当前区间{gpsPosition ? "定位" : "估算"}进度 {Math.round(position.progress * 100)}%</small></div>}
         <p className="rail-position-observed">{gpsPosition ? "GPS 定位于" : "观察于"} {timeLabel(gpsPosition ? gps.fix!.timestamp : observation)}</p>
-      </div>
-      <div className="rail-position-route rail-card"><RailMap journey={journey} route={wgsRoute} stations={wgsStations} position={position} fix={gps.fix} match={gpsMatch} gpsEnabled={gps.enabled} />
-        {(!route || detailsLoading) && <p className="rail-position-explanation">{detailsLoading ? "正在读取铁路线路点…" : routeError || mapData?.warning}</p>}
-        <p className="rail-position-explanation">{route ? "蓝点为设备实测位置，绿色为铁路匹配位置或时刻表估算，金色为下一停靠站。" : "蓝点为设备实测位置，绿色为停靠站与站间模拟位置，金色为按时刻表判断的下一站。"}定位不能证明列车身份，请确认正在乘坐所选车次。</p>
-      </div>
-      <div className="rail-card rail-position-timetable">
-        <div className="rail-card-heading"><div><span className="rail-overline">TIMETABLE</span><h3>本车次停站表</h3></div><span className="rail-small">{journey.stops.length} 站 · 不列通过站</span></div>
+        {speedPanel}
+      </section> : gps.enabled && <aside className="rail-position-summary rail-card" aria-label="设备测速">{speedPanel}</aside>}
+      <section className="rail-position-route rail-card" aria-labelledby="rail-position-map-title">
+        <div className="rail-card-heading rail-position-panel-heading">
+          <div><span className="rail-overline">02 / MAP</span><h2 id="rail-position-map-title">{journey ? "线路地图" : "铁路地图"}</h2></div>
+          {!journey && <span className="rail-small"><TrainFront size={15} aria-hidden="true" /> 查询后在地图查看运行位置</span>}
+        </div>
+        <RailMap journey={journey} route={wgsRoute} stations={wgsStations} position={position} fix={gps.fix} match={gpsMatch} gpsEnabled={gps.enabled} />
+        {journey && (!route || detailsLoading) && <p className="rail-position-explanation">{detailsLoading ? "正在读取铁路线路点…" : routeError || mapData?.warning}</p>}
+      </section>
+      {journey && position && <div className="rail-card rail-position-timetable">
+        <div className="rail-card-heading rail-position-panel-heading"><div><span className="rail-overline">03 / TIMETABLE</span><h3>本车次停站表</h3></div><span className="rail-small">{journey.stops.length} 站 · 不列通过站</span></div>
         <div className="rail-timetable-scroll" role="region" aria-label="停站表，窄屏可左右滑动" tabIndex={0}><table aria-label="本车次停站表"><thead><tr><th scope="col">停靠站</th><th scope="col">车次</th><th scope="col">始发站</th><th scope="col">终到站</th><th scope="col">到达</th><th scope="col">发车</th><th scope="col">停靠</th><th scope="col">站台</th><th scope="col">检票口</th><th scope="col">列车状态</th><th scope="col">检票状态</th><th scope="col">行程进度</th></tr></thead><tbody>{journey.stops.map((stop, index) => {
           const detail = visibleStopDetail(stopBoard.rows[index]?.detail, now, live, delays, stop);
           return (
@@ -244,11 +256,13 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
         <p className="rail-hint">表内为计划时刻 · 时刻表获取于 {timeLabel(journey.checkedAt)}{live && delays ? ` · 正晚点获取于 ${timeLabel(delays.checkedAt)}` : ""}。</p>
         <p className="rail-hint">站台、检票口及列车／检票状态直接查询 12306，按各站实际到发日期显示。实时状态每分钟刷新，官方未提供时保留“未提供”；自定义观察时间仅显示计划资料，请以车站现场为准。</p>
         {stopBoard.warning && <p className="rail-position-warning" role="status">{stopBoard.warning}</p>}
-      </div>
-    </div>}
-    {!journey && !loading && !error && <div className="rail-empty">输入车次和始发日期，或留空开启 GPS 识别候选车次；选定行程后显示下一停靠站和列车位置。</div>}
-    {!position && <div className="rail-card rail-position-route"><RailMap journey={journey} route={wgsRoute} stations={wgsStations} position={null} fix={gps.fix} match={gpsMatch} gpsEnabled={gps.enabled} /></div>}
+      </div>}
+    </div>
     {(delayError || position?.warning) && journey && <p className="rail-position-warning">{position?.warning || delayError}</p>}
-    <p className="rail-hint rail-position-source">车次、停站时刻表和正晚点来自 12306，车型优先查询 12306。铁路网使用本站服务器缓存，覆盖国铁、城际及香港高铁段，排除城市轨道交通；按停站顺序推定的路径不代表官方确认的运行径路。官方缺少车型或缓存路径不可用时才使用第三方补充资料。开启 GPS 显示设备实测位置；模拟位置与速度仍可能受临时限速、停车和改线影响，请以列车广播、站内显示和 12306 为准。</p>
+    <details className="rail-position-source">
+      <summary>数据来源与 GPS 说明</summary>
+      <p>时刻表和正晚点来自 12306，铁路网使用本站缓存，覆盖国铁、城际及香港高铁段，不含城市轨道交通。位置、速度与路径均为估算，自定义时间按计划时刻计算。下一站仅指本车次实际停靠站。临时停车、限速与改线请以列车广播、车站和 12306 为准。</p>
+      <p>GPS 在设备上匹配，不向本站上传定位或保存位置历史；地图服务会收到当前视野的瓦片请求。仅在乘坐所选车次时开启，GPS 不能证明列车身份。</p>
+    </details>
   </section>;
 }

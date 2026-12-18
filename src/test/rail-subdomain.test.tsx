@@ -5,6 +5,24 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); localStorage.clear(); });
 describe("rail subdomain routes", () => {
+  it("titles the live page for the selected tool rather than the ticket monitor", async () => {
+    vi.stubGlobal("scrollTo", vi.fn());
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(() => new Promise(() => {})));
+    window.history.replaceState({}, "", "/live"); render(<App />);
+    await screen.findByRole("heading", { level: 1, name: /列车位置与下一站/ }, { timeout: 10000 });
+    expect(screen.queryByRole("heading", { level: 1, name: /余票提醒/ })).not.toBeInTheDocument();
+  });
+  it("groups the transfer heading, scope warning and search in one panel", async () => {
+    vi.stubGlobal("scrollTo", vi.fn());
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(() => new Promise(() => {})));
+    window.history.replaceState({}, "", "/transfer"); render(<App />);
+    await screen.findByRole("heading", { level: 1, name: /中转行程/ }, { timeout: 10000 });
+    const panel = screen.getByRole("region", { name: "中转行程查询" });
+    expect(panel).toHaveClass("rail-card");
+    expect(panel).toContainElement(screen.getByRole("note"));
+    expect(panel).toContainElement(screen.getByLabelText("出发站"));
+    expect(panel).toContainElement(screen.getByRole("button", { name: "查询中转" }));
+  });
   it("opens a ticket train using its origin date and starts the journey request immediately", async () => {
     vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-10-10T01:00:00Z")); vi.stubGlobal("scrollTo", vi.fn());
     localStorage.setItem("yukino-rail-monitor-v1", JSON.stringify({ queryMode: "train", date: "2026-10-10", train: "K123", seat: "任意席别", intervalMinutes: 5, enabled: false }));

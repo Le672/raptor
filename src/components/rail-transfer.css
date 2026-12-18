@@ -118,3 +118,33 @@
 .rail-query-heading{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;max-width:100%;min-width:0}
 .rail-query-heading h2{flex:0 0 auto;margin:0}
 .rail-page .rail-query-heading .rail-query-notice{margin:0;min-width:0;max-width:100%;overflow-wrap:anywhere}
+
+/* Match the CR query card and keep the complete result list outside it. */
+.rail-transfer-panel { padding: clamp(16px, 3vw, 26px); background: var(--rt-card); border: 1px solid var(--rt-border); border-radius: 12px; }
+.rail-transfer-panel .rail-transfer-intro { display: flex; align-items: center; gap: 8px 16px; margin: 0 0 14px; }
+.rail-transfer-panel .rail-transfer-intro :is(h1, h2) { margin: 0; color: var(--ink, var(--rt-ink)); font: 600 23px/1.25 var(--serif, Georgia, serif); }
+.rail-transfer-panel .rail-transfer-purpose:not(.rail-query-notice) { margin: 0 0 16px; color: var(--rt-muted); font-size: 13px; }
+.rail-transfer-panel .rail-transfer-purpose:not(.rail-query-notice) a { color: var(--rt-ink); text-decoration: underline; text-underline-offset: 3px; font-weight: 650; }
+.rail-transfer-panel .rail-transfer-form { padding: 0; border: 0; background: none; }
+.rail-transfer-panel .rail-transfer-primary-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rail-transfer-panel .rail-transfer-fields :is(input, select) { min-height: 44px; }
+.rail-transfer-advanced { margin-top: 16px; padding: 0 12px; border: 1px solid var(--rt-border); border-radius: 8px; background: var(--rt-bg); }
+.rail-transfer-advanced > summary { padding-block: 10px; cursor: pointer; font-size: 13px; font-weight: 650; }
+.rail-transfer-advanced > .rail-transfer-fields { padding: 2px 0 12px; }
+.rail-transfer-form .rail-transfer-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 10px; }
+.rail-transfer-options label { align-self: stretch; padding: 6px 8px; border-radius: 8px; background: var(--rt-bg); }
+.rail-transfer-options .rail-urban-option-help { grid-column: 1 / -1; padding-left: 8px; }
+.rail-transfer-panel .rail-transfer-primary { min-height: 44px; font-weight: 700; background: #4f759d; border-color: #4f759d; }
+.rail-transfer-panel .rail-transfer-primary:not(:disabled):hover { background: #416a93; }
+.rail-transfer .rail-transfer-results-heading { padding: 13px 0; border-bottom: 1px solid var(--rt-border); }
+@media (min-width: 1040px) {
+  .rail-transfer-panel .rail-transfer-primary-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .rail-transfer-form .rail-transfer-options { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+  .rail-transfer-panel .rail-transfer-primary-fields { grid-template-columns: minmax(0, 1fr); }
+}
+.rail-transfer-panel .rail-transfer-intro .rail-transfer-summary { margin-top: 5px; }
+.rail-transfer-panel .rail-transfer-intro h1 { font-size: clamp(27px, 4vw, 38px); font-weight: 500; }
