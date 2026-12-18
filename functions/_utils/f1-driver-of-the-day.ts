@@ -21,7 +21,7 @@ function plainText(node: Node): string {
 
 export function parseDriverOfTheDay(html: string, year: number): DriverOfTheDay[] {
   const page = parse(html);
-  if (!elements(page, "h1").some(heading => new RegExp(`\\b${year}\\b.*driver of the day`, "i").test(plainText(heading)))) {
+  if (!elements(page, "h1").some(heading => /\bdriver of the day\b/i.test(plainText(heading)))) {
     throw new Error("F1 官网返回的奖项页面不符");
   }
   const table = elements(page, "table").find(candidate =>
@@ -67,6 +67,6 @@ export async function loadDriverOfTheDay(year: number) {
     return { year, rows, source, errors: [] };
   } catch {
     if (!saved.length) throw new Error("暂时无法读取 F1 官方获奖榜单");
-    return { year, rows: saved, source, stale: true, errors: ["暂时无法更新 F1 官方榜单，显示 2026-11-03 核对的存档。"] };
+    return { year, rows: saved, source, stale: true, errors: ["暂时无法更新 F1 官方榜单，显示 2026-12-18 核对的存档。"] };
   }
 }

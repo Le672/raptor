@@ -22,6 +22,25 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 function open(query = "") { return render(<MemoryRouter initialEntries={[`/f1?year=2026${query}`]}><F1/></MemoryRouter>); }
 describe("Yukino F1 interactions", () => {
+  it("shows the next season’s first race in offseason without switching the results season", async () => {
+    const year = new Date().getFullYear();
+    const ended = { ...race, season: String(year), date: new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10) };
+    const next = { ...race, season: String(year + 1), round: "1", raceName: "Bahrain Grand Prix", date: (year + 1) + "-03-14" };
+    const prior = vi.mocked(fetch).getMockImplementation()!;
+    const fetcher = vi.fn(async (address: string) => {
+      const url = new URL(address, "https://f1.yukino.bond");
+      if (url.searchParams.get("action") !== "season") return prior(address);
+      const isNext = url.searchParams.get("year") === String(year + 1);
+      return Response.json({ ...meta, year: isNext ? year + 1 : year, races: [isNext ? next : ended], drivers: [], teams: [] });
+    });
+    vi.stubGlobal("fetch", fetcher);
+    render(<MemoryRouter initialEntries={["/f1"]}><F1/></MemoryRouter>);
+    expect(await screen.findByRole("heading", { name: "巴林大奖赛" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "选择 F1 赛季" })).toHaveValue(String(year));
+    fireEvent.click(screen.getByRole("button", { name: "比赛周末安排" }));
+    expect(await screen.findByRole("heading", { name: "巴林大奖赛" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "选择 F1 赛季" })).toHaveValue(String(year + 1));
+  });
   it("opens the real season data and shares navigable calendar/results state", async () => {
     open(); await screen.findByLabelText("Andrea Kimi Antonelli");
     fireEvent.click(screen.getByRole("button", { name: "赛历与赛道" }));

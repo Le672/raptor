@@ -4,6 +4,7 @@ import { parseFeed } from "../_utils/news-feed";
 import { cachedF1, retrySeconds } from "../_utils/f1-cache";
 import type { PortalDatabase } from "../_utils/db";
 import { loadDriverOfTheDay } from "../_utils/f1-driver-of-the-day";
+import { officialF1Calendar } from "../_utils/f1-official-calendar";
 import snapshots from "../_data/f1-snapshots.json";
 
 type Context = { request: Request; env?: { OPENF1_TOKEN?: string; DB?: PortalDatabase; F1_CACHE_WARMUP?: boolean }; waitUntil?: (promise: Promise<unknown>) => void };
@@ -55,8 +56,23 @@ async function loadSeason(year: number) {
   const schedule = settled(requests[0], errors, {}) as Json;
   const drivers = (settled(requests[1], errors, {}) as Json)?.MRData?.StandingsTable?.StandingsLists?.[0];
   const teams = (settled(requests[2], errors, {}) as Json)?.MRData?.StandingsTable?.StandingsLists?.[0];
-  const races = array(schedule?.MRData?.RaceTable?.Races);
-  return { year, races, drivers: array(drivers?.DriverStandings), teams: array(teams?.ConstructorStandings), standingsRound: drivers?.round, teamStandingsRound: teams?.round, errors, source: "Jolpica F1", unavailable: !races.length && !drivers && !teams && errors.length > 0 };
+  const upstreamRaces = array(schedule?.MRData?.RaceTable?.Races);
+  const officialRaces = officialF1Calendar(year);
+  const usesOfficialSchedule = upstreamRaces.length < officialRaces.length;
+  const races = usesOfficialSchedule ? officialRaces.map(official => {
+    const confirmed = upstreamRaces.find(race => race?.round === official.round && race?.Circuit?.circuitId === official.Circuit.circuitId);
+    if (!confirmed) return official;
+    const sameDate = !confirmed.date || confirmed.date === official.date;
+    return {
+      ...official, ...confirmed,
+      // Do not attach the published old time to an independently moved date.
+      time: confirmed.time || (sameDate ? official.time : undefined),
+      Qualifying: confirmed.Qualifying || (sameDate ? official.Qualifying : undefined),
+      Sprint: confirmed.Sprint || (sameDate ? official.Sprint : undefined),
+      Circuit: { ...official.Circuit, ...confirmed.Circuit, Location: { ...official.Circuit.Location, ...confirmed.Circuit.Location } },
+    };
+  }) : upstreamRaces;
+  return { year, races, drivers: array(drivers?.DriverStandings), teams: array(teams?.ConstructorStandings), standingsRound: drivers?.round, teamStandingsRound: teams?.round, errors, source: usesOfficialSchedule ? "Formula 1 / FIA 官方赛历 · 积分 Jolpica F1" : "Jolpica F1", unavailable: !races.length && !drivers && !teams && errors.length > 0 };
 }
 async function loadWeekend(year: number, token?: string) {
   const errors: string[] = [];
