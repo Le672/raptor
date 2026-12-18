@@ -1,3 +1,4 @@
+import {catalogGroupMatches,hasCatalogFacets} from '../../shared/video-catalog-facets.mjs';
 import { parseFragment } from 'parse5';
 
 export const SOURCES = [
@@ -49,13 +50,14 @@ export function normalize(vod, source) {
     score: Number(vod.vod_score) > 0 ? Number(vod.vod_score) : null, episodeCount: Math.max(0,...lines.map(x=>x.episodes.length)), lines };
 }
 export function summary(anime) { const { lines, imageUrl, description, actors, director, ...rest } = anime; return rest; }
-export function mergeCatalog(items) {
-  const merged = new Map();
+export function mergeCatalog(items, facets) {
+  const merged = new Map(), evidence=facets&&hasCatalogFacets(facets)?new Map():null;
   for (const item of items) {
     const key = item.title.toLowerCase().replace(/[\s·・:：！!\-]/g,'') + '|' + item.year;
+    if(evidence){if(!evidence.has(key))evidence.set(key,[]);evidence.get(key).push(item);}
     const old = merged.get(key);
     if (old) { old.variants.push({ id: item.id, sourceName: item.sourceName }); if (item.updatedAt > old.updatedAt) old.updatedAt = item.updatedAt; }
     else merged.set(key,{ ...summary(item), variants: [{ id: item.id, sourceName: item.sourceName }] });
   }
-  return [...merged.values()].sort((a,b)=>(b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  return (evidence?[...merged].filter(([key])=>catalogGroupMatches(evidence.get(key),facets)).map(([,value])=>value):[...merged.values()]).sort((a,b)=>(b.updatedAt || '').localeCompare(a.updatedAt || ''));
 }

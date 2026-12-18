@@ -1,3 +1,4 @@
+import {catalogFacets} from '../../shared/video-catalog-facets.mjs';
 import { SOURCES, sourceById, splitId, normalize, mergeCatalog } from './sources.mjs';
 import { readHomeSnapshot, retainParts, writeHomeSnapshot } from '../../shared/catalog-snapshot.mjs';
 const memory = new Map(), pending = new Map();
@@ -70,7 +71,7 @@ export async function catalog(env,params=new URLSearchParams(),persistHome=false
   // All four sources share one hourly write (24/day); old category keys remain read-only.
   if(home&&persistHome)await writeHomeSnapshot(env.COMIC_CACHE,bundles,freshSnapshotData);
   if(!results.some(x=>['ok','partial','stale'].includes(x.state)))throw failure(results.map(x=>x.reason).join('；')||'暂时没有可用番源');
-  return { data:mergeCatalog(results.flatMap(x=>x.items)), page, hasMore:results.some(x=>x.pagecount>page),
+  return { data:mergeCatalog(results.flatMap(x=>x.items),catalogFacets(params)), page, hasMore:results.some(x=>x.pagecount>page),
     sources:results.map(({source,items,pagecount,stale,...status})=>({id:source.id,name:source.name,count:items.length,...status})),
     meta:{checkedAt:results.map(x=>x.checkedAt).filter(Boolean).sort()[0]||null,stale:results.some(x=>x.stale),scheduledMinutes:60,cacheMinutes:5} };
 }
