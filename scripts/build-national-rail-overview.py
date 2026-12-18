@@ -4,11 +4,15 @@ Run with Pillow installed and the repository root as the working directory.
 Detailed track geometry remains in the existing railway-network cache.
 """
 import argparse
+from collections import Counter, defaultdict
+import hashlib
 import json
 import math
 from pathlib import Path
 
 from PIL import Image, ImageColor, ImageDraw
+
+from rail_line_operating_speeds import OperatingSpeedRegistry, speed_class
 
 ROOT = Path("public/rail-network")
 TILE = 256
@@ -69,35 +73,88 @@ def build():
     write_raster_index(destination, manifest["version"], coverage)
 
 
-def write_raster_index(destination, version, coverage):
+def write_raster_index(destination, version, coverage, basis=None):
     (destination / "raster.json").write_text(json.dumps({
-        "version": version, "tiles": coverage,
+        "version": version, "tiles": coverage, **({"basis": basis} if basis else {}),
     }, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
-def classify_track(edge):
-    """Use only explicit OSM speed tags; do not infer speed from highspeed=yes."""
-    speed, flags = edge[3:5]
-    if flags & (2 | 4 | 8 | 16):
-        return 0
-    if not speed or speed < 0:
-        return 10 if flags & 1 else 0
-    return 1 + sum(speed >= threshold for threshold in (80, 120, 160, 200, 250, 310, 350, 400))
+def checked_json(asset):
+    raw = (ROOT / asset["file"]).read_bytes()
+    # A Git checkout on Windows may convert the single terminal newline.
+    if len(raw) == asset["bytes"] + 1 and raw.endswith(b"\r\n"):
+        raw = raw[:-2] + b"\n"
+    if len(raw) != asset["bytes"] or hashlib.sha256(raw).hexdigest() != asset["sha256"]:
+        raise ValueError(f'Invalid railway asset: {asset["file"]}')
+    return json.loads(raw)
+
+
+def collect_classes(manifest, registry):
+    version = manifest["version"]
+    graph = checked_json(manifest["graph"])
+    edge_flags = []
+    for part in graph["edgeFiles"]:
+        data = checked_json(part)
+        if data["version"] != version or data["first"] != len(edge_flags) or len(data["edges"]) != part["count"]:
+            raise ValueError("Incomplete class metadata for railway graph")
+        edge_flags.extend((edge[2], edge[4]) for edge in data["edges"])
+    if len(edge_flags) != manifest["counts"]["edges"]:
+        raise ValueError("Unexpected railway edge count")
+
+    metadata = {}
+    if "lineIdentity" in manifest:
+        identity = checked_json(manifest["lineIdentity"])
+        if identity["version"] != version or identity["schema"] != 1:
+            raise ValueError("Line identity belongs to another railway snapshot")
+        for way, names, refs, relations in identity["ways"]:
+            if way in metadata:
+                raise ValueError("Duplicate way ID in railway line identity")
+            metadata[way] = (names, refs, relations)
+
+    counts = defaultdict(Counter)
+    meters = Counter()
+    uncovered = Counter()
+    by_line = defaultdict(Counter)
+    classes = []
+    for part in manifest["geometry"]:
+        data = checked_json(part)
+        seen = len(classes)
+        if (data["version"] != version or data["first"] != seen or len(data["lines"]) != part["count"]
+                or len(data["osmWays"]) != part["count"]):
+            raise ValueError("Incomplete classified railway geometry")
+        for index, way in enumerate(data["osmWays"], seen):
+            length, flags = edge_flags[index]
+            names, refs, relations = metadata.get(way, ((), (), ()))
+            line_id, match = registry.resolve(way, flags, (names, refs, relations))
+            speed = registry.lines[line_id]["maxOperatingSpeedKmh"] if line_id is not None else None
+            classes.append(speed_class(speed))
+            counts[match]["edges"] += 1
+            meters[match] += length
+            if line_id is not None:
+                by_line[line_id]["edges"] += 1
+                by_line[line_id]["meters"] += length
+            elif match != "excluded":
+                uncovered.update(names)
+    if len(classes) != len(edge_flags):
+        raise ValueError("Railway class / geometry count mismatch")
+
+    audited = {}
+    for key, row in registry.lines.items():
+        count = by_line[key]
+        audited[key] = dict(row, edges=count["edges"], trackKm=round(count["meters"] / 1000, 3))
+    audit = {"version": version, "basis": "whole-line-max-operating-v1", "hasLineIdentity": bool(metadata),
+             "match": {key: dict(count, trackKm=round(meters[key] / 1000, 3)) for key, count in counts.items()},
+             "topUnresolvedWayNames": uncovered.most_common(50), "lines": audited}
+    return classes, audit
 
 
 def build_classified():
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     version = manifest["version"]
-    graph = json.loads((ROOT / manifest["graph"]["file"]).read_text(encoding="utf-8"))
-    classes = []
-    for part in graph["edgeFiles"]:
-        data = json.loads((ROOT / part["file"]).read_text(encoding="utf-8"))
-        if data["version"] != version or data["first"] != len(classes) or len(data["edges"]) != part["count"]:
-            raise ValueError("Incomplete class metadata for railway graph")
-        classes.extend(map(classify_track, data["edges"]))
-    if len(classes) != manifest["counts"]["edges"]:
-        raise ValueError("Unexpected railway edge count")
-
+    registry_file = Path("src/data/rail-line-operating-speeds.json")
+    raw_registry = registry_file.read_bytes()
+    registry = OperatingSpeedRegistry(json.loads(raw_registry))
+    classes, audit = collect_classes(manifest, registry)
     geometry = manifest["geometry"]
     palette = json.loads(Path("src/data/rail-track-colors.json").read_text(encoding="utf-8"))
     groups = [[] for _ in palette]
@@ -113,14 +170,20 @@ def build_classified():
         raise ValueError("Railway class / geometry count mismatch")
 
     colors = [ImageColor.getrgb(t["color"]) + (t["alpha"],) for t in palette]
-    destination = ROOT / version / "national-types-v2"
+    # The graph version does not change when speeds are corrected. Hash the
+    # registry, palette and classifier so stale immutable CDN tiles cannot win.
+    revision = hashlib.sha256(bytes(classes) + raw_registry + Path("src/data/rail-track-colors.json").read_bytes()
+                              + Path(__file__).read_bytes()
+                              + Path(__file__).with_name("rail_line_operating_speeds.py").read_bytes()).hexdigest()[:16]
+    folder = "national-types-v3-" + revision
+    destination = ROOT / version / folder
     destination.mkdir(parents=True, exist_ok=True)
     coverage = []
     size = TILE * SUPERSAMPLE
     for zoom in range(2, 10):
         world = 2 ** zoom
         images = {}
-        for track_type in (0, 10, *range(1, 10)):
+        for track_type in range(len(palette)):
             lines = groups[track_type]
             for line in lines:
                 points = [(x * world, y * world) for x, y in line]
@@ -151,10 +214,17 @@ def build_classified():
     if len(coverage) < 100:
         raise ValueError("Classified railway overview is incomplete")
     (destination / "index.json").write_text(json.dumps({
-        "version": version, "tiles": coverage, "geometry": geometry,
+        "version": version, "tiles": coverage, "geometry": geometry, "basis": audit["basis"],
         "trackTypes": "".join(format(value, "x") for value in classes),
     }, separators=(",", ":")) + "\n", encoding="utf-8")
-    write_raster_index(destination, version, coverage)
+    write_raster_index(destination, version, coverage, audit["basis"])
+    (destination / "line-speed-audit.json").write_text(json.dumps(audit, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    version_path = Path("src/data/rail-map-version.json")
+    version_data = json.loads(version_path.read_text(encoding="utf-8"))
+    if version_data["version"] != version:
+        raise ValueError("Asset and frontend graph versions differ")
+    version_path.write_text(json.dumps(dict(version_data, lineSpeedFolder=folder), separators=(",", ":")) + "\n", encoding="utf-8")
+    print("Line speed evidence:", json.dumps(audit["match"]), flush=True)
     print("Classified railway edges by speed group:", [len(group) for group in groups], flush=True)
 
 

@@ -132,10 +132,10 @@ jobs:
       - name: Require the classified map in the Pages build
         run: |
           version=$(jq -er .version dist/rail-network/manifest.json)
-          folder="dist/rail-network/$version/national-types-v2"
-          jq -e --arg version "$version" '.version == $version and (.tiles | length > 100) and (.geometry | length > 0) and (.trackTypes | length > 0)' "$folder/index.json" >/dev/null
+          folder="dist/rail-network/$version/$(jq -er .lineSpeedFolder src/data/rail-map-version.json)"
+          jq -e --arg version "$version" '.version == $version and (.tiles | length > 100) and (.geometry | length > 0) and .basis == "whole-line-max-operating-v1" and (.trackTypes | length > 0)' "$folder/index.json" >/dev/null
           jq -en --arg version "$version" --slurpfile index "$folder/index.json" --slurpfile raster "$folder/raster.json" '
-            ($raster[0].version == $version) and ($raster[0].tiles == $index[0].tiles)
+            ($raster[0].version == $version) and ($raster[0].tiles == $index[0].tiles) and ($raster[0].basis == $index[0].basis)
           ' >/dev/null
           test "$(wc -c < "$folder/raster.json")" -lt 65000
           while IFS= read -r tile; do
@@ -274,7 +274,7 @@ jobs:
         run: |
           expected=$(jq -er .version dist/rail-network/manifest.json)
           url="https://cr.yukino.bond/rail-network"
-          folder="$expected/national-types-v2"
+          folder="$expected/$(jq -er .lineSpeedFolder src/data/rail-map-version.json)"
           tile=$(jq -er '.tiles[0]' "dist/rail-network/$folder/index.json")
           healthy=false
           for attempt in {1..8}; do

@@ -1,20 +1,45 @@
-import importlib.util
-from pathlib import Path
 import unittest
+from datetime import date
+from rail_line_operating_speeds import OperatingSpeedRegistry, speed_class, way_identity
 
-spec = importlib.util.spec_from_file_location("rail_overview", Path(__file__).with_name("build-national-rail-overview.py"))
-overview = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(overview)
+def entry(identity, speed, **more):
+    return dict(id=identity, name=identity, maxOperatingSpeedKmh=speed,
+                sourceUrl="https://example.com/official", **more)
 
+class RailLineSpeedTests(unittest.TestCase):
+    def test_thresholds(self):
+        for speed, expected in ((None, 0),(79,1),(80,2),(120,3),(160,4),(200,5),(250,6),(310,7),(350,8),(400,9)):
+            self.assertEqual(speed_class(speed), expected)
 
-class RailSpeedClasses(unittest.TestCase):
-    def test_thresholds_and_unverified_tracks(self):
-        expected = {0: 0, 1: 1, 79: 1, 80: 2, 119: 2, 120: 3, 159: 3,
-                    160: 4, 199: 4, 200: 5, 249: 5, 250: 6, 309: 6,
-                    310: 7, 349: 7, 350: 8, 399: 8, 400: 9, 450: 9}
-        for speed, category in expected.items():
-            with self.subTest(speed=speed):
-                self.assertEqual(overview.classify_track([0, 1, 100, speed, 0]), category)
-        self.assertEqual(overview.classify_track([0, 1, 100, 0, 1]), 10)
-        self.assertEqual(overview.classify_track([0, 1, 100, 400, 3]), 0)
-        self.assertEqual(overview.classify_track([0, 1, 100, 225, 1]), 5)
+    def test_whole_line_membership_never_uses_segment_speed_or_proximity(self):
+        reg = OperatingSpeedRegistry(dict(schema=1, lines=[
+            entry("南广铁路", 250, aliases=["南广线"], wayIds=[10]),
+            entry("广深港高铁", 350, relationIds=[103]),
+        ]))
+        self.assertEqual(reg.resolve(10, 0), ("南广铁路", "wayId"))
+        self.assertEqual(reg.resolve(11, 1, (["南广线"], [], [])), ("南广铁路", "exactName"))
+        self.assertEqual(reg.resolve(12, 0, (["广深港高铁"], [], [103])), ("广深港高铁", "relationId"))
+        self.assertEqual(reg.resolve(13, 1, (["南广线联络线"], [], [])), (None, "unmatched"))
+        self.assertEqual(reg.resolve(14, 1), (None, "unmatched"))
+        self.assertEqual(reg.resolve(10, 2), (None, "excluded"))
+        self.assertEqual(reg.resolve(10, 0, (["广深港高铁"], [], [103])), (None, "ambiguous"))
+
+    def test_ambiguous_exact_matches_and_conflicting_registry_values(self):
+        reg = OperatingSpeedRegistry(dict(schema=1, lines=[
+            entry("线路甲", 250, aliases=["同名"]),
+            entry("线路乙", 350, aliases=["同名"], refs=["中国铁路线路乙"]),
+            entry("线路丙", 300, status="disputed"),
+        ]))
+        self.assertEqual(reg.resolve(2, 0, (["同名"], [], [])), (None, "ambiguous"))
+        self.assertEqual(reg.resolve(3, 0, ([], ["中国铁路线路乙"], [])), ("线路乙", "exactRef"))
+        self.assertEqual(reg.resolve(4, 0, (["线路丙"], [], [])), (None, "unverified"))
+
+    def test_generic_way_alt_name_and_common_ref_are_not_automatically_expanded(self):
+        self.assertEqual(way_identity({"name": "甲线", "alt_name": "乙线", "ref": "C1;C2"}),
+                         (["甲线"], ["C1;C2"]))
+
+    def test_future_published_speed_is_not_yet_an_operating_speed(self):
+        line = entry("future", 350, wayIds=[25], effectiveDate="2030-07-01")
+        fixture = dict(schema=1, lines=[line])
+        self.assertEqual(OperatingSpeedRegistry(fixture, as_of=date(2030, 6, 30)).resolve(25, 0), (None, "unverified"))
+        self.assertEqual(OperatingSpeedRegistry(fixture, as_of=date(2030, 7, 1)).resolve(25, 0), ("future", "wayId"))

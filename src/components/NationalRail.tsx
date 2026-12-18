@@ -246,7 +246,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               <span className="rail-national-station-count">{display ? `${modeStations.length.toLocaleString("zh-CN")} / ${display.byCode.size.toLocaleString("zh-CN")} 站` : "—"}</span>
               {display && <span className="rail-national-station-count" title="按当前运行图车站统计，引用公开资料，并非国铁完整名录。">站等覆盖 {display.knownGradeCount.toLocaleString("zh-CN")} / {display.byCode.size.toLocaleString("zh-CN")} 站</span>}
             </div>
-            {classifiedTracks && <ul className="rail-national-track-legend" aria-label="轨道标注限速（km/h）"><li className="rail-national-speed-key">标注限速（km/h）</li>
+            {classifiedTracks && <ul className="rail-national-track-legend" aria-label="线路最高运营限速（km/h）"><li className="rail-national-speed-key">全线最高运营限速（km/h）</li>
               {railTrackColors.map(({ label, color }) => <li key={label}><span style={{ backgroundColor: color }} />{label}</li>)}
             </ul>}
           </div>

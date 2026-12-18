@@ -140,6 +140,16 @@ def validate(root, baseline=None):
         require(data["version"] == version and part["first"] == data["first"] == geometry_cursor and len(data["lines"]) == part["count"], "Geometry shard gap")
         geometry_cursor += part["count"]
     require(geometry_cursor == edge_cursor, "Geometry does not cover all edges")
+    if "lineIdentity" in current:  # Backwards-compatible with the existing release.
+        identities = asset(current["lineIdentity"])
+        require(identities["version"] == version and identities["schema"] == 1
+                and len(identities["ways"]) <= current["counts"]["ways"], "Invalid railway line identity")
+        previous_id = 0
+        for row in identities["ways"]:
+            way, names, refs, relations = row
+            require(type(way) is int and way > previous_id and all(isinstance(v, str) and v for v in names + refs)
+                    and all(type(v) is int and v > 0 for v in relations), "Invalid railway way identity")
+            previous_id = way
     for part in overview["tiles"]:
         require(asset(part)["version"] == version, "Regional tile version mismatch")
     check_routes(cursor, edges, graph["stations"], ROUTES)

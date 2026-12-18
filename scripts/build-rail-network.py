@@ -15,6 +15,8 @@ import re
 import sys
 import time
 
+from rail_line_operating_speeds import way_identity
+
 parser = argparse.ArgumentParser()
 parser.add_argument('--pbf', nargs='+', required=True)
 parser.add_argument('--stations', required=True)
@@ -36,6 +38,7 @@ ways = {}
 station_nodes = {}
 station_areas = {}
 station_relations = {}
+railway_relations = collections.defaultdict(set)
 urban_ways = set()
 sources = []
 EXCLUDED_ROUTES = {'subway', 'light_rail', 'tram', 'monorail', 'funicular'}
@@ -76,6 +79,10 @@ for path in args.pbf:
         elif isinstance(item, osmium.osm.Relation):
             if item.tags.get('route') in EXCLUDED_ROUTES:
                 urban_ways.update(member.ref for member in item.members if member.type == 'w')
+            elif item.tags.get('type') == 'route' and item.tags.get('route') == 'railway':
+                for member in item.members:
+                    if member.type == 'w' and member.role in {'', 'forward', 'backward'}:
+                        railway_relations[member.ref].add(item.id)
             elif station_allowed(dict(item.tags)):
                 station_relations[item.id] = {'id': item.id, 'tags': dict(item.tags), 'nodeMembers': [member.ref for member in item.members if member.type == 'n'],
                                               'wayMembers': [member.ref for member in item.members if member.type == 'w' and member.role in {'outer', '', 'station'}]}
@@ -285,13 +292,20 @@ report('network-built', junctions=len(vertices), edges=len(edges), geometryChunk
 audit = save('coverage.json', {'officialStations': len(official), 'mappedStations': len(station_candidates), 'stations': coverage, 'ambiguousNames': ambiguous,
                                'excludedUrbanWays': len(excluded), 'excludedWaySample': [{'id': way['id'], 'railway': way['tags'].get('railway'), 'name': way['tags'].get('name')} for way in excluded[:40]]})
 inventory = save('lines.json', {'lines': [{'name': name, 'ways': values['ways'], 'trackKm': round(values['trackKm'],3)} for name, values in sorted(line_counts.items())]})
+line_identity = []
+for way_id, way in sorted(ways.items()):
+    names, refs = way_identity(way['tags'])
+    relations = sorted(railway_relations.get(way_id, ()))
+    if names or refs or relations:
+        line_identity.append([way_id, names, refs, relations])
+identity = save('line-identity.json', {'schema': 1, 'ways': line_identity})
 manifest = {'schema': 1, 'version': args.version, 'coordinateSystem': 'WGS84', 'source': 'OpenStreetMap contributors', 'license': 'ODbL-1.0',
             'sourceUrl': 'https://www.openstreetmap.org/copyright', 'snapshotAt': min(source['snapshotAt'] for source in sources), 'sources': sources,
             'importedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
             'scope': 'China including Hong Kong and Macau, plus Laos for 12306 international services. Railways only; no urban subway, tram, light rail, monorail or funicular.',
             'counts': {'ways': len(ways), 'geometryPoints': sum(len(line) for line in geometries), 'junctions': len(vertices), 'edges': len(edges), 'trackKm': round(total_km,3),
                        'officialStations': len(official), 'stationCoordinates': len(matched), 'mappedStations': len(station_candidates), 'excludedUrbanWays': len(excluded)},
-            'graph': graph_file, 'overview': overview, 'coverage': audit, 'inventory': inventory, 'geometry': chunks}
+            'graph': graph_file, 'overview': overview, 'coverage': audit, 'inventory': inventory, 'lineIdentity': identity, 'geometry': chunks}
 (root / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf8')
 station_snapshot = {**fallback, 'snapshotAt': manifest['snapshotAt'], 'stations': matched}
 (destination / 'stations.json').write_text(json.dumps(station_snapshot, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf8')
