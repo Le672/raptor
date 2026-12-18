@@ -14,6 +14,36 @@ spec.loader.exec_module(feed)
 
 
 class NationalFeedTests(unittest.TestCase):
+    def test_futian_coarse_chord_is_replaced_in_both_directions(self):
+        stations = [("NZQ", "福田"), ("IOQ", "深圳北")]
+        coarse = [[1140511,225417],[1140467,225896],[1140240,226118]]
+        paths = [coarse, coarse[::-1], [[1140511,225417],[1140512,225420],[1139200,225650],[1140240,226118]]]
+        out = ["G6588", 1, [[0,71820,71940],[1,72420,72720]], [0]]
+        inc = ["G6587", 1, [[1,71820,71940],[0,72420,72720]], [1]]
+        wrong = ["K1", 1, out[2], [0]]
+        wrong_corridor = ["G1", 1, out[2], [2]]
+        m = feed.append_inferred_paths([out,inc,wrong,wrong_corridor], stations, paths,
+            Path(__file__).resolve().parent.parent / "public" / "rail-network")
+        self.assertEqual([out[3],inc[3],wrong[3],wrong_corridor[3]], [[3],[4],[0],[2]])
+        self.assertEqual(len(m),2)
+        self.assertGreater(len(paths[3]),20)
+        self.assertGreater(len(paths[4]),20)
+        self.assertAlmostEqual(paths[3][0][1]/10000,22.5413178,6)
+        self.assertAlmostEqual(paths[4][-1][1]/10000,22.5413178,6)
+        from rail_national_path_backfill import _packed_distance
+        # Historical snapshot 2026-12-18 20:00:48 Beijing.
+        parts = list(zip(paths[3], paths[3][1:]))
+        lengths = [_packed_distance(a,b) for a,b in parts]
+        offset = sum(lengths) * (72048 - 71940) / (72420 - 71940)
+        for (a,b), length in zip(parts,lengths):
+            if offset < length:
+                frac = offset / length
+                location = [(x+(y-x)*frac)/10000 for x,y in zip(a,b)]
+                break
+            offset -= length
+        self.assertAlmostEqual(location[0],114.05006576,6)
+        self.assertAlmostEqual(location[1],22.55910411,6)
+
     def test_fill_only_audited_direction_preserve_other_legs_and_existing_geometry(self):
         rail = Path(__file__).resolve().parent.parent / "public" / "rail-network"
         stations = [("NZQ", "福田"), ("IOQ", "深圳北"), ("DNA", "东莞南"),

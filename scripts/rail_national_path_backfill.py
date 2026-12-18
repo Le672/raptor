@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 from pathlib import Path
 
 
@@ -32,10 +33,10 @@ def _read(parent, descriptor):
     return json.loads(data)
 
 
-def _selected_parts(parent, parts, key):
+def _selected_parts(parent, parts, key, edge_ids):
     result = {}
     for desc in parts:
-        ids = [i for i in EDGE_IDS if desc["first"] <= i < desc["first"] + desc["count"]]
+        ids = [i for i in edge_ids if desc["first"] <= i < desc["first"] + desc["count"]]
         if not ids:
             continue
         row = _read(parent, desc)
@@ -43,24 +44,24 @@ def _selected_parts(parent, parts, key):
             raise ValueError("rail geometry part mismatch")
         for i in ids:
             result[i] = row[key][i - desc["first"]]
-    if set(result) != set(EDGE_IDS):
+    if set(result) != set(edge_ids):
         raise ValueError("rail geometry missing a verified edge")
     return result
 
 
-def load_corridor(parent: Path):
+def load_corridor(parent: Path, stations=(FROM, TO), anchors=ANCHORS, edge_ids=EDGE_IDS, length_bounds=(18000, 21000)):
     manifest = json.loads((parent / "manifest.json").read_bytes())
     if manifest["version"] != VERSION or manifest["graph"]["sha256"] != GRAPH_SHA:
         raise ValueError("rail graph version not audited for the Guantang-Guang corridor")
     graph = _read(parent, manifest["graph"])
-    for (code, name), node in zip((FROM, TO), ANCHORS):
+    for (code, name), node in zip(stations, anchors):
         anchor = graph["stations"][code]
         if anchor["name"] != name or node not in anchor["candidates"]:
             raise ValueError("rail station anchor mismatch")
-    edges = _selected_parts(parent, graph["edgeFiles"], "edges")
-    lines = _selected_parts(parent, manifest["geometry"], "lines")
-    points, current, meters = [], ANCHORS[0], 0
-    for i in EDGE_IDS:
+    edges = _selected_parts(parent, graph["edgeFiles"], "edges", edge_ids)
+    lines = _selected_parts(parent, manifest["geometry"], "lines", edge_ids)
+    points, current, meters = [], anchors[0], 0
+    for i in edge_ids:
         a, b, length, _, flags = edges[i]
         if current not in (a, b) or flags & 30:
             raise ValueError("non-consecutive or invalid corridor edge")
@@ -70,7 +71,7 @@ def load_corridor(parent: Path):
         points.extend(line[1:] if points else line)
         current = b if a == current else a
         meters += length
-    if current != ANCHORS[1] or not 18000 < meters < 21000:
+    if current != anchors[1] or not length_bounds[0] < meters < length_bounds[1]:
         raise ValueError("invalid corridor endpoints or distance")
     # Legacy decoder divides by 10,000, so use fractional packed numbers to
     # retain all seven OSM decimals. Do not simplify or round the track here.
@@ -99,7 +100,7 @@ def _candidate_legs(trains, stations):
                 yield train, index
 
 
-def append_inferred_paths(trains, stations, paths, network):
+def append_guantang_paths(trains, stations, paths, network):
     matches = list(_candidate_legs(trains, stations))
     if not matches:
         return {}
@@ -116,3 +117,96 @@ def append_inferred_paths(trains, stations, paths, network):
             travel.extend([-1] * (len(train[2]) - 1 - len(travel)))
         travel[index] = path_id
     return {str(path_id): {"source": "osm-inferred", "networkVersion": VERSION, "corridor": "莞塘广联络线／广深ⅠⅡ线"}}
+
+
+FUTIAN = ("NZQ", "福田")
+SHENZHEN_NORTH = ("IOQ", "深圳北")
+# The Shenzhen transport authority identifies this as the Guangshen-Hong Kong
+# high-speed main line: https://jtys.sz.gov.cn/attachment/0/235/235695/4292854.pdf#page=80
+# Audited disjoint original graph paths, including the Futian platform segment.
+FUTIAN_CORRIDORS = (
+    ((FUTIAN, SHENZHEN_NORTH), (118146,232759),
+     (307527,307526,308391,306836,306881,306882,306883,306884,308390,308373,308374,308375,306948,307512,307513)),
+    ((SHENZHEN_NORTH, FUTIAN), (232760,167836),
+     (307510,307511,306949,306950,308371,308372,306954,306955,306956,306957,307177,307529,308370,308392,308393)),
+)
+
+
+def limit_to_futian_platform(points, reverse):
+    # The graph junctions bracket the platform; cut the already validated track
+    # at official platform latitude, rather than matching to any nearby track.
+    north_south = points[::-1] if reverse else points
+    latitude = 225413.178
+    cuts = [i for i,(a,b) in enumerate(zip(north_south,north_south[1:])) if a[1] <= latitude < b[1]]
+    if len(cuts) != 1:
+        raise ValueError("Futian platform is not on the pinned corridor")
+    i = cuts[0]
+    a,b = north_south[i:i+2]
+    ratio = (latitude-a[1])/(b[1]-a[1])
+    result = [[a[0]+(b[0]-a[0])*ratio,latitude], *north_south[i+1:]]
+    return result[::-1] if reverse else result
+
+
+def _packed_distance(a, b):
+    # Packed WGS84 degrees converted to metres in Shenzhen.
+    return 11.12 * math.hypot((a[0]-b[0]) * .924, a[1]-b[1])
+
+
+def _matches_coarse_corridor(old, line):
+    if len(old)<2 or max(_packed_distance(old[0],line[0]),_packed_distance(old[-1],line[-1]))>400:
+        return False
+    def separation(a,b,p):
+        ax,ay=a; bx,by=b; px,py=p
+        dx=(bx-ax)*.924; dy=by-ay
+        fraction=max(0,min(1,((px-ax)*.924*dx+(py-ay)*dy)/(dx*dx+dy*dy))) if dx or dy else 0
+        return _packed_distance(p,(ax+(bx-ax)*fraction,ay+(by-ay)*fraction))
+    any_bad = False
+    for a,b in zip(old,old[1:]):
+        length=_packed_distance(a,b)
+        for f in (.25,.5,.75):
+            p=(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)
+            gap=min(separation(u,v,p) for u,v in zip(line,line[1:]))
+            if gap>350:
+                return False
+            any_bad |= length>=1800 and gap>20
+    return any_bad
+
+
+def append_futian_paths(trains, stations, paths, network):
+    picks = [[], []]
+    for train in trains:
+        code, _, stops, travel, *_ = train
+        if code[0:1] not in ("G","D","T"):
+            continue
+        for i,(a,b) in enumerate(zip(stops,stops[1:])):
+            if (i>=len(travel) or not 0<=travel[i]<len(paths) or
+                not 0<=a[0]<len(stations) or not 0<=b[0]<len(stations) or not 180<=b[1]-a[2]<=1800):
+                continue
+            pair=(tuple(stations[a[0]][:2]),tuple(stations[b[0]][:2]))
+            for j,(known,_,_) in enumerate(FUTIAN_CORRIDORS):
+                if pair==known:
+                    picks[j].append((travel,i))
+    provenance={}
+    for j,(pair, anchors, edge_ids) in enumerate(FUTIAN_CORRIDORS):
+        if not picks[j]:
+            continue
+        try:
+            line=limit_to_futian_platform(load_corridor(network,pair,anchors,edge_ids,(8400,10000)),bool(j))
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
+            print(f"::warning::Audited Futian rail alignment skipped: {error}")
+            continue
+        checks={old:_matches_coarse_corridor(paths[old],line) for old in {travel[i] for travel,i in picks[j]}}
+        accepted=[(travel,i) for travel,i in picks[j] if checks[travel[i]]]
+        if not accepted:
+            continue
+        path_id=len(paths)
+        paths.append(line)
+        for travel,i in accepted:
+            travel[i]=path_id
+        provenance[str(path_id)]={"source":"osm-inferred","networkVersion":VERSION,"corridor":"广深港高铁（福田—深圳北）"}
+    return provenance
+
+
+def append_inferred_paths(trains, stations, paths, network):
+    return {**append_guantang_paths(trains, stations, paths, network),
+            **append_futian_paths(trains, stations, paths, network)}
