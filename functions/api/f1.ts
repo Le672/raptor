@@ -173,14 +173,25 @@ async function loadLaps(session: string, numbers: string, token?: string) {
   const values = await Promise.allSettled(wanted.map((driver) => openf1("laps", { session_key: session, driver_number: driver }, token, 3600000)));
   return { session: Number(session), drivers, laps: values.flatMap((result) => settled(result, errors, [])), errors, source: "OpenF1" };
 }
+function isF1NewsItem(source: string, item: { link: string; title: string }) {
+  const url = new URL(item.link);
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  const path = url.pathname;
+  const explicitF1 = /\b(?:F1|Formula\s*(?:1|One))\b/i.test(item.title);
+  if (source === "skyf1") return host === "skysports.com" && /^\/f1\/(?:news|live-blog)\//.test(path);
+  if (source === "autosportf1") return host === "autosport.com" && (/^\/f1\/news\//.test(path) || explicitF1 && /^\/general\/news\//.test(path));
+  if (source === "bbcf1") return /^(?:bbc\.co\.uk|bbc\.com)$/.test(host) && (/^\/sport\/formula1\//.test(path) || explicitF1 && /^\/sport\/motorsport\//.test(path));
+  return false;
+}
+
 async function loadNews() {
   const feeds = [
-    { key: "skyf1", label: "Sky Sports F1", url: "https://www.skysports.com/rss/12040", website: "https://www.skysports.com/f1", category: "国际" as const, language: "en" as const },
+    { key: "skyf1", label: "Sky Sports F1", url: "https://www.skysports.com/rss/12433", website: "https://www.skysports.com/f1", category: "国际" as const, language: "en" as const },
     { key: "autosportf1", label: "Autosport F1", url: "https://www.autosport.com/rss/f1/news/", website: "https://www.autosport.com/f1/", category: "国际" as const, language: "en" as const },
     { key: "bbcf1", label: "BBC F1", url: "https://feeds.bbci.co.uk/sport/formula1/rss.xml", website: "https://www.bbc.com/sport/formula1", category: "国际" as const, language: "en" as const },
   ];
   const errors: string[] = [];
-  const results = await Promise.allSettled(feeds.map(async (feed) => { const response = await fetch(feed.url, { signal: AbortSignal.timeout(9000), headers: { "User-Agent": "Yukino-F1/1.0", Accept: "application/rss+xml, application/xml, text/xml" } }); if (!response.ok) throw new Error(`${feed.label} 暂不可用`); const body = await response.text(); if (body.length > 1500000) throw new Error(`${feed.label} 内容过大`); const items = parseFeed(body, feed, 20); if (!items.length) throw new Error(`${feed.label} 暂无有效条目`); return items; }));
+  const results = await Promise.allSettled(feeds.map(async (feed) => { const response = await fetch(feed.url, { signal: AbortSignal.timeout(9000), headers: { "User-Agent": "Yukino-F1/1.0", Accept: "application/rss+xml, application/xml, text/xml" } }); if (!response.ok) throw new Error(`${feed.label} 暂不可用`); const body = await response.text(); if (body.length > 1500000) throw new Error(`${feed.label} 内容过大`); const items = parseFeed(body, feed, 60).filter(item => isF1NewsItem(feed.key, item)).slice(0, 20); if (!items.length) throw new Error(`${feed.label} 暂无有效条目`); return items; }));
   const seen = new Set<string>();
   const items = results.flatMap((result) => settled(result, errors, [])).filter((item) => { if (seen.has(item.link)) return false; seen.add(item.link); return true; }).sort((a, b) => (Date.parse(b.pubDate) || 0) - (Date.parse(a.pubDate) || 0));
   return { items, errors, source: "Sky Sports / Autosport / BBC", unavailable: !items.length };
@@ -198,7 +209,7 @@ export async function onRequestGet(context: Context) {
   if (["weekend", "dashboard", "laps", "drivers"].includes(action) && year < 2023) return new Response(JSON.stringify({ error: "OpenF1 详细数据从 2023 赛季开始提供" }), { status: 400, headers });
   const token = context.env?.OPENF1_TOKEN;
   const cache = typeof caches !== "undefined" ? (caches as CacheStorage & { default?: Cache }).default : undefined;
-  const cacheUrl = new URL(`${url.origin}${url.pathname}`); cacheUrl.search = new URLSearchParams({ v: "2", action, year: String(year), round, kind, session, drivers, access: token ? "configured" : "public" }).toString();
+  const cacheUrl = new URL(`${url.origin}${url.pathname}`); cacheUrl.search = new URLSearchParams({ v: action === "news" ? "3" : "2", action, year: String(year), round, kind, session, drivers, access: token ? "configured" : "public" }).toString();
   const cacheKey = new Request(cacheUrl.href);
   const key = new URLSearchParams({ action, year: String(year), round: action === "results" ? round : "last", kind: action === "results" ? kind : "results", session: "latest", drivers: "" }).toString();
   const durable = ["season", "results", "leclerc"].includes(action) && !!context.env?.DB && !context.env.F1_CACHE_WARMUP;

@@ -68,3 +68,20 @@ describe("F1 public API", () => {
     expect(fetcher.mock.calls.some(([url]) => url.includes("/intervals?"))).toBe(false);
   });
 });
+
+ it("uses the F1-specific Sky feed and discards off-topic articles from every source", async () => {
+  const rss = (links: string[]) => '<rss><channel>'+links.map((link, index) =>
+    '<item><title>Report '+index+'</title><link>'+link+'</link><pubDate>Fri, 18 Dec 2026 14:00:00 GMT</pubDate></item>').join("")+'</channel></rss>';
+  const sky = "https://www.skysports.com/f1/live-blog/12433/123/f1-news";
+  const football = "https://www.skysports.com/football/news/12040/456/football";
+  const autosport = "https://www.autosport.com/f1/news/engineer-story/123/";
+  const nonF1 = "https://www.autosport.com/motogp/news/news/123/";
+  const bbc = "https://www.bbc.co.uk/sport/formula1/articles/c123";
+  const bbcOther = "https://www.bbc.co.uk/sport/motorsport/articles/c456";
+  const fetcher = vi.fn(async (url: string) => new Response(rss(url.includes("skysports") ? [football, sky] : url.includes("autosport") ? [nonF1, autosport] : [bbcOther, bbc])));
+  vi.stubGlobal("fetch", fetcher);
+  const response = await call("action=news&year=2026");
+  expect(response.status).toBe(200);
+  expect(fetcher.mock.calls.map(([url]) => url)).toContain("https://www.skysports.com/rss/12433");
+  expect((await response.json()).items.map((item: { link: string }) => item.link).sort()).toEqual([sky, autosport, bbc].sort());
+});
