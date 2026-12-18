@@ -33,6 +33,17 @@ test("loads confirmed bureau choices once without per-train requests", async () 
     expect(fetcher.mock.calls.map(([url]) => url).sort()).toEqual(["/api/rail-bureaus", "/api/rail-national"]);
     expect(equipment).not.toHaveBeenCalled();
     expect(view.getByText(/当前运行车次已标注 2 \/ 2 趟/)).toBeTruthy();
+    const types = within(view.getByRole("group", { name: "列车类别" }));
+    expect(types.getAllByRole("button")).toHaveLength(16);
+    for (const label of ["高铁 G", "高铁 X", "特快 T", "快速 K", "直达 Z", "N", "V", "纯数字车次", "其他"]) {
+      expect(types.getByRole("button", { name: label })).toBeTruthy();
+    }
+    fireEvent.click(types.getByRole("button", { name: "高铁 X" }));
+    expect(view.queryByText("G1")).toBeNull();
+    fireEvent.click(types.getByRole("button", { name: "高铁 G" }));
+    expect(view.getByText("G1")).toBeTruthy();
+    fireEvent.click(types.getByRole("button", { name: "全部" }));
+
     const filters = within(view.getByRole("group", { name: "担当局／运营方" }));
     expect(filters.getAllByRole("button")).toHaveLength(22);
     const shanghai = filters.getByRole("button", { name: /上海局.*1/ });

@@ -79,12 +79,34 @@ export function categoryOf(code: string, departureDate: string): NationalCategor
   return "classic";
 }
 
-export function nationalCategoryOptions(date: string): { id: NationalCategory; label: string; color: string }[] {
-  const entries: [NationalCategory, string?][] = date < NEW_TRAIN_PREFIX_DATE
-    ? [["high"], ["emu"], ["intercity"], ["suburban"], ["tourist"], ["classic"]]
-    : [["high", "高速 G／T／K"], ["emu", "动集 D"], ["intercity"], ["suburban"], ["tourist"], ["classic", "普速 Z／N／V 及其他"]];
-  return entries.map(([id, label]) => ({ id, label: label ?? nationalCategories[id].label, color: nationalCategories[id].color }));
+const nationalTrainPrefixes = ["G", "X", "D", "C", "S", "T", "K", "Z", "N", "V", "Y", "L", "A"] as const;
+const regularPrefixes = new Set<string>(nationalTrainPrefixes);
+
+export function trainPrefixOf(code: string): string {
+  const canonical = code.normalize("NFKC").trim().toUpperCase();
+  return /^[A-Z](?=\d)/.exec(canonical)?.[0] ?? (/^\d/.test(canonical) ? "numeric" : "other");
 }
+
+/** Prefix filters do not change the map's departure-day classification. */
+export function nationalCategoryOptions(date: string, codes: Iterable<string> = []): { id: string; label: string; color: string }[] {
+  const newRules = date >= NEW_TRAIN_PREFIX_DATE;
+  const labels: Record<string, string> = {
+    G: "高铁 G", X: "高铁 X", D: newRules ? "动集 D" : "动车 D", C: "城际 C", S: "市郊 S",
+    T: newRules ? "高速 T" : "特快 T", K: newRules ? "高速 K" : "快速 K",
+    Z: newRules ? "普速 Z" : "直达 Z", Y: "旅游 Y", L: "临客 L",
+    numeric: "纯数字车次", other: "其他",
+  };
+  const additional = new Set<string>();
+  for (const code of codes) {
+    const prefix = trainPrefixOf(code);
+    if (/^[A-Z]$/.test(prefix) && !regularPrefixes.has(prefix)) additional.add(prefix);
+  }
+  return [...nationalTrainPrefixes, ...[...additional].sort(), "numeric", "other"].map(id => ({
+    id, label: labels[id] ?? id,
+    color: nationalCategories[/^[A-Z]$/.test(id) ? categoryOf(id, date) : "classic"].color,
+  }));
+}
+
 const pointOf = (station?: NationalStation): Coordinate | null => station ? [station[2], station[3]] : null;
 
 function getPath(data: NationalTimetable, id: number) {

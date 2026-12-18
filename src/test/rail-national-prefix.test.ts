@@ -1,13 +1,5 @@
 import { test, expect } from "vitest";
-import { categoryOf, nationalCategoryOptions, nationalTrainsAt, type NationalTimetable } from "../lib/rail-national";
-
-test("shows every new selectable category before the timetable change", () => {
-  const expected = ["high", "emu", "intercity", "suburban", "tourist", "classic"];
-  expect(nationalCategoryOptions("2026-12-18").map(({ id }) => id)).toEqual(expected);
-  expect(nationalCategoryOptions("2026-12-28").map(({ id }) => id)).toEqual(expected);
-  expect(nationalCategoryOptions("2026-12-18")[0].label).toBe("高铁 G／X");
-  expect(nationalCategoryOptions("2026-12-28")[0].label).toBe("高速 G／T／K");
-});
+import { categoryOf, nationalCategoryOptions, nationalTrainsAt, trainPrefixOf, type NationalTimetable } from "../lib/rail-national";
 
 test("uses the 12/28 Beijing departure date, not the observer date, to distinguish reused prefixes", () => {
   expect(categoryOf("T10", "2026-12-27")).toBe("classic");
@@ -28,4 +20,20 @@ test("uses the 12/28 Beijing departure date, not the observer date, to distingui
   };
   expect(nationalTrainsAt(data, Date.parse("2026-12-28T00:01:00+08:00")).map(row => [row.date, row.category]))
     .toEqual([["2026-12-27", "classic"], ["2026-12-28", "high"]]);
+});
+
+test("lists each public prefix even without trains, and adds new letters found in the snapshot", () => {
+  const base = ["G", "X", "D", "C", "S", "T", "K", "Z", "N", "V", "Y", "L", "A", "numeric", "other"];
+  expect(nationalCategoryOptions("2026-12-18").map(({ id }) => id)).toEqual(base);
+  const withOther = nationalCategoryOptions("2026-12-28", ["p120", "P121", "Ｒ１０", "G2", "6888"]);
+  expect(withOther.map(({ id }) => id)).toEqual([...base.slice(0, -2), "P", "R", "numeric", "other"]);
+  expect(withOther.find(x => x.id === "T")?.label).toBe("高速 T");
+  expect(nationalCategoryOptions("2026-12-18").find(x => x.id === "T")?.label).toBe("特快 T");
+});
+
+test("one prefix never swallows a different prefix or a different number shape", () => {
+  expect(["G10","x10"," t20","Ｋ１２","0001","待核"].map(trainPrefixOf))
+    .toEqual(["G","X","T","K","numeric","other"]);
+  expect(trainPrefixOf("G1/G2")).toBe("G");
+  expect(trainPrefixOf("R100")).toBe("R");
 });

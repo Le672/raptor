@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LocateFixed, Search, TrainFront, CircleHelp } from "lucide-react";
 import { NationalRailMap } from "./NationalRailMap";
-import { beijingDay, categoryOf, nationalCategories, nationalCategoryOptions, nationalTrainsAt, parseNationalTimetable } from "../lib/rail-national";
-import type { NationalCategory, NationalTimetable, NationalTrain } from "../lib/rail-national";
+import { beijingDay, categoryOf, nationalCategories, nationalCategoryOptions, nationalTrainsAt, parseNationalTimetable, trainPrefixOf } from "../lib/rail-national";
+import type { NationalTimetable, NationalTrain } from "../lib/rail-national";
 import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport } from "../lib/rail-national-detail";
@@ -29,7 +29,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [retry, setRetry] = useState(0);
   const [now, setNow] = useState(Date.now);
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<NationalCategory | "all">("all");
+  const [prefix, setPrefix] = useState("all");
   const [bureau, setBureau] = useState("all");
   const [bureauIndex, setBureauIndex] = useState<Map<string, string>>(() => new Map());
   const [bureauError, setBureauError] = useState(false);
@@ -104,12 +104,14 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const todayPlan = data?.days.find(([date]) => date === today);
   const todayCoverage = data?.rosterCoverage?.find(day => day.date === today);
   const active = useMemo(() => data ? nationalTrainsAt(data, now) : [], [data, now]);
+  const catalogCodes = useMemo(() => data?.trains.map(([code]) => code) ?? [], [data]);
+  const prefixOptions = useMemo(() => nationalCategoryOptions(today, catalogCodes), [today, catalogCodes]);
   const baseMatches = useMemo(() => {
     const key = query.trim().toUpperCase();
-    return active.filter(train => (category === "all" || train.category === category)
+    return active.filter(train => (prefix === "all" || trainPrefixOf(train.code) === prefix)
       && (!key || [train.code, train.from, train.to, train.previous, train.next].some(value => value.includes(key))))
       .sort((a, b) => a.nextAt - b.nextAt || compareTrainCode(a.code, b.code));
-  }, [active, category, query]);
+  }, [active, prefix, query]);
   const bureauCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const train of baseMatches) {
@@ -190,12 +192,12 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
         <div><strong>{todayPlan ? mapped.toLocaleString("zh-CN") : "—"}</strong><span>地图可定位</span></div>
       </div>
       <div className="rail-national-toolbar">
-        <div className="rail-national-filter-group"><span className="rail-national-control-label" title="新类别已提前开放。12 月 28 日调图前，T／K 仍按旧规则归类；跨夜列车沿用始发日规则。">列车类别</span><div className="rail-national-filters" role="group" aria-label="列车类别">
-          <button type="button" aria-pressed={category === "all"} onClick={() => { setCategory("all"); setPage(0); }}>全部</button>
-          {nationalCategoryOptions(today).map(value => {
+        <div className="rail-national-filter-group"><span className="rail-national-control-label" title="按车次前缀筛选；没有在跑的类型也保留。地图配色仍按列车始发日分类。">列车类别</span><div className="rail-national-filters" role="group" aria-label="列车类别">
+          <button type="button" aria-pressed={prefix === "all"} onClick={() => { setPrefix("all"); setPage(0); setSelectedId(""); }}>全部</button>
+          {prefixOptions.map(value => {
             const { id } = value;
             return (
-            <button key={id} type="button" aria-pressed={category === id} onClick={() => { setCategory(id); setPage(0); }}>
+            <button key={id} type="button" aria-pressed={prefix === id} onClick={() => { setPrefix(id); setPage(0); setSelectedId(""); }}>
               <i style={{ background: value.color }} />{value.label}
             </button>);
           })}
