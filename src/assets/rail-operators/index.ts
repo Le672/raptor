@@ -1,3 +1,4 @@
+import hongKongMtr from "./hong-kong-mtr.webp?no-inline";
 import harbin from "./harbin.webp?no-inline";
 import shenyang from "./shenyang.webp?no-inline";
 import beijing from "./beijing.webp?no-inline";
@@ -38,4 +39,5 @@ export const railOperatorEmblems: ReadonlyMap<string, string> = new Map([
   ["乌鲁木齐局", urumqi],
   ["青藏局", qingzang],
   ["广州地铁", guangzhouMetro],
+  ["港铁", hongKongMtr],
 ]);

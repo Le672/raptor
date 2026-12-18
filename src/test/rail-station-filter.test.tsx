@@ -30,6 +30,9 @@ it("uses formal grades only for exact documented identities, not traffic or stat
   expect(railwayStationGrade(fixture.stations[0])?.grade).toBe(0);
   expect(railwayStationGrade(fixture.stations[3])).toBeUndefined();
   expect(railwayStationGrade(["AAA", "北京南", 116, 39])).toBeUndefined();
+  expect(railwayStationGrade(["FYX", "富裕", 124.45, 47.80])).toMatchObject({ grade: 3, reference: true });
+  expect(railwayStationGrade(["FYX", "非富裕", 124.45, 47.80])).toBeUndefined();
+  expect(railwayStationGrade(fixture.stations[1])).toMatchObject({ grade: 1, reference: false });
   expect(scheduledStationServiceCounts(fixture, date)).toEqual([30, 1, 0, 0, 30]);
 });
 
@@ -43,7 +46,11 @@ it("filters only map station markers; searched hidden stations still appear when
   expect(filter).toHaveValue("daily30");
   expect(screen.getByTestId("map-stations")).toHaveTextContent(/^VNP KHN$/);
   expect(screen.getByTestId("map-trains")).toHaveTextContent(/G100/);
-  expect(screen.queryByRole("option", { name: /二等站|五等站/ })).not.toBeInTheDocument();
+  expect(screen.getByRole("option", { name: /五等站.*0/ })).toBeDisabled();
+  expect(screen.getByRole("option", { name: /站等未确认.*2/ })).toBeEnabled();
+  expect(screen.getByText("站等覆盖 3 / 5 站")).toBeVisible();
+  fireEvent.change(filter, { target: { value: "grade-unknown" } });
+  expect(screen.getByTestId("map-stations")).toHaveTextContent(/^AAA QJN$/);
   fireEvent.change(filter, { target: { value: "grade-1" } });
   expect(screen.getByTestId("map-stations")).toHaveTextContent(/^CUW$/);
   fireEvent.change(filter, { target: { value: "hidden" } });

@@ -4,6 +4,13 @@ import { passengerOperatorCompany, referencedPassengerOperator } from "../lib/no
 it("distinguishes the official MTR service from other Hong Kong trains and switches on the timetable date", () => {
   const outbound = { trainNo: "12000G562400", code: "G5624", date: "2026-12-18", from: "香港西九龙", to: "深圳北" };
   expect(referencedPassengerOperator(outbound)).toBe("港铁");
+  expect(referencedPassengerOperator({ ...outbound, code: "G5612" })).toBe("港铁");
+  expect(referencedPassengerOperator({ ...outbound, code: "G5633", from: "深圳北", to: "香港西九龙" })).toBe("港铁");
+  expect(referencedPassengerOperator({ ...outbound, code: "G5643", from: "光明城", to: "香港西九龙" })).toBeUndefined();
+  expect(referencedPassengerOperator({ ...outbound, code: "G6588", to: "广州南" })).toBeUndefined();
+  expect(referencedPassengerOperator({ ...outbound, to: "北京西" })).toBeUndefined();
+  expect(referencedPassengerOperator({ ...outbound, from: "深圳北", to: "香港西九龙" })).toBeUndefined();
+  expect(referencedPassengerOperator({ ...outbound, date: "2026-12-28", code: "T5685", from: "广州南", to: "香港西九龙" })).toBeUndefined();
   expect(referencedPassengerOperator({ ...outbound, code: "G6502" })).toBeUndefined();
   expect(referencedPassengerOperator({ ...outbound, from: "福田" })).toBeUndefined();
   expect(referencedPassengerOperator({ ...outbound, date: "2026-12-28" })).toBeUndefined();

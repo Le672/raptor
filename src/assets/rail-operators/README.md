@@ -7,3 +7,4 @@ Identity marks for the operator filter only; no affiliation or endorsement. They
 - 哈尔滨、太原、呼和浩特、郑州、西安、上海、南宁、成都、昆明、兰州: regional marks from https://www.bilibili.com/video/BV1uh411B7Vi/ (illustrated reference, corroborated where applicable by operator publicity, not an official register).
 - 广州局: https://www.sina.cn/news/detail/5263059510887882.html (official Guangzhou Railway account); the 上铁 SR and 昆明 peacock shapes were independently cross-checked against https://www.sina.cn/news/detail/5244918655353392.html and https://www.sina.cn/news/detail/5317633371014309.html.
 - 广州地铁: https://commons.wikimedia.org/wiki/File:Guangzhou_Metro_icon.svg (short mark extracted by Kxx).
+- 港铁: MTR Corporation, https://commons.wikimedia.org/wiki/File:HK_MTR_logo.png , [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Resized, padded and converted to WebP; adapted icon remains under the same license.

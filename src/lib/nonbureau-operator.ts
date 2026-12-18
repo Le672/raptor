@@ -1,4 +1,4 @@
-import { GUANGZHOU_METRO, railBureauCompany } from "./rail-bureau";
+import { GUANGZHOU_METRO, MTR_OPERATOR, railBureauCompany } from "./rail-bureau";
 
 // Legal operating company names for confirmed independent operators.
 // https://tjj.gz.gov.cn/gkmlpt/content/10/10781/post_10781229.html
@@ -7,7 +7,7 @@ import { GUANGZHOU_METRO, railBureauCompany } from "./rail-bureau";
 // https://gzw.weihai.gov.cn/art/2021/7/27/art_15268_2629126.html
 const passengerOperatorCompanies: ReadonlyMap<string, string> = new Map([
   [GUANGZHOU_METRO, "广东城际铁路运营有限公司"],
-  ["港铁", "香港铁路有限公司"],
+  [MTR_OPERATOR, "香港铁路有限公司"],
   ["金温铁道", "浙江金温铁道开发有限公司"],
   ["桃威铁路", "威海桃威铁路有限公司"],
 ]);
@@ -16,11 +16,26 @@ export function passengerOperatorCompany(operator: string | undefined): string |
   return operator ? passengerOperatorCompanies.get(operator) ?? railBureauCompany(operator) : undefined;
 }
 
-// Independent passenger operators, not infrastructure owners. MTR marks its
-// own services with an orange dot, distinct from the pink Flexi-trip star.
-// https://www.highspeed.mtr.com.hk/sc/ticket/timetable.html
-const mtrThroughDec27 = new Set("G5624 G5820 G5636 G5822 G5626 G6582 G5638 G5812 G5628 G5640 G5816 G5630 G6584 G5818 G5642 G5632 G5858 G5644 G5808 G5620 G5646 G5810 G5860 G5622 G5806 G5634 G5828 G6586 G5648 G5814 G5830 G5650 G5862 G5832 G5652 G6588 G5824 G5654 G5826 G5819 G5625 G5637 G5821 G5627 G5639 G5811 G5629 G6581 G5815 G5641 G5631 G5817 G5643 G5633 G5857 G6583 G5645 G5807 G5621 G5647 G5809 G5859 G5623 G5805 G5635 G5827 G5649 G5813 G5829 G5651 G5861 G5831 G5653 G5823 G5655 G5825 G6587".split(" "));
-const mtrFromDec28 = new Set("T5780 T5718 T5792 T5720 T5782 T5682 T5794 T5710 T5784 T5796 T5714 T5786 T5684 T5716 T5798 T5788 T5756 T5800 T5706 T5776 T5802 T5708 T5758 T5778 T5704 T5790 T5726 T5686 T5804 T5712 T5728 T5806 T5760 T5812 T5730 T5808 T5688 T5810 T5724 T5717 T5781 T5793 T5719 T5783 T5795 T5709 T5785 T5681 T5713 T5797 T5787 T5715 T5799 T5789 T5755 T5683 T5801 T5705 T5777 T5803 T5707 T5757 T5779 T5703 T5791 T5725 T5805 T5711 T5727 T5807 T5685 T5759 T5729 T5809 T5721 T5723 T5687".split(" "));
+// Orange-dot "Vibrant Express" departures in the two official MTR short-haul
+// timetables. They describe scheduled operation, not a guarantee of today's fleet.
+// https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable.pdf
+// https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable-new.pdf
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const shortHaul = (prefix: string, ...groups: [string, number[]][]) => new Map(
+  groups.flatMap(([terminal, numbers]) => numbers.map(n => [prefix + n, terminal] as const)),
+);
+const mtrThroughDec27 = shortHaul("G",
+  ["福田", [...range(5805, 5832), ...range(5857, 5862)]],
+  ["广州南", range(6581, 6583)],
+  // The official station-pair planner confirms G5633/G5643 also originate at 深圳北.
+  // https://www.highspeed.mtr.com.hk/tc/trip-planner.html?id=SZB2WEK&sortBy=EDT
+  ["深圳北", [5612, 5614, 5618, ...range(5620, 5655), 5658]],
+);
+const mtrFromDec28 = shortHaul("T",
+  ["福田", [...range(5703, 5730), ...range(5755, 5760)]],
+  ["深圳北", range(5776, 5811)],
+  ["广州南", [5681, 5682, 5683, 5684, 5686, 5687, 5688]],
+);
 
 // Manually corroborated assignments matched against the dated national roster.
 // Never inherit one service's attribution merely from its train number prefix.
@@ -55,10 +70,19 @@ const assignments: Readonly<Record<string, readonly [string, string, string]>> =
 
 type PassengerIdentity = { code: string; date: string; trainNo?: string; from: string; to: string };
 
-export function referencedPassengerOperator(train: PassengerIdentity): string | undefined {
-  if (!train.trainNo || train.date < "2026-12-14") return;
+export function isScheduledMtrService(train: PassengerIdentity): boolean {
+  if (!train.trainNo || !/^\d{4}-\d{2}-\d{2}$/.test(train.date) || train.date < "2026-04-15") return false;
   const mtr = train.date < "2026-12-28" ? mtrThroughDec27 : mtrFromDec28;
-  if (mtr.has(train.code) && (train.from === "香港西九龙" || train.to === "香港西九龙")) return "港铁";
+  const terminal = mtr.get(train.code);
+  if (!terminal) return false;
+  const outbound = Number(train.code.at(-1)) % 2 === 0;
+  return outbound ? train.from === "香港西九龙" && train.to === terminal
+    : train.from === terminal && train.to === "香港西九龙";
+}
+
+export function referencedPassengerOperator(train: PassengerIdentity): string | undefined {
+  if (isScheduledMtrService(train)) return MTR_OPERATOR;
+  if (!train.trainNo || train.date < "2026-12-14") return;
   const entry = assignments[train.code + "/" + train.trainNo];
   if (entry && entry[0] === train.from && entry[1] === train.to) return entry[2];
 }

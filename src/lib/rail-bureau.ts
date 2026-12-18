@@ -10,7 +10,8 @@ export function railBureauCompany(operator: string): string | undefined {
 }
 
 export const GUANGZHOU_METRO = "广州地铁";
-export const RAIL_OPERATOR_FILTERS: readonly string[] = Object.freeze([...bureauCompanies.keys(), GUANGZHOU_METRO]);
+export const MTR_OPERATOR = "港铁";
+export const RAIL_OPERATOR_FILTERS: readonly string[] = Object.freeze([...bureauCompanies.keys(), GUANGZHOU_METRO, MTR_OPERATOR]);
 
 // Guangdong Intercity's six operating lines, corroborated by the published
 // Guangzhou Metro diagram/roster. Never infer from a city, a prefix alone,
@@ -76,7 +77,8 @@ export function resolveNationalRailOperator(
   train: BureauIdentity & { guangdongIntercity?: boolean },
   daily: ReadonlyMap<string, string>,
   references: ReadonlyMap<string, string>,
+  mtrScheduled = false,
 ) {
   const official = daily.get(bureauKey(train)) ?? references.get(bureauReferenceKey(train));
-  return { official, operator: displayRailOperator(official, train.guangdongIntercity === true) };
+  return { official, operator: mtrScheduled ? MTR_OPERATOR : displayRailOperator(official, train.guangdongIntercity === true) };
 }
