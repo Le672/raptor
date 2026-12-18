@@ -39,7 +39,7 @@ export type NationalTrain = {
   point: Coordinate | null;
   path: Coordinate[] | null;
   progress: number;
-  axis: [Coordinate, Coordinate] | null;
+  // A null point keeps a service in the list without inventing its map position.
   trainNo?: string;
   stationCode?: string;
   guangdongIntercity?: boolean;
@@ -126,17 +126,17 @@ export function nationalTrainsAt(data: NationalTimetable, now: number): National
       const stopped = time >= stops[current][1];
       const fromStop = stopped ? current : current - 1, nextStop = stopped ? current + 1 : current;
       const from = data.stations[stops[fromStop][0]], to = data.stations[stops[nextStop][0]];
-      const a = pointOf(from), b = pointOf(to);
+      const a = pointOf(from);
       const path = stopped ? null : getPath(data, paths[fromStop]);
       const fraction = stopped ? 0 : (time - stops[fromStop][2]) / (stops[nextStop][1] - stops[fromStop][2]);
-      const point = stopped ? a : path ? pointOnPath(path, fraction) : a && b ? interpolate(a, b, fraction) : null;
+      const point = stopped ? a : path ? pointOnPath(path, fraction) : null;
       const firstStation = data.stations[stops[0][0]]?.[1] || "—", lastStation = data.stations[stops.at(-1)![0]]?.[1] || "—";
       const highSpeedMtr = code.startsWith("T") && referencedPassengerOperator({ code, date: day.date, from: firstStation, to: lastStation, trainNo }) === "港铁";
       result.push({
         id: `${day.date}/${index}`, code, date: day.date, category: highSpeedMtr ? "high" : guangdongIntercity ? "emu" : categoryOf(code), guangdongIntercity, stopped, point, path: path?.points ?? null,
         from: firstStation, to: lastStation,
         previous: from?.[1] || "—", next: to?.[1] || "—", nextAt: day.midnight + stops[nextStop][1] * 1000,
-        progress: fraction, axis: a && b ? [a, b] : null, trainNo, stationCode: stopped ? from?.[0] : undefined,
+        progress: fraction, trainNo, stationCode: stopped ? from?.[0] : undefined,
       });
     }
   });

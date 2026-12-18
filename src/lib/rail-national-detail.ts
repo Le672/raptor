@@ -95,7 +95,7 @@ function cutLine(points: Coordinate[], distances: number[], start: number, end: 
 
 export function movingTrainBody(train: NationalTrain, meters: number): Coordinate[] | null {
   if (train.stopped) return null;
-  const shape = train.path || train.axis;
+  const shape = train.path;
   if (!shape || shape.length < 2) return null;
   const distances = profile(shape);
   if (distances.at(-1)! < 1) return null;

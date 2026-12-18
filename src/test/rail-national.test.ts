@@ -38,8 +38,8 @@ describe("nationwide timetable positions", () => {
   it("distinguishes intermediate dwell, departure and finished services", () => {
     const [overnight, morning] = nationalTrainsAt(data, at("01:05:00"));
     expect(overnight).toMatchObject({ stopped: true, point: [112, 30], previous: "中间", next: "终到" });
-    expect(morning).toMatchObject({ code: "G101", stopped: false, path: null });
-    expect(nationalTrainsAt(data, at("01:10:00"))[0]).toMatchObject({ stopped: false, previous: "中间", path: null });
+    expect(morning).toMatchObject({ code: "G101", stopped: false, path: null, point: null, previous: "中间", next: "终到" });
+    expect(nationalTrainsAt(data, at("01:10:00"))[0]).toMatchObject({ stopped: false, previous: "中间", path: null, point: null });
     expect(nationalTrainsAt(data, at("02:00:00"))).toEqual([]);
   });
 

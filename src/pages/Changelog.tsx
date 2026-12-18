@@ -14,6 +14,7 @@ type ChangelogEntry = {
 };
 
 const changelog: ChangelogEntry[] = [
+  { date: "2026-12-18", type: "fix", title: "运行图不再绘制离轨估算点", changes: ["缺少区间轨道路径时保留车次和停站信息，但不再按两站直线绘制列车点或车身；担当局筛选标注为当前运行口径。"] },
   { date: "2026-12-18", type: "improvement", title: "统一站内安全验证界面", changes: ["共用账户入口和已接入验证的操作改用 Yukino 样式的验证卡，支持中英日、窄屏和取消重试，仍由 Cloudflare 校验。"] },
   { date: "2026-12-17", type: "feature", title: "管理台接入独立站功能统计", changes: ["新增影视与番剧搜索和播放、小说章节打开、图库及漫画搜索、视频解析结果；只计动作次数，不存搜索词和资源地址。"] },
   { date: "2026-12-17", type: "improvement", title: "统一主站和子站基础界面", changes: ["统一菜单、按钮与键盘焦点样式，补上视频解析导航；验收清单覆盖登录、后台访客入口和独立子站。"] },

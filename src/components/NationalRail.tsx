@@ -198,7 +198,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           </label>
           <div className="rail-national-bureau-meta" title="担当局只采用 12306 数据，按运行日期、车次及列车编号匹配；暂无当日记录时使用同车次同列车编号的 12306 快照，不用线路或第三方资料推断。">
             {filterCompany && <strong>运营公司：{filterCompany}</strong>}
-            <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前已标注 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
+            <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前运行车次已标注 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
             <small>{snapshot ? `12306 快照 ${snapshot.date} · 每周更新` : "每周更新 · 未标注不推断"}</small>
           </div>
         </div>
@@ -264,7 +264,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             {selectedAssignment?.platform && <p>12306 站台 {selectedAssignment.platform}{selectedAssignment.wicket ? ` · 检票口 ${selectedAssignment.wicket}` : ""}</p>}
             {selectedLength && <p>{selectedLength.source === "12306" ? "" : "约 "}{selectedLength.meters} 米
               {selectedLength.coaches ? ` · ${selectedLength.coaches} 辆` : ""} · {selectedLength.source}</p>}
-            <small>{selected.date} 始发 · {selected.stopped ? "按停站时刻推算" : selected.path ? "按铁路路径推算" : selected.point ? "站间直线粗估" : "缺少站点坐标"}</small>
+            <small>{selected.date} 始发 · {selected.stopped ? selected.point ? "按停站时刻推算" : "缺少停靠站坐标" : selected.path ? "按铁路路径推算" : "缺少本区间轨道路径，暂不在地图显示"}</small>
             <button type="button" onClick={() => onPosition(selected.code, selected.date)}>查看位置与停站表</button>
           </article>}
           <div className="rail-national-list-meta"><strong>当前车次</strong><span>{todayPlan ? `${filtered.length.toLocaleString("zh-CN")} 趟` : "—"}</span></div>
