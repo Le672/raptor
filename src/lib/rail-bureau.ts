@@ -10,6 +10,7 @@ export function railBureauCompany(operator: string): string | undefined {
 }
 
 export const GUANGZHOU_METRO = "广州地铁";
+export const RAIL_OPERATOR_FILTERS: readonly string[] = Object.freeze([...bureauCompanies.keys(), GUANGZHOU_METRO]);
 
 // Guangdong Intercity's six operating lines, corroborated by the published
 // Guangzhou Metro diagram/roster. Never infer from a city, a prefix alone,

@@ -14,11 +14,11 @@ it("filters the plotted trains and list together, including a separate unknown o
  days:[[date,3,3]],stations:[["AAA","始发",110,30],["BBB","终到",112,31]],paths:[],
  trains:[make("G1","24000000G10A"),make("G3","24000000G30A"),make("K5","24000000K50A")]})));
  render(<NationalRail onPosition={()=>{}}/>);
- await screen.findByRole("option",{name:"上海局（1）"});
+ await screen.findByRole("button",{name:"上海局（1）"});
  expect(screen.queryByRole("button",{name:/自动核对/})).not.toBeInTheDocument();
  expect(screen.getByText(/每周更新/)).toBeInTheDocument();
- const selector=screen.getByLabelText("担当局／运营方");
- fireEvent.change(selector,{target:{value:"上海局"}});
+ const selector=within(screen.getByRole("group",{name:"担当局／运营方"}));
+ fireEvent.click(selector.getByRole("button",{name:/^上海局（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G1$/);
  const side=within(screen.getByRole("complementary",{name:"车次列表"}));
  expect(side.getByText("G1")).toBeInTheDocument();
@@ -26,7 +26,7 @@ it("filters the plotted trains and list together, including a separate unknown o
  expect(screen.getByText("运营公司：中国铁路上海局集团有限公司")).toBeVisible();
  fireEvent.click(side.getByRole("button",{name:/G1/}));
  expect(side.getByText("运营公司：中国铁路上海局集团有限公司")).toBeVisible();
- fireEvent.change(selector,{target:{value:"unknown"}});
+ fireEvent.click(selector.getByRole("button",{name:/^未确认（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^K5$/);
  expect(screen.queryByText(/^运营公司：/)).not.toBeInTheDocument();
 });
@@ -41,17 +41,17 @@ it("groups documented intercity by operator and shows the 12306 bureau separatel
  days:[[date,3,3]],stations:[["PYA","番禺",113.3,23],["HBA","惠州北",114.4,23.1]],paths:[],
  trains:[make("C7515","62000C751501"),make("G6502","62000G650201"),make("S4762","62000S476201")]})));
  render(<NationalRail onPosition={()=>{}}/>);
- await screen.findByRole("option",{name:"广州地铁（2）"});
- const selector=screen.getByLabelText("担当局／运营方");
- fireEvent.change(selector,{target:{value:"广州地铁"}});
+ await screen.findByRole("button",{name:"广州地铁（2）"});
+ const selector=within(screen.getByRole("group",{name:"担当局／运营方"}));
+ fireEvent.click(selector.getByRole("button",{name:/^广州地铁（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/C7515 S4762/);
  fireEvent.click(screen.getByRole("button",{name:/C7515/}));
  expect(screen.getByText("12306 担当局：广州局")).toBeVisible();
  expect(screen.getByText("运营公司：广东城际铁路运营有限公司",{selector:".rail-national-detail p"})).toBeVisible();
- fireEvent.change(selector,{target:{value:"广州局"}});
+ fireEvent.click(selector.getByRole("button",{name:/^广州局（/}));
  expect(screen.getByText("运营公司：中国铁路广州局集团有限公司")).toBeVisible();
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G6502$/);
- fireEvent.change(selector,{target:{value:"unknown"}});
+ fireEvent.click(selector.getByRole("button",{name:/^未确认（/}));
  expect(screen.getByTestId("map-trains")).toBeEmptyDOMElement();
 });
 
@@ -68,14 +68,15 @@ it("uses an exact dated 12306 observation over the snapshot, and never promotes 
    paths:[],trains:[train("V1396","5a000V139600",0,1),train("V398","490000V39800",2,3),train("V1066","49000V106600",2,4),train("V1258","76000V125800",3,0)]
  })));
  render(<NationalRail onPosition={()=>{}}/>);
- await screen.findByRole("option",{name:"上海局（1）"});
- expect(screen.queryByRole("option",{name:/金温铁道|桃威铁路|北京局/})).not.toBeInTheDocument();
- const selector=screen.getByLabelText("担当局／运营方");
- fireEvent.change(selector,{target:{value:"上海局"}});
+ await screen.findByRole("button",{name:"上海局（1）"});
+ expect(screen.queryByRole("button",{name:/金温铁道|桃威铁路/})).not.toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"北京局（0）"})).toBeInTheDocument();
+ const selector=within(screen.getByRole("group",{name:"担当局／运营方"}));
+ fireEvent.click(selector.getByRole("button",{name:/^上海局（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^V1396$/);
- fireEvent.change(selector,{target:{value:"济南局"}});
+ fireEvent.click(selector.getByRole("button",{name:/^济南局（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^V398$/);
- fireEvent.change(selector,{target:{value:"unknown"}});
+ fireEvent.click(selector.getByRole("button",{name:/^未确认（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/V1066 V1258/);
  expect(screen.queryByText(/^运营公司：/)).not.toBeInTheDocument();
 });

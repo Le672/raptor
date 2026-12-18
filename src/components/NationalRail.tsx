@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, LocateFixed, Search, TrainFront } from "lucide-react";
+import { ChevronLeft, ChevronRight, LocateFixed, Search, TrainFront, CircleHelp } from "lucide-react";
 import { NationalRailMap } from "./NationalRailMap";
 import { beijingDay, categoryOf, nationalCategories, nationalCategoryOptions, nationalTrainsAt, parseNationalTimetable } from "../lib/rail-national";
 import type { NationalCategory, NationalTimetable, NationalTrain } from "../lib/rail-national";
@@ -7,13 +7,15 @@ import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
-import { buildBureauIndex, buildBureauReferences, resolveNationalRailOperator, type BureauSnapshot } from "../lib/rail-bureau";
+import { buildBureauIndex, buildBureauReferences, GUANGZHOU_METRO, RAIL_OPERATOR_FILTERS, resolveNationalRailOperator, type BureauSnapshot } from "../lib/rail-bureau";
 import { passengerOperatorCompany } from "../lib/nonbureau-operator";
 import { railwayGradeLabels, railwayStationGrade, stationDisplayModel } from "../lib/rail-national-stations";
 import type { StationDisplay } from "../lib/rail-national-stations";
 import type { NationalStation } from "../lib/rail-national";
 import railTrackColors from "../data/rail-track-colors.json";
 import "./rail-national.css";
+import railEmblem from "../assets/rail-operators/china-rail.svg";
+import metroEmblem from "../assets/rail-operators/guangzhou-metro.svg";
 
 const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 const stopClock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -127,6 +129,14 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const selectedOperator = selectedAssignmentInfo?.operator;
   const selectedCompany = passengerOperatorCompany(selectedOperator);
   const filterCompany = passengerOperatorCompany(bureau);
+  const operatorChoices = [
+    { id: "all", name: "全部", count: null, emblem: null },
+    ...RAIL_OPERATOR_FILTERS.map(name => ({
+      id: name, name, count: bureauCounts.get(name) ?? 0,
+      emblem: name === GUANGZHOU_METRO ? metroEmblem : railEmblem,
+    })),
+    { id: "unknown", name: "未确认", count: baseMatches.length - known, emblem: null },
+  ];
   const { geometry, arrivals, equipment } = useNationalRailDetail(view, filtered, selected);
   const display = useMemo(() => data && stationDisplayModel(data, today), [data, today]);
   const modeStations = display?.byMode.get(stationDisplay) ?? noStations;
@@ -193,14 +203,19 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           })}
         </div></div>
         <div className="rail-national-bureau">
-          <label><span className="rail-national-control-label">担当局／运营方</span>
-            <select value={bureau} onChange={event => { setBureau(event.target.value); setPage(0); setSelectedId(""); }}>
-              <option value="all">全部</option>
-              <option value="unknown">未确认（{baseMatches.length - known}）</option>
-              {bureau !== "all" && bureau !== "unknown" && !bureauCounts.has(bureau) && <option value={bureau}>{bureau}（0）</option>}
-              {[...bureauCounts].sort(([a],[b]) => a.localeCompare(b,"zh-CN")).map(([name,count]) => <option key={name} value={name}>{name}（{count}）</option>)}
-            </select>
-          </label>
+          <span className="rail-national-control-label" id="rail-national-operator-label">担当局／运营方</span>
+          <div className="rail-national-filters rail-national-operator-filters" role="group" aria-labelledby="rail-national-operator-label">
+            {operatorChoices.map(({ id, name, count, emblem }) => (
+              <button key={id} type="button" aria-pressed={bureau === id}
+                aria-label={count === null ? name : `${name}（${count}）`}
+                title={passengerOperatorCompany(id)}
+                onClick={() => { setBureau(id); setPage(0); setSelectedId(""); }}>
+                {emblem ? <img className="rail-national-operator-emblem" src={emblem} alt="" />
+                  : id === "unknown" ? <CircleHelp className="rail-national-operator-unknown" size={16} aria-hidden="true" /> : null}
+                <span>{name}</span>{count !== null && <small className="rail-national-operator-count">{count}</small>}
+              </button>
+            ))}
+          </div>
           <div className="rail-national-bureau-meta" title="担当局只采用 12306 数据，按运行日期、车次及列车编号匹配；暂无当日记录时使用同车次同列车编号的 12306 快照，不用线路或第三方资料推断。">
             {filterCompany && <strong>运营公司：{filterCompany}</strong>}
             <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前运行车次已标注 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>

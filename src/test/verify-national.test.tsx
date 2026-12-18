@@ -1,6 +1,8 @@
 import { test, expect, vi } from "vitest";
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render, within } from "@testing-library/react";
 import NationalRail from "../components/NationalRail";
+import railEmblem from "../assets/rail-operators/china-rail.svg";
+import metroEmblem from "../assets/rail-operators/guangzhou-metro.svg";
 
 vi.mock("../components/NationalRailMap", () => ({ NationalRailMap: () => null }));
 vi.mock("../hooks/useNationalRailDetail", () => ({ useNationalRailDetail: () => ({ equipment: {} }) }));
@@ -31,7 +33,18 @@ test("loads confirmed bureau choices once without per-train requests", async () 
     expect(fetcher.mock.calls.map(([url]) => url).sort()).toEqual(["/api/rail-bureaus", "/api/rail-national"]);
     expect(equipment).not.toHaveBeenCalled();
     expect(view.getByText(/当前运行车次已标注 1 \/ 1 趟/)).toBeTruthy();
-    expect(view.getByRole("option", { name: "上海局（1）" })).toBeTruthy();
+    const filters = within(view.getByRole("group", { name: "担当局／运营方" }));
+    expect(filters.getAllByRole("button")).toHaveLength(21);
+    const shanghai = filters.getByRole("button", { name: /上海局.*1/ });
+    const harbin = filters.getByRole("button", { name: /哈尔滨局.*0/ });
+    expect(filters.getByRole("button", { name: /广州地铁.*0/ }).querySelector("img")?.getAttribute("src")).toBe(metroEmblem);
+    expect(shanghai.querySelector("img")?.getAttribute("src")).toBe(railEmblem);
+    fireEvent.click(harbin);
+    expect(harbin.getAttribute("aria-pressed")).toBe("true");
+    expect(view.queryByText("G1")).toBeNull();
+    fireEvent.click(shanghai);
+    expect(shanghai.getAttribute("aria-pressed")).toBe("true");
+    expect(view.getByText("G1")).toBeTruthy();
     expect(view.getByText("车次总览")).toBeTruthy();
     expect(view.getByText("当前区间")).toBeTruthy();
   } finally {

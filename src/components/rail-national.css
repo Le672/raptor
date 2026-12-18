@@ -123,21 +123,24 @@
   .rail-national-station-detail { padding-inline: 12px; }
 }
 
-/* Align separate toolbar roles without sharing a single crowded flex row. */
-.rail-national-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(18rem,1.25fr) auto;align-items:center;gap:14px}
-.rail-national-filter-group,.rail-national-bureau{min-width:0}
-.rail-national-filter-group{display:grid;gap:7px}
+/* Categories and operators use the same buttons; keep all operators visible. */
+.rail-national-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:13px 14px}
+.rail-national-filter-group,.rail-national-bureau{min-width:0;display:grid;gap:7px}
 .rail-national-control-label{display:block;font-size:12px;font-weight:650;color:#c2d5e3;line-height:1.4}
-.rail-national-bureau{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:10px;padding:10px 12px;background:#132b37;border:1px solid #365361;border-radius:10px}
-.rail-national-bureau label{display:grid;gap:6px;min-width:0}
-.rail-national-bureau select{width:100%;max-width:100%;min-width:0;min-height:44px;background:#102634;color:#f2f8fc;border:1px solid #416174;border-radius:8px;padding:6px 8px;font-size:16px}
-.rail-national-bureau-meta{display:grid;gap:3px;color:#dce9ef;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.rail-national-bureau{grid-column:1/-1;grid-row:2;border-top:1px solid #365361;padding-top:12px}
+.rail-national-operator-filters button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px}
+.rail-national-operator-emblem{display:block;width:18px;height:18px;flex:none;object-fit:contain;background:#f3f7fa;border-radius:4px;padding:2px}
+.rail-national-operator-unknown{flex:none;color:#adc5d6}
+.rail-national-operator-count{font-size:.8em;font-variant-numeric:tabular-nums;color:#b5cbd8}
+.rail-national-bureau-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;color:#dce9ef;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .rail-national-bureau-meta small{font-size:11px;color:#adc5d6}
-.rail-national-view-actions{justify-content:flex-end}
-@media(max-width:1000px){.rail-national-toolbar{grid-template-columns:minmax(0,1fr) auto}.rail-national-bureau{grid-column:1/-1;grid-row:2}}
-@media(max-width:540px){.rail-national-toolbar{grid-template-columns:minmax(0,1fr);gap:10px}.rail-national-bureau{grid-column:auto;grid-row:auto}.rail-national-view-actions{justify-content:flex-start}}
-@media(max-width:360px){.rail-national-bureau{grid-template-columns:minmax(0,1fr)}}
-
+.rail-national-view-actions{grid-column:2;grid-row:1;justify-content:flex-end}
+@media(max-width:540px){
+  .rail-national-toolbar{grid-template-columns:minmax(0,1fr);gap:10px}
+  .rail-national-bureau{grid-column:1;grid-row:3}
+  .rail-national-view-actions{grid-column:1;grid-row:2;justify-content:flex-start}
+  .rail-national-operator-filters button{min-height:40px}
+}
 
 .rail-national-map-tools {
   display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between;
