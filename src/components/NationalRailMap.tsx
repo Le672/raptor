@@ -259,6 +259,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
   const stationCode = useRef<string | null>(null);
   const current = useRef({ trains, stations, selected, onSelect, onMapNotice, onView, onTrackStyles, geometry, arrivals, equipment });
   const queueDraw = useRef(() => {});
+  const refreshStations = useRef(() => {});
   const notifyMap = useRef(() => {});
   current.current = { trains, stations, selected, onSelect, onMapNotice, onView, onTrackStyles, geometry, arrivals, equipment };
 
@@ -381,6 +382,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       window.clearTimeout(refreshTimer);
       refreshTimer = window.setTimeout(refresh, 180);
     };
+    refreshStations.current = scheduleRefresh;
     instance.on("moveend", scheduleRefresh);
     instance.on("click", (event: L.LeafletMouseEvent) => {
       let distance = 13, nearest: Dot | undefined;
@@ -430,11 +432,13 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       line.current = null;
       stationsLayer.current = null;
       queueDraw.current = () => {};
+      refreshStations.current = () => {};
       notifyMap.current = () => {};
     };
   }, []);
 
   useEffect(() => { queueDraw.current(); }, [trains, stations, selected?.id, geometry, arrivals, equipment]);
+  useEffect(() => { refreshStations.current(); }, [stations]);
   useEffect(() => {
     const layer = stationsLayer.current;
     if (!layer) return;

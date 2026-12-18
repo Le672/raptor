@@ -9,6 +9,9 @@ import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
 import { buildBureauIndex, buildBureauReferences, bureauKey, bureauReferenceKey, type BureauSnapshot } from "../lib/rail-bureau";
 import { passengerOperatorCompany } from "../lib/nonbureau-operator";
+import { railwayGradeLabels, railwayStationGrade, stationDisplayModel } from "../lib/rail-national-stations";
+import type { StationDisplay } from "../lib/rail-national-stations";
+import type { NationalStation } from "../lib/rail-national";
 import railTrackColors from "../data/rail-track-colors.json";
 import "./rail-national.css";
 
@@ -16,6 +19,7 @@ const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour
 const stopClock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const compareTrainCode = new Intl.Collator("zh-CN").compare;
 const PAGE_SIZE = 30;
+const noStations: NationalStation[] = [];
 
 export default function NationalRail({ onPosition }: { onPosition: (train: string, date: string) => void }) {
   const [data, setData] = useState<NationalTimetable>();
@@ -57,7 +61,8 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [selectedId, setSelectedId] = useState("");
   const [page, setPage] = useState(0);
   const [reset, setReset] = useState(0);
-  const [focus, setFocus] = useState<{ point: Coordinate; zoom?: number } | null>(null);
+  const [focus, setFocus] = useState<{ point: Coordinate; zoom?: number; stationCode?: string } | null>(null);
+  const [stationDisplay, setStationDisplay] = useState<StationDisplay>("daily30");
   const [classifiedTracks, setClassifiedTracks] = useState(false);
   const [view, setView] = useState<RailViewport | null>(null);
 
@@ -121,7 +126,23 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const selectedCompany = passengerOperatorCompany(selectedOperator);
   const filterCompany = passengerOperatorCompany(bureau);
   const { geometry, arrivals, equipment } = useNationalRailDetail(view, filtered, selected);
-  const station = view?.station ? data?.stations.find(item => item[0] === view.station) : undefined;
+  const display = useMemo(() => data && stationDisplayModel(data, today), [data, today]);
+  const modeStations = display?.byMode.get(stationDisplay) ?? noStations;
+  const pinnedCode = focus?.stationCode, selectedCode = selected?.stationCode;
+  const mapStations = useMemo(() => {
+    if (!display || (!pinnedCode && !selectedCode) || stationDisplay === "all") return modeStations;
+    const pins = [...new Set([pinnedCode, selectedCode])].flatMap(code => {
+      const row = code && display.byCode.get(code);
+      return row ? [row] : [];
+    });
+    return pins.length ? [...pins, ...modeStations.filter(row => !pins.includes(row))] : modeStations;
+  }, [display, modeStations, pinnedCode, selectedCode, stationDisplay]);
+  const station = view?.station ? display?.byCode.get(view.station) : undefined;
+  const gradeOptions = railwayGradeLabels.flatMap((label, grade) => {
+    const count = display?.byMode.get(`grade-${grade}`)?.length ?? 0;
+    return count ? [{ label, grade, count }] : [];
+  });
+  const grade = station && railwayStationGrade(station);
   const stationMatches = useMemo(() => {
     const term = query.trim().toUpperCase();
     if (!term || !data) return [];
@@ -182,21 +203,44 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           </div>
         </div>
         <div className="rail-national-view-actions">
-          <button type="button" className="rail-national-reset" onClick={() => setReset(value => value + 1)}><LocateFixed size={16} /> 全国视图</button>
+          <button type="button" className="rail-national-reset" onClick={() => { setFocus(null); setReset(value => value + 1); }}><LocateFixed size={16} /> 全国视图</button>
         </div>
       </div>
       <div className="rail-national-grid">
         <div className="rail-national-map-panel">
-          {classifiedTracks && <ul className="rail-national-track-legend" aria-label="铁路线路颜色">
-            {railTrackColors.map(({ label, color }) => <li key={label}><span style={{ backgroundColor: color }} />{label}</li>)}
-          </ul>}
-          <NationalRailMap trains={filtered} stations={data?.stations || []} selected={selected} onSelect={setSelectedId}
+          <div className="rail-national-map-tools">
+            <div className="rail-national-station-filter">
+              <label><span>车站标记</span>
+                <select value={stationDisplay} onChange={event => setStationDisplay(event.target.value as StationDisplay)} disabled={!display}
+                  aria-describedby="rail-station-filter-help">
+                  <optgroup label="按今日时刻表">
+                    <option value="daily30">计划停靠 ≥30 趟</option>
+                    <option value="daily100">计划停靠 ≥100 趟</option>
+                  </optgroup>
+                  {gradeOptions.length > 0 && <optgroup label="铁路站等 · 仅已核实">
+                    {gradeOptions.map(({ label, grade, count }) => <option key={grade} value={`grade-${grade}`}>{label}（已核实 {count}）</option>)}
+                  </optgroup>}
+                  <option value="all">全部车站</option>
+                  <option value="hidden">隐藏车站标记</option>
+                </select>
+              </label>
+              <span className="rail-national-station-count">{display ? `${modeStations.length.toLocaleString("zh-CN")} / ${display.byCode.size.toLocaleString("zh-CN")} 站` : "—"}</span>
+            </div>
+            {classifiedTracks && <ul className="rail-national-track-legend" aria-label="铁路线路颜色">
+              {railTrackColors.map(({ label, color }) => <li key={label}><span style={{ backgroundColor: color }} />{label}</li>)}
+            </ul>}
+          </div>
+          <NationalRailMap trains={filtered} stations={mapStations} selected={selected} onSelect={setSelectedId}
             reset={reset} focus={focus} onMapNotice={setMapNotice} onTrackStyles={setClassifiedTracks} onView={setView}
             geometry={geometry?.data} arrivals={activeDwell} equipment={equipment} />
           <div className="rail-national-map-caption">
             <span>{detailZoom >= DETAIL_ZOOM.station ? "琥珀色轮廓为站台。虚线车身沿站台示意，具体股道未确认。"
               : detailZoom >= DETAIL_ZOOM.lengths ? "车身沿估算路径按地图比例显示，继续放大可查看附近车站的站台。"
               : "滚轮可缩放。圆点代表车次，数字为聚合车次数。放大后显示轨道、车身和站台。"}</span>
+            <span id="rail-station-filter-help">{stationDisplay.startsWith("grade-")
+              ? "站等仅显示公开资料已核实的车站，不代表全国完整名录。"
+              : stationDisplay === "hidden" ? "车次照常显示，定位或选中的停站仍可见。"
+              : "停靠次数来自当日时刻表，不是铁路站等。"}</span>
             {mapNotice && <span role="status">{mapNotice}</span>}
           </div>
         </div>
@@ -207,7 +251,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           </label>
           {stationMatches.length > 0 && <div className="rail-national-station-matches" aria-label="车站地图定位">
             {stationMatches.map(([code, name, lon, lat]) => <button key={code} type="button" onClick={() => {
-              setQuery(""); setPage(0); setSelectedId(""); setFocus({ point: [lon, lat], zoom: 17 });
+              setQuery(""); setPage(0); setSelectedId(""); setFocus({ point: [lon, lat], zoom: 17, stationCode: code });
             }}><LocateFixed size={13} /> {name}</button>)}
           </div>}
           {selected && <article className="rail-national-detail">
@@ -243,6 +287,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
       {station && <section className="rail-national-station-detail" aria-label={station[1] + "站台详情"}>
         <div className="rail-national-station-heading">
           <h3>{station[1]}站台详情</h3>
+          {grade && <span>铁路站等：<a href={grade.source} target="_blank" rel="noreferrer">{railwayGradeLabels[grade.grade]} · 公开来源</a></span>}
           <span>{geometry?.data ? `地图收录 ${geometry.data.platforms.length} 处站台轮廓或边线`
             : geometry?.failed ? "站台地图暂不可用" : geometry ? "地图暂无本站站台轮廓" : "正在读取站台地图…"}</span>
         </div>

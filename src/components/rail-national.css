@@ -137,3 +137,25 @@
 @media(max-width:1000px){.rail-national-toolbar{grid-template-columns:minmax(0,1fr) auto}.rail-national-bureau{grid-column:1/-1;grid-row:2}}
 @media(max-width:540px){.rail-national-toolbar{grid-template-columns:minmax(0,1fr);gap:10px}.rail-national-bureau{grid-column:auto;grid-row:auto}.rail-national-view-actions{justify-content:flex-start}}
 @media(max-width:360px){.rail-national-bureau{grid-template-columns:minmax(0,1fr)}}
+
+
+.rail-national-map-tools {
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between;
+  column-gap: 8px; border-bottom: 1px solid var(--rail-border);
+}
+.rail-national-station-filter {
+  display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 7px 12px;
+  color: var(--rail-ink); font-size: 12px; min-width: 0;
+}
+.rail-national-station-filter label { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.rail-national-station-filter label > span { flex-shrink: 0; }
+.rail-national-station-filter select {
+  min-width: 0; max-width: 100%; min-height: 32px; padding: 4px 7px; border-radius: 7px;
+  color: inherit; background: #102734; border: 1px solid var(--rail-border); font: inherit;
+}
+.rail-national-station-filter select:focus-visible { outline: 2px solid #71efbc; outline-offset: 1px; }
+.rail-national-station-count { color: var(--rail-muted); white-space: nowrap; }
+@media (max-width: 520px) {
+  .rail-national-station-filter { width: 100%; justify-content: space-between; }
+  .rail-national-map-tools .rail-national-track-legend { padding-top: 1px; }
+}
