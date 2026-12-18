@@ -8,6 +8,7 @@ import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
 import { buildBureauIndex, buildBureauReferences, bureauKey, bureauReferenceKey, displayRailOperator, GUANGZHOU_METRO, type BureauSnapshot } from "../lib/rail-bureau";
+import { referencedPassengerOperator } from "../lib/nonbureau-operator";
 import "./rail-national.css";
 
 const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
@@ -29,7 +30,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [snapshot, setSnapshot] = useState<BureauSnapshot | null>(null);
   const [bureauLoaded, setBureauLoaded] = useState(false);
   const references = useMemo(() => buildBureauReferences(snapshot?.references), [snapshot]);
-  const bureauFor = useCallback((train: NationalTrain) => displayRailOperator(bureauIndex.get(bureauKey(train)) || references.get(bureauReferenceKey(train)), !!train.guangdongIntercity), [bureauIndex, references]);
+  const bureauFor = useCallback((train: NationalTrain) => referencedPassengerOperator(train) ?? displayRailOperator(bureauIndex.get(bureauKey(train)) || references.get(bureauReferenceKey(train)), !!train.guangdongIntercity), [bureauIndex, references]);
   const readId = useRef(0);
   const readBureaus = useCallback(async (signal?: AbortSignal) => {
     const id = ++readId.current;
@@ -171,7 +172,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               {[...bureauCounts].filter(([name]) => name !== GUANGZHOU_METRO).sort(([a],[b]) => a.localeCompare(b,"zh-CN")).map(([name,count]) => <option key={name} value={name}>{name}（{count}）</option>)}
             </select>
           </label>
-          <div className="rail-national-bureau-meta" title="国铁担当按车次及列车编号匹配；广东城际按已核验的运行线路归入广州地铁。不是始发站或车辆配属。">
+          <div className="rail-national-bureau-meta" title="国铁担当按车次及列车编号匹配；地方及跨境运营方按公开运营资料标注，不以始发站或车辆配属判断。">
             <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前已标注 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
             <small>{snapshot ? `快照 ${snapshot.date} · 每周更新` : "每周更新 · 未标注不推断"}</small>
           </div>

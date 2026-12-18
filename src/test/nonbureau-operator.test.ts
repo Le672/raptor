@@ -1,0 +1,19 @@
+import { expect, it } from "vitest";
+import { referencedPassengerOperator } from "../lib/nonbureau-operator";
+
+it("distinguishes the official MTR service from other Hong Kong trains and switches on the timetable date", () => {
+  const outbound = { trainNo: "12000G562400", code: "G5624", date: "2026-12-18", from: "香港西九龙", to: "深圳北" };
+  expect(referencedPassengerOperator(outbound)).toBe("港铁");
+  expect(referencedPassengerOperator({ ...outbound, code: "G6502" })).toBeUndefined();
+  expect(referencedPassengerOperator({ ...outbound, from: "福田" })).toBeUndefined();
+  expect(referencedPassengerOperator({ ...outbound, date: "2026-12-28" })).toBeUndefined();
+  expect(referencedPassengerOperator({ ...outbound, date: "2026-12-28", code: "T5780" })).toBe("港铁");
+  expect(referencedPassengerOperator({ ...outbound, date: "2026-12-28", code: "T5602" })).toBeUndefined();
+});
+
+it("uses exact snapshot identities and keeps alternating or unknown services out of exclusive groups", () => {
+  expect(referencedPassengerOperator({ code: "V1396", trainNo: "5a000V139600", date: "2026-12-18", from: "温州", to: "太原" })).toBe("金温铁道");
+  expect(referencedPassengerOperator({ code: "V1396", trainNo: "5a000V139601", date: "2026-12-18", from: "温州", to: "太原" })).toBeUndefined();
+  expect(referencedPassengerOperator({ code: "V398", trainNo: "490000V39800", date: "2026-12-18", from: "威海", to: "西安" })).toBe("桃威铁路");
+  expect(referencedPassengerOperator({ code: "V411", trainNo: "240000V41100", date: "2026-12-18", from: "北京丰台", to: "威海" })).toBeUndefined();
+});
