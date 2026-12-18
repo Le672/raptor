@@ -5,7 +5,14 @@ export function startAccountMenu(host) {
   const button=document.createElement('button');button.type='button';button.className='account-avatar';button.setAttribute('aria-label','账户菜单');button.setAttribute('aria-haspopup','menu');button.setAttribute('aria-expanded','false');button.translate=false;
   const menu=document.createElement('div');menu.className='header-popover account-popover';menu.setAttribute('role','menu');menu.setAttribute('aria-label','账户选项');menu.hidden=true;host.append(button,menu);
   const close=()=>{menu.hidden=true;button.setAttribute('aria-expanded','false');};
+  let displayed;
+  const indicate=label=>{button.title=label;button.setAttribute('aria-label',label);};
   const render=user=>{
+    const label=user?'账户菜单：'+user.name:user===null?'账户菜单：未登录':'账户菜单：正在确认登录状态';
+    indicate(label);
+    const key=user?user.role+':'+user.name:user===null?'guest':'pending';
+    if(displayed===key)return;
+    displayed=key;
     button.textContent=user?(Array.from(user.name).length<=5?user.name:Array.from(user.name).slice(0,2).join('')):user===null?'访':'…';menu.replaceChildren();
     if(user){const name=document.createElement('span');name.className='account-name';name.translate=false;name.textContent=user.name;menu.append(name);}
     const entries=user?[['个人中心','https://user.yukino.bond/'],...(user.role==='admin'?[['管理台','https://user.yukino.bond/admin']]:[])]:[['登录','https://www.yukino.bond/login'],['注册','https://www.yukino.bond/register']];
@@ -26,9 +33,11 @@ export function startAccountMenu(host) {
       const response=await fetch('/api/yukino-shell/account',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(6000)});
       if(response.ok){
         const value=await response.json();
-        if(active&&!retry&&!value?.unavailable&&(value?.user===null||typeof value?.user?.name==='string'&&['admin','user'].includes(value.user.role)))render(value.user);
+        if(!active||retry)return;
+        if(!value?.unavailable&&(value?.user===null||typeof value?.user?.name==='string'&&['admin','user'].includes(value.user.role))){render(value.user);return;}
       }
-    }catch{/* A network failure is not a confirmed logout. */}
+      if(active&&!retry)indicate('账户菜单：暂时无法确认登录状态');
+    }catch{if(active&&!retry)indicate('账户菜单：暂时无法确认登录状态');}
     finally{
       lastCompleted=Date.now();refreshing=false;
       if(retry){retry=false;void refresh(true);}

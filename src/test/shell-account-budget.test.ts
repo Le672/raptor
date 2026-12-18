@@ -16,6 +16,7 @@ it('revalidates on return without presenting an upstream failure as a logout',as
   stop=startAccountMenu(host);
   const avatar=host.querySelector('button')!;
   expect(avatar.textContent).not.toBe('访');
+  expect(avatar.title).toContain('正在确认');
   window.dispatchEvent(new Event('focus'));
   expect(fetcher).toHaveBeenCalledTimes(1);
   await vi.advanceTimersByTimeAsync(6000);
@@ -24,6 +25,7 @@ it('revalidates on return without presenting an upstream failure as a logout',as
   window.dispatchEvent(new Event('focus'));
   await vi.advanceTimersByTimeAsync(6000);
   expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(avatar.title).toContain('暂时无法确认');
   expect(avatar.textContent).toBe('Ra');
   window.dispatchEvent(new Event('pageshow'));
   await vi.advanceTimersByTimeAsync(0);
