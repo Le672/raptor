@@ -12,6 +12,25 @@ spec.loader.exec_module(refresh)
 
 
 class PublicationGates(unittest.TestCase):
+    def test_portal_publish_never_downloads_a_new_geofabrik_extract(self):
+        workflows = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows"
+        site = (workflows / "deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("refresh-rail-map.sh restore", site)
+        self.assertNotIn("refresh-rail-map.sh generate", site)
+        self.assertNotIn("RAIL_MAP_REFRESH", site)
+        self.assertIn("types: [rail-map-ready]", site)
+        self.assertIn("group: portal-production", site)
+
+    def test_map_release_only_dispatches_after_verified_archive(self):
+        workflows = pathlib.Path(__file__).resolve().parents[1] / ".github/workflows"
+        data = (workflows / "update-rail-map.yml").read_text(encoding="utf-8")
+        self.assertIn("group: rail-map-data", data)
+        self.assertNotIn("pages deploy", data)
+        self.assertNotIn("CLOUDFLARE_API_TOKEN", data)
+        self.assertIn("steps.rail-map.outputs.generated == 'true'", data)
+        self.assertLess(data.index("refresh-rail-map.sh generate"), data.index("refresh-rail-map.sh publish"))
+        self.assertLess(data.index("refresh-rail-map.sh publish"), data.index("event_type=rail-map-ready"))
+
     def test_regressed_source_date_is_rejected_even_if_other_sources_advance(self):
         old = {'china': '2026-10-04T20:20:21Z', 'taiwan': '2026-10-03T20:20:50Z'}
         self.assertFalse(refresh.newer_sources(old, dict(old)))

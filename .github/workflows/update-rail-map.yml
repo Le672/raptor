@@ -1,0 +1,65 @@
+name: Refresh railway basemap offline
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/update-rail-map.yml'
+      - 'scripts/refresh-rail-map.sh'
+      - 'scripts/build-rail-network.py'
+      - 'scripts/build-rail-station-details.py'
+      - 'scripts/rail-map-release.py'
+  schedule:
+    # Sunday 04:00 in Asia/Shanghai (UTC+08).
+    - cron: '0 20 * * 6'
+  workflow_dispatch:
+
+concurrency:
+  group: rail-map-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: write # Publish the checked archive and request Pages ingestion.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Restore the latest validated map
+        run: bash scripts/refresh-rail-map.sh restore
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Check archive and route validation
+        run: |
+          python -m pip install -r scripts/requirements-rail-network.txt Pillow==12.2.0
+          python -m unittest discover -s scripts -p test_rail_map_refresh.py
+      - name: Rebuild and validate the weekly railway map
+        id: rail-map
+        run: bash scripts/refresh-rail-map.sh generate
+      - name: Verify classified assets and Pages file limit before publishing data
+        if: steps.rail-map.outputs.generated == 'true'
+        run: |
+          python scripts/build-national-rail-overview.py --classified
+          npm run build
+          test "$(find dist -type f | wc -l)" -le 20000
+          version=$(jq -er .version dist/rail-network/manifest.json)
+          folder="dist/rail-network/$version/$(jq -er .lineSpeedFolder src/data/rail-map-version.json)"
+          jq -e --arg version "$version" '.version == $version and .basis == "whole-line-max-operating-v1" and (.tiles | length > 100)' "$folder/raster.json" >/dev/null
+          test "$(wc -c < "$folder/raster.json")" -lt 65000
+      - name: Publish only the validated railway snapshot
+        if: steps.rail-map.outputs.generated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_MAP_VERSION: ${{ steps.rail-map.outputs.version }}
+        run: |
+          bash scripts/refresh-rail-map.sh publish "$VERIFIED_MAP_VERSION"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=rail-map-ready
