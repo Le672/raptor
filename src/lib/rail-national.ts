@@ -22,7 +22,7 @@ export type NationalTimetable = {
 };
 export const nationalCategories = {
   high: { label: "高铁 G／X", color: "#71efbc" },
-  emu: { label: "动车／城际 D·C", color: "#65c8ff" },
+  emu: { label: "动车 D", color: "#65c8ff" },
   classic: { label: "普速及其他", color: "#ffc477" },
   intercity: { label: "城际 C", color: "#a5bbff" },
   suburban: { label: "市郊 S", color: "#d2aeff" },
@@ -70,8 +70,8 @@ export const beijingDay = (now: number) => new Date(now + 8 * 3600_000).toISOStr
 export const NEW_TRAIN_PREFIX_DATE = "2026-12-28";
 export function categoryOf(code: string, departureDate: string): NationalCategory {
   const prefix = code.toUpperCase().charAt(0);
-  if (departureDate < NEW_TRAIN_PREFIX_DATE) return /^[GX]$/.test(prefix) ? "high" : /^[DC]$/.test(prefix) ? "emu" : "classic";
-  if (/^[GTK]$/.test(prefix)) return "high";
+  const highPrefix = departureDate < NEW_TRAIN_PREFIX_DATE ? /^[GX]$/ : /^[GTK]$/;
+  if (highPrefix.test(prefix)) return "high";
   if (prefix === "D") return "emu";
   if (prefix === "C") return "intercity";
   if (prefix === "S") return "suburban";
@@ -81,7 +81,7 @@ export function categoryOf(code: string, departureDate: string): NationalCategor
 
 export function nationalCategoryOptions(date: string): { id: NationalCategory; label: string; color: string }[] {
   const entries: [NationalCategory, string?][] = date < NEW_TRAIN_PREFIX_DATE
-    ? [["high"], ["emu"], ["classic"]]
+    ? [["high"], ["emu"], ["intercity"], ["suburban"], ["tourist"], ["classic"]]
     : [["high", "高速 G／T／K"], ["emu", "动集 D"], ["intercity"], ["suburban"], ["tourist"], ["classic", "普速 Z／N／V 及其他"]];
   return entries.map(([id, label]) => ({ id, label: label ?? nationalCategories[id].label, color: nationalCategories[id].color }));
 }
@@ -156,7 +156,7 @@ export function nationalTrainsAt(data: NationalTimetable, now: number): National
       const firstStation = data.stations[stops[0][0]]?.[1] || "—", lastStation = data.stations[stops.at(-1)![0]]?.[1] || "—";
       const highSpeedMtr = code.startsWith("T") && referencedPassengerOperator({ code, date: day.date, from: firstStation, to: lastStation, trainNo }) === "港铁";
       result.push({
-        id: `${day.date}/${index}`, code, date: day.date, category: highSpeedMtr ? "high" : guangdongIntercity && day.date < NEW_TRAIN_PREFIX_DATE ? "emu" : categoryOf(code, day.date), guangdongIntercity, stopped, point, path: path?.points ?? null,
+        id: `${day.date}/${index}`, code, date: day.date, category: highSpeedMtr ? "high" : categoryOf(code, day.date), guangdongIntercity, stopped, point, path: path?.points ?? null,
         from: firstStation, to: lastStation,
         previous: from?.[1] || "—", next: to?.[1] || "—", nextAt: day.midnight + stops[nextStop][1] * 1000,
         progress: fraction, pathInferred: !!path && data.pathProvenance?.[paths[fromStop]]?.source === "osm-inferred", trainNo, stationCode: stopped ? from?.[0] : undefined,

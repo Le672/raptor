@@ -1,10 +1,20 @@
 import { test, expect } from "vitest";
-import { categoryOf, nationalTrainsAt, type NationalTimetable } from "../lib/rail-national";
+import { categoryOf, nationalCategoryOptions, nationalTrainsAt, type NationalTimetable } from "../lib/rail-national";
+
+test("shows every new selectable category before the timetable change", () => {
+  const expected = ["high", "emu", "intercity", "suburban", "tourist", "classic"];
+  expect(nationalCategoryOptions("2026-12-18").map(({ id }) => id)).toEqual(expected);
+  expect(nationalCategoryOptions("2026-12-28").map(({ id }) => id)).toEqual(expected);
+  expect(nationalCategoryOptions("2026-12-18")[0].label).toBe("高铁 G／X");
+  expect(nationalCategoryOptions("2026-12-28")[0].label).toBe("高速 G／T／K");
+});
 
 test("uses the 12/28 Beijing departure date, not the observer date, to distinguish reused prefixes", () => {
   expect(categoryOf("T10", "2026-12-27")).toBe("classic");
   expect(categoryOf("K20", "2026-12-27")).toBe("classic");
-  expect(categoryOf("C10", "2026-12-27")).toBe("emu");
+  expect(categoryOf("C10", "2026-12-27")).toBe("intercity");
+  expect(categoryOf("S10", "2026-12-27")).toBe("suburban");
+  expect(categoryOf("Y10", "2026-12-27")).toBe("tourist");
   for (const code of ["G10", "T10", "K20"]) expect(categoryOf(code, "2026-12-28")).toBe("high");
   expect(categoryOf("C10", "2026-12-28")).toBe("intercity");
   expect(categoryOf("S10", "2026-12-28")).toBe("suburban");

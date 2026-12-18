@@ -190,7 +190,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
         <div><strong>{todayPlan ? mapped.toLocaleString("zh-CN") : "—"}</strong><span>地图可定位</span></div>
       </div>
       <div className="rail-national-toolbar">
-        <div className="rail-national-filter-group"><span className="rail-national-control-label" title="按列车始发日期使用相应车次规则；跨夜列车沿用始发日规则。">列车类别</span><div className="rail-national-filters" role="group" aria-label="列车类别">
+        <div className="rail-national-filter-group"><span className="rail-national-control-label" title="新类别已提前开放。12 月 28 日调图前，T／K 仍按旧规则归类；跨夜列车沿用始发日规则。">列车类别</span><div className="rail-national-filters" role="group" aria-label="列车类别">
           <button type="button" aria-pressed={category === "all"} onClick={() => { setCategory("all"); setPage(0); }}>全部</button>
           {nationalCategoryOptions(today).map(value => {
             const { id } = value;
