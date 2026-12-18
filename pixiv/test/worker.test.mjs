@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { artworkCard, artworkDetail, handleApi, imageSource, rankingArtworks, searchArtworks, userArtworks } from '../server/worker.mjs';
+import worker, { artworkCard, artworkDetail, cachedApi, handleApi, imageSource, rankingArtworks, searchArtworks, userArtworks } from '../server/worker.mjs';
 
 const image = 'https://i.pximg.net/img-original/img/2026/10/21/00/00/00/123456_p0.jpg';
 const card = { id: '123456', title: '公开插画', userId: '456', userName: 'Artist', url: image, xRestrict: 0, restrict: 0, tags: ['風景'], pageCount: 2, width: 1200, height: 800 };
@@ -41,16 +41,40 @@ test('invalid filters, premium sorting and excessive page counts fail before net
   assert.equal(requests, 0);
 });
 
-test('a fixed public PixivNow fallback supplies search when the official origin blocks server requests', async () => {
-  const addresses = [];
-  const result = await searchArtworks(new URLSearchParams({ q: '風景' }), async (address, options) => {
-    const url = new URL(address); addresses.push(url);
-    assert.equal(options.headers.Cookie, undefined); assert.equal(options.headers.Authorization, undefined);
-    if (url.hostname === 'www.pixiv.net') return new Response(null, { status: 403 });
-    assert.equal(url.hostname, 'pixiv.js.org'); assert.equal(url.searchParams.get('mode'), 'safe');
-    return reply({ illustManga: { data: [card], total: 1 } });
+test('official refusals do not send a second request to a mirror', async () => {
+  let requests = 0;
+  const result = await api('/api/search?q=test', async address => {
+    requests++;
+    assert.equal(new URL(address).hostname, 'www.pixiv.net');
+    return new Response(null, { status: 403 });
   });
-  assert.equal(result.items[0].id, card.id); assert.equal(addresses.length, 2); assert.equal(addresses[0].pathname, addresses[1].pathname);
+  assert.equal(result.status, 403);
+  assert.equal((await result.json()).code, 'UPSTREAM_REFUSED');
+  assert.equal(requests, 1);
+});
+
+test('edge backoff honors Retry-After across valid metadata requests and exposes dated ranking cache', async () => {
+  const rows = new Map();
+  let time = Date.now(), calls = 0;
+  const cache = {
+    async match(key) { const row=rows.get(key.url); return row && row.expires > time ? row.response.clone() : null; },
+    async put(key,response) { const ttl=+(response.headers.get('Cache-Control')?.match(/max-age=(\d+)/)?.[1] || 0); rows.set(key.url,{response:response.clone(),expires:time+ttl*1000}); }
+  };
+  const fetcher = async () => {
+    calls++;
+    return calls === 1 ? new Response(JSON.stringify({contents:[card],date:'20261217'}))
+      : new Response(null,{status:429,headers:{'Retry-After':'90'}});
+  };
+  const get = path => cachedApi(new Request('https://pixiv.yukino.bond' + path), { cache, fetcher, now:()=>time });
+  assert.equal((await (await get('/api/ranking')).json()).stale,undefined);
+  time+=61000;
+  const old = await get('/api/ranking?mode=daily&page=1');
+  assert.equal(old.status,200); assert.equal(old.headers.get('Cache-Control'),'no-store');
+  const payload=await old.json();
+  assert.equal(payload.stale,true); assert.equal(payload.date,'20261217'); assert.equal(payload.items[0].id,card.id);
+  const limited = await get('/api/search?q=landscape');
+  assert.equal(limited.status,429); assert.equal(limited.headers.get('Retry-After'),'90'); assert.equal(calls,2);
+  time+=91000; await get('/api/search?q=landscape'); assert.equal(calls,3);
 });
 
 test('ranking keeps actual source date and rank after public visibility filtering', async () => {
@@ -100,13 +124,13 @@ test('image proxy preserves image content and downloadable filename with redirec
   assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [255, 216, 255, 217]);
 });
 
-test('blocked public images use only the documented PixivNow image path', async () => {
+test('blocked images do not use a mirror', async () => {
   const addresses = [];
   const result = await api('/api/image?' + new URLSearchParams({ url: image }), async address => {
     addresses.push(address);
-    return addresses.length === 1 ? new Response(null, { status: 403 }) : new Response(new Uint8Array([255, 216, 255, 217]), { headers: { 'Content-Type': 'image/jpeg' } });
+    return new Response(null, { status: 403 });
   });
-  assert.equal(result.status, 200); assert.equal(addresses[1], 'https://pixiv.js.org/-/' + new URL(image).pathname.slice(1));
+  assert.equal(result.status, 403); assert.deepEqual(addresses,[image]);
 });
 
 test('HTML masquerading as a picture and invalid upstream JSON cannot look like success', async () => {
@@ -127,16 +151,10 @@ test('Workers-compatible manual fetch refuses upstream redirects without followi
   assert.equal(search.status, 502); assert.equal(picture.status, 502); assert.equal(calls, 2);
 });
 
-test('image connection interruption retries once without turning permanent failures into loops', async () => {
+test('image connection interruption is reported without switching origins', async () => {
   let calls = 0;
-  const response = await api('/api/image?' + new URLSearchParams({ url: image }), async () => {
-    calls++; if (calls === 1) throw Error('temporary reset');
-    return new Response(new Uint8Array([1, 2, 3]), { headers: { 'Content-Type': 'image/jpeg' } });
-  });
-  assert.equal(response.status, 200); assert.equal(calls, 2);
-  calls = 0;
-  const unavailable = await api('/api/image?' + new URLSearchParams({ url: image }), async () => { calls++; throw Error('offline'); });
-  assert.equal(unavailable.status, 502); assert.equal(calls, 2);
+  const response = await api('/api/image?' + new URLSearchParams({ url: image }), async () => { calls++; throw Error('offline'); });
+  assert.equal(response.status, 502); assert.equal(calls,1);
 });
 
 test('deleted artwork and unavailable upstream produce honest errors without caching failures', async () => {

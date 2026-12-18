@@ -1,6 +1,5 @@
 import {localizedWorker} from '../../shared/i18n/worker.mjs';
 const ORIGIN = 'https://www.pixiv.net';
-const FALLBACK_ORIGIN = 'https://pixiv.js.org';
 const HEADERS = { Referer: ORIGIN + '/', 'User-Agent': 'Mozilla/5.0', Accept: 'application/json', 'Accept-Language': 'zh-CN,zh;q=0.9' };
 
 export class ApiError extends Error {
@@ -56,21 +55,34 @@ export function artworkCard(raw, ranking = false) {
   };
 }
 
+function retrySeconds(response, now = Date.now()) {
+  const value = response.headers.get('Retry-After')?.trim() || '';
+  const seconds = /^\d{1,10}$/.test(value) ? Number(value) : Math.ceil((Date.parse(value) - now) / 1000);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : 60;
+}
+
+async function publicFetch(address, init, fetcher) {
+  let response;
+  try { response = await fetcher(address, { ...init, redirect: 'manual' }); }
+  catch { throw new ApiError(502, '暂时无法连接 Pixiv 原站，请稍后重试。', 'UPSTREAM_UNAVAILABLE'); }
+  if (response.status === 429) {
+    const error = new ApiError(429, 'Pixiv 原站暂时限流，请等待后重试，或在原站查看。', 'UPSTREAM_RATE_LIMIT');
+    error.retryAfter = retrySeconds(response);
+    await response.body?.cancel().catch(() => {});
+    throw error;
+  }
+  if (response.status === 401 || response.status === 403) {
+    await response.body?.cancel().catch(() => {});
+    throw new ApiError(403, 'Pixiv 原站暂不允许匿名取回该内容，请到原站查看。', 'UPSTREAM_REFUSED');
+  }
+  return response;
+}
+
 async function upstream(path, params = {}, fetcher = fetch) {
   const url = new URL(path, ORIGIN);
   for (const [key, value] of Object.entries({ lang: 'zh', ...params })) if (value !== undefined && value !== '') url.searchParams.set(key, String(value));
-  let response;
-  const candidates = [url.href, new URL(url.pathname + url.search, FALLBACK_ORIGIN).href];
-  for (let index = 0; index < candidates.length; index++) {
-    try {
-      // Both fixed origins expose the same public API; never forward credentials.
-      response = await fetcher(candidates[index], { headers: HEADERS, redirect: 'manual', signal: AbortSignal.timeout(18000) });
-      if (index === 0 && (response.status === 403 || response.status === 429 || response.status >= 500)) { await response.body?.cancel(); continue; }
-      break;
-    } catch { if (index === candidates.length - 1) throw new ApiError(502, '暂时无法连接 Pixiv 和备用公开接口，请稍后重试。', 'UPSTREAM_UNAVAILABLE'); }
-  }
-  if(response.status===429)throw new ApiError(429,'Pixiv 请求较多，请稍后重试。','UPSTREAM_RATE_LIMIT');
-  if (!response.ok) throw new ApiError(response.status === 404 ? 404 : 502, response.status === 403 ? 'Pixiv 暂时限制了访问，请稍后重试或打开原站。' : `Pixiv 返回了 ${response.status}，请稍后重试。`, 'UPSTREAM_HTTP');
+  const response = await publicFetch(url.href, { headers: HEADERS, signal: AbortSignal.timeout(12000) }, fetcher);
+  if (!response.ok) throw new ApiError(response.status === 404 ? 404 : 502, `Pixiv 返回了 ${response.status}，请稍后重试。`, 'UPSTREAM_HTTP');
   let result;
   try { result = await response.json(); } catch { throw new ApiError(502, 'Pixiv 返回了无法读取的数据，请稍后重试。', 'INVALID_RESPONSE'); }
   if (!result || typeof result !== 'object') throw new ApiError(502, 'Pixiv 返回的数据不完整。', 'INVALID_RESPONSE');
@@ -143,15 +155,7 @@ function json(value, status = 200, ttl = 0) {
 
 async function imageResponse(url, fetcher = fetch) {
   const source = imageSource(url.searchParams.get('url') || '');
-  let response;
-  const candidates = [source, new URL('/-/' + new URL(source).pathname.slice(1), FALLBACK_ORIGIN).href];
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      response = await fetcher(candidates[attempt], { headers: { Referer: ORIGIN + '/', 'User-Agent': HEADERS['User-Agent'] }, redirect: 'manual', signal: AbortSignal.timeout(60000) });
-      if (attempt === 0 && (response.status === 403 || response.status === 429 || response.status >= 500)) { await response.body?.cancel(); continue; }
-      break;
-    } catch { if (attempt === 1) throw new ApiError(502, '图片连接失败，请重试。', 'IMAGE_UNAVAILABLE'); }
-  }
+  const response = await publicFetch(source, { headers: { Referer: ORIGIN + '/', 'User-Agent': HEADERS['User-Agent'] }, signal: AbortSignal.timeout(20000) }, fetcher);
   if (!response.ok) throw new ApiError(response.status === 404 ? 404 : 502, 'Pixiv 图片暂时不可用，请重试或查看原站。', 'IMAGE_UNAVAILABLE');
   const type = response.headers.get('Content-Type')?.split(';')[0] || '';
   if (!/^image\/(?:jpeg|png|gif|webp)$/.test(type)) throw new ApiError(502, '图片格式无效。', 'INVALID_IMAGE_RESPONSE');
@@ -176,24 +180,68 @@ export async function handleApi(request, fetcher = fetch) {
     return json({ ...data, fetchedAt: new Date().toISOString(), source: 'pixiv' }, 200, ttl);
   } catch (error) {
     const response=json({ error: error instanceof ApiError ? error.message : '服务暂时不可用，请稍后重试。', code: error instanceof ApiError ? error.code : 'INTERNAL_ERROR' }, error instanceof ApiError ? error.status : 500);
-    if(error instanceof ApiError&&error.status===429)response.headers.set('Retry-After','60');
+    if(error instanceof ApiError&&error.status===429)response.headers.set('Retry-After', String(error.retryAfter || 60));
     return response;
   }
+}
+
+const RANKING_STALE_LIMIT = 24 * 3600;
+
+export async function cachedApi(request, { cache, ctx, fetcher = fetch, now = () => Date.now() } = {}) {
+  if (request.method !== 'GET' || !cache) return handleApi(request, fetcher);
+  const url = new URL(request.url), requestKey = new Request(url.href);
+  const kind = url.pathname === '/api/image' ? 'image' : 'metadata';
+  const internalKey = suffix => new Request(new URL('/__pixiv_cache_v2/' + suffix, url.origin));
+  const gateKey = internalKey('cooldown/' + kind);
+  const save = (key, response) => {
+    const task = cache.put(key, response).catch(() => {});
+    ctx?.waitUntil ? ctx.waitUntil(task) : void task;
+  };
+  const match = key => cache.match(key).catch(() => null);
+
+  // Do not consult stale entries for detail, user or image routes; visibility may change.
+  const mode = url.searchParams.get('mode') || 'daily', page = url.searchParams.get('page') || '1';
+  const ranking = url.pathname === '/api/ranking' && ['daily','weekly','monthly','rookie','original'].includes(mode) && /^(?:[1-9]|10)$/.test(page);
+  const staleKey = ranking ? internalKey('ranking/' + mode + '/' + page) : null;
+  const cached = await match(requestKey);
+  if (cached) return cached;
+  const useStale = async () => {
+    if (!staleKey) return null;
+    const entry = await match(staleKey);
+    const data = await entry?.json().catch(() => null);
+    const age = now() - Date.parse(data?.fetchedAt || '');
+    return age >= 0 && age < RANKING_STALE_LIMIT * 1000 && data?.items?.length ? json({ ...data, stale: true }) : null;
+  };
+  const gate = await match(gateKey);
+  const remaining = Math.ceil((Number(gate?.headers.get('X-Pixiv-Retry-Until')) - now()) / 1000);
+  if (remaining > 0) {
+    const old = await useStale();
+    if (old) return old;
+    const response = json({ error: 'Pixiv 原站暂时限流，请等待后重试，或在原站查看。', code: 'UPSTREAM_RATE_LIMIT' }, 429);
+    response.headers.set('Retry-After', String(remaining));
+    return response;
+  }
+  const response = await handleApi(request, fetcher);
+  if (response.ok) {
+    if (staleKey) {
+      const data = await response.clone().json().catch(() => null);
+      if (data?.items?.length) save(staleKey, new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${RANKING_STALE_LIMIT}` } }));
+    }
+    save(requestKey, response.clone());
+  } else if (response.status === 429) {
+    const delay = retrySeconds(response, now());
+    save(gateKey, new Response('cooldown', { headers: { 'Cache-Control': `public, max-age=${delay}`, 'X-Pixiv-Retry-Until': String(now() + delay * 1000) } }));
+    return await useStale() || response;
+  } else if (response.status === 502 && (await response.clone().json().catch(() => null))?.code === 'UPSTREAM_UNAVAILABLE') {
+    return await useStale() || response;
+  }
+  return response;
 }
 
 const siteWorker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/api/')) {
-      if (request.method !== 'GET') return handleApi(request);
-      const cache = globalThis.caches?.default;
-      const key = new Request(url.href);
-      const hit = cache ? await cache.match(key) : null;
-      if (hit) return hit;
-      const response = await handleApi(request);
-      if (response.ok && cache) ctx.waitUntil(cache.put(key, response.clone()).catch(() => {}));
-      return response;
-    }
+    if (url.pathname.startsWith('/api/')) return cachedApi(request, { cache: globalThis.caches?.default, ctx });
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     headers.set('X-Content-Type-Options', 'nosniff');

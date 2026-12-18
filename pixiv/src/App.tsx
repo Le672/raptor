@@ -2,7 +2,7 @@ import { recordFeature } from "../../shared/analytics/client.mjs";
 import {splitLocalePath,localePath} from '../../shared/i18n/routes.mjs';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowUpRight, Check, ChevronLeft, ChevronRight, Clock3, Download, ExternalLink, Heart, Home, Image as ImageIcon, Layers, LoaderCircle, Moon, Palette, RefreshCw, Search, Settings2, Sun, Trophy, Upload, UserRound, X } from 'lucide-react';
-import { assertCompleteImage, directDestination, getJson, imageUrl, type Artwork, type ArtworkCard, type ArtworkPage } from './api';
+import { assertCompleteImage, directDestination, getJson, imageUrl, PixivRequestError, type Artwork, type ArtworkCard, type ArtworkPage } from './api';
 import { exportLibrary, importLibrary, readLibrary, recordView, toggleFavorite, writeLibrary, type Library } from './library';
 
 function readPageUrl(){const url=new URL(location.href);url.pathname=splitLocalePath(url.pathname).pathname;return url;}
@@ -14,18 +14,18 @@ const topics = ['風景', 'オリジナル', '初音ミク', '原神', '崩壊�
 const labels: Record<string, string> = { '/': '发现作品', '/search': '搜索作品', '/ranking': '排行榜', '/favorites': '我的收藏', '/history': '浏览足迹', '/settings': '偏好与备份' };
 
 function useRemote<T>(path: string | null) {
-  const [state, setState] = useState<{ key: string | null; data: T | null; error: string; loading: boolean }>({ key: null, data: null, error: '', loading: !!path });
+  const [state, setState] = useState<{ key: string | null; data: T | null; error: string; retryAt?: number; loading: boolean }>({ key: null, data: null, error: '', loading: !!path });
   const [version, retry] = useState(0);
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
     setState({ key: path, data: null, error: '', loading: true });
     getJson<T>(path, controller.signal).then(data => setState({ key: path, data, error: '', loading: false })).catch(cause => {
-      if (!controller.signal.aborted) setState({ key: path, data: null, error: errorText(cause), loading: false });
+      if (!controller.signal.aborted) setState({ key: path, data: null, error: errorText(cause), retryAt: cause instanceof PixivRequestError ? cause.retryAt : 0, loading: false });
     });
     return () => controller.abort();
   }, [path, version]);
-  return { data: state.key === path ? state.data : null, error: state.key === path ? state.error : '', loading: !!path && (state.key !== path || state.loading), retry: () => retry(value => value + 1) };
+  return { data: state.key === path ? state.data : null, error: state.key === path ? state.error : '', retryAt: state.key === path ? state.retryAt ?? 0 : 0, loading: !!path && (state.key !== path || state.loading), retry: () => retry(value => value + 1) };
 }
 
 function Picture({ src, title, large = false }: { src: string; title: string; large?: boolean }) {
@@ -37,8 +37,16 @@ function Picture({ src, title, large = false }: { src: string; title: string; la
 function Empty({ title, children }: { title: string; children: React.ReactNode }) {
   return <div className="empty"><Palette size={34} strokeWidth={1.2} /><h3>{title}</h3><div>{children}</div></div>;
 }
-function ErrorNotice({ error, retry, source }: { error: string; retry: () => void; source?: string }) {
-  return <div className="error-notice" role="alert"><ImageIcon size={26} /><h3>暂时没能取到作品</h3><p>{error}</p><div className="actions"><button className="primary" onClick={retry}><RefreshCw size={15} />重新加载</button>{source && <a className="button" href={source} target="_blank" rel="noreferrer">打开 Pixiv<ArrowUpRight size={15} /></a>}</div></div>;
+function ErrorNotice({ error, retry, retryAt, source }: { error: string; retry: () => void; retryAt: number; source?: string }) {
+  const [now, setNow] = useState(Date.now);
+  const waiting = retryAt > now;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [waiting]);
+  const remaining = Math.max(1, Math.ceil((retryAt - now) / 1000));
+  return <div className="error-notice" role="alert"><ImageIcon size={26} /><h3>Pixiv 作品暂时不可用</h3><p>{error}</p><div className="actions"><button className="primary" disabled={waiting} onClick={retry}><RefreshCw size={15} />{waiting ? `${remaining} 秒后可重试` : '重新加载'}</button>{source && <a className="button" href={source} target="_blank" rel="noreferrer">在 Pixiv 原站查看<ArrowUpRight size={15} /></a>}</div></div>;
 }
 function Skeleton() { return <div className="art-grid loading-grid" aria-label="正在加载作品" aria-busy="true">{Array.from({ length: 12 }, (_, i) => <div className="skeleton" key={i}><div /><span /><small /></div>)}</div>; }
 
@@ -99,7 +107,7 @@ function Detail({ id, go, library, update, notify }: { id: string; go: Go; libra
   }
   return <>
     <div className="detail-back"><button className="text-button" onClick={() => { let from = ''; try { from = sessionStorage.getItem('pixiv-return') || ''; } catch { /* Return to the gallery when session storage is unavailable. */ } go(from.startsWith('/') && !from.startsWith('//') ? from : '/'); }}><ArrowLeft size={16} />返回作品列表</button><span>PIXIV / {id}</span></div>
-    {remote.loading ? <div className="detail-loading"><LoaderCircle className="spin" size={28} />正在读取作品与图片…</div> : remote.error ? <ErrorNotice error={remote.error} retry={remote.retry} source={'https://www.pixiv.net/artworks/' + id} /> : item && image ? <div className="detail-layout">
+    {remote.loading ? <div className="detail-loading"><LoaderCircle className="spin" size={28} />正在读取作品与图片…</div> : remote.error ? <ErrorNotice key={remote.retryAt} error={remote.error} retry={remote.retry} retryAt={remote.retryAt} source={'https://www.pixiv.net/artworks/' + id} /> : item && image ? <div className="detail-layout">
       <section className="viewer" aria-label="作品图片">
         <div className="viewer-top"><span><ImageIcon size={15} />{image.width} × {image.height}</span><button className="text-button" aria-pressed={original} onClick={() => setOriginal(value => !value)}>{original ? '切换预览图' : '查看原图'}</button></div>
         <div className={'viewer-image ' + (original ? 'original' : '')}><Picture src={original && image.original ? image.original : image.regular} title={item.title + ' · 第 ' + (page + 1) + ' 张'} large /></div>
@@ -169,15 +177,15 @@ export default function App() {
   const known = isHome || isSearch || isRanking || isFavorites || isHistory || isSettings || !!artworkMatch || !!userMatch;
 
   return <div className="pixiv-app">
-    <aside className="sidebar"><a className="brand" href="/" onClick={event => { event.preventDefault(); go('/'); }}><span className="brand-icon"><Palette size={24} strokeWidth={1.5} /></span><span><strong>Yukino <em>Pixiv</em></strong><small>A LITTLE ART ROOM</small></span></a><p className="nav-label">画廊 / GALLERY</p><nav aria-label="画廊导航">{[[Home, '发现作品', '/'], [Trophy, '排行榜', '/ranking'], [Heart, '我的收藏', '/favorites'], [Clock3, '浏览足迹', '/history'], [Settings2, '偏好与备份', '/settings']].map(([Icon, label, href]) => { const Mark = Icon as typeof Home; return <a key={String(href)} href={String(href)} className={path === href ? 'active' : ''} aria-current={path === href ? 'page' : undefined} onClick={event => { event.preventDefault(); go(String(href)); }}><Mark size={18} /><span>{String(label)}</span>{href === '/favorites' && <small>{library.favorites.length}</small>}</a>; })}</nav>
-      <div className="sidebar-note"><span className="note-art"><Palette size={31} strokeWidth={1} /></span><p>遇见一幅画，<br />收好一个小小的瞬间。</p><small>MAKE ROOM FOR INSPIRATION</small></div><div className="sidebar-bottom"><span>Yukino · 个人艺术空间</span></div>
-    </aside>
-    <div className="main-shell"><header className="topbar"><div className="breadcrumb"><span className="mobile-mark"><Palette size={20} /></span><span>Yukino</span><span>/</span><strong>{labels[path] || (userMatch ? '画师作品' : '作品详情')}</strong></div><div className="topbar-right"><span className="public-label"><span />公开作品 · 免登录浏览</span><button className="icon-button" aria-label="切换明暗主题" onClick={() => setTheme(value => value === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}</button></div></header>
+    <nav className="gallery-nav" aria-label="画廊导航">
+      {[[Home, '发现作品', '/'], [Trophy, '排行榜', '/ranking'], [Heart, '我的收藏', '/favorites'], [Clock3, '浏览足迹', '/history'], [Settings2, '设置', '/settings']].map(([Icon, label, href]) => { const Mark = Icon as typeof Home; const target=String(href); return <a key={target} href={localePath(target,splitLocalePath(location.pathname).language||'original')} aria-current={path === href ? 'page' : undefined} onClick={event => { if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); go(target); }}><Mark size={18} /><span>{String(label)}</span>{href === '/favorites' && library.favorites.length > 0 && <small>{library.favorites.length}</small>}</a>; })}
+    </nav>
+    <div className="main-shell">
       <main className="content">
         {artworkMatch ? <Detail key={artworkMatch[1]} id={artworkMatch[1]} go={go} library={library} update={update} notify={notify} /> : isSettings ? <>
           <div className="page-intro"><span className="eyebrow">YOUR OWN LITTLE ROOM</span><h1>让画廊，更合心意。</h1><p>收藏与足迹保存在当前浏览器，随时可以带走。</p></div><section className="settings-panel"><h2>明暗主题</h2><p>给眼睛选一种舒服的光线。</p><div className="actions"><button className={theme === 'light' ? 'primary' : 'button'} onClick={() => setTheme('light')}><Sun size={17} />日间</button><button className={theme === 'dark' ? 'primary' : 'button'} onClick={() => setTheme('dark')}><Moon size={17} />夜间</button></div></section>
           <section className="settings-panel"><h2>收藏与足迹备份</h2><p>本机有 {library.favorites.length} 件收藏、{library.history.length} 条足迹。导入时合并收藏，保留较新的浏览位置。</p><div className="actions"><button className="primary" onClick={() => { const blob = new Blob([exportLibrary(library)], { type: 'application/json' }), url = URL.createObjectURL(blob), anchor = document.createElement('a'); anchor.href = url; anchor.download = `yukino-pixiv-${new Date().toISOString().slice(0, 10)}.json`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 60000); }}><Download size={16} />导出备份</button><button className="button" onClick={() => fileInput.current?.click()}><Upload size={16} />导入备份</button><input ref={fileInput} className="sr-only" type="file" accept=".json,application/json" aria-label="选择画廊备份" onChange={async event => { const file = event.target.files?.[0]; event.target.value = ''; if (!file) return; if (file.size > 2_000_000) { notify('备份文件不能超过 2 MB。'); return; } try { const source = await file.text(), next = importLibrary(source, libraryRef.current); writeLibrary(next); libraryRef.current = next; setLibrary(next); notify('备份已合并到本机画廊。'); } catch (error) { notify(errorText(error)); } }} /></div><small>备份只包含作品信息与浏览位置，图片需联网加载；更换浏览器前请先导出。</small></section>
-          <section className="settings-panel about-panel"><h2>关于这间画廊</h2><p>通过 Pixiv 的公开网页接口搜索与展示作品，直接连接受限时使用 PixivNow 项目的公共实例作为备用数据通道。排行榜按源站实际榜单日期显示，关键词搜索支持最新与最早发布排序。账号受限、付费及非公开内容请到原站查看；动图在本站展示封面。</p><p>界面与服务独立编写，接口设计参考 <a href="https://github.com/FreeNowOrg/PixivNow" target="_blank" rel="noreferrer">PixivNow <ExternalLink size={12} /></a>。本站与 pixiv Inc. 无隶属关系，作品版权归各自作者所有。</p></section>
+          <section className="settings-panel about-panel"><h2>关于这间画廊</h2><p>通过 Pixiv 的公开网页接口搜索与展示作品。遇到源站限流，会按提示等待，并在可用时显示标注日期的近期榜单。关键词搜索支持最新与最早发布排序。账号受限、付费及非公开内容请到原站查看；动图在本站展示封面。</p><p>界面与服务独立编写，接口设计参考 <a href="https://github.com/FreeNowOrg/PixivNow" target="_blank" rel="noreferrer">PixivNow <ExternalLink size={12} /></a>。本站与 pixiv Inc. 无隶属关系，作品版权归各自作者所有。</p></section>
         </> : !known ? <Empty title="这里还没有画作"><p>这个页面不存在。</p><button className="primary" onClick={() => go('/')}>回到画廊</button></Empty> : <>
           {isHome ? <section className="hero"><div className="hero-copy"><span className="eyebrow">YUKINO ART ROOM / 01</span><h1>为日常，<br />添一点<span>色彩。</span></h1><p>寻找喜欢的插画，与灵感不期而遇。</p><SearchBox value={keyword} setValue={setKeyword} submit={submit} /><div className="hero-hints"><span>试着搜</span>{['風景', '初音ミク', 'オリジナル'].map(tag => <button key={tag} onClick={() => searchTag(tag)}>{tag}<ArrowUpRight size={11} /></button>)}</div></div><div className="hero-art" aria-hidden="true"><div className="art-paper paper-back" /><div className="art-paper paper-front"><div className="drawn-sun" /><div className="drawn-hill hill-back" /><div className="drawn-hill hill-front" /><span>A WINDOW TO WONDER</span></div><div className="art-flower">✳</div><span className="hero-art-caption">A LITTLE COLOUR, EVERY DAY.</span></div></section> : <div className="page-intro"><span className="eyebrow">{isSearch ? 'SEARCH / FIND YOUR INSPIRATION' : isFavorites ? 'SAVED WITH LOVE' : isHistory ? 'RECENT MOMENTS' : userMatch ? 'ARTIST / PUBLIC WORKS' : 'PIXIV RANKING'}</span><h1>{title}</h1><p>{isSearch ? '按标签或作品标题，继续寻找喜欢的画面。' : isFavorites ? '一件件收好喜欢的作品，只属于这台设备的收藏夹。' : isHistory ? '最近打开的 120 件作品，多图作品会记住上次看到的位置。' : userMatch ? result?.user?.comment || '按最新发布顺序，浏览画师的公开插画与漫画。' : '从 Pixiv 的榜单里，发现今天的灵感。'}</p></div>}
           {isSearch || isRanking || userMatch ? <div className="compact-search"><SearchBox value={keyword} setValue={setKeyword} submit={submit} /></div> : null}
@@ -185,9 +193,9 @@ export default function App() {
             <div className="collection-toolbar"><span>{localItems.length} 件作品{localQuery && ' · 已筛选'}</span><label><Search size={16} /><input aria-label="筛选本机作品" placeholder="在本机作品中查找" value={localQuery} onChange={event => setLocalQuery(event.target.value)} /></label></div>
             {localItems.length ? <div className="art-grid">{localItems.map(item => <Card key={item.id} item={item} saved={saved.has(item.id)} go={go} favorite={favorite} />)}</div> : <Empty title={localQuery ? '没有匹配的本机作品' : isFavorites ? '喜欢的画，会在这里相遇。' : '从第一件喜欢的作品开始。'}><p>{localQuery ? '换一个标题、画师或 PID 试试。' : isFavorites ? '点击作品旁的爱心，把灵感留在这间画廊。' : '打开一件作品，这里会记住你的浏览位置。'}</p><button className="button" onClick={() => go('/')}>去发现作品<ArrowUpRight size={15} /></button></Empty>}
           </> : <section className="discovery-section"><div className="section-heading"><div><span className="eyebrow">{isHome ? 'DAILY INSPIRATION' : isSearch ? 'SEARCH RESULTS' : userMatch ? 'ARTWORKS' : 'THE ART OF THE MOMENT'}</span><h2>{isHome ? '今日的灵感' : isSearch ? '找到的作品' : userMatch ? '画师作品集' : '看看大家喜欢什么'}{result && <small>{isSearch || userMatch ? `${count(result.total)} 件` : `${result.items.length} 件公开作品`}</small>}</h2></div>{isHome ? <button className="text-button" onClick={() => go('/ranking')}>全部榜单<ArrowUpRight size={15} /></button> : result && <button className="icon-button" aria-label="重新加载作品" onClick={remote.retry}><RefreshCw size={16} /></button>}</div>
-            {(isHome || isRanking) && <div className="ranking-filters"><div className="tabs" aria-label="榜单类型">{rankOptions.map(([key, label]) => <button className={mode === key ? 'selected' : ''} key={key} aria-pressed={mode === key} onClick={() => changeParam('mode', key)}>{label}</button>)}</div>{result?.date && <span className="ranking-date">榜单日期 {result.date.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1.$2.$3')}</span>}</div>}
+            {(isHome || isRanking) && <div className="ranking-filters"><div className="tabs" aria-label="榜单类型">{rankOptions.map(([key, label]) => <button className={mode === key ? 'selected' : ''} key={key} aria-pressed={mode === key} onClick={() => changeParam('mode', key)}>{label}</button>)}</div>{result?.date && <span className="ranking-date">{result.stale ? "近期缓存 · " : ""}榜单日期 {result.date.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1.$2.$3')}</span>}</div>}
             {isSearch && <div className="search-filters"><label>作品类型<select aria-label="作品类型" value={params.get('type') || 'all'} onChange={event => changeParam('type', event.target.value)}><option value="all">全部作品</option><option value="illustrations">插画 / 动图</option><option value="manga">漫画</option></select></label><label>匹配方式<select aria-label="匹配方式" value={params.get('scope') || 's_tag'} onChange={event => changeParam('scope', event.target.value)}><option value="s_tag">标签包含</option><option value="s_tag_full">标签完全一致</option><option value="s_tc">标题与说明</option></select></label><label>排序<select aria-label="搜索排序" value={params.get('order') || 'date_d'} onChange={event => changeParam('order', event.target.value)}><option value="date_d">最新发布</option><option value="date">最早发布</option></select></label></div>}
-            {remote.error ? <ErrorNotice error={remote.error} retry={remote.retry} source={isSearch ? 'https://www.pixiv.net/tags/' + encodeURIComponent(query) + '/artworks' : userMatch ? 'https://www.pixiv.net/users/' + userMatch[1] : 'https://www.pixiv.net/ranking.php'} /> : remote.loading ? <Skeleton /> : result?.items.length ? <div className="art-grid">{result.items.map(item => <Card key={item.id} item={item} saved={saved.has(item.id)} go={go} favorite={favorite} />)}</div> : <Empty title="这次还没有遇到喜欢的画"><p>试试其他关键词或筛选条件。仅展示可匿名浏览的公开作品。</p></Empty>}
+            {remote.error ? <ErrorNotice key={remote.retryAt} error={remote.error} retry={remote.retry} retryAt={remote.retryAt} source={isSearch ? 'https://www.pixiv.net/tags/' + encodeURIComponent(query) + '/artworks' : userMatch ? 'https://www.pixiv.net/users/' + userMatch[1] : 'https://www.pixiv.net/ranking.php'} /> : remote.loading ? <Skeleton /> : result?.items.length ? <div className="art-grid">{result.items.map(item => <Card key={item.id} item={item} saved={saved.has(item.id)} go={go} favorite={favorite} />)}</div> : <Empty title="这次还没有遇到喜欢的画"><p>试试其他关键词或筛选条件。仅展示可匿名浏览的公开作品。</p></Empty>}
             {result && <><div className="result-foot"><span><Check size={12} />来自 Pixiv 的公开作品</span><span>获取于 {new Date(result.fetchedAt).toLocaleString('zh-CN', { hour12: false })}</span></div><Pager page={page} next={result.hasNext} change={value => changeParam('page', String(value))} busy={remote.loading} /></>}
             {isSearch && !!result?.relatedTags?.length && <div className="topic-section"><span>相关标签</span><div className="tag-list">{result.relatedTags.map(tag => <button key={tag} onClick={() => searchTag(tag)}>#{tag}</button>)}</div></div>}
           </section>}

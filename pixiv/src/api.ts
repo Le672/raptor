@@ -10,14 +10,22 @@ export type Artwork = Omit<ArtworkCard, 'tags'> & {
 };
 export type ArtworkPage = {
   items: ArtworkCard[]; page: number; total: number; hasNext: boolean;
-  fetchedAt: string; date?: string; relatedTags?: string[];
+  fetchedAt: string; date?: string; stale?: boolean; relatedTags?: string[];
   user?: { id: string; name: string; image: string; comment: string };
 };
+
+export class PixivRequestError extends Error {
+  constructor(message: string, public retryAt = 0) { super(message); }
+}
 
 export async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(path, { signal });
   const payload = await response.json().catch(() => ({ error: '服务返回的数据无法读取。' }));
-  if (!response.ok || payload.error) throw new Error(payload.error || `请求失败（${response.status}）。`);
+  if (!response.ok || payload.error) {
+    const delay = Number(response.headers.get('Retry-After'));
+    const retryAt = response.status === 429 ? Date.now() + (Number.isFinite(delay) && delay > 0 ? delay : 60) * 1000 : 0;
+    throw new PixivRequestError(payload.error || `请求失败（${response.status}）。`, retryAt);
+  }
   return payload as T;
 }
 
