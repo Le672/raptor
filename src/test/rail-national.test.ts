@@ -141,6 +141,7 @@ describe("nationwide timetable positions", () => {
       const { regionalTracks } = await import("../lib/rail-national-tracks");
       const result = await regionalTracks([109.9, 29.9, 110.1, 30.1]);
       expect(result.ends).toHaveLength(1);
+      expect(result.classified).toBe(false);
       expect(Array.from(result.types)).toEqual([0]);
       expect(fetchMock).toHaveBeenCalledTimes(3);
     } finally {

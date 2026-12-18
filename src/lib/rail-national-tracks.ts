@@ -34,7 +34,8 @@ export function loadNationalRasterIndex() {
   return rasterRequest;
 }
 
-let indexRequest: Promise<OverviewIndex> | undefined;
+let classifiedIndexRequest: Promise<OverviewIndex> | undefined;
+let neutralIndexRequest: Promise<OverviewIndex> | undefined;
 async function fetchOverviewIndex(path: string, classified: boolean): Promise<OverviewIndex> {
   const url = typeof window === "undefined" && globalThis.location?.origin
     ? new URL(path + "/index.json", globalThis.location.origin).href : path + "/index.json";
@@ -43,7 +44,7 @@ async function fetchOverviewIndex(path: string, classified: boolean): Promise<Ov
   const index = await response.json();
   if (index.version !== mapVersion.version || !Array.isArray(index.tiles)) throw new Error("铁路瓦片索引格式异常");
   if (classified) {
-    if (index.basis !== "whole-line-max-operating-v1" || !Array.isArray(index.geometry) || typeof index.trackTypes !== "string" || !/^[0-9]+$/.test(index.trackTypes) ||
+    if (index.basis !== "whole-line-max-operating-v1" || !Array.isArray(index.geometry) || typeof index.trackTypes !== "string" || !/^[0-9a]+$/.test(index.trackTypes) ||
         index.geometry.reduce((size: number, part: { first: number; count: number; bounds: number[] }) =>
           part.first === size && Number.isSafeInteger(part.count) && part.count > 0 && part.bounds?.length === 4
             ? size + part.count : NaN, 0) !== index.trackTypes.length) {
@@ -54,10 +55,22 @@ async function fetchOverviewIndex(path: string, classified: boolean): Promise<Ov
   if (!Array.isArray(index.detail)) throw new Error("铁路瓦片索引格式异常");
   return { root: path, version: index.version, tiles: index.tiles, detail: index.detail };
 }
-export function loadNationalOverviewIndex() {
-  indexRequest ??= fetchOverviewIndex(classifiedRoot, true).catch(() => fetchOverviewIndex(legacyRoot, false))
-    .catch(error => { indexRequest = undefined; throw error; });
-  return indexRequest;
+export function loadNationalOverviewIndex(classifiedOnly = false) {
+  classifiedIndexRequest ??= fetchOverviewIndex(classifiedRoot, true).catch(error => {
+    classifiedIndexRequest = undefined;
+    throw error;
+  });
+  if (classifiedOnly) return classifiedIndexRequest;
+
+  // Do not cache a legacy fallback as the classified index. A failed fetch
+  // during an active deployment shouldn't downgrade the rest of the session.
+  return classifiedIndexRequest.catch(() => {
+    neutralIndexRequest ??= fetchOverviewIndex(legacyRoot, false).catch(error => {
+      neutralIndexRequest = undefined;
+      throw error;
+    });
+    return neutralIndexRequest;
+  });
 }
 
 export const containsBounds = (outer: MapBounds, inner: MapBounds) =>
@@ -110,7 +123,7 @@ export function clipRegionalTracks(lines: Coordinate[][], bounds: MapBounds, tra
 }
 
 export async function preloadRegionalTracks(bounds: MapBounds) {
-  const index = await loadNationalOverviewIndex();
+  const index = await loadNationalOverviewIndex(true);
   if (!("geometry" in index)) return;
   // Warm only the view, never download the national graph speculatively.
   const centerX = (bounds[0] + bounds[2]) / 2, centerY = (bounds[1] + bounds[3]) / 2;
@@ -127,13 +140,13 @@ export async function preloadRegionalTracks(bounds: MapBounds) {
   await loadClassifiedRailGeometry(bounded, index.version, index.trackTypes);
 }
 
-export async function regionalTracks(bounds: MapBounds) {
-  const index = await loadNationalOverviewIndex();
+export async function regionalTracks(bounds: MapBounds, classifiedOnly = false) {
+  const index = await loadNationalOverviewIndex(classifiedOnly);
   if ("geometry" in index) {
     const { lines, types } = await loadClassifiedRailGeometry(
       index.geometry.filter(tile => overlaps(tile.bounds, bounds)), index.version, index.trackTypes);
-    return clipRegionalTracks(lines, bounds, types);
+    return { ...clipRegionalTracks(lines, bounds, types), classified: true };
   }
   const lines = await loadRailDisplayTiles(index.detail.filter(tile => overlaps(tile.bounds, bounds)), index.version, 8);
-  return clipRegionalTracks(lines, bounds);
+  return { ...clipRegionalTracks(lines, bounds), classified: false };
 }

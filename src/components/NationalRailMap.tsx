@@ -272,15 +272,23 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
     instance.attributionControl.setPrefix(false);
     L.control.scale({ imperial: false, position: "bottomleft" }).addTo(instance);
     stationsLayer.current = L.layerGroup().addTo(instance);
+    // A separate renderer keeps the same paint order as the raster tiles:
+    // unverified lines first, then verified classes. Train overlays stay above.
+    const tracksPane = instance.createPane("railNationalTracksPane");
+    tracksPane.style.zIndex = "350";
+    const trackRenderer = L.canvas({ pane: "railNationalTracksPane" });
     let frame = 0, zooming = false, active = true, networkFailed = false, neutralOverview = false;
     let raster: L.TileLayer | undefined, rasterFailed = false, regional: L.FeatureGroup | undefined;
     let trackWorker: Worker | undefined, workerUnavailable = false;
     let warmed: MapBounds | undefined;
-    let cachedTracks: MapBounds | undefined, requested: { id: number; bounds: MapBounds } | undefined;
+    type TrackJob = { id: number; bounds: MapBounds; classifiedOnly: boolean };
+    let cachedTracks: MapBounds | undefined, requested: TrackJob | undefined;
+    let cachedClassified = false;
     let refreshId = 0, refreshTimer: number | undefined;
     let projections: ProjectionCache;
     notifyMap.current = () => current.current.onMapNotice(
-      networkFailed || rasterFailed && instance.getZoom() < DETAIL_ZOOM.tracks ? "铁路图层加载失败，已保留可用线路。"
+      networkFailed && raster && !neutralOverview ? "精细线路图暂不可用，已保留速度配色。"
+        : networkFailed || rasterFailed && instance.getZoom() < DETAIL_ZOOM.tracks ? "铁路图层加载失败，已保留可用线路。"
         : neutralOverview ? "线路分类数据暂不可用，当前显示灰色铁路网。" : "",
     );
     const draw = () => {
@@ -299,15 +307,18 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
     });
     instance.on("zoomstart", () => { zooming = true; canvas.style.visibility = "hidden"; });
     instance.on("zoomend", () => { zooming = false; canvas.style.visibility = ""; queueDraw.current(); });
-    const applyTracks = ({ id, points, ends, types }: { id: number; points?: Float64Array; ends?: Uint32Array; types?: Uint8Array }) => {
+    const applyTracks = ({ id, points, ends, types, classified }: {
+      id: number; points?: Float64Array; ends?: Uint32Array; types?: Uint8Array; classified?: boolean;
+    }) => {
       if (!active || requested?.id !== id) return;
-      const { bounds } = requested;
+      const { bounds, classifiedOnly } = requested;
       requested = undefined;
       if (instance.getZoom() < DETAIL_ZOOM.tracks) return;
-      if (!points || !ends?.length) {
+      if (!points || !ends?.length || classified !== true && !rasterFailed && !neutralOverview) {
         raster?.setOpacity(1);
-        networkFailed = !points || !ends;
+        networkFailed = !points || !ends || classified !== true && !rasterFailed && !neutralOverview;
         notifyMap.current();
+        if (classifiedOnly && (rasterFailed || neutralOverview)) scheduleRefresh();
         return;
       }
       const lines = railTrackColors.map(() => [] as L.LatLngTuple[][]);
@@ -319,15 +330,17 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       regional?.remove();
       regional = L.featureGroup(lines.map((paths, index) => paths.length ? L.polyline(paths, {
         weight: index > 0 ? 1.45 : 1.15, color: railTrackColors[index].color,
-        opacity: index > 0 ? .9 : .73, interactive: false, attribution: OSM_ATTRIBUTION,
-      }) : null).filter((layer): layer is L.Polyline => layer !== null).reverse()).addTo(instance).bringToBack();
+        opacity: railTrackColors[index].alpha / 255, renderer: trackRenderer, interactive: false, attribution: OSM_ATTRIBUTION,
+      }) : null).filter((layer): layer is L.Polyline => layer !== null)).addTo(instance);
       cachedTracks = bounds;
+      cachedClassified = classified === true;
+      current.current.onTrackStyles(cachedClassified || (!!raster && !neutralOverview));
       raster?.setOpacity(containsBounds(bounds, railBounds(instance.getBounds())) ? 0 : 1);
       networkFailed = false;
       notifyMap.current();
     };
-    const fallbackTracks = ({ id, bounds }: { id: number; bounds: MapBounds }) => {
-      void regionalTracks(bounds).then(result => applyTracks({ id, ...result }), () => applyTracks({ id }));
+    const fallbackTracks = ({ id, bounds, classifiedOnly }: TrackJob) => {
+      void regionalTracks(bounds, classifiedOnly).then(result => applyTracks({ id, ...result }), () => applyTracks({ id }));
     };
     const ensureTrackWorker = () => {
       if (!trackWorker && !workerUnavailable) {
@@ -350,14 +363,15 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
     const requestTracks = (view: MapBounds, padded: MapBounds) => {
       if (cachedTracks && containsBounds(cachedTracks, view)) {
         requested = undefined;
-        if (regional && !instance.hasLayer(regional)) regional.addTo(instance).bringToBack();
+        if (regional && !instance.hasLayer(regional)) regional.addTo(instance);
+        current.current.onTrackStyles(cachedClassified || Boolean(raster && !neutralOverview));
         raster?.setOpacity(0);
         if (networkFailed) { networkFailed = false; notifyMap.current(); }
         return;
       }
       raster?.setOpacity(1);
       if (requested && containsBounds(requested.bounds, view)) return;
-      const job = { id: ++refreshId, bounds: padded };
+      const job = { id: ++refreshId, bounds: padded, classifiedOnly: !rasterFailed && !neutralOverview };
       requested = job;
       ensureTrackWorker();
       if (trackWorker) trackWorker.postMessage(job);
@@ -390,6 +404,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
           trackWorker?.postMessage({ id: 0, warm: true, bounds: warmed });
         }
         regional?.remove();
+        if (raster) current.current.onTrackStyles(!neutralOverview);
         raster?.setOpacity(1);
         if (networkFailed) { networkFailed = false; notifyMap.current(); }
       }
@@ -422,7 +437,11 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
     void loadNationalRasterIndex().then(index => {
       if (!active) return;
       neutralOverview = !index.classified;
-      current.current.onTrackStyles(!neutralOverview);
+      if (index.classified && !cachedClassified) {
+        cachedTracks = undefined;
+        regional?.remove();
+      }
+      current.current.onTrackStyles(index.classified || Boolean(regional && instance.hasLayer(regional) && cachedClassified));
       notifyMap.current();
       const available = new Set(index.tiles);
       raster = L.tileLayer("", { minZoom: 2, maxZoom: instance.getMaxZoom(), maxNativeZoom: 9,
@@ -433,7 +452,13 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
         return available.has(key) ? `${index.root}/${key}.png` : L.Util.emptyImageUrl;
       };
       raster.addTo(instance);
-    }).catch(() => { if (active) { rasterFailed = true; notifyMap.current(); } });
+      if (networkFailed && instance.getZoom() >= DETAIL_ZOOM.tracks) scheduleRefresh();
+    }).catch(() => {
+      if (!active) return;
+      rasterFailed = true;
+      notifyMap.current();
+      if (networkFailed && instance.getZoom() >= DETAIL_ZOOM.tracks) scheduleRefresh();
+    });
     const resize = new ResizeObserver(() => { instance.invalidateSize({ pan: false }); queueDraw.current(); scheduleRefresh(); });
     resize.observe(host.current);
     scheduleRefresh();
