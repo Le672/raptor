@@ -7,8 +7,8 @@ import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
-import { buildBureauIndex, buildBureauReferences, bureauKey, bureauReferenceKey, displayRailOperator, GUANGZHOU_METRO, type BureauSnapshot } from "../lib/rail-bureau";
-import { passengerOperatorCompany, referencedPassengerOperator } from "../lib/nonbureau-operator";
+import { buildBureauIndex, buildBureauReferences, bureauKey, bureauReferenceKey, type BureauSnapshot } from "../lib/rail-bureau";
+import { passengerOperatorCompany } from "../lib/nonbureau-operator";
 import "./rail-national.css";
 
 const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
@@ -30,7 +30,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [snapshot, setSnapshot] = useState<BureauSnapshot | null>(null);
   const [bureauLoaded, setBureauLoaded] = useState(false);
   const references = useMemo(() => buildBureauReferences(snapshot?.references), [snapshot]);
-  const bureauFor = useCallback((train: NationalTrain) => referencedPassengerOperator(train) ?? displayRailOperator(bureauIndex.get(bureauKey(train)) || references.get(bureauReferenceKey(train)), !!train.guangdongIntercity), [bureauIndex, references]);
+  const bureauFor = useCallback((train: NationalTrain) => bureauIndex.get(bureauKey(train)) ?? references.get(bureauReferenceKey(train)), [bureauIndex, references]);
   const readId = useRef(0);
   const readBureaus = useCallback(async (signal?: AbortSignal) => {
     const id = ++readId.current;
@@ -169,16 +169,15 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           <label><span className="rail-national-control-label">担当局／运营方</span>
             <select value={bureau} onChange={event => { setBureau(event.target.value); setPage(0); setSelectedId(""); }}>
               <option value="all">全部</option>
-              <option value={GUANGZHOU_METRO}>{GUANGZHOU_METRO}（{bureauCounts.get(GUANGZHOU_METRO) ?? 0}）</option>
               <option value="unknown">未确认（{baseMatches.length - known}）</option>
-              {bureau !== "all" && bureau !== "unknown" && bureau !== GUANGZHOU_METRO && !bureauCounts.has(bureau) && <option value={bureau}>{bureau}（0）</option>}
-              {[...bureauCounts].filter(([name]) => name !== GUANGZHOU_METRO).sort(([a],[b]) => a.localeCompare(b,"zh-CN")).map(([name,count]) => <option key={name} value={name}>{name}（{count}）</option>)}
+              {bureau !== "all" && bureau !== "unknown" && !bureauCounts.has(bureau) && <option value={bureau}>{bureau}（0）</option>}
+              {[...bureauCounts].sort(([a],[b]) => a.localeCompare(b,"zh-CN")).map(([name,count]) => <option key={name} value={name}>{name}（{count}）</option>)}
             </select>
           </label>
-          <div className="rail-national-bureau-meta" title="国铁担当按车次及列车编号匹配；地方及跨境运营方按公开运营资料标注，不以始发站或车辆配属判断。">
+          <div className="rail-national-bureau-meta" title="担当局只采用 12306 数据，按运行日期、车次及列车编号匹配；暂无当日记录时使用同车次同列车编号的 12306 快照，不用线路或第三方资料推断。">
             {filterCompany && <strong>运营公司：{filterCompany}</strong>}
             <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前已标注 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
-            <small>{snapshot ? `快照 ${snapshot.date} · 每周更新` : "每周更新 · 未标注不推断"}</small>
+            <small>{snapshot ? `12306 快照 ${snapshot.date} · 每周更新` : "每周更新 · 未标注不推断"}</small>
           </div>
         </div>
         <div className="rail-national-view-actions">

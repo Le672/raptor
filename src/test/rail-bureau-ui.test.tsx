@@ -31,7 +31,7 @@ it("filters the plotted trains and list together, including a separate unknown o
  expect(screen.queryByText(/^运营公司：/)).not.toBeInTheDocument();
 });
 
-it("moves a Guangdong Intercity train out of Guangzhou Railway Group in both map and list", async () => {
+it("uses 12306 for intercity trains without filling in uncovered trains", async () => {
  const now=Date.now(), date=beijingDay(now), sec=Math.floor((now-Date.parse(date+"T00:00:00+08:00"))/1000);
  const make=(code:string,id:string)=>[code,1,[[0,sec-60,sec-60],[1,sec+3600,sec+3600]],[],id];
  vi.stubGlobal("fetch",vi.fn(async(path:string)=>Response.json(path==="/api/rail-bureaus"?{source:"12306",rows:[
@@ -41,16 +41,37 @@ it("moves a Guangdong Intercity train out of Guangzhou Railway Group in both map
  days:[[date,3,3]],stations:[["PYA","番禺",113.3,23],["HBA","惠州北",114.4,23.1]],paths:[],
  trains:[make("C7515","62000C751501"),make("G6502","62000G650201"),make("S4762","62000S476201")]})));
  render(<NationalRail onPosition={()=>{}}/>);
- await screen.findByRole("option",{name:"广州局（1）"});
+ await screen.findByRole("option",{name:"广州局（2）"});
  const selector=screen.getByLabelText("担当局／运营方");
- fireEvent.change(selector,{target:{value:"广州地铁"}});
- expect(screen.getByTestId("map-trains")).toHaveTextContent(/C7515 S4762/);
- const side=within(screen.getByRole("complementary",{name:"车次列表"}));
- expect(side.queryByText("G6502")).not.toBeInTheDocument();
- expect(screen.getByText("运营公司：广东城际铁路运营有限公司")).toBeVisible();
- fireEvent.click(side.getByRole("button",{name:/C7515/}));
- expect(side.getByText("运营公司：广东城际铁路运营有限公司")).toBeVisible();
+ expect(screen.queryByRole("option",{name:/广州地铁/})).not.toBeInTheDocument();
  fireEvent.change(selector,{target:{value:"广州局"}});
  expect(screen.getByText("运营公司：中国铁路广州局集团有限公司")).toBeVisible();
- expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G6502$/);
+ expect(screen.getByTestId("map-trains")).toHaveTextContent(/C7515 G6502/);
+ fireEvent.change(selector,{target:{value:"unknown"}});
+ expect(screen.getByTestId("map-trains")).toHaveTextContent(/^S4762$/);
+});
+
+it("uses an exact dated 12306 observation over the snapshot, and never promotes external attributions into a bureau", async () => {
+ const now=Date.now(), date=beijingDay(now), sec=Math.floor((now-Date.parse(date+"T00:00:00+08:00"))/1000);
+ const train=(code:string,id:string,from:number,to:number)=>[code,1,[[from,sec-60,sec-60],[to,sec+3600,sec+3600]],[],id];
+ vi.stubGlobal("fetch",vi.fn(async(path:string)=>Response.json(path==="/api/rail-bureaus"?{
+   source:"12306", rows:[{date,code:"V1396",trainNo:"5a000V139600",bureau:"上海局"}],
+   snapshot:{date,eligible:4,confirmed:3,references:[
+     ["V1396","5a000V139600","北京局"],["V398","490000V39800","济南局"],["V1066","999999999999","济南局"]
+   ]}
+ }:{schema:1,feedDate:date,feedUrl:"https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261211-010000",
+   days:[[date,4,4]],stations:[["AAA","温州",120,28],["BBB","太原",112,37],["CCC","威海",122,37],["DDD","西安",108,34],["EEE","武昌",114,30]],
+   paths:[],trains:[train("V1396","5a000V139600",0,1),train("V398","490000V39800",2,3),train("V1066","49000V106600",2,4),train("V1258","76000V125800",3,0)]
+ })));
+ render(<NationalRail onPosition={()=>{}}/>);
+ await screen.findByRole("option",{name:"上海局（1）"});
+ expect(screen.queryByRole("option",{name:/金温铁道|桃威铁路|北京局/})).not.toBeInTheDocument();
+ const selector=screen.getByLabelText("担当局／运营方");
+ fireEvent.change(selector,{target:{value:"上海局"}});
+ expect(screen.getByTestId("map-trains")).toHaveTextContent(/^V1396$/);
+ fireEvent.change(selector,{target:{value:"济南局"}});
+ expect(screen.getByTestId("map-trains")).toHaveTextContent(/^V398$/);
+ fireEvent.change(selector,{target:{value:"unknown"}});
+ expect(screen.getByTestId("map-trains")).toHaveTextContent(/V1066 V1258/);
+ expect(screen.queryByText(/^运营公司：/)).not.toBeInTheDocument();
 });
