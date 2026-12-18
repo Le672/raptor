@@ -1,3 +1,21 @@
+import { GUANGZHOU_METRO } from "./rail-bureau";
+
+// Legal operating company names for confirmed independent operators.
+// https://tjj.gz.gov.cn/gkmlpt/content/10/10781/post_10781229.html
+// https://www.td.gov.hk/sc/transport_in_hong_kong/public_transport/railways/index.html
+// https://www.cncico.com/channel/coreMembers
+// https://gzw.weihai.gov.cn/art/2021/7/27/art_15268_2629126.html
+const passengerOperatorCompanies: ReadonlyMap<string, string> = new Map([
+  [GUANGZHOU_METRO, "广东城际铁路运营有限公司"],
+  ["港铁", "香港铁路有限公司"],
+  ["金温铁道", "浙江金温铁道开发有限公司"],
+  ["桃威铁路", "威海桃威铁路有限公司"],
+]);
+
+export function passengerOperatorCompany(operator: string | undefined): string | undefined {
+  return operator ? passengerOperatorCompanies.get(operator) : undefined;
+}
+
 // Independent passenger operators, not infrastructure owners. MTR marks its
 // own services with an orange dot, distinct from the pink Flexi-trip star.
 // https://www.highspeed.mtr.com.hk/sc/ticket/timetable.html

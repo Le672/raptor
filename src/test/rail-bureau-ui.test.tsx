@@ -43,6 +43,10 @@ it("moves a Guangdong Intercity train out of Guangzhou Railway Group in both map
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/C7515 S4762/);
  const side=within(screen.getByRole("complementary",{name:"车次列表"}));
  expect(side.queryByText("G6502")).not.toBeInTheDocument();
+ expect(screen.getByText("运营公司：广东城际铁路运营有限公司")).toBeVisible();
+ fireEvent.click(side.getByRole("button",{name:/C7515/}));
+ expect(side.getByText("运营公司：广东城际铁路运营有限公司")).toBeVisible();
  fireEvent.change(selector,{target:{value:"广州局"}});
+ expect(screen.queryByText(/^运营公司：/)).not.toBeInTheDocument();
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G6502$/);
 });

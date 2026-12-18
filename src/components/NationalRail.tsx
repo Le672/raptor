@@ -8,7 +8,7 @@ import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
 import { buildBureauIndex, buildBureauReferences, bureauKey, bureauReferenceKey, displayRailOperator, GUANGZHOU_METRO, type BureauSnapshot } from "../lib/rail-bureau";
-import { referencedPassengerOperator } from "../lib/nonbureau-operator";
+import { passengerOperatorCompany, referencedPassengerOperator } from "../lib/nonbureau-operator";
 import "./rail-national.css";
 
 const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
@@ -116,6 +116,9 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
     return bureau === "all" || (bureau === "unknown" ? !value : value === bureau);
   }), [baseMatches, bureauFor, bureau]);
   const selected = filtered.find(train => train.id === selectedId);
+  const selectedOperator = selected ? bureauFor(selected) : undefined;
+  const selectedCompany = passengerOperatorCompany(selectedOperator);
+  const filterCompany = passengerOperatorCompany(bureau);
   const { geometry, arrivals, equipment } = useNationalRailDetail(view, filtered, selected);
   const station = view?.station ? data?.stations.find(item => item[0] === view.station) : undefined;
   const stationMatches = useMemo(() => {
@@ -173,6 +176,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             </select>
           </label>
           <div className="rail-national-bureau-meta" title="国铁担当按车次及列车编号匹配；地方及跨境运营方按公开运营资料标注，不以始发站或车辆配属判断。">
+            {filterCompany && <strong>运营公司：{filterCompany}</strong>}
             <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前已标注 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
             <small>{snapshot ? `快照 ${snapshot.date} · 每周更新` : "每周更新 · 未标注不推断"}</small>
           </div>
@@ -208,7 +212,8 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             <div><strong>{selected.code}</strong><span>{selected.stopped ? "中途停站" : "区间行驶"}</span></div>
             <p>{selected.from} → {selected.to}</p>
             <p>{selected.stopped ? `停靠 ${selected.previous}` : `${selected.previous} → ${selected.next}`}</p>
-            <p>担当局／运营方：{bureauFor(selected) || "未确认"}</p>
+            <p>担当局／运营方：{selectedOperator || "未确认"}</p>
+            {selectedCompany && <p>运营公司：{selectedCompany}</p>}
             <p>下一站 {selected.next} · 计划 {stopClock.format(selected.nextAt)}</p>
             {selectedAssignment?.platform && <p>12306 站台 {selectedAssignment.platform}{selectedAssignment.wicket ? ` · 检票口 ${selectedAssignment.wicket}` : ""}</p>}
             {selectedLength && <p>{selectedLength.source === "12306" ? "" : "约 "}{selectedLength.meters} 米
