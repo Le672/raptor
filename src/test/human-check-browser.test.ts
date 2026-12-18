@@ -35,3 +35,38 @@ it('logs only the action and bounded numeric widget error, then permits a fresh 
   expect(warn.mock.calls).toEqual([['[turnstile]','portal_login','widget-error','110200']]);
   expect(api.remove).toHaveBeenCalledExactlyOnceWith('widget');
 });
+
+it('shows a Yukino card with localized copy, embedded widget and a cancel action',async()=>{
+  const {api,mount}=setup();
+  document.documentElement.lang='ja';
+  const pending=requestHumanProof(mount,'portal_login','/api/human-check');
+  const rejected=expect(pending).rejects.toThrow('認証をキャンセルしました');
+  await vi.waitFor(()=>expect(api.execute).toHaveBeenCalled());
+  expect(mount.querySelector('h3')?.textContent).toBe('セキュリティ認証');
+  expect(mount.textContent).toContain('YUKINO');
+  expect(api.render.mock.calls[0][0]).toBe(mount.querySelector('[data-yukino-turnstile]'));
+  expect(mount.querySelector('button')?.textContent).toBe('キャンセル');
+  mount.querySelector('button')?.click();
+  await rejected;
+  expect(mount.childElementCount).toBe(0);
+  expect(api.remove).toHaveBeenCalledExactlyOnceWith('widget');
+  document.documentElement.lang='';
+});
+
+it('never shows an extra verification card when the server disables a widget',async()=>{
+  const {api,mount}=setup();
+  vi.stubGlobal('fetch',vi.fn(async()=>Response.json({enabled:false,required:false,action:'portal_login'})));
+  expect(await requestHumanProof(mount,'portal_login','/api/human-check')).toBeUndefined();
+  expect(mount.childElementCount).toBe(0);
+  expect(api.render).not.toHaveBeenCalled();
+});
+
+it('does not mount a second visual widget if its caller has already aborted',async()=>{
+  const {api,mount}=setup();
+  const controller=new AbortController();
+  const req=requestHumanProof(mount,'portal_login','/api/human-check',controller.signal);
+  controller.abort();
+  await expect(req).rejects.toThrow();
+  expect(mount.childElementCount).toBe(0);
+  expect(api.render).not.toHaveBeenCalled();
+});

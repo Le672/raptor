@@ -22,7 +22,13 @@ await patch('App.vue', [
   ["locale.value = settingStore.lang\nwatch(() => settingStore.lang, () => {\n  locale.value = settingStore.lang\n  document.documentElement.lang = settingStore.lang === 'zh' ? 'zh-CN' : 'en'\n})", "syncLanguage()\nwatch(() => settingStore.lang, syncLanguage)"],
 ]);
 
+const humanCopy = {
+  zh: { humanCheckTitle: '安全验证', humanCheckDescription: '完成下方 Cloudflare 验证后继续注册。' },
+  en: { humanCheckTitle: 'Security check', humanCheckDescription: 'Complete the Cloudflare check below to continue signing up.' },
+  ja: { humanCheckTitle: 'セキュリティ認証', humanCheckDescription: '下の Cloudflare 認証を完了すると登録を続行できます。' },
+};
 const japanese = {
+  ...humanCopy.ja,
   inbox: '受信トレイ', drafts: '下書き', sent: '送信済み', starred: 'スター付き',
   settings: '設定', analytics: '利用状況', allUsers: 'すべてのユーザー', allMail: 'すべてのメール',
   permissions: '権限', inviteCode: '招待コード', SystemSettings: 'システム設定',
@@ -38,5 +44,30 @@ const japanese = {
 };
 await patch('i18n/index.js', [
   ["import zh from './zh.js'", "import zh from './zh.js'\nconst ja = { ...en, ..." + JSON.stringify(japanese, null, 2) + " };"],
-  ['        en\n', '        en,\n        ja\n'],
+  ['        zh,\n        en\n', '        zh: { ...zh, ...' + JSON.stringify(humanCopy.zh) + ' },\n        en: { ...en, ...' + JSON.stringify(humanCopy.en) + ' },\n        ja\n'],
+]);
+
+await patch('views/login/index.vue', [
+  [`          <div v-show="verifyShow"
+               class="register-turnstile"`, `          <section v-show="verifyShow" class="mail-human-card" :aria-label="$t('humanCheckTitle')">
+            <span class="mail-human-card__brand">YUKINO</span>
+            <h3>{{ $t('humanCheckTitle') }}</h3>
+            <p>{{ $t('humanCheckDescription') }}</p>
+            <div class="register-turnstile"
+               data-size="compact"`],
+  [`{{ $t('verifyModuleFailed') }}</span>
+          </div>
+          <el-button class="btn" style="margin: 0"`, `{{ $t('verifyModuleFailed') }}</span>
+            </div>
+          </section>
+          <el-button class="btn" style="margin: 0"`],
+  ['.register-turnstile { margin-bottom: 18px; }', `.mail-human-card {
+  box-sizing: border-box; display: grid; gap: 6px; margin: 6px 0 14px; padding: 14px;
+  border: 1px solid var(--yukino-line, #bfcfe6); border-radius: 16px;
+  background: var(--yukino-surface, #f5f9ff); color: var(--yukino-text, #183052);
+  &__brand { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--yukino-accent, #2357a7); }
+  h3 { margin: 0; font-size: 16px; line-height: 1.4; }
+  p { margin: 0 0 6px; font-size: 13px; line-height: 1.55; }
+}
+.register-turnstile { min-width: 0; }`],
 ]);
