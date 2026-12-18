@@ -2,7 +2,6 @@ import { Component, ComponentType, lazy, ReactNode, Suspense, useEffect, useMemo
 import { ArrowLeft, Dices, FileText, Gamepad2, Loader2, Search, Star } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { SiteLink as Link } from "@/components/SiteLink";
-import { HomeLink } from "@/components/HomeLink";
 import { gameCatalog, GameCategory } from "@/data/games";
 import { useStoredState } from "@/hooks/useStoredState";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
@@ -59,7 +58,7 @@ export default function Games() {
   </div>;
   return <div className="feature-page">
     {activeGame && !game && <p role="alert" className="game-notice">没有找到这个游戏，可以从下方重新选择。<button type="button" className="ml-3 underline" onClick={() => setParams({})}>清除无效链接</button></p>}
-    <div><div className="feature-heading"><HomeLink className="pill-button"><ArrowLeft size={15} />返回首页</HomeLink><span className="feature-eyebrow">PLAY A LITTLE</span></div><h1 className="feature-title">小游戏中心<span>{gameCatalog.length} 个小乐趣</span></h1><p className="feature-description">换个节奏，开一局。益智、棋类、街机和手速练习，打开即玩。</p></div>
+    <div><div className="feature-heading"><span className="feature-eyebrow">PLAY A LITTLE</span></div><h1 className="feature-title">小游戏中心<span>{gameCatalog.length} 个小乐趣</span></h1><p className="feature-description">换个节奏，开一局。益智、棋类、街机和手速练习，打开即玩。</p></div>
     <div className="daily-challenge"><div><span className="feature-eyebrow">AGE OF NATIONS · 1780—2100</span><h2>列国纪元</h2><p>建设城市、探索世界，在科技、外交与战争之间书写国家史。复古地图风格，手机和电脑都能玩。</p></div><div className="game-actions"><a className="pill-button" href={window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "/age-of-nations/" : "https://games.yukino.bond/age-of-nations/"}><Gamepad2 size={16} />开始游戏</a></div></div>
     <div className="daily-challenge"><div><span className="feature-eyebrow">FOG HARBOR FILES · CASE 001</span><h2>雾港档案</h2><p>一段雨夜广播，一份迟了八年的证词。调查现场、核对证言、比对录音，在《最后一卷录音》中还原真相。完整首案，支持手机与电脑。</p></div><div className="game-actions"><a className="pill-button" href={window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "/fog-harbor-files/" : "https://games.yukino.bond/fog-harbor-files/"}><FileText size={16} />开始调查</a></div></div>
     <div className="daily-challenge"><div><span className="feature-eyebrow">METRO ATELIER</span><h2>换乘之间</h2><p>建造多层地铁站，安排出入口和站台，用客流试运行与回放找出拥堵点。</p></div><div className="game-actions"><a className="pill-button" href={window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" ? "/metro-atelier/" : "https://games.yukino.bond/metro-atelier/"}><Gamepad2 size={16} />开始设计</a></div></div>

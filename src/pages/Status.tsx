@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Activity, RefreshCw, ExternalLink } from "lucide-react";
 import { ServiceHeartbeat } from "@/components/ServiceHeartbeat";
-import { HomeLink } from "@/components/HomeLink";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { api } from "@/lib/api";
 import type { StatusReport } from "@/lib/status";
@@ -66,7 +65,7 @@ export default function Status() {
   const labels = { reachable: "可访问", error: "返回错误", unknown: "暂未确认" };
   const colors = { reachable: "bg-emerald-50 text-emerald-800", error: "bg-red-50 text-red-800", unknown: "bg-amber-50 text-amber-800" };
   return <div className="portal-page mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 py-10">
-    <div className="portal-heading"><HomeLink className="text-link">← 返回主页</HomeLink><p className="eyebrow mt-6">SERVICE STATUS</p><h1 className="mt-3 font-display text-4xl text-stone-900">服务状态</h1><p className="mt-4 max-w-2xl text-sm leading-7 text-stone-600">加拿大节点与新加坡节点分别检测各子站入口和公开功能。主站滚动提示只显示服务入口及主要接口的已确认故障，单个书源、天气来源与铁路数据源的异常在本页展示。每十五分钟保存一次检测结果，刷新页面只读取已保存的报告。下方每格对应一小时，展示最近 72 小时的记录。</p>
+    <div className="portal-heading"><p className="eyebrow">SERVICE STATUS</p><h1 className="mt-3 font-display text-4xl text-stone-900">服务状态</h1><p className="mt-4 max-w-2xl text-sm leading-7 text-stone-600">加拿大节点与新加坡节点分别检测各子站入口和公开功能。主站滚动提示只显示服务入口及主要接口的已确认故障，单个书源、天气来源与铁路数据源的异常在本页展示。每十五分钟保存一次检测结果，刷新页面只读取已保存的报告。下方每格对应一小时，展示最近 72 小时的记录。</p>
 
     </div>
     <section className="portal-card glass-panel rounded-3xl p-6"><div className="flex flex-wrap items-center justify-between gap-4"><div className="inline-flex items-center gap-3 text-stone-800"><Activity size={22} /><h2 className="text-xl">{report ? `${count("reachable")} 项可访问 · ${count("error")} 项返回错误 · ${count("unknown")} 项暂未确认` : "等待首次检测"}</h2></div><button type="button" className="pill-button" disabled={checking} onClick={() => void checkAgain()}><RefreshCw size={15} className={checking ? "animate-spin motion-reduce:animate-none" : ""} />{local.progress.running ? "本机测速中…" : loading ? "刷新状态中…" : "重新检测"}</button></div><p className="mt-4 text-xs leading-6 text-stone-500" aria-live="polite">{report ? `实际检测时间：${new Date(report.checkedAt).toLocaleString("zh-CN")}（${age} 秒前）` : "首次检测可能需要几秒。"}{age !== null && age > 1800 ? " · 检测结果已过期，请重新检测。" : ""}</p>{local.progress.total>0&&<p role="status" className="mt-2 text-xs text-stone-600">本机测速：<span>{local.progress.done}/{local.progress.total} 已测</span></p>}{error && <p role="alert" className="mt-3 text-sm text-red-700">{error}{report ? "，以下保留上次检测结果。" : ""}</p>}</section>

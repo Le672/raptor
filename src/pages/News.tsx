@@ -1,6 +1,5 @@
-import { ArrowLeft, Bookmark, Download, ExternalLink, Loader2, RefreshCw, Search } from "lucide-react";
+import { Bookmark, Download, ExternalLink, Loader2, RefreshCw, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { HomeLink } from "@/components/HomeLink";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { useStoredState } from "@/hooks/useStoredState";
 import { getApiBase } from "@/lib/runtime";
@@ -52,7 +51,7 @@ export default function News() {
     else { setSaved((previous) => [item, ...previous]); setSaveMessage("已加入稍后阅读，保存在当前浏览器。"); }
   };
   return <div className="feature-page news-page">
-    <div><div className="feature-heading"><HomeLink className="pill-button"><ArrowLeft size={15} />返回首页</HomeLink><span className="feature-eyebrow">A WINDOW TO THE WORLD</span></div><h1 className="feature-title">新闻阅读室<span>{NEWS_FEEDS.length} 个不同视角</span></h1><p className="feature-description">科技、开发、科学与世界动态，在这里一起读。标题来自各来源的公开订阅，完整内容请前往原站。</p></div>
+    <div><div className="feature-heading"><span className="feature-eyebrow">A WINDOW TO THE WORLD</span></div><h1 className="feature-title">新闻阅读室<span>{NEWS_FEEDS.length} 个不同视角</span></h1><p className="feature-description">科技、开发、科学与世界动态，在这里一起读。标题来自各来源的公开订阅，完整内容请前往原站。</p></div>
     <div className="news-overview"><span><strong>{data?.sources.filter((s) => s.available).length ?? "—"}</strong> / {NEWS_FEEDS.length} 个源可用</span><span><strong>{data?.items.length ?? "—"}</strong> 条资讯</span><span>{data ? `${cachedView ? "本地快照" : "最近抓取"} ${time(data.fetchedAt)}` : "正在获取资讯"}</span><button className="pill-button" disabled={loading || cooldown} onClick={() => void load(true)}><RefreshCw size={15} className={loading ? "animate-spin" : ""} />{loading ? "更新中" : cooldown ? "稍后可刷新" : "刷新"}</button></div>
     <div className="feature-toolbar"><label className="feature-search"><Search size={17} /><input aria-label="搜索新闻" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索标题或新闻源…" /></label><label className="feature-select">来源<select aria-label="新闻来源" value={source} onChange={(event) => setSource(event.target.value)}><option value="all">全部来源</option>{NEWS_FEEDS.map((feed) => <option key={feed.key} value={feed.key} translate="no">{feed.label}</option>)}</select></label><label className="feature-select">语言<select aria-label="新闻语言" value={language} onChange={(event) => setLanguage(event.target.value)}><option value="all">全部语言</option><option value="zh">中文</option><option value="en">English</option></select></label></div>
     <div className="news-filter-row"><div className="filter-chips" aria-label="新闻类别">{(["全部", "科技", "开发", "科学", "国际"] as const).map((cat) => <button key={cat} aria-pressed={cat === category} onClick={() => setCategory(cat)}>{cat}</button>)}</div><div className="filter-chips" aria-label="新闻列表"><button aria-pressed={view === "all"} onClick={() => setView("all")}>全部新闻</button><button aria-pressed={view === "saved"} onClick={() => setView("saved")}><Bookmark size={13} />稍后阅读 {saved.length}</button></div></div>

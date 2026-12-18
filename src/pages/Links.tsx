@@ -1,5 +1,4 @@
 import {
-  ArrowLeft,
   ArrowUpRight,
   BookOpen,
   Code2,
@@ -17,7 +16,6 @@ import { SearchField } from "@/components/SearchField";
 import { useStoredState } from "@/hooks/useStoredState";
 import { downloadText } from "@/lib/browser-actions";
 import { xmlEscape } from "@/lib/rss-catalog";
-import { HomeLink } from "@/components/HomeLink";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { serviceDomainLinks } from "@/data/services";
 
@@ -199,12 +197,6 @@ export default function Links() {
     <div className="portal-page mx-auto flex w-full max-w-4xl flex-col gap-10 px-6 py-10 lg:px-8">
       <div className="portal-heading">
         <div className="flex items-center gap-3">
-          <HomeLink
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/30 px-3 py-1.5 text-xs text-stone-600 backdrop-blur-xl transition hover:border-white/60 hover:text-stone-900"
-          >
-            <ArrowLeft className="size-3.5" />
-            返回主页
-          </HomeLink>
           <span className="rounded-full border border-white/30 bg-white/20 px-3 py-1 text-xs uppercase tracking-[0.24em] text-stone-600 backdrop-blur-xl">
             links.yukino.bond
           </span>

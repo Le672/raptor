@@ -2,8 +2,7 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { SiteLink as Link } from "@/components/SiteLink";
 import { useSiteNavigate as useNavigate } from "@/hooks/useSiteNavigate";
-import { ArrowLeft, FileText, Boxes, LogOut, User, Monitor, BarChart3 } from "lucide-react";
-import { HomeLink } from "@/components/HomeLink";
+import { FileText, Boxes, LogOut, User, Monitor, BarChart3 } from "lucide-react";
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { api } from "@/lib/api";
 
@@ -51,12 +50,6 @@ export default function AdminDashboard() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10 lg:px-8">
       <div>
         <div className="flex items-center gap-3">
-          <HomeLink
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/30 px-3 py-1.5 text-xs text-stone-600 backdrop-blur-xl transition hover:border-white/60 hover:text-stone-900"
-          >
-            <ArrowLeft className="size-3.5" />
-            返回首页
-          </HomeLink>
           <span className="rounded-full bg-stone-900/80 px-3 py-1 text-xs uppercase tracking-[0.24em] text-white backdrop-blur-xl">
             Admin
           </span>

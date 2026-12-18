@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SiteLink as Link } from "@/components/SiteLink";
 import { canonicalPageUrl, MAIN_ORIGIN } from "@/lib/site-routing";
-import { ArrowLeft, Calendar, Clock } from "lucide-react";
-import { HomeLink } from "@/components/HomeLink";
+import { Calendar, Clock } from "lucide-react";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { usePublicPosts } from "@/hooks/usePublicContent";
 import { ContentNotice } from "@/components/ContentNotice";
@@ -29,7 +28,7 @@ export default function Blog() {
   const headings = article ? markdownHeadings(article.content) : [];
   const position = list.data.findIndex(post => post.slug === slug), previous = list.data[position - 1], next = position < 0 ? null : list.data[position + 1];
   return <div className="portal-page mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-10 lg:px-8">
-    <div className="portal-heading"><HomeLink className="text-link inline-flex items-center gap-2"><ArrowLeft size={15} />返回主页</HomeLink><p className="eyebrow mt-6">THE JOURNAL / BLOG</p><h1 className="mt-3 font-display text-4xl text-stone-900">{selected ? "阅读笔记" : "博客"}</h1><p className="mt-3 text-sm leading-7 text-stone-600">开发记录、长文和生活切片，从管理台发布后自动呈现在这里。</p></div>
+    <div className="portal-heading"><p className="eyebrow">THE JOURNAL / BLOG</p><h1 className="mt-3 font-display text-4xl text-stone-900">{selected ? "阅读笔记" : "博客"}</h1><p className="mt-3 text-sm leading-7 text-stone-600">开发记录、长文和生活切片，从管理台发布后自动呈现在这里。</p></div>
     <Link to="/notes" className="text-link">← 全部笔记与筛选</Link>
     {!selected && <><ContentNotice {...list} hasData={list.data.length > 0} />{list.data.map(post => <Link key={post.id} to={postHref(post.slug)} className="portal-card glass-panel rounded-3xl p-6 transition hover:-translate-y-0.5"><div className="writing-meta"><span>{post.tag}</span><time dateTime={post.created_at}>{contentDate(post.created_at)}</time></div><h2 className="my-3 font-display text-2xl text-stone-900">{post.title}</h2><p className="text-sm leading-7 text-stone-600">{post.summary}</p><span className="text-link mt-4 inline-flex">继续阅读 →</span></Link>)}{!list.loading && !list.error && !list.data.length && <p className="empty-notes">暂时没有已发布文章。</p>}</>}
     {selected && loading && <p role="status">正在读取文章…</p>}

@@ -3,7 +3,6 @@ import { useBoxItems } from "@/hooks/usePublicContent";
 import { ContentNotice } from "@/components/ContentNotice";
 import { safeHttpUrl } from "@/lib/content";
 import {
-  ArrowLeft,
   Download,
   ExternalLink,
   FileText,
@@ -13,7 +12,6 @@ import {
   Search,
   Server,
 } from "lucide-react";
-import { HomeLink } from "@/components/HomeLink";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { cn } from "@/lib/utils";
 import { ServiceEntry } from "@/components/ServiceEntry";
@@ -51,12 +49,6 @@ export default function Box() {
       {/* Header */}
       <div>
         <div className="flex items-center gap-3">
-          <HomeLink
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/30 px-3 py-1.5 text-xs text-stone-600 backdrop-blur-xl transition hover:border-white/60 hover:text-stone-900"
-          >
-            <ArrowLeft className="size-3.5" />
-            返回主页
-          </HomeLink>
           <span className="rounded-full border border-white/30 bg-white/20 px-3 py-1 text-xs uppercase tracking-[0.24em] text-stone-600 backdrop-blur-xl">
             box.yukino.bond
           </span>

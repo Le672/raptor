@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { SiteLink as Link } from "@/components/SiteLink";
-import { ArrowLeft, Monitor, Keyboard, HardDrive, Code2, Globe, Pencil, Plus, Save, Trash2, X, Loader2 } from "lucide-react";
-import { HomeLink } from "@/components/HomeLink";
+import { Monitor, Keyboard, HardDrive, Code2, Globe, Pencil, Plus, Save, Trash2, X, Loader2 } from "lucide-react";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { api, ApiError } from "@/lib/api";
@@ -98,9 +97,6 @@ export default function Uses() {
     <div className="portal-page mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-10 lg:px-8">
       <div className="portal-heading">
         <div className="flex flex-wrap items-center gap-3">
-          <HomeLink className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/30 px-3 py-1.5 text-xs text-stone-600">
-            <ArrowLeft className="size-3.5" />返回主页
-          </HomeLink>
           <span className="rounded-full border border-white/30 bg-white/20 px-3 py-1 text-xs uppercase tracking-[0.24em] text-stone-600">uses.yukino.bond</span>
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">

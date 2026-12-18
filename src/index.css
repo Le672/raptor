@@ -929,9 +929,8 @@ svg {
 .rail-wrap { width: min(1120px, 100%); margin: 0 auto; }
 .rail-card, .rail-train, .rail-hero > div, .rail-card-heading > div, .rail-section-heading > div { min-width: 0; }
 .rail-topline, .rail-card-heading, .rail-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.rail-topline { margin-bottom: 34px; }
-.rail-home, .rail-domain { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #dce4d6; border-radius: 999px; padding: 7px 13px; background: #fffefb; color: #617064; font-size: 12px; }
-.rail-home:hover { color: #2b573b; border-color: #9fb59d; }
+.rail-topline { justify-content: flex-end; margin-bottom: 12px; }
+.rail-domain { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #dce4d6; border-radius: 999px; padding: 7px 13px; background: #fffefb; color: #617064; font-size: 12px; }
 .rail-domain { letter-spacing: .08em; }
 .rail-hero { display: flex; justify-content: space-between; align-items: center; gap: 28px; margin-bottom: 30px; }
 .rail-hero .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .19em; color: #6d806b; }
@@ -1065,7 +1064,7 @@ svg {
 .rail-install-trigger { display: none; }
 @media (max-width: 760px) {
   .site-refresh .rail-page { padding-top: 16px; }
-  .rail-page .rail-topline { margin-bottom: 18px; }
+  .rail-page .rail-topline { margin-bottom: 10px; }
   .rail-page .rail-hero { margin-bottom: 18px; }
   .rail-page .rail-hero h1 { margin-block: 7px; }
   .rail-page .rail-web-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }

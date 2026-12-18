@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Activity, ArrowLeft, ArrowRight, BarChart3, BookOpen, Boxes, FileText, Film, LayoutGrid, LockKeyhole, LogIn, LogOut, Monitor, Pencil, Plus, RefreshCw, ShieldCheck, Star, UserRound } from 'lucide-react';
+import { Activity, ArrowRight, BarChart3, BookOpen, Boxes, FileText, Film, LayoutGrid, LockKeyhole, LogIn, LogOut, Monitor, Pencil, Plus, RefreshCw, ShieldCheck, Star, UserRound } from 'lucide-react';
 import { useAuthStore } from '@/hooks/useAuthStore';
 import { api } from '@/lib/api';
-import { HomeLink } from '@/components/HomeLink';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { hubLoginHref } from '@/lib/user-hub-navigation';
 import { AdminAnalytics } from '@/components/AdminAnalytics';
@@ -54,7 +53,7 @@ export default function UserHub({admin=false}:{admin?:boolean}){
  useDocumentMeta(title,description);
  return <div className="portal-page hub-page">
   <header className="portal-heading hub-hero">
-   <div className="hub-heading-links"><HomeLink className="text-link"><ArrowLeft size={14} aria-hidden="true"/>返回主页</HomeLink><span className="hub-access"><LockKeyhole size={13} aria-hidden="true"/>{admin?'管理员专用':'仅自己可见'}</span></div>
+   <div className="hub-heading-links"><span className="hub-access"><LockKeyhole size={13} aria-hidden="true"/>{admin?'管理员专用':'仅自己可见'}</span></div>
    <p className="eyebrow">{admin?'SITE MANAGEMENT':'PERSONAL SPACE'}</p>
    <h1 className="font-display">{title}</h1><p>{description}</p>
   </header>

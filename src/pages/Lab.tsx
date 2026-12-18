@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Sparkles } from "lucide-react";
-import { HomeLink } from "@/components/HomeLink";
+import { Sparkles } from "lucide-react";
 import { ServiceEntry } from "@/components/ServiceEntry";
 import { yukinoServices } from "@/data/services";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
@@ -112,7 +111,7 @@ export default function Lab() {
   useDocumentMeta("实验室", "网页变化雷达、Webhook 回调信箱、短链工坊与视觉实验。");
   return <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-5 py-10 sm:px-8">
     <header className="relative overflow-hidden rounded-[32px] border border-white/60 bg-gradient-to-br from-blue-100/80 via-white/70 to-pink-100/80 p-7 sm:p-10">
-      <div className="flex flex-wrap items-center gap-3"><HomeLink className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/50 px-3 py-1.5 text-xs text-stone-600"><ArrowLeft className="size-3.5" />返回主页</HomeLink><span className="text-xs tracking-[0.2em] text-stone-500">YUKINO LAB / 实验室</span></div>
+      <div className="flex flex-wrap items-center gap-3"><span className="text-xs tracking-[0.2em] text-stone-500">YUKINO LAB / 实验室</span></div>
       <div className="mt-10 max-w-2xl"><p className="text-xs font-medium tracking-[0.22em] text-blue-700">A LITTLE SPACE FOR IDEAS</p><h1 className="mt-3 font-display text-4xl text-stone-900 sm:text-5xl">让好奇有个落点。</h1><p className="mt-4 text-sm leading-7 text-stone-600">实用工具、随手实验和一点点灵感，都放在这里。挑一个感兴趣的开始吧。</p></div>
       <nav aria-label="实验室页面导航" className="mt-7 flex flex-wrap gap-2"><a className="pill-button" href="#tools">探索工具</a><a className="pill-button" href="#experiments">试玩实验</a></nav>
     </header>

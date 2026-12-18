@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, CircleHelp, Globe2, Network, RefreshCw, Search, ShieldCheck } from "lucide-react";
-import { HomeLink } from "@/components/HomeLink";
 import { CopyButton } from "@/components/CopyButton";
 import { IpAiRisk } from "@/components/IpAiRisk";
 import { IpSources, ipDateText as dateText } from "@/components/IpSources";
@@ -32,7 +31,7 @@ export default function Ip() {
   const network = sources.find(source => source.status === "ok" && source.asn);
   const identities = [...new Set(sources.filter(s => s.status === "ok" && s.asn).map(s => s.asn))];
   return <div className="ip-page">
-    <div className="ip-page-top"><HomeLink className="text-link">返回主站</HomeLink><a href="https://speed.yukino.bond/" className="text-link" target="_blank" rel="noreferrer">网络测速 <ArrowUpRight size={15} /></a></div>
+    <div className="ip-page-top"><a href="https://speed.yukino.bond/" className="text-link" target="_blank" rel="noreferrer">网络测速 <ArrowUpRight size={15} /></a></div>
     <header className="ip-hero"><div><p className="eyebrow"><span className="status-dot" /> YUKINO / IP INTELLIGENCE</p><h1>看清 IP 的<span>来处。</span></h1><p>从网络归属到公开记录，给每个分数一份依据。</p></div><div className="ip-hero-note"><ShieldCheck size={21} /><span>{PUBLIC_IP_SOURCE_COUNT} 个公开数据来源<br /><small>IPv4 / IPv6 · 只需浏览器</small></span></div></header>
     <nav className="ip-section-nav" aria-label="IP 页面章节"><a href="#ip-ai-title">AI 服务分析</a><a href="#ip-sources-title">各来源证据</a><a href="#ip-review-title">外部网站复核</a></nav>
     <div className="ip-workspace">

@@ -27,6 +27,9 @@ describe("rail subdomain routes", () => {
     vi.stubGlobal("scrollTo", vi.fn()); vi.stubGlobal("fetch", vi.fn().mockImplementation(() => new Promise(() => {})));
     window.history.replaceState({}, "", "/"); render(<App />);
     await screen.findByRole("heading", { name: /余票提醒/ }, { timeout: 10000 });
+    expect(screen.queryByRole("link", { name: "返回主页" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "首页" })).toHaveAttribute("href", "https://www.yukino.bond/");
+    expect(screen.getAllByRole("link", { name: "Yukino." }).find(link => link.classList.contains("brand"))).toHaveAttribute("href", "https://www.yukino.bond/");
     expect(window.location.hostname).toBe("cr.yukino.bond"); expect(window.location.pathname).toBe("/");
     fireEvent.change(screen.getByLabelText("车次"), { target: { value: "G1039" } });
     const requests = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes("mode=stations")).length;

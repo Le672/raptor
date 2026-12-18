@@ -25,20 +25,7 @@
     linear-gradient(145deg, #1a3655, #294e74 63%, #396486);
   color: #fff;
 }
-.portal-login__back {
-  position: absolute;
-  top: clamp(1.25rem, 3.5cqi, 3rem);
-  left: clamp(1.5rem, 5cqi, 5rem);
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  min-height: 2.75rem;
-  color: #f4f8ff;
-  font-size: .9375rem;
-}
-.portal-login__back:hover,
 .portal-login__register:hover { text-decoration: underline; text-underline-offset: .2em; }
-.portal-login__back:focus-visible { outline-color: #fff; }
 .portal-login__orbit {
   position: absolute;
   z-index: -1;

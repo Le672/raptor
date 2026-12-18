@@ -261,7 +261,7 @@ export default function App() {
         <button className={route.kind === 'home' && view === 'library' ? 'active' : ''} onClick={() => { navigate('/'); setView('library'); }}><BookHeart size={18} /> 我的书架 <span>{saved.length}</span></button>
         <button className={route.kind === 'home' && view === 'settings' ? 'active' : ''} onClick={() => { navigate('/'); setView('settings'); }}><Settings2 size={18} /> 阅读设置</button>
       </nav>
-      <div className="jm-sidebar-bottom"><span className="jm-status-dot" /> {isDesktop ? '本地桌面工作台' : 'Yukino · 个人阅读空间'}<a href="https://yukino.bond" target="_blank" rel="noreferrer">返回主站 ↗</a></div>
+      <div className="jm-sidebar-bottom"><span className="jm-status-dot" /> {isDesktop ? '本地桌面工作台' : 'Yukino · 个人阅读空间'}</div>
     </aside>
     <main className="jm-main">
       <header className="jm-topbar"><div className="jm-mobile-brand"><BookOpen size={22} /> Yukino JM</div><div className="jm-breadcrumb"><Home size={15} /> {route.kind === 'book' ? '作品详情' : view === 'discover' ? '发现作品' : view === 'library' ? '我的书架' : '阅读设置'}</div><button className="icon-button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label="切换明暗主题">{theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}</button></header>

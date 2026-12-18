@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SiteLink as Link } from "@/components/SiteLink";
 import { useSiteNavigate as useNavigate } from "@/hooks/useSiteNavigate";
-import { ArrowLeft, Eye, EyeOff, LogIn, Mail, LockKeyhole } from "lucide-react";
-import { HomeLink } from "@/components/HomeLink";
+import { Eye, EyeOff, LogIn, Mail, LockKeyhole } from "lucide-react";
 import { useAuthStore } from "@/hooks/useAuthStore";
 import { api } from "@/lib/api";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
@@ -73,9 +72,6 @@ export default function Login() {
     <div className="portal-login">
       <section className="portal-login__scene" aria-labelledby="portal-login-title">
         <div className="portal-login__intro">
-          <HomeLink className="portal-login__back">
-            <ArrowLeft size={16} aria-hidden="true" /> 返回首页
-          </HomeLink>
           <div className="portal-login__orbit" aria-hidden="true">
             <span /><span /><span />
           </div>
