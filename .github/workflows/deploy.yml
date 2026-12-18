@@ -16,7 +16,9 @@ on:
 
 concurrency:
   group: portal-production
-  cancel-in-progress: false
+  # Normal releases never interrupt an active deploy. The explicit migration
+  # marker only releases the legacy job stuck before publication.
+  cancel-in-progress: ${{ github.event_name == 'push' && github.event.before == '1d3a3c490b604f72f4b5707ad6b1e5a2ff44b4a3' && contains(github.event.head_commit.message, '[release-queue-cutover]') }}
 
 jobs:
   deploy:
