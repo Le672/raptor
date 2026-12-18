@@ -114,7 +114,7 @@ export function assessAiSites(report: IpReport): { countries: IpCountryEvidence[
   const sites = AI_SITE_POLICIES.map(policy => {
     const region = assessAiRegion(policy, countries);
     // These badges describe published regional eligibility, not a prediction of platform enforcement.
-    const level = region.status === "restricted" ? "high" : region.status === "listed" ? "low" : "unknown";
+    const level: AiRiskLevel = region.status === "restricted" ? "high" : region.status === "listed" ? "low" : "unknown";
     const label = region.status === "restricted" ? "地区有限制" : region.status === "listed" ? "地区名单内" : "地区待核实";
     const conclusion = region.status === "restricted" ? `${policy.name} 的公开地区规则有明确限制，账号与实际访问状态未检测。`
       : region.status === "conflict" ? `位置来源有分歧，暂不判断 ${policy.name} 的地区资格。实际访问状态未检测。`
