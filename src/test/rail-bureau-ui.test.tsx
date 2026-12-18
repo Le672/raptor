@@ -17,7 +17,7 @@ it("filters the plotted trains and list together, including a separate unknown o
  await screen.findByRole("option",{name:"上海局（1）"});
  expect(screen.queryByRole("button",{name:/自动核对/})).not.toBeInTheDocument();
  expect(screen.getByText(/每周更新/)).toBeInTheDocument();
- const selector=screen.getByLabelText("担当铁路局");
+ const selector=screen.getByLabelText("担当局／运营方");
  fireEvent.change(selector,{target:{value:"上海局"}});
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G1$/);
  const side=within(screen.getByRole("complementary",{name:"车次列表"}));
@@ -25,4 +25,24 @@ it("filters the plotted trains and list together, including a separate unknown o
  expect(side.queryByText("G3")).not.toBeInTheDocument();
  fireEvent.change(selector,{target:{value:"unknown"}});
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^K5$/);
+});
+
+it("moves a Guangdong Intercity train out of Guangzhou Railway Group in both map and list", async () => {
+ const now=Date.now(), date=beijingDay(now), sec=Math.floor((now-Date.parse(date+"T00:00:00+08:00"))/1000);
+ const make=(code:string,id:string)=>[code,1,[[0,sec-60,sec-60],[1,sec+3600,sec+3600]],[],id];
+ vi.stubGlobal("fetch",vi.fn(async(path:string)=>Response.json(path==="/api/rail-bureaus"?{source:"12306",rows:[
+   {date,code:"C7515",trainNo:"62000C751501",bureau:"广州局"},
+   {date,code:"G6502",trainNo:"62000G650201",bureau:"广州局"},
+ ]}:{schema:1,feedDate:date,feedUrl:"https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261211-010000",
+ days:[[date,3,3]],stations:[["PYA","番禺",113.3,23],["HBA","惠州北",114.4,23.1]],paths:[],
+ trains:[make("C7515","62000C751501"),make("G6502","62000G650201"),make("S4762","62000S476201")]})));
+ render(<NationalRail onPosition={()=>{}}/>);
+ await screen.findByRole("option",{name:"广州局（1）"});
+ const selector=screen.getByLabelText("担当局／运营方");
+ fireEvent.change(selector,{target:{value:"广州地铁"}});
+ expect(screen.getByTestId("map-trains")).toHaveTextContent(/C7515 S4762/);
+ const side=within(screen.getByRole("complementary",{name:"车次列表"}));
+ expect(side.queryByText("G6502")).not.toBeInTheDocument();
+ fireEvent.change(selector,{target:{value:"广州局"}});
+ expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G6502$/);
 });

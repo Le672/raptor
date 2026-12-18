@@ -1,3 +1,4 @@
+import { isGuangdongIntercity } from "./rail-bureau";
 import type { Coordinate } from "./train-position";
 
 export type NationalStation = [code: string, name: string, longitude: number, latitude: number];
@@ -40,6 +41,7 @@ export type NationalTrain = {
   axis: [Coordinate, Coordinate] | null;
   trainNo?: string;
   stationCode?: string;
+  guangdongIntercity?: boolean;
 };
 const pathsBySnapshot = new WeakMap<NationalTimetable, Map<number, { points: Coordinate[]; distances: number[] }>>();
 
@@ -113,6 +115,9 @@ export function nationalTrainsAt(data: NationalTimetable, now: number): National
   }).filter(day => day.seconds >= 0);
   const result: NationalTrain[] = [];
   data.trains.forEach(([code, mask, stops, paths, trainNo], index) => {
+    // Limit the stop lookup to candidate intercity services.
+    const guangdongIntercity = /^[CS](?:4[789]|75)/.test(code) &&
+      isGuangdongIntercity(code, stops.map(stop => data.stations[stop[0]]?.[1]));
     for (const day of days) {
       const time = day.seconds;
       if (!(mask & day.mask) || time < stops[0][2] || time >= stops.at(-1)![1]) continue;
@@ -125,7 +130,7 @@ export function nationalTrainsAt(data: NationalTimetable, now: number): National
       const fraction = stopped ? 0 : (time - stops[fromStop][2]) / (stops[nextStop][1] - stops[fromStop][2]);
       const point = stopped ? a : path ? pointOnPath(path, fraction) : a && b ? interpolate(a, b, fraction) : null;
       result.push({
-        id: `${day.date}/${index}`, code, date: day.date, category: categoryOf(code), stopped, point, path: path?.points ?? null,
+        id: `${day.date}/${index}`, code, date: day.date, category: guangdongIntercity ? "emu" : categoryOf(code), guangdongIntercity, stopped, point, path: path?.points ?? null,
         from: data.stations[stops[0][0]]?.[1] || "—", to: data.stations[stops.at(-1)![0]]?.[1] || "—",
         previous: from?.[1] || "—", next: to?.[1] || "—", nextAt: day.midnight + stops[nextStop][1] * 1000,
         progress: fraction, axis: a && b ? [a, b] : null, trainNo, stationCode: stopped ? from?.[0] : undefined,

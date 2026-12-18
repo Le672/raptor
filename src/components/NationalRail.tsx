@@ -7,7 +7,7 @@ import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
-import { buildBureauIndex, buildBureauReferences, bureauKey, bureauReferenceKey, type BureauSnapshot } from "../lib/rail-bureau";
+import { buildBureauIndex, buildBureauReferences, bureauKey, bureauReferenceKey, displayRailOperator, GUANGZHOU_METRO, type BureauSnapshot } from "../lib/rail-bureau";
 import "./rail-national.css";
 
 const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
@@ -29,7 +29,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [snapshot, setSnapshot] = useState<BureauSnapshot | null>(null);
   const [bureauLoaded, setBureauLoaded] = useState(false);
   const references = useMemo(() => buildBureauReferences(snapshot?.references), [snapshot]);
-  const bureauFor = useCallback((train: NationalTrain) => bureauIndex.get(bureauKey(train)) || references.get(bureauReferenceKey(train)), [bureauIndex, references]);
+  const bureauFor = useCallback((train: NationalTrain) => displayRailOperator(bureauIndex.get(bureauKey(train)) || references.get(bureauReferenceKey(train)), !!train.guangdongIntercity), [bureauIndex, references]);
   const readId = useRef(0);
   const readBureaus = useCallback(async (signal?: AbortSignal) => {
     const id = ++readId.current;
@@ -162,15 +162,16 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             </button>)}
         </div></div>
         <div className="rail-national-bureau">
-          <label><span className="rail-national-control-label">担当铁路局</span>
+          <label><span className="rail-national-control-label">担当局／运营方</span>
             <select value={bureau} onChange={event => { setBureau(event.target.value); setPage(0); setSelectedId(""); }}>
-              <option value="all">全部局</option>
+              <option value="all">全部</option>
+              <option value={GUANGZHOU_METRO}>{GUANGZHOU_METRO}（{bureauCounts.get(GUANGZHOU_METRO) ?? 0}）</option>
               <option value="unknown">未确认（{baseMatches.length - known}）</option>
-              {bureau !== "all" && bureau !== "unknown" && !bureauCounts.has(bureau) && <option value={bureau}>{bureau}（0）</option>}
-              {[...bureauCounts].sort(([a],[b]) => a.localeCompare(b,"zh-CN")).map(([name,count]) => <option key={name} value={name}>{name}（{count}）</option>)}
+              {bureau !== "all" && bureau !== "unknown" && bureau !== GUANGZHOU_METRO && !bureauCounts.has(bureau) && <option value={bureau}>{bureau}（0）</option>}
+              {[...bureauCounts].filter(([name]) => name !== GUANGZHOU_METRO).sort(([a],[b]) => a.localeCompare(b,"zh-CN")).map(([name,count]) => <option key={name} value={name}>{name}（{count}）</option>)}
             </select>
           </label>
-          <div className="rail-national-bureau-meta" title="12306 参考归属；按车次和列车编号匹配，不是始发站或车辆配属。">
+          <div className="rail-national-bureau-meta" title="国铁担当按车次及列车编号匹配；广东城际按已核验的运行线路归入广州地铁。不是始发站或车辆配属。">
             <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前已标注 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
             <small>{snapshot ? `快照 ${snapshot.date} · 每周更新` : "每周更新 · 未标注不推断"}</small>
           </div>
@@ -206,7 +207,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             <div><strong>{selected.code}</strong><span>{selected.stopped ? "中途停站" : "区间行驶"}</span></div>
             <p>{selected.from} → {selected.to}</p>
             <p>{selected.stopped ? `停靠 ${selected.previous}` : `${selected.previous} → ${selected.next}`}</p>
-            <p>担当铁路局：{bureauFor(selected) || "未确认"}</p>
+            <p>担当局／运营方：{bureauFor(selected) || "未确认"}</p>
             <p>下一站 {selected.next} · 计划 {stopClock.format(selected.nextAt)}</p>
             {selectedAssignment?.platform && <p>12306 站台 {selectedAssignment.platform}{selectedAssignment.wicket ? ` · 检票口 ${selectedAssignment.wicket}` : ""}</p>}
             {selectedLength && <p>{selectedLength.source === "12306" ? "" : "约 "}{selectedLength.meters} 米
