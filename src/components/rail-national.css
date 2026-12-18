@@ -51,15 +51,19 @@
 .rail-national-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 28%); border-block: 1px solid var(--rail-border); }
 .rail-national-map-panel { min-width: 0; background: #132837; }
 .rail-national-map-shell { position: relative; height: clamp(410px, 58vw, 620px); isolation: isolate; }
-.rail-national-map { position: absolute; inset: 0; background: #18313c; }
-.rail-network-only .rail-national-map { background: #0d1d27; }
+.rail-national-map { position: absolute; inset: 0; background: #0d1d27; }
 .rail-national-map-shell > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 450; }
 .rail-national-map .leaflet-control-container { position: absolute; inset: 0; z-index: 500; pointer-events: none; }
 .rail-national-map .leaflet-control-attribution { color: #ccdde3; background: #10232de6; }
 .rail-national-map .leaflet-control-attribution a { color: #a5ddee; }
 .rail-national-map .leaflet-control-scale-line { color: #f3faff; background: #10232ddd; border-color: #91a9af; text-shadow: none; }
 .rail-national-platform-label { color: #ffe1b5; background: #23323a; border-color: #a78a62; }
-.rail-national-basemap { filter: invert(1) hue-rotate(182deg) saturate(.65) brightness(.92); }
+.rail-national-track-legend {
+  display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 8px 12px;
+  list-style: none; color: var(--rail-ink); font-size: 12px; line-height: 1.5;
+}
+.rail-national-track-legend li { display: flex; align-items: center; gap: 6px; }
+.rail-national-track-legend li > span { width: 16px; height: 3px; border-radius: 2px; flex: none; }
 .rail-national-map-caption { display: flex; gap: 8px 16px; flex-wrap: wrap; padding: 8px 12px; overflow-wrap: anywhere; }
 .rail-national-side { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--rail-border); padding: 12px; gap: 10px; max-height: calc(clamp(410px, 58vw, 620px) + 46px); }
 .rail-national-search { display: flex; align-items: center; gap: 8px; padding: 0 10px; min-height: 38px; border-radius: 8px; border: 1px solid var(--rail-border); background: #0c1d26; color: var(--rail-muted); flex: none; }

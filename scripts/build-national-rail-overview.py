@@ -3,11 +3,12 @@
 Run with Pillow installed and the repository root as the working directory.
 Detailed track geometry remains in the existing railway-network cache.
 """
+import argparse
 import json
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 
 ROOT = Path("public/rail-network")
 TILE = 256
@@ -67,5 +68,89 @@ def build():
     }, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
+def classify_track(edge):
+    """Unknown/supplemental, lower tagged speed, or tagged high speed."""
+    speed, flags = edge[3:5]
+    if flags & (2 | 4 | 8 | 16):
+        return 0  # sidings, special-purpose, narrow gauge and heritage tracks
+    if flags & 1 or speed >= 250:
+        return 2
+    return 1 if speed > 0 else 0
+
+
+def build_classified():
+    manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+    version = manifest["version"]
+    graph = json.loads((ROOT / manifest["graph"]["file"]).read_text(encoding="utf-8"))
+    classes = []
+    for part in graph["edgeFiles"]:
+        data = json.loads((ROOT / part["file"]).read_text(encoding="utf-8"))
+        if data["version"] != version or data["first"] != len(classes) or len(data["edges"]) != part["count"]:
+            raise ValueError("Incomplete class metadata for railway graph")
+        classes.extend(map(classify_track, data["edges"]))
+    if len(classes) != manifest["counts"]["edges"]:
+        raise ValueError("Unexpected railway edge count")
+
+    geometry = manifest["geometry"]
+    groups = [[], [], []]
+    seen = 0
+    for part in geometry:
+        data = json.loads((ROOT / part["file"]).read_text(encoding="utf-8"))
+        if data["version"] != version or data["first"] != seen or len(data["lines"]) != part["count"]:
+            raise ValueError("Incomplete classified railway geometry")
+        for index, line in enumerate(data["lines"], seen):
+            groups[classes[index]].append([projected(*point) for point in line])
+        seen += part["count"]
+    if seen != len(classes):
+        raise ValueError("Railway class / geometry count mismatch")
+
+    palette = json.loads(Path("src/data/rail-track-colors.json").read_text(encoding="utf-8"))
+    colors = [ImageColor.getrgb(t["color"]) + (alpha,) for t, alpha in zip(palette, (148, 207, 239), strict=True)]
+    destination = ROOT / version / "national-types-v1"
+    destination.mkdir(parents=True, exist_ok=True)
+    coverage = []
+    size = TILE * SUPERSAMPLE
+    for zoom in range(2, 10):
+        world = 2 ** zoom
+        images = {}
+        for track_type, lines in enumerate(groups):
+            for line in lines:
+                points = [(x * world, y * world) for x, y in line]
+                # Every point in one tile: draw it in one Pillow call. Lines
+                # crossing tile boundaries are split without clipping segments.
+                x, y = map(math.floor, points[0])
+                if all(x <= a < x + 1 and y <= b < y + 1 for a, b in points):
+                    segments = ((x, y, points),)
+                else:
+                    segments = (
+                        (tile_x, tile_y, (a, b)) for a, b in zip(points, points[1:])
+                        for tile_x in range(math.floor(min(a[0], b[0])), math.floor(max(a[0], b[0])) + 1)
+                        for tile_y in range(math.floor(min(a[1], b[1])), math.floor(max(a[1], b[1])) + 1)
+                    )
+                for tile_x, tile_y, vertices in segments:
+                    key = (tile_x, tile_y)
+                    if key not in images:
+                        image = Image.new("RGBA", (size, size))
+                        images[key] = image, ImageDraw.Draw(image)
+                    _, draw = images[key]
+                    draw.line([(round((a - tile_x) * size), round((b - tile_y) * size)) for a, b in vertices],
+                              fill=colors[track_type], width=2 if track_type == 0 else 3)
+        for (x, y), (image, _) in sorted(images.items()):
+            key = f"{zoom}-{x}-{y}"
+            image.resize((TILE, TILE), Image.Resampling.BOX).save(destination / f"{key}.png")
+            coverage.append(key)
+        print(f"classified z{zoom}: {len(images)} tiles", flush=True)
+    if len(coverage) < 100:
+        raise ValueError("Classified railway overview is incomplete")
+    (destination / "index.json").write_text(json.dumps({
+        "version": version, "tiles": coverage, "geometry": geometry,
+        "trackTypes": "".join(map(str, classes)),
+    }, separators=(",", ":")) + "\n", encoding="utf-8")
+    print("Classified railway edges (unknown, lower speed, high speed):", [len(group) for group in groups], flush=True)
+
+
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--classified", action="store_true")
+    args = parser.parse_args()
+    (build_classified if args.classified else build)()

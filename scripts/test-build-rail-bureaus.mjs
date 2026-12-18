@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { candidates, collect, dutyName } from './build-rail-bureaus.mjs';
+import { candidates, collect, dutyName, datedBureauName, rosterQueryDates } from './build-rail-bureaus.mjs';
 const row=(code,id)=>[code,1,[],[],id];
 test('prefers unknown to treating duplicated codes or train numbers as the same service',()=>{
   const input={schema:1,trains:[row('G1','24000000G10A'),row('G1','24000000G10B'),row('G5','24000000G50A'),row('G5','24000000G50A'),row('G6','invalid!')]};
@@ -30,4 +30,35 @@ test('a catch-up pass queries only missing exact IDs and retains the verified ca
   assert.equal(batch.attempted,2);
   assert.equal(batch.updated,1);
   assert.equal(batch.rows[0][3],now-1000);
+});
+
+test('uses the dated 12306 bureau field, rejecting invalid responses', () => {
+  assert.equal(datedBureauName({status:true,data:{bureau_code_name:'上海',bureau_code:'H'}}),'上海局');
+  assert.equal(datedBureauName({status:true,data:{bureau_code_name:'中国铁路青藏集团有限公司'}}),'青藏局');
+  assert.equal(datedBureauName({status:true,data:{bureau_code_name:'济南'}}),'济南局');
+  assert.equal(datedBureauName({status:false,data:{bureau_code_name:'上海'}}),null);
+  assert.equal(datedBureauName({status:true,data:{deptName:'上海客运段'}}),null);
+  assert.equal(datedBureauName({status:true,data:{bureau_code_name:'不限'}}),null);
+});
+
+test('selects a roster operating date instead of pretending every train runs today', () => {
+ const roster={schema:1,days:[['2026-12-17'],['2026-12-18'],['2026-12-19']],trains:[
+  ['V1258',5,[],[],'76000V125800'],
+  ['G1',6,[],[],'24000000G10A'],
+  ['G2',4,[],[],'24000000G20A'],
+ ]};
+ assert.deepEqual([...rosterQueryDates(roster,'2026-12-18')],[
+  ['V1258/76000V125800','2026-12-17'],['G1/24000000G10A','2026-12-18'],['G2/24000000G20A','2026-12-19'],
+ ]);
+});
+
+test('passes full identity to fetch the correct 12306 running date and refreshes cached rows', async () => {
+ const clock=1_798_000_000_000;
+ const row=['V1258','76000V125800'];
+ const seen=[];
+ const batch=await collect([row],{rows:[[...row,'北京局',clock-1000]]},{now:()=>clock,lookup:async (code,trainNo)=>{
+  seen.push([code,trainNo]);return {name:'上海局'};
+ }});
+ assert.deepEqual(seen,[row]);
+ assert.deepEqual(batch.rows,[[...row,'上海局',clock]]);
 });

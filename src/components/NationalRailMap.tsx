@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { wgs84togcj02 } from "coordtransform";
 import { gcjToWgs84 } from "../lib/rail-gps";
-import { containsBounds, loadNationalOverviewIndex, regionalTracks, RAIL_OVERVIEW_URL } from "../lib/rail-national-tracks";
+import { containsBounds, loadNationalOverviewIndex, regionalTracks } from "../lib/rail-national-tracks";
 import type { MapBounds } from "../lib/rail-national-tracks";
 import { nationalCategories } from "../lib/rail-national";
 import type { NationalStation, NationalTrain } from "../lib/rail-national";
@@ -11,6 +11,7 @@ import type { RailViewport, StationDwell, StationGeometry } from "../lib/rail-na
 import type { TrainEquipment } from "../lib/rail-equipment";
 import { equipmentKey } from "../hooks/useNationalRailDetail";
 import type { Coordinate } from "../lib/train-position";
+import railTrackColors from "../data/rail-track-colors.json";
 import "leaflet/dist/leaflet.css";
 
 type Dot = { x: number; y: number; trains: NationalTrain[]; body?: L.Point[] };
@@ -234,7 +235,7 @@ function pickDistance(dot: Dot, point: L.Point): number {
   return distance;
 }
 
-export function NationalRailMap({ trains, stations, selected, onSelect, reset, focus, showBasemap, onMapNotice, onView,
+export function NationalRailMap({ trains, stations, selected, onSelect, reset, focus, onMapNotice, onTrackStyles, onView,
   geometry, arrivals, equipment }: {
   trains: NationalTrain[];
   stations: NationalStation[];
@@ -242,8 +243,8 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
   onSelect: (id: string) => void;
   reset: number;
   focus: { point: Coordinate; zoom?: number } | null;
-  showBasemap: boolean;
   onMapNotice: (notice: string) => void;
+  onTrackStyles: (classified: boolean) => void;
   onView: (view: RailViewport) => void;
   geometry: StationGeometry | null | undefined;
   arrivals: StationDwell[];
@@ -254,13 +255,12 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
   const map = useRef<L.Map | null>(null);
   const line = useRef<L.Polyline | null>(null);
   const stationsLayer = useRef<L.LayerGroup | null>(null);
-  const basemapLayer = useRef<L.TileLayer | null>(null);
   const rendered = useRef<{ dots: Dot[]; stops: StopDot[] }>({ dots: [], stops: [] });
   const stationCode = useRef<string | null>(null);
-  const current = useRef({ trains, stations, selected, onSelect, onMapNotice, onView, showBasemap, geometry, arrivals, equipment });
+  const current = useRef({ trains, stations, selected, onSelect, onMapNotice, onView, onTrackStyles, geometry, arrivals, equipment });
   const queueDraw = useRef(() => {});
   const notifyMap = useRef(() => {});
-  current.current = { trains, stations, selected, onSelect, onMapNotice, onView, showBasemap, geometry, arrivals, equipment };
+  current.current = { trains, stations, selected, onSelect, onMapNotice, onView, onTrackStyles, geometry, arrivals, equipment };
 
   useEffect(() => {
     if (!host.current || !overlay.current) return;
@@ -269,28 +269,17 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
     map.current = instance;
     instance.attributionControl.setPrefix(false);
     L.control.scale({ imperial: false, position: "bottomleft" }).addTo(instance);
-    const basemap = L.tileLayer("https://wprd0{s}.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&size=1&scl=1&style=8&lang=zh_cn", {
-      subdomains: "1234", maxNativeZoom: 18, className: "rail-national-basemap",
-      attribution: '<a href="https://www.amap.com/" target="_blank" rel="noreferrer">高德地图</a>',
-    });
-    basemapLayer.current = basemap;
     stationsLayer.current = L.layerGroup().addTo(instance);
-    let frame = 0, zooming = false, active = true, tilesLoaded = false, tilesFailed = false, networkFailed = false;
-    let raster: L.TileLayer | undefined, rasterFailed = false, regional: L.Polyline | undefined;
+    let frame = 0, zooming = false, active = true, networkFailed = false, neutralOverview = false;
+    let raster: L.TileLayer | undefined, rasterFailed = false, regional: L.FeatureGroup | undefined;
     let trackWorker: Worker | undefined, workerUnavailable = false;
     let cachedTracks: MapBounds | undefined, requested: { id: number; bounds: MapBounds } | undefined;
     let refreshId = 0, refreshTimer: number | undefined;
     let projections: ProjectionCache;
     notifyMap.current = () => current.current.onMapNotice(
       networkFailed || rasterFailed && instance.getZoom() < DETAIL_ZOOM.tracks ? "铁路图层加载失败，已保留可用线路。"
-        : current.current.showBasemap && tilesFailed && !tilesLoaded ? "底图暂不可用，仍可查看铁路网和列车。" : "",
+        : neutralOverview ? "线路分类数据暂不可用，当前显示灰色铁路网。" : "",
     );
-    basemap.on("tileload", () => {
-      if (tilesLoaded) return;
-      tilesLoaded = true;
-      notifyMap.current();
-    });
-    basemap.on("tileerror", () => { if (!tilesLoaded) { tilesFailed = true; notifyMap.current(); } });
     const draw = () => {
       frame = 0;
       if (zooming) return;
@@ -304,7 +293,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
     instance.on("move resize", queueDraw.current);
     instance.on("zoomstart", () => { zooming = true; canvas.style.visibility = "hidden"; });
     instance.on("zoomend", () => { zooming = false; canvas.style.visibility = ""; queueDraw.current(); });
-    const applyTracks = ({ id, points, ends }: { id: number; points?: Float64Array; ends?: Uint32Array }) => {
+    const applyTracks = ({ id, points, ends, types }: { id: number; points?: Float64Array; ends?: Uint32Array; types?: Uint8Array }) => {
       if (!active || requested?.id !== id) return;
       const { bounds } = requested;
       requested = undefined;
@@ -314,15 +303,17 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
         notifyMap.current();
         return;
       }
-      const lines: L.LatLngTuple[][] = [];
+      const lines = railTrackColors.map(() => [] as L.LatLngTuple[][]);
       for (let from = 0, index = 0; index < ends.length; index++) {
         const path: L.LatLngTuple[] = [];
         for (; from < ends[index]; from += 2) path.push([points[from], points[from + 1]]);
-        lines.push(path);
+        (lines[types?.[index] ?? 0] || lines[0]).push(path);
       }
       regional?.remove();
-      regional = L.polyline(lines, { weight: 1.15, color: "#a2bac4", opacity: .73, interactive: false, attribution: OSM_ATTRIBUTION })
-        .addTo(instance).bringToBack();
+      regional = L.featureGroup(lines.map((paths, index) => paths.length ? L.polyline(paths, {
+        weight: index > 0 ? 1.45 : 1.15, color: railTrackColors[index].color,
+        opacity: index > 0 ? .9 : .73, interactive: false, attribution: OSM_ATTRIBUTION,
+      }) : null).filter((layer): layer is L.Polyline => layer !== null).reverse()).addTo(instance).bringToBack();
       raster?.setOpacity(0);
       cachedTracks = bounds;
       networkFailed = false;
@@ -410,15 +401,18 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       if (stop) instance.setView(stationLatLng(stop.station), Math.max(instance.getZoom(), DETAIL_ZOOM.station + 1));
     });
     instance.fitBounds(nationalBounds, { padding: [14, 14] });
-    void loadNationalOverviewIndex().then(({ tiles }) => {
+    void loadNationalOverviewIndex().then(index => {
       if (!active) return;
-      const available = new Set(tiles);
+      neutralOverview = !("geometry" in index);
+      current.current.onTrackStyles(!neutralOverview);
+      notifyMap.current();
+      const available = new Set(index.tiles);
       raster = L.tileLayer("", { minZoom: 2, maxZoom: 11, maxNativeZoom: 9,
         opacity: regional && instance.hasLayer(regional) ? 0 : 1,
         noWrap: true, zIndex: 220, attribution: OSM_ATTRIBUTION, className: "rail-national-overview" });
       raster.getTileUrl = ({ z, x, y }) => {
         const key = `${z}-${x}-${y}`;
-        return available.has(key) ? `${RAIL_OVERVIEW_URL}/${key}.png` : L.Util.emptyImageUrl;
+        return available.has(key) ? `${index.root}/${key}.png` : L.Util.emptyImageUrl;
       };
       raster.addTo(instance);
     }).catch(() => { if (active) { rasterFailed = true; notifyMap.current(); } });
@@ -435,19 +429,11 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       map.current = null;
       line.current = null;
       stationsLayer.current = null;
-      basemapLayer.current = null;
       queueDraw.current = () => {};
       notifyMap.current = () => {};
     };
   }, []);
 
-  useEffect(() => {
-    const tileLayer = basemapLayer.current, instance = map.current;
-    if (!tileLayer || !instance) return;
-    if (showBasemap) tileLayer.addTo(instance);
-    else tileLayer.remove();
-    notifyMap.current();
-  }, [showBasemap]);
   useEffect(() => { queueDraw.current(); }, [trains, stations, selected?.id, geometry, arrivals, equipment]);
   useEffect(() => {
     const layer = stationsLayer.current;
@@ -474,7 +460,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
   useEffect(() => { if (focus && map.current) map.current.setView(latLng(focus.point), Math.max(focus.zoom ?? 8, map.current.getZoom())); }, [focus]);
 
   return (
-    <div className={`rail-national-map-shell${showBasemap ? "" : " rail-network-only"}`}>
+    <div className="rail-national-map-shell">
       <div ref={host} className="rail-national-map" aria-label="全国列车运行地图" />
       <canvas ref={overlay} aria-hidden="true" />
     </div>

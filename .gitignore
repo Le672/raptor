@@ -41,3 +41,6 @@ android/local.properties
 *.njsproj
 *.sln
 *.sw?
+
+# Classified rail display tiles are generated during deployment.
+public/rail-network/*/national-types-v1/

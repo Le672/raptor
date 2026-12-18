@@ -120,6 +120,13 @@ jobs:
         env:
           NATIONS_PLAYWRIGHT_MODULE: file://${{ github.workspace }}/.wrangler/nations-browser-tools/node_modules/@playwright/test/index.mjs
 
+      - name: Generate classified railway display tiles
+        continue-on-error: true # The original neutral rail tiles remain usable.
+        run: |
+          python -m pip install Pillow==12.2.0
+          python -m unittest discover -s scripts -p test_rail_network_colors.py
+          python scripts/build-national-rail-overview.py --classified
+
       - run: npm run build
 
       - name: Check Fog Harbor Files complete case, persistent saves and offline recovery

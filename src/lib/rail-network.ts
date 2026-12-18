@@ -104,6 +104,30 @@ export async function loadRailDisplayTiles(tiles: RailDisplayTile[], version: st
   return lines;
 }
 
+export async function loadClassifiedRailGeometry(
+  parts: RailwayNetworkManifest["geometry"], version: string, trackTypes: string,
+) {
+  const lines: Coordinate[][] = [], types: number[] = [];
+  for (let first = 0; first < parts.length; first += 4) {
+    const chunks = parts.slice(first, first + 4);
+    const loaded = await Promise.all(chunks.map(async part => {
+      const value = await readAsset(part.file, part, 24) as Geometry;
+      if (value.version !== version || value.first !== part.first || !Array.isArray(value.lines) || value.lines.length !== part.count) {
+        throw new Error("分类铁路地图片段不完整");
+      }
+      return value.lines;
+    }));
+    loaded.forEach((rows, index) => {
+      const { first } = chunks[index];
+      rows.forEach((line, offset) => {
+        lines.push(line);
+        types.push(Number(trackTypes[first + offset]) || 0);
+      });
+    });
+  }
+  return { lines, types };
+}
+
 async function loadGraph(manifest: RailwayNetworkManifest): Promise<RailwayNetworkGraph> {
   const raw = await readAsset(manifest.graph.file, manifest.graph) as RailwayNetworkGraph | SplitGraph;
   if (raw.version !== manifest.version) throw new Error("铁路图版本不一致");

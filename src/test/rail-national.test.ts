@@ -81,6 +81,43 @@ describe("nationwide timetable positions", () => {
     expect(containsBounds([109.95, 29.95, 110.1, 30.1], [109.94, 30, 110.07, 30.07])).toBe(false);
   });
 
+  it("carries track classifications through clipping without inferring missing speeds", () => {
+    const result = clipRegionalTracks([
+      [[109, 30], [111, 30]],
+      [[109, 31], [111, 31]],
+      [[109, 30.03], [111, 30.03]],
+      [[109, 30.04], [111, 30.04]],
+    ], [109.95, 29.95, 110.1, 30.1], [2, 1, 1]);
+    expect(Array.from(result.types)).toEqual([2, 1, 0]);
+  });
+
+  it("matches each viewport line to its class in the same versioned graph", async () => {
+    const version = mapVersion.version;
+    const file = `${version}/geometry-fixture.json`;
+    const payload = JSON.stringify({ schema: 1, version, first: 0,
+      lines: [[[110, 30], [110.02, 30]], [[110, 30.01], [110.02, 30.01]]] });
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === `/rail-network/${file}`) return new Response(payload);
+      if (url === `/rail-network/${version}/national-types-v1/index.json`) return Response.json({
+        version, tiles: [], trackTypes: "21",
+        geometry: [{ file, first: 0, count: 2, bytes: new TextEncoder().encode(payload).length,
+          sha256: "", bounds: [109, 29, 111, 31] }],
+      });
+      throw new Error(`Unexpected URL ${url}`);
+    });
+    vi.resetModules();
+    vi.stubGlobal("crypto", {});
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const { regionalTracks } = await import("../lib/rail-national-tracks");
+      const result = await regionalTracks([109.9, 29.9, 110.1, 30.1]);
+      expect(Array.from(result.types)).toEqual([2, 1]);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("requests the track index and detail files by absolute URL in an object-URL worker", async () => {
     const origin = "https://cr.yukino.bond";
     const file = `${mapVersion.version}/map-fixture.json`;
@@ -100,8 +137,10 @@ describe("nationwide timetable positions", () => {
     vi.stubGlobal("fetch", fetchMock);
     try {
       const { regionalTracks } = await import("../lib/rail-national-tracks");
-      expect((await regionalTracks([109.9, 29.9, 110.1, 30.1])).ends).toHaveLength(1);
-      expect(fetchMock).toHaveBeenCalledTimes(2);
+      const result = await regionalTracks([109.9, 29.9, 110.1, 30.1]);
+      expect(result.ends).toHaveLength(1);
+      expect(Array.from(result.types)).toEqual([0]);
+      expect(fetchMock).toHaveBeenCalledTimes(3);
     } finally {
       vi.unstubAllGlobals();
     }

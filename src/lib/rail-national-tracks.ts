@@ -1,29 +1,40 @@
 import mapVersion from "../data/rail-map-version.json";
 import { wgs84togcj02 } from "coordtransform";
-import { loadRailDisplayTiles } from "./rail-network";
-import type { RailDisplayTile } from "./rail-network";
+import { loadClassifiedRailGeometry, loadRailDisplayTiles } from "./rail-network";
+import type { RailDisplayTile, RailwayNetworkManifest } from "./rail-network";
 import type { Coordinate } from "./train-position";
 
-export const RAIL_OVERVIEW_URL = `/rail-network/${mapVersion.version}/national-overview-v1`;
+const root = `/rail-network/${mapVersion.version}`;
+const classifiedRoot = root + "/national-types-v1";
+const legacyRoot = root + "/national-overview-v1";
 export type MapBounds = [west: number, south: number, east: number, north: number];
-type OverviewIndex = { version: string; tiles: string[]; detail: RailDisplayTile[] };
+type OverviewIndex = { root: string; version: string; tiles: string[] } & (
+  { geometry: RailwayNetworkManifest["geometry"]; trackTypes: string } |
+  { detail: RailDisplayTile[] }
+);
 let indexRequest: Promise<OverviewIndex> | undefined;
-export function loadNationalOverviewIndex() {
-  const path = RAIL_OVERVIEW_URL + "/index.json";
+async function fetchOverviewIndex(path: string, classified: boolean): Promise<OverviewIndex> {
   const url = typeof window === "undefined" && globalThis.location?.origin
-    ? new URL(path, globalThis.location.origin).href : path;
-  indexRequest ??= fetch(url, { signal: AbortSignal.timeout(15000) })
-    .then(async response => {
-      if (!response.ok) throw new Error("铁路瓦片索引暂不可用");
-      const index = await response.json() as OverviewIndex;
-      if (index.version !== mapVersion.version || !Array.isArray(index.tiles) || !Array.isArray(index.detail)) {
-        throw new Error("铁路瓦片索引格式异常");
-      }
-      return index;
-    }).catch(error => {
-      indexRequest = undefined;
-      throw error;
-    });
+    ? new URL(path + "/index.json", globalThis.location.origin).href : path + "/index.json";
+  const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error("铁路瓦片索引暂不可用");
+  const index = await response.json();
+  if (index.version !== mapVersion.version || !Array.isArray(index.tiles)) throw new Error("铁路瓦片索引格式异常");
+  if (classified) {
+    if (!Array.isArray(index.geometry) || typeof index.trackTypes !== "string" || !/^[012]+$/.test(index.trackTypes) ||
+        index.geometry.reduce((size: number, part: { first: number; count: number; bounds: number[] }) =>
+          part.first === size && Number.isSafeInteger(part.count) && part.count > 0 && part.bounds?.length === 4
+            ? size + part.count : NaN, 0) !== index.trackTypes.length) {
+      throw new Error("分类铁路瓦片索引格式异常");
+    }
+    return { root: path, version: index.version, tiles: index.tiles, geometry: index.geometry, trackTypes: index.trackTypes };
+  }
+  if (!Array.isArray(index.detail)) throw new Error("铁路瓦片索引格式异常");
+  return { root: path, version: index.version, tiles: index.tiles, detail: index.detail };
+}
+export function loadNationalOverviewIndex() {
+  indexRequest ??= fetchOverviewIndex(classifiedRoot, true).catch(() => fetchOverviewIndex(legacyRoot, false))
+    .catch(error => { indexRequest = undefined; throw error; });
   return indexRequest;
 }
 
@@ -47,14 +58,15 @@ function lineExtent(line: Coordinate[]) {
   return bounds;
 }
 
-export function clipRegionalTracks(lines: Coordinate[][], bounds: MapBounds) {
-  const points: number[] = [], ends: number[] = [];
+export function clipRegionalTracks(lines: Coordinate[][], bounds: MapBounds, trackTypes: readonly number[] = []) {
+  const points: number[] = [], ends: number[] = [], types: number[] = [];
   const [west, south, east, north] = bounds;
   const append = ([lon, lat]: Coordinate) => {
     const [x, y] = wgs84togcj02(lon, lat);
     points.push(y, x);
   };
-  for (const line of lines) {
+  for (const [index, line] of lines.entries()) {
+    const type = trackTypes[index] ?? 0;
     if (line.length < 2 || !overlaps(lineExtent(line), bounds)) continue;
     let connected = false;
     for (let i = 1; i < line.length; i++) {
@@ -66,16 +78,22 @@ export function clipRegionalTracks(lines: Coordinate[][], bounds: MapBounds) {
         connected = true;
       } else if (connected) {
         ends.push(points.length);
+        types.push(type);
         connected = false;
       }
     }
-    if (connected) ends.push(points.length);
+    if (connected) { ends.push(points.length); types.push(type); }
   }
-  return { points: new Float64Array(points), ends: new Uint32Array(ends) };
+  return { points: new Float64Array(points), ends: new Uint32Array(ends), types: new Uint8Array(types) };
 }
 
 export async function regionalTracks(bounds: MapBounds) {
   const index = await loadNationalOverviewIndex();
+  if ("geometry" in index) {
+    const { lines, types } = await loadClassifiedRailGeometry(
+      index.geometry.filter(tile => overlaps(tile.bounds, bounds)), index.version, index.trackTypes);
+    return clipRegionalTracks(lines, bounds, types);
+  }
   const lines = await loadRailDisplayTiles(index.detail.filter(tile => overlaps(tile.bounds, bounds)), index.version, 8);
   return clipRegionalTracks(lines, bounds);
 }

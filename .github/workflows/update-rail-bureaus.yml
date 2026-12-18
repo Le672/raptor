@@ -13,7 +13,7 @@ permissions:
   contents: write
 concurrency:
   group: rail-bureau-weekly-data
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   refresh:
     runs-on: ubuntu-24.04

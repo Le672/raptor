@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Layers, LocateFixed, Search, TrainFront } from "lucide-react";
+import { ChevronLeft, ChevronRight, LocateFixed, Search, TrainFront } from "lucide-react";
 import { NationalRailMap } from "./NationalRailMap";
 import { beijingDay, categoryOf, nationalCategories, nationalTrainsAt, parseNationalTimetable } from "../lib/rail-national";
 import type { NationalCategory, NationalTimetable, NationalTrain } from "../lib/rail-national";
@@ -9,6 +9,7 @@ import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
 import { buildBureauIndex, buildBureauReferences, bureauKey, bureauReferenceKey, type BureauSnapshot } from "../lib/rail-bureau";
 import { passengerOperatorCompany } from "../lib/nonbureau-operator";
+import railTrackColors from "../data/rail-track-colors.json";
 import "./rail-national.css";
 
 const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
@@ -57,7 +58,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [page, setPage] = useState(0);
   const [reset, setReset] = useState(0);
   const [focus, setFocus] = useState<{ point: Coordinate; zoom?: number } | null>(null);
-  const [showBasemap, setShowBasemap] = useState(true);
+  const [classifiedTracks, setClassifiedTracks] = useState(false);
   const [view, setView] = useState<RailViewport | null>(null);
 
   useEffect(() => {
@@ -181,14 +182,16 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           </div>
         </div>
         <div className="rail-national-view-actions">
-          <button type="button" aria-pressed={!showBasemap} onClick={() => setShowBasemap(value => !value)}><Layers size={16} /> 仅铁路</button>
           <button type="button" className="rail-national-reset" onClick={() => setReset(value => value + 1)}><LocateFixed size={16} /> 全国视图</button>
         </div>
       </div>
       <div className="rail-national-grid">
         <div className="rail-national-map-panel">
+          {classifiedTracks && <ul className="rail-national-track-legend" aria-label="铁路线路颜色">
+            {railTrackColors.map(({ label, color }) => <li key={label}><span style={{ backgroundColor: color }} />{label}</li>)}
+          </ul>}
           <NationalRailMap trains={filtered} stations={data?.stations || []} selected={selected} onSelect={setSelectedId}
-            reset={reset} focus={focus} showBasemap={showBasemap} onMapNotice={setMapNotice} onView={setView}
+            reset={reset} focus={focus} onMapNotice={setMapNotice} onTrackStyles={setClassifiedTracks} onView={setView}
             geometry={geometry?.data} arrivals={activeDwell} equipment={equipment} />
           <div className="rail-national-map-caption">
             <span>{detailZoom >= DETAIL_ZOOM.station ? "琥珀色轮廓为站台。虚线车身沿站台示意，具体股道未确认。"
