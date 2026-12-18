@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 12
 
       - name: Bootstrap the first map snapshot when this workflow is installed
         if: github.event_name == 'push'
@@ -61,8 +61,12 @@ jobs:
 
       - name: Rebuild on the first deployment of whole-line speed colors
         if: github.event_name == 'push'
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          if ! git cat-file -e HEAD^:scripts/rail_line_operating_speeds.py 2>/dev/null || git diff --name-only HEAD^ HEAD -- src/data/rail-line-operating-speeds.json | grep -q .; then
+          base=HEAD^
+          if [[ -n "${PUSH_BEFORE:-}" ]] && git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then base="$PUSH_BEFORE"; fi
+          if ! git cat-file -e "$base:scripts/rail_line_operating_speeds.py" 2>/dev/null || git diff --name-only "$base" HEAD -- src/data/rail-line-operating-speeds.json | grep -q .; then
             if ! jq -e '.lineIdentity | type == "object"' public/rail-network/manifest.json >/dev/null; then
               echo "RAIL_MAP_REFRESH=true" >> "$GITHUB_ENV"
               echo "SNAPSHOT_REFRESH=true" >> "$GITHUB_ENV"
