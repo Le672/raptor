@@ -87,6 +87,24 @@ export function clipRegionalTracks(lines: Coordinate[][], bounds: MapBounds, tra
   return { points: new Float64Array(points), ends: new Uint32Array(ends), types: new Uint8Array(types) };
 }
 
+export async function preloadRegionalTracks(bounds: MapBounds) {
+  const index = await loadNationalOverviewIndex();
+  if (!("geometry" in index)) return;
+  // Warm only the view, never download the national graph speculatively.
+  const centerX = (bounds[0] + bounds[2]) / 2, centerY = (bounds[1] + bounds[3]) / 2;
+  const gap = ([w, s, e, n]: number[]) => Math.hypot(Math.max(w - centerX, 0, centerX - e), Math.max(s - centerY, 0, centerY - n));
+  const parts = index.geometry.filter(tile => overlaps(tile.bounds, bounds))
+    .sort((a,b) => gap(a.bounds) - gap(b.bounds)).slice(0, 8);
+  let bytes = 0;
+  const bounded = parts.filter(part => {
+    if (bytes + part.bytes > 1536 * 1024) return false;
+    bytes += part.bytes;
+    return true;
+  });
+  // Shares the Worker's existing in-flight requests and versioned asset cache.
+  await loadClassifiedRailGeometry(bounded, index.version, index.trackTypes);
+}
+
 export async function regionalTracks(bounds: MapBounds) {
   const index = await loadNationalOverviewIndex();
   if ("geometry" in index) {

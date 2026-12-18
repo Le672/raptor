@@ -274,6 +274,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
     let frame = 0, zooming = false, active = true, networkFailed = false, neutralOverview = false;
     let raster: L.TileLayer | undefined, rasterFailed = false, regional: L.FeatureGroup | undefined;
     let trackWorker: Worker | undefined, workerUnavailable = false;
+    let warmed: MapBounds | undefined;
     let cachedTracks: MapBounds | undefined, requested: { id: number; bounds: MapBounds } | undefined;
     let refreshId = 0, refreshTimer: number | undefined;
     let projections: ProjectionCache;
@@ -323,17 +324,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
     const fallbackTracks = ({ id, bounds }: { id: number; bounds: MapBounds }) => {
       void regionalTracks(bounds).then(result => applyTracks({ id, ...result }), () => applyTracks({ id }));
     };
-    const requestTracks = (view: MapBounds, padded: MapBounds) => {
-      if (cachedTracks && containsBounds(cachedTracks, view)) {
-        requested = undefined;
-        if (regional && !instance.hasLayer(regional)) regional.addTo(instance).bringToBack();
-        raster?.setOpacity(0);
-        if (networkFailed) { networkFailed = false; notifyMap.current(); }
-        return;
-      }
-      if (requested && containsBounds(requested.bounds, view)) return;
-      const job = { id: ++refreshId, bounds: padded };
-      requested = job;
+    const ensureTrackWorker = () => {
       if (!trackWorker && !workerUnavailable) {
         try {
           trackWorker = new Worker(new URL("../lib/rail-national-tracks.worker.ts", import.meta.url), { type: "module" });
@@ -350,6 +341,19 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
           };
         } catch { workerUnavailable = true; }
       }
+    };
+    const requestTracks = (view: MapBounds, padded: MapBounds) => {
+      if (cachedTracks && containsBounds(cachedTracks, view)) {
+        requested = undefined;
+        if (regional && !instance.hasLayer(regional)) regional.addTo(instance).bringToBack();
+        raster?.setOpacity(0);
+        if (networkFailed) { networkFailed = false; notifyMap.current(); }
+        return;
+      }
+      if (requested && containsBounds(requested.bounds, view)) return;
+      const job = { id: ++refreshId, bounds: padded };
+      requested = job;
+      ensureTrackWorker();
       if (trackWorker) trackWorker.postMessage(job);
       else fallbackTracks(job);
     };
@@ -373,6 +377,12 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       if (zoom >= DETAIL_ZOOM.tracks) requestTracks(viewBounds, railBounds(bounds.pad(.35)));
       else {
         requested = undefined;
+        const lowData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+        if (zoom === DETAIL_ZOOM.tracks - 1 && !document.hidden && !lowData && (!warmed || !containsBounds(warmed, viewBounds))) {
+          warmed = railBounds(bounds.pad(.15));
+          ensureTrackWorker();
+          trackWorker?.postMessage({ id: 0, warm: true, bounds: warmed });
+        }
         regional?.remove();
         raster?.setOpacity(1);
         if (networkFailed) { networkFailed = false; notifyMap.current(); }
@@ -409,7 +419,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       current.current.onTrackStyles(!neutralOverview);
       notifyMap.current();
       const available = new Set(index.tiles);
-      raster = L.tileLayer("", { minZoom: 2, maxZoom: 11, maxNativeZoom: 9,
+      raster = L.tileLayer("", { minZoom: 2, maxZoom: 19, maxNativeZoom: 9,
         opacity: regional && instance.hasLayer(regional) ? 0 : 1,
         noWrap: true, zIndex: 220, attribution: OSM_ATTRIBUTION, className: "rail-national-overview" });
       raster.getTileUrl = ({ z, x, y }) => {

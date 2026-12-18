@@ -109,7 +109,9 @@ describe("nationwide timetable positions", () => {
     vi.stubGlobal("crypto", {});
     vi.stubGlobal("fetch", fetchMock);
     try {
-      const { regionalTracks } = await import("../lib/rail-national-tracks");
+      const { regionalTracks, preloadRegionalTracks } = await import("../lib/rail-national-tracks");
+      await preloadRegionalTracks([109.9, 29.9, 110.1, 30.1]);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
       const result = await regionalTracks([109.9, 29.9, 110.1, 30.1]);
       expect(Array.from(result.types)).toEqual([8, 10]);
       expect(fetchMock).toHaveBeenCalledTimes(2);

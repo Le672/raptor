@@ -14,9 +14,6 @@ const basemaps = {
   amap: { name: "高德地图", coordinateSystem: "GCJ02", subdomains: "1234",
     url: "https://wprd0{s}.is.autonavi.com/appmaptile?x={x}&y={y}&z={z}&size=1&scl=1&style=8&lang=zh_cn", maxNativeZoom: 18,
     attribution: '&copy; <a href="https://www.amap.com/" target="_blank" rel="noreferrer">高德地图</a>' },
-  osm: { name: "OpenStreetMap", coordinateSystem: "WGS84", subdomains: "abc",
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", maxNativeZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>' },
   satellite: { name: "Sentinel-2 卫星图", coordinateSystem: "WGS84", subdomains: "abc",
     url: "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg", maxNativeZoom: 14,
     attribution: '<a href="https://s2maps.eu" target="_blank" rel="noreferrer">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noreferrer">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2025) · <a href="https://maps.eox.at" target="_blank" rel="noreferrer">EOX::Maps</a>' },
@@ -40,12 +37,12 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
   const [network, setNetwork] = useState<Awaited<ReturnType<typeof loadRailNetworkOverview>> | null>(null);
   const [showNetwork, setShowNetwork] = useState(true);
   const [networkError, setNetworkError] = useState(false);
-  const [mode, setMode] = useState<"streets" | "satellite">("streets");
-  const [streetProvider, setStreetProvider] = useState<"amap" | "osm">("amap");
+  const [mode, setMode] = useState<"rail" | "streets" | "satellite">("rail");
   const [tileRevision, setTileRevision] = useState(0);
-  const source = basemaps[mode === "satellite" ? "satellite" : streetProvider];
-  const displaySystem = useRef<MapCoordinates>(source.coordinateSystem);
-  const latLng = useMemo(() => (point: Coordinate) => displayLatLng(point, source.coordinateSystem), [source.coordinateSystem]);
+  const source = mode === "rail" ? null : basemaps[mode === "satellite" ? "satellite" : "amap"];
+  const system = source?.coordinateSystem ?? "GCJ02";
+  const displaySystem = useRef<MapCoordinates>(system);
+  const latLng = useMemo(() => (point: Coordinate) => displayLatLng(point, system), [system]);
   const fittedData = useRef<{ key: string; route: Wgs84RailwayRoute | null; stops: (Coordinate | null)[] } | null>(null);
   const [following, setFollowing] = useState(false);
   const [tileError, setTileError] = useState(false);
@@ -82,15 +79,15 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
     const refresh = () => {
       const current = ++revision, bounds = instance.getBounds();
       const southwest: Coordinate = [bounds.getWest(), bounds.getSouth()], northeast: Coordinate = [bounds.getEast(), bounds.getNorth()];
-      const a = source.coordinateSystem === "GCJ02" ? gcjToWgs84(southwest) : southwest;
-      const b = source.coordinateSystem === "GCJ02" ? gcjToWgs84(northeast) : northeast;
+      const a = system === "GCJ02" ? gcjToWgs84(southwest) : southwest;
+      const b = system === "GCJ02" ? gcjToWgs84(northeast) : northeast;
       void loadRailNetworkOverview({ bounds: [a[0],a[1],b[0],b[1]], zoom: instance.getZoom() })
         .then(value => { if (active && revision === current) { setNetwork(value); setNetworkError(false); } })
         .catch(() => { if (active && revision === current) setNetworkError(true); });
     };
     instance.on("moveend", refresh); refresh();
     return () => { active = false; instance.off("moveend", refresh); };
-  }, [source.coordinateSystem]);
+  }, [system]);
   useEffect(() => {
     const group = networkTracks.current;
     if (!group) return;
@@ -105,13 +102,14 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
     if (!instance) return;
     setTileError(false);
     // Keep the same physical view when switching between GCJ-02 and WGS84 basemaps.
-    if (displaySystem.current !== source.coordinateSystem) {
+    if (displaySystem.current !== system) {
       const center = instance.getCenter();
       const raw: Coordinate = [center.lng, center.lat];
       const wgsCenter = displaySystem.current === "GCJ02" ? gcjToWgs84(raw) : raw;
-      displaySystem.current = source.coordinateSystem;
-      instance.setView(displayLatLng(wgsCenter, source.coordinateSystem), instance.getZoom(), { animate: false });
+      displaySystem.current = system;
+      instance.setView(displayLatLng(wgsCenter, system), instance.getZoom(), { animate: false });
     }
+    if (!source) return;
     const layer = L.tileLayer(source.url, { maxZoom: 19, maxNativeZoom: source.maxNativeZoom,
       attribution: source.attribution, subdomains: source.subdomains, keepBuffer: 1, updateWhenIdle: true,
       referrerPolicy: "strict-origin-when-cross-origin" });
@@ -125,7 +123,7 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
     layer.on("load", () => { clearTimeout(timeout); });
     layer.addTo(instance);
     return () => { active = false; clearTimeout(timeout); layer.remove(); layer.off(); };
-  }, [source, tileRevision]);
+  }, [source, system, tileRevision]);
   useEffect(() => {
     const instance = map.current, group = tracks.current;
     if (!instance || !group) return;
@@ -179,12 +177,10 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
   return <div className={`rail-map-shell${expanded ? " is-expanded" : ""}`}>
     <div className="rail-map-toolbar">
       <div className="rail-map-modes" role="group" aria-label="地图图层">
+        <button type="button" aria-pressed={mode === "rail"} onClick={() => setMode("rail")}><MapIcon size={14} />铁路线路图</button>
         <button type="button" aria-pressed={mode === "streets"} onClick={() => setMode("streets")}><MapIcon size={14} />2D 地图</button>
         <button type="button" aria-pressed={mode === "satellite"} onClick={() => setMode("satellite")}><Satellite size={14} />卫星图</button>
       </div>
-      {mode === "streets" && <label className="rail-map-provider">底图<select aria-label="2D 地图来源" value={streetProvider} onChange={event => setStreetProvider(event.target.value as "amap" | "osm")}>
-        <option value="amap">高德地图（国内）</option><option value="osm">OpenStreetMap（备用）</option>
-      </select></label>}
       <div className="rail-map-view-actions">
         <label className="rail-map-network-toggle"><input type="checkbox" checked={showNetwork} onChange={event => setShowNetwork(event.target.checked)} />铁路网</label>
         <button type="button" onClick={overview} disabled={!route && !availableStops.length}>全程</button>
@@ -194,9 +190,9 @@ export function RailMap({ journey, route, stations, position, fix, match, gpsEna
       </div>
     </div>
     <div ref={host} className="rail-map-canvas" role="region" aria-label="完整交互地图，显示铁路路线、停站和当前位置" />
-    {tileError && <div className="rail-map-tile-error" role="status"><span>{source.name} 底图加载失败或超时，可重试或切换地图来源。</span>
+    {tileError && source && <div className="rail-map-tile-error" role="status"><span>{source.name} 底图加载失败或超时，可重试或切换地图来源。</span>
       <button type="button" onClick={() => setTileRevision(value => value + 1)}>重试底图</button>
-      {mode === "satellite" ? <button type="button" onClick={() => setMode("streets")}>切回 2D 地图</button> : streetProvider === "amap" && <button type="button" onClick={() => setStreetProvider("osm")}>使用备用 2D</button>}
+      <button type="button" onClick={() => setMode("rail")}>切回铁路线路图</button>
     </div>}
     <div className="rail-map-legend"><span><i className="is-gps" />设备位置与精度范围</span><span><i className="is-train" />{match?.coordinate ? match.approximate ? "GPS 铁路近似位置" : route?.inferred ? "GPS 匹配推定路径" : "GPS 匹配铁路位置" : route ? route.inferred ? "沿铁路网预估位置" : "时刻表估算位置" : plannedPoint ? "站间模拟位置（粗估）" : "本车次停靠站"}</span><span><i className="is-next" />下一停靠站{!route && "（时刻表）"}</span>{network && showNetwork && <span><i className="is-network" />铁路网（本站缓存）</span>}</div>
     {(network || route?.source === "server-cache") && <p className="rail-map-note">铁路线路快照 {(network?.manifest.snapshotAt || route?.snapshotAt || "").slice(0,10)} · 缓存包含国铁、地方铁路、城际及香港高铁段，不含地铁等城市轨道交通。{route?.inferred && "绿色路径按本车次停站顺序沿真实轨道推定，实际运行径路可能不同。"} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>。</p>}

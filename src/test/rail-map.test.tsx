@@ -34,19 +34,20 @@ describe("full map layer controls", () => {
       expect((satellite.getLatLngs()[0] as L.LatLng[])[0]).toMatchObject({ lng: 113, lat: 23 });
     } finally { view.unmount(); cached.mockRestore(); factory.mockRestore(); Object.assign(L.Browser, original); }
   });
-  it("switches 2D to satellite with visible provider credits and keeps map controls", () => {
+  it("uses only the cached rail layer by default and optional maps on demand", () => {
+    const tiles = vi.spyOn(L,"tileLayer");
     const view = render(<RailMap journey={null} route={null} position={null} fix={null} match={null} gpsEnabled={false} />);
-    expect(screen.getByRole("button", { name: "2D 地图" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("link", { name: "高德地图" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "2D 地图来源" })).toHaveValue("amap");
+    expect(screen.getByRole("button", { name: "铁路线路图" })).toHaveAttribute("aria-pressed", "true");
+    expect(tiles).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "卫星图" }));
     expect(screen.getByRole("link", { name: "Sentinel-2 cloudless" })).toBeInTheDocument();
     expect(screen.getByText(/10 米分辨率/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "放大一级" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "2D 地图" }));
     expect(screen.getByRole("link", { name: "高德地图" })).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("combobox", { name: "2D 地图来源" }), { target: { value: "osm" } });
-    expect(screen.getByRole("link", { name: "OpenStreetMap contributors" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name:"铁路线路图"}));
+    expect(tiles).toHaveBeenCalledTimes(2);
+    tiles.mockRestore();
     view.unmount();
   });
   it("shows conventional stops and centers the first GPS fix without drawing an invented track", () => {
@@ -127,6 +128,7 @@ describe("full map layer controls", () => {
     const factory = vi.spyOn(L, "tileLayer");
     const view = render(<RailMap journey={null} route={null} position={null} fix={null} match={null} gpsEnabled={false} />);
     try {
+      fireEvent.click(screen.getByRole("button", { name: "2D 地图" }));
       const layer = factory.mock.results.at(-1)!.value as L.TileLayer;
       act(() => { layer.fire("loading"); vi.advanceTimersByTime(15000); });
       expect(screen.getByRole("status")).toHaveTextContent(/高德地图.*超时/);
@@ -134,9 +136,9 @@ describe("full map layer controls", () => {
       expect(screen.queryByRole("status")).toBeNull();
       const retried = factory.mock.results.at(-1)!.value as L.TileLayer;
       act(() => { retried.fire("tileerror"); retried.fire("tileerror"); });
-      fireEvent.click(screen.getByRole("button", { name: "使用备用 2D" }));
-      expect(screen.getByRole("combobox", { name: "2D 地图来源" })).toHaveValue("osm");
-      expect(screen.getByRole("link", { name: "OpenStreetMap contributors" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "切回铁路线路图" }));
+      expect(screen.getByRole("button", { name: "铁路线路图" })).toHaveAttribute("aria-pressed","true");
+      expect(factory).toHaveBeenCalledTimes(2);
       expect(screen.queryByRole("status")).toBeNull();
     } finally { view.unmount(); factory.mockRestore(); vi.useRealTimers(); }
   });
