@@ -2,23 +2,31 @@
 import {afterEach,expect,it,vi} from 'vitest';
 import {startAccountMenu} from '../../shared/shell/account.mjs';
 
-afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();document.body.replaceChildren();});
-it('coalesces account checks and limits focus refreshes to once every five minutes',async()=>{
+let stop: (() => void) | undefined;
+afterEach(()=>{stop?.();stop=undefined;vi.useRealTimers();vi.unstubAllGlobals();document.body.replaceChildren();});
+it('revalidates on return without presenting an upstream failure as a logout',async()=>{
   vi.useFakeTimers();
-  vi.setSystemTime(new Date('2026-12-14T01:00:00Z'));
-  const fetcher=vi.fn(async()=>Response.json({user:null}));
+  const account={name:'Raptor',role:'admin'};
+  const fetcher=vi.fn()
+    .mockResolvedValueOnce(Response.json({user:account}))
+    .mockResolvedValueOnce(Response.json({user:null,unavailable:true}))
+    .mockResolvedValueOnce(Response.json({user:null}));
   vi.stubGlobal('fetch',fetcher);
   const host=document.createElement('div');document.body.append(host);
-  startAccountMenu(host);
+  stop=startAccountMenu(host);
+  const avatar=host.querySelector('button')!;
+  expect(avatar.textContent).not.toBe('访');
   window.dispatchEvent(new Event('focus'));
   expect(fetcher).toHaveBeenCalledTimes(1);
-  await vi.advanceTimersByTimeAsync(15000);
+  await vi.advanceTimersByTimeAsync(6000);
+  expect(avatar.textContent).toBe('Ra');
+  document.dispatchEvent(new Event('visibilitychange'));
   window.dispatchEvent(new Event('focus'));
-  expect(fetcher).toHaveBeenCalledTimes(1);
-  await vi.advanceTimersByTimeAsync(285000);
-  window.dispatchEvent(new Event('focus'));
+  await vi.advanceTimersByTimeAsync(6000);
   expect(fetcher).toHaveBeenCalledTimes(2);
-  await vi.advanceTimersByTimeAsync(1);
-  window.dispatchEvent(new Event('yukino-app-session'));
+  expect(avatar.textContent).toBe('Ra');
+  window.dispatchEvent(new Event('pageshow'));
+  await vi.advanceTimersByTimeAsync(0);
   expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(avatar.textContent).toBe('访');
 });
