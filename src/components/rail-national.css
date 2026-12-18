@@ -159,3 +159,9 @@
   .rail-national-station-filter { width: 100%; justify-content: space-between; }
   .rail-national-map-tools .rail-national-track-legend { padding-top: 1px; }
 }
+.rail-national-track-legend { width: 100%; padding-top: 2px; gap: 4px 12px; }
+.rail-national-speed-key { font-weight: 650; color: var(--rail-muted); }
+.rail-national-train-summary { min-width: 0; display: grid; gap: 3px; }
+.rail-national-train-summary > b { font-weight: 650; font-size: 12px; overflow-wrap: anywhere; }
+.rail-national-train-summary > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; color: var(--rail-muted); }
+.rail-national-train-summary small { flex: none; color: #a4dceb; background: #254653; padding: 1px 5px; border-radius: 4px; line-height: 1.4; font-size: 10px; }

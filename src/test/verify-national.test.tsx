@@ -30,8 +30,10 @@ test("loads confirmed bureau choices once without per-train requests", async () 
     await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
     expect(fetcher.mock.calls.map(([url]) => url).sort()).toEqual(["/api/rail-bureaus", "/api/rail-national"]);
     expect(equipment).not.toHaveBeenCalled();
-    expect(view.getByText(/当前已标注 1 \/ 1 趟/)).toBeTruthy();
+    expect(view.getByText(/当前运行车次已标注 1 \/ 1 趟/)).toBeTruthy();
     expect(view.getByRole("option", { name: "上海局（1）" })).toBeTruthy();
+    expect(view.getByText("车次总览")).toBeTruthy();
+    expect(view.getByText("当前区间")).toBeTruthy();
   } finally {
     view.unmount();
     vi.useRealTimers();

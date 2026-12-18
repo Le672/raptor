@@ -5,7 +5,7 @@ import type { RailDisplayTile, RailwayNetworkManifest } from "./rail-network";
 import type { Coordinate } from "./train-position";
 
 const root = `/rail-network/${mapVersion.version}`;
-const classifiedRoot = root + "/national-types-v1";
+const classifiedRoot = root + "/national-types-v2";
 const legacyRoot = root + "/national-overview-v1";
 export type MapBounds = [west: number, south: number, east: number, north: number];
 type OverviewIndex = { root: string; version: string; tiles: string[] } & (
@@ -21,7 +21,7 @@ async function fetchOverviewIndex(path: string, classified: boolean): Promise<Ov
   const index = await response.json();
   if (index.version !== mapVersion.version || !Array.isArray(index.tiles)) throw new Error("铁路瓦片索引格式异常");
   if (classified) {
-    if (!Array.isArray(index.geometry) || typeof index.trackTypes !== "string" || !/^[012]+$/.test(index.trackTypes) ||
+    if (!Array.isArray(index.geometry) || typeof index.trackTypes !== "string" || !/^[0-9a]+$/.test(index.trackTypes) ||
         index.geometry.reduce((size: number, part: { first: number; count: number; bounds: number[] }) =>
           part.first === size && Number.isSafeInteger(part.count) && part.count > 0 && part.bounds?.length === 4
             ? size + part.count : NaN, 0) !== index.trackTypes.length) {

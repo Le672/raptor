@@ -1,5 +1,57 @@
 [
-  { "label": "其他轨道／未标注", "color": "#8197a5" },
-  { "label": "标注限速 <250 km/h", "color": "#e9ac61" },
-  { "label": "高铁标记或 ≥250 km/h", "color": "#55d7f5" }
+  {
+    "label": "未标速／专用线",
+    "color": "#8197a5",
+    "alpha": 145
+  },
+  {
+    "label": "＜80",
+    "color": "#a9b9d8",
+    "alpha": 198
+  },
+  {
+    "label": "80–119",
+    "color": "#6c9ae8",
+    "alpha": 214
+  },
+  {
+    "label": "120–159",
+    "color": "#6bd2c4",
+    "alpha": 219
+  },
+  {
+    "label": "160–199",
+    "color": "#92d77a",
+    "alpha": 224
+  },
+  {
+    "label": "200–249",
+    "color": "#e6cc65",
+    "alpha": 229
+  },
+  {
+    "label": "250–309",
+    "color": "#f2a55b",
+    "alpha": 235
+  },
+  {
+    "label": "310–349",
+    "color": "#ed7d91",
+    "alpha": 240
+  },
+  {
+    "label": "350–399",
+    "color": "#bc91ff",
+    "alpha": 245
+  },
+  {
+    "label": "≥400",
+    "color": "#f75ee0",
+    "alpha": 255
+  },
+  {
+    "label": "高铁未标速",
+    "color": "#5297ae",
+    "alpha": 183
+  }
 ]

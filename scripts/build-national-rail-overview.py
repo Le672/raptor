@@ -69,13 +69,13 @@ def build():
 
 
 def classify_track(edge):
-    """Unknown/supplemental, lower tagged speed, or tagged high speed."""
+    """Use only explicit OSM speed tags; do not infer speed from highspeed=yes."""
     speed, flags = edge[3:5]
     if flags & (2 | 4 | 8 | 16):
-        return 0  # sidings, special-purpose, narrow gauge and heritage tracks
-    if flags & 1 or speed >= 250:
-        return 2
-    return 1 if speed > 0 else 0
+        return 0
+    if not speed or speed < 0:
+        return 10 if flags & 1 else 0
+    return 1 + sum(speed >= threshold for threshold in (80, 120, 160, 200, 250, 310, 350, 400))
 
 
 def build_classified():
@@ -92,7 +92,8 @@ def build_classified():
         raise ValueError("Unexpected railway edge count")
 
     geometry = manifest["geometry"]
-    groups = [[], [], []]
+    palette = json.loads(Path("src/data/rail-track-colors.json").read_text(encoding="utf-8"))
+    groups = [[] for _ in palette]
     seen = 0
     for part in geometry:
         data = json.loads((ROOT / part["file"]).read_text(encoding="utf-8"))
@@ -104,16 +105,16 @@ def build_classified():
     if seen != len(classes):
         raise ValueError("Railway class / geometry count mismatch")
 
-    palette = json.loads(Path("src/data/rail-track-colors.json").read_text(encoding="utf-8"))
-    colors = [ImageColor.getrgb(t["color"]) + (alpha,) for t, alpha in zip(palette, (148, 207, 239), strict=True)]
-    destination = ROOT / version / "national-types-v1"
+    colors = [ImageColor.getrgb(t["color"]) + (t["alpha"],) for t in palette]
+    destination = ROOT / version / "national-types-v2"
     destination.mkdir(parents=True, exist_ok=True)
     coverage = []
     size = TILE * SUPERSAMPLE
     for zoom in range(2, 10):
         world = 2 ** zoom
         images = {}
-        for track_type, lines in enumerate(groups):
+        for track_type in (0, 10, *range(1, 10)):
+            lines = groups[track_type]
             for line in lines:
                 points = [(x * world, y * world) for x, y in line]
                 # Every point in one tile: draw it in one Pillow call. Lines
@@ -144,9 +145,9 @@ def build_classified():
         raise ValueError("Classified railway overview is incomplete")
     (destination / "index.json").write_text(json.dumps({
         "version": version, "tiles": coverage, "geometry": geometry,
-        "trackTypes": "".join(map(str, classes)),
+        "trackTypes": "".join(format(value, "x") for value in classes),
     }, separators=(",", ":")) + "\n", encoding="utf-8")
-    print("Classified railway edges (unknown, lower speed, high speed):", [len(group) for group in groups], flush=True)
+    print("Classified railway edges by speed group:", [len(group) for group in groups], flush=True)
 
 
 if __name__ == "__main__":

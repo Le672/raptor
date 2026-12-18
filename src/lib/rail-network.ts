@@ -121,7 +121,7 @@ export async function loadClassifiedRailGeometry(
       const { first } = chunks[index];
       rows.forEach((line, offset) => {
         lines.push(line);
-        types.push(Number(trackTypes[first + offset]) || 0);
+        types.push(Number.parseInt(trackTypes[first + offset], 16) || 0);
       });
     });
   }

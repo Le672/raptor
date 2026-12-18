@@ -228,7 +228,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               </label>
               <span className="rail-national-station-count">{display ? `${modeStations.length.toLocaleString("zh-CN")} / ${display.byCode.size.toLocaleString("zh-CN")} 站` : "—"}</span>
             </div>
-            {classifiedTracks && <ul className="rail-national-track-legend" aria-label="铁路线路颜色">
+            {classifiedTracks && <ul className="rail-national-track-legend" aria-label="轨道标注限速（km/h）"><li className="rail-national-speed-key">标注限速（km/h）</li>
               {railTrackColors.map(({ label, color }) => <li key={label}><span style={{ backgroundColor: color }} />{label}</li>)}
             </ul>}
           </div>
@@ -270,12 +270,12 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             <small>{selected.date} 始发 · {selected.stopped ? selected.point ? "按停站时刻推算" : "缺少停靠站坐标" : selected.path ? "按铁路路径推算" : "缺少本区间轨道路径，暂不在地图显示"}</small>
             <button type="button" onClick={() => onPosition(selected.code, selected.date)}>查看位置与停站表</button>
           </article>}
-          <div className="rail-national-list-meta"><strong>当前车次</strong><span>{todayPlan ? `${filtered.length.toLocaleString("zh-CN")} 趟` : "—"}</span></div>
+          <div className="rail-national-list-meta"><strong>车次总览</strong><span>{todayPlan ? `${filtered.length.toLocaleString("zh-CN")} 趟` : "—"}</span></div>
           <ul className="rail-national-trains">
             {filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map(train => <li key={train.id}>
               <button type="button" aria-pressed={train.id === selectedId} onClick={() => select(train)}>
                 <i style={{ background: nationalCategories[train.category].color }} /><strong>{train.code}</strong>
-                <span>{train.stopped ? "停靠 " + train.previous : `${train.previous} → ${train.next}`}</span>
+                <span className="rail-national-train-summary"><b>{train.from} → {train.to}</b><span><small>{train.stopped ? "当前停站" : "当前区间"}</small>{train.stopped ? train.previous : `${train.previous} → ${train.next}`}</span></span>
               </button>
             </li>)}
             {!filtered.length && <li className="rail-national-empty">{!data && !error ? "正在加载全国时刻表…" : !todayPlan ? "当日时刻表暂不可用。" : "没有符合当前条件的列车。"}</li>}
