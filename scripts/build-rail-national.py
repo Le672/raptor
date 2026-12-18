@@ -12,6 +12,8 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zipfile import ZipFile
+
+from rail_national_path_backfill import append_inferred_paths
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -338,6 +340,8 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
 
     paths = list(path_index)
     supplement = supplement_trains(trains, days, rosters, stations, roster_directory, today, official_fetcher, official_limit, previous)
+    inferred = append_inferred_paths(trains, stations, paths,
+                                     Path(__file__).resolve().parent.parent / "public" / "rail-network")
     coverage = [0] * len(days)
     matched = [set() for _ in days]
     for code, mask, _, _, train_id in trains:
@@ -367,6 +371,7 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
         "days": [[day.isoformat(), coverage[i], len(rosters[i]) if rosters[i] is not None else None]
                  for i, day in enumerate(days)],
         "stations": stations, "trains": trains, "paths": paths,
+        **({"pathProvenance": inferred} if inferred else {}),
     }
 
 

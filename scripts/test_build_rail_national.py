@@ -14,6 +14,32 @@ spec.loader.exec_module(feed)
 
 
 class NationalFeedTests(unittest.TestCase):
+    def test_fill_only_audited_direction_preserve_other_legs_and_existing_geometry(self):
+        rail = Path(__file__).resolve().parent.parent / "public" / "rail-network"
+        stations = [("NZQ", "福田"), ("IOQ", "深圳北"), ("DNA", "东莞南"),
+                    ("DAQ", "常平"), ("RTQ", "东莞"), ("XWQ", "广州新塘"), ("GGQ", "广州东")]
+        stops = [[0,60360,60360],[1,60840,61200],[2,62280,62340],[3,63060,63180],
+                 [4,63780,63900],[5,64680,64800],[6,65700,65700]]
+        incoming = ["D7596", 1, stops, [], "6i000D75960A"]
+        reverse = ["D7595", 1, [[x[0],stops[i][1],stops[i][2]] for i,x in enumerate(stops[::-1])], []]
+        other = ["D1", 1, stops[2:4], []]
+        gtfs = ["D2", 1, stops, [-1,-1,0,-1,-1,-1]]
+        snapshot_paths = [[[10,20],[30,40]]]
+        meta = feed.append_inferred_paths([incoming,reverse,other,gtfs], stations, snapshot_paths, rail)
+        self.assertEqual(incoming[3], [-1,-1,1,-1,-1,-1])
+        self.assertEqual(reverse[3], [])
+        self.assertEqual(other[3], [])
+        self.assertEqual(gtfs[3][2], 0)
+        self.assertEqual(meta["1"]["source"], "osm-inferred")
+        self.assertEqual(snapshot_paths[1][0], [1140637.144, 228480.613])
+        self.assertEqual(snapshot_paths[1][-1], [1140004.763, 229869.543])
+        self.assertIn([1140788.269, 228645.166], snapshot_paths[1]) # Tangxia north junction
+        self.assertGreater(len(snapshot_paths[1]), 190)
+        with tempfile.TemporaryDirectory() as directory:
+            unchanged = ["D7596", 1, stops, []]
+            self.assertEqual(feed.append_inferred_paths([unchanged], stations, [], Path(directory)), {})
+            self.assertEqual(unchanged[3], [])
+
     def test_passenger_prefixes_include_both_reforms_not_freight(self):
         for code in ("N123", "V123", "X123", "G123", "D123", "C123", "T123", "K123", "Z123", "Y123", "S123", "1234"):
             with self.subTest(code=code):

@@ -15,6 +15,7 @@ export type NationalTimetable = {
   stations: NationalStation[];
   trains: Trip[];
   paths: Coordinate[][];
+  pathProvenance?: Record<string, { source: "osm-inferred"; networkVersion: string; corridor: string }>;
   rosterCoverage?: { date: string; missingTimetableCount: number | null; missingTimetableSample: string[] }[];
   officialSupplement?: { attempted: number; added: number; failed: number };
   freshness?: { feedAgeDays: number; feedOlderThanTwoDays: boolean };
@@ -42,6 +43,7 @@ export type NationalTrain = {
   point: Coordinate | null;
   path: Coordinate[] | null;
   progress: number;
+  pathInferred?: boolean;
   // A null point keeps a service in the list without inventing its map position.
   trainNo?: string;
   stationCode?: string;
@@ -157,7 +159,7 @@ export function nationalTrainsAt(data: NationalTimetable, now: number): National
         id: `${day.date}/${index}`, code, date: day.date, category: highSpeedMtr ? "high" : guangdongIntercity && day.date < NEW_TRAIN_PREFIX_DATE ? "emu" : categoryOf(code, day.date), guangdongIntercity, stopped, point, path: path?.points ?? null,
         from: firstStation, to: lastStation,
         previous: from?.[1] || "—", next: to?.[1] || "—", nextAt: day.midnight + stops[nextStop][1] * 1000,
-        progress: fraction, trainNo, stationCode: stopped ? from?.[0] : undefined,
+        progress: fraction, pathInferred: !!path && data.pathProvenance?.[paths[fromStop]]?.source === "osm-inferred", trainNo, stationCode: stopped ? from?.[0] : undefined,
       });
     }
   });

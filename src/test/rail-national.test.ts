@@ -148,3 +148,25 @@ describe("nationwide timetable positions", () => {
     }
   });
 });
+
+describe("audited inferred corridor", () => {
+  it("positions D7596 at 09:25 UTC and keeps its unsupported adjacent leg off the map", () => {
+    const d7596: NationalTimetable = {
+      ...data, days: [["2026-12-18", 1, 1]],
+      stations: [["IOQ", "深圳北", 114.024, 22.612], ["DNA", "东莞南", 114.06354, 22.84806],
+        ["DAQ", "常平", 114.00038, 22.98718], ["RTQ", "东莞", 113.85442, 23.09123]],
+      trains: [["D7596", 1, [[0,60840,61200],[1,62280,62340],[2,63060,63180],[3,63780,63900]],
+        [-1,0,-1], "6i000D75960A"]],
+      paths: [[[1140637.144,228480.613], [1140788.269,228645.166], [1140004.763,229869.543]]],
+      pathProvenance: { "0": { source: "osm-inferred", networkVersion: "20261004-v1", corridor: "莞塘广联络线／广深ⅠⅡ线" } },
+    };
+    const result = (time: string) => nationalTrainsAt(d7596, Date.parse(`2026-12-18T${time}Z`))[0];
+    expect(result("09:10:00")).toMatchObject({ code: "D7596", point: null, pathInferred: false });
+    const moving = result("09:25:00");
+    expect(moving).toMatchObject({ code: "D7596", previous: "东莞南", next: "常平",
+      stopped: false, progress: .5, pathInferred: true });
+    expect(moving.path?.[0][0]).toBeCloseTo(114.0637144, 7);
+    expect(moving.point).not.toBeNull();
+    expect(result("09:31:00")).toMatchObject({ stopped: true, previous: "常平", pathInferred: false });
+  });
+});

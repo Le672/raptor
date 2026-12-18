@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/update-rail-national.yml'
       - 'scripts/build-rail-national.py'
+      - 'scripts/rail_national_path_backfill.py'
       - 'scripts/test_build_rail_national.py'
   schedule:
     - cron: '23 0,6,12,18 * * *'
