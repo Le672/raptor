@@ -129,7 +129,7 @@
 .rail-national-control-label{display:block;font-size:12px;font-weight:650;color:#c2d5e3;line-height:1.4}
 .rail-national-bureau{grid-column:1/-1;grid-row:2;border-top:1px solid #365361;padding-top:12px}
 .rail-national-operator-filters button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px}
-.rail-national-operator-emblem{display:block;width:18px;height:18px;flex:none;object-fit:contain;background:#f3f7fa;border-radius:4px;padding:2px}
+.rail-national-operator-emblem{display:block;width:24px;height:24px;flex:none;object-fit:contain;background:#f3f7fa;border-radius:5px;padding:1px}
 .rail-national-operator-unknown{flex:none;color:#adc5d6}
 .rail-national-operator-count{font-size:.8em;font-variant-numeric:tabular-nums;color:#b5cbd8}
 .rail-national-bureau-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;color:#dce9ef;font-size:12px;line-height:1.5;overflow-wrap:anywhere}

@@ -1,7 +1,6 @@
 import { test, expect, vi } from "vitest";
 import { act, fireEvent, render, within } from "@testing-library/react";
 import NationalRail from "../components/NationalRail";
-import railEmblem from "../assets/rail-operators/china-rail.svg";
 import metroEmblem from "../assets/rail-operators/guangzhou-metro.svg";
 
 vi.mock("../components/NationalRailMap", () => ({ NationalRailMap: () => null }));
@@ -38,7 +37,13 @@ test("loads confirmed bureau choices once without per-train requests", async () 
     const shanghai = filters.getByRole("button", { name: /上海局.*1/ });
     const harbin = filters.getByRole("button", { name: /哈尔滨局.*0/ });
     expect(filters.getByRole("button", { name: /广州地铁.*0/ }).querySelector("img")?.getAttribute("src")).toBe(metroEmblem);
-    expect(shanghai.querySelector("img")?.getAttribute("src")).toBe(railEmblem);
+    const marks = filters.getAllByRole("button")
+      .map(button => button.querySelector("img")?.getAttribute("src"))
+      .filter(Boolean);
+    expect(marks).toHaveLength(19);
+    expect(new Set(marks).size).toBe(19);
+    expect(shanghai.querySelector("img")?.getAttribute("src")).toMatch(/shanghai/);
+    expect(harbin.querySelector("img")?.getAttribute("src")).toMatch(/harbin/);
     fireEvent.click(harbin);
     expect(harbin.getAttribute("aria-pressed")).toBe("true");
     expect(view.queryByText("G1")).toBeNull();

@@ -7,15 +7,14 @@ import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
-import { buildBureauIndex, buildBureauReferences, GUANGZHOU_METRO, RAIL_OPERATOR_FILTERS, resolveNationalRailOperator, type BureauSnapshot } from "../lib/rail-bureau";
+import { buildBureauIndex, buildBureauReferences, RAIL_OPERATOR_FILTERS, resolveNationalRailOperator, type BureauSnapshot } from "../lib/rail-bureau";
 import { passengerOperatorCompany } from "../lib/nonbureau-operator";
 import { railwayGradeLabels, railwayStationGrade, stationDisplayModel } from "../lib/rail-national-stations";
 import type { StationDisplay } from "../lib/rail-national-stations";
 import type { NationalStation } from "../lib/rail-national";
 import railTrackColors from "../data/rail-track-colors.json";
 import "./rail-national.css";
-import railEmblem from "../assets/rail-operators/china-rail.svg";
-import metroEmblem from "../assets/rail-operators/guangzhou-metro.svg";
+import { railOperatorEmblems } from "../assets/rail-operators";
 
 const clock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 const stopClock = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -133,7 +132,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
     { id: "all", name: "全部", count: null, emblem: null },
     ...RAIL_OPERATOR_FILTERS.map(name => ({
       id: name, name, count: bureauCounts.get(name) ?? 0,
-      emblem: name === GUANGZHOU_METRO ? metroEmblem : railEmblem,
+      emblem: railOperatorEmblems.get(name) ?? null,
     })),
     { id: "unknown", name: "未确认", count: baseMatches.length - known, emblem: null },
   ];
