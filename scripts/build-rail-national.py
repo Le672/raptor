@@ -383,6 +383,57 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
     }
 
 
+def simplify_for_publication(points, tolerance_m):
+    """Bound added error against the original packed path, not prior passes."""
+    if len(points) <= 2:
+        return points
+    scale = math.cos(math.radians((points[0][1] + points[-1][1]) / 20_000))
+    tolerance_squared = (tolerance_m / 11.1195) ** 2
+    keep = {0, len(points) - 1}
+    pending = [(0, len(points) - 1)]
+    while pending:
+        start, end = pending.pop()
+        ax, ay = points[start]
+        bx, by = points[end]
+        dx, dy = (bx - ax) * scale, by - ay
+        span = dx * dx + dy * dy
+        worst, pivot = tolerance_squared, None
+        for i in range(start + 1, end):
+            x, y = points[i]
+            vx, vy = (x - ax) * scale, y - ay
+            f = min(1, max(0, (vx * dx + vy * dy) / span)) if span else 0
+            error = (vx - f * dx) ** 2 + (vy - f * dy) ** 2
+            if error > worst:
+                worst, pivot = error, i
+        if pivot is not None:
+            keep.add(pivot)
+            pending.extend(((start, pivot), (pivot, end)))
+    return [points[i] for i in sorted(keep)]
+
+
+def pack_snapshot(snapshot, limit=16 * 1024 * 1024):
+    encode = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    packed = encode(snapshot)
+    if len(packed) <= limit:
+        return packed
+    before = len(packed)
+    paths = snapshot["paths"]
+    protected = snapshot.get("pathProvenance", {})
+    # Same schema, indexes and endpoints. Audit and inference have already run
+    # on the denser paths. Every graph-backed or otherwise sourced path is copied.
+    for tolerance in (18, 25, 35, 50, 75, 110, 160, 230, 330):
+        compacted = [path if str(i) in protected else simplify_for_publication(path, tolerance)
+                     for i, path in enumerate(paths)]
+        output = {**snapshot, "paths": compacted,
+                  "nativePathPacking": {"toleranceMeters": tolerance,
+                                        "simplifiedPathCount": sum(len(a) != len(b) for a, b in zip(paths, compacted))}}
+        packed = encode(output)
+        if len(packed) <= limit:
+            print(f"::warning::National native paths packed at {tolerance} m: {before:,} -> {len(packed):,} bytes; graph paths unchanged")
+            return packed
+    raise ValueError(f"Nationwide timetable exceeded the serving size limit even after bounded native path packing: {len(packed):,} > {limit:,} bytes")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--feed", type=Path, required=True)
@@ -405,9 +456,7 @@ def main():
     with ZipFile(args.feed) as archive:
         snapshot = compile_feed(archive, args.rosters, args.today, args.feed_url,
                                 fetch_official_timetable, max(0, min(args.official_limit, 120)), previous)
-    packed = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    if len(packed) > 16 * 1024 * 1024:
-        raise ValueError("Nationwide timetable exceeded the serving size limit")
+    packed = pack_snapshot(snapshot)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(packed)
     print(f"{len(snapshot['trains'])} timetable records, {len(snapshot['paths'])} paths, {len(packed):,} bytes")

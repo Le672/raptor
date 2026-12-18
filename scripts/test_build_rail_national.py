@@ -14,6 +14,25 @@ spec.loader.exec_module(feed)
 
 
 class NationalFeedTests(unittest.TestCase):
+    def test_publish_budget_preserves_audited_geometry_and_reference_ids(self):
+        native = [[1100000+i,300000+(i%2)] for i in range(200)]
+        audited = [[1200000.001+i,310000.003+i*i] for i in range(20)]
+        data = {"paths": [native, audited],
+                "pathProvenance": {"1": {"source": "osm-inferred"}},
+                "stations": [["AAA", "甲", 110, 30]],
+                "trains": [["G1", 2, [[0,1,1],[0,2,2]], [0,1]]]}
+        full = feed.pack_snapshot(data, 10000)
+        self.assertEqual(json.loads(full), data)
+        reduced = json.loads(feed.pack_snapshot(data, len(full)-300))
+        self.assertEqual(reduced["paths"][1], audited)
+        self.assertEqual(reduced["paths"][0][0], native[0])
+        self.assertEqual(reduced["paths"][0][-1], native[-1])
+        self.assertEqual(reduced["trains"], data["trains"])
+        self.assertEqual(reduced["pathProvenance"], data["pathProvenance"])
+        self.assertEqual(data["paths"][0], native)
+        with self.assertRaisesRegex(ValueError, "serving size limit"):
+            feed.pack_snapshot(data, 60)
+
     def test_timetable_geometry_keeps_real_bend_below_old_threshold(self):
         points = [(114.0, 22.50), (114.02, 22.5005), (114.04, 22.50)]
         self.assertEqual(feed.simplify(points, .92), ((1140000, 225000), (1140200, 225005), (1140400, 225000)))
