@@ -37,14 +37,14 @@ export default function Rail() {
           <span className="rail-domain">cr.yukino.bond</span>
           <button className="rail-install-trigger" type="button" data-yukino-app-launcher><Download size={15} aria-hidden="true" /> 安装应用</button>
         </div>
-        {feature !== "transfer" && <header className="rail-hero">
+        <header className="rail-hero">
           <div>
             <p className="eyebrow"><span className="status-dot" /> RAIL WATCH / 12306</p>
             <h1>{page.title}<span aria-hidden="true">.</span></h1>
             <p>{page.description}</p>
           </div>
           <div className="rail-hero-icon" aria-hidden="true"><TrainFront size={54} strokeWidth={1.25} /></div>
-        </header>}
+        </header>
         <div className="rail-feature-tabs rail-web-tabs" role="group" aria-label="功能选择">
           <button type="button" aria-pressed={feature === "tickets"} onClick={() => setFeature("tickets")}>余票查询与监控</button>
           <button type="button" aria-pressed={feature === "transfer"} onClick={() => setFeature("transfer")}>中转行程</button>
@@ -109,7 +109,7 @@ export default function Rail() {
         </section>
         </div>
         {feature === "board" && <StationBoard stations={stations} onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })}/>}
-        {feature === "transfer" && <RailTransfer pageHeading stations={stations} onTickets={() => setFeature("tickets")} onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })}/>}
+        {feature === "transfer" && <RailTransfer sharedHero stations={stations} onTickets={() => setFeature("tickets")} onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })}/>}
         {feature === "position" && <RailPosition key={`${positionSelection.train}/${positionSelection.date}`} initialTrain={positionSelection.train} initialDate={positionSelection.date} autoQuery={positionSelection.autoQuery} onQuery={(train, date) => navigate(railFeatureUrl("position", window.location, { train, date }), { replace: true })} />}
         {feature === "national" && <Suspense fallback={<p className="rail-empty" role="status">正在打开全国运行图…</p>}>
           <NationalRail onPosition={(train, date) => setFeature("position", { train, date, autoQuery: true })} />

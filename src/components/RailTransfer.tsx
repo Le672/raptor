@@ -39,7 +39,7 @@ function initialSettings(): { settings: TransferSettings; notice: string | null 
       notice: expired ? `上次保存的乘车日期 ${saved.date} 已过期，已更新为今天 ${today}，请核对出行日期。` : null };
   } catch { return { settings: defaults, notice: null }; }
 }
-export function RailTransfer({ stations, onPosition, onTickets, pageHeading = false }: { stations: Station[]; onPosition: (train: string, date: string) => void; onTickets?: () => void; pageHeading?: boolean }) {
+export function RailTransfer({ stations, onPosition, onTickets, sharedHero = false }: { stations: Station[]; onPosition: (train: string, date: string) => void; onTickets?: () => void; sharedHero?: boolean }) {
   const urbanHelpId = useId();
   const canSeeDetails = useAuthStore(state => !!state.user && !state.isLoading);
   const loginHref = portalLoginHref(window.location.hostname.endsWith(".yukino.bond") || window.location.hostname === "yukino.bond"
@@ -213,13 +213,13 @@ export function RailTransfer({ stations, onPosition, onTickets, pageHeading = fa
   const trainPreviews = useMemo(() => canSeeDetails ? [] : (result?.trips || []).filter(trip => trip.legs.length === 2), [canSeeDetails, result]);
   const previewPages = Math.max(1, Math.ceil(trainPreviews.length / 20)), previewPage = Math.min(page, previewPages);
   const filter = (value: TrainFilters) => { setFilters(value); setPage(1); };
-  const Heading = pageHeading ? "h1" : "h2";
+
   return <div className="rail-transfer">
     <section className="rail-card rail-transfer-panel" aria-label="中转行程查询">
-      <header className="rail-transfer-intro rail-card-heading">
-        <div><span className="rail-overline">RAIL WATCH / 12306</span>
-          <div className="rail-query-heading"><Heading>中转行程</Heading><RailQueryNotice feature="transfer" onSwitch={onTickets}/></div>
-          <p className="rail-transfer-summary">查询全国铁路中转，比较车次、时间和接驳方式。</p>
+      <header className={sharedHero ? "rail-card-heading" : "rail-transfer-intro rail-card-heading"}>
+        <div><span className="rail-overline">{sharedHero ? "01 / SEARCH" : "RAIL WATCH / 12306"}</span>
+          <div className="rail-query-heading"><h2>{sharedHero ? "查询条件" : "中转行程"}</h2><RailQueryNotice feature="transfer" onSwitch={onTickets}/></div>
+          {!sharedHero && <p className="rail-transfer-summary">查询全国铁路中转，比较车次、时间和接驳方式。</p>}
         </div>
         <span className="rail-small">数据来自 12306</span>
       </header>

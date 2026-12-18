@@ -12,12 +12,16 @@ describe("rail subdomain routes", () => {
     await screen.findByRole("heading", { level: 1, name: /列车位置与下一站/ }, { timeout: 10000 });
     expect(screen.queryByRole("heading", { level: 1, name: /余票提醒/ })).not.toBeInTheDocument();
   });
-  it("groups the transfer heading, scope warning and search in one panel", async () => {
+  it("uses the shared rail hero before the tabs and keeps warning with search", async () => {
     vi.stubGlobal("scrollTo", vi.fn());
     vi.stubGlobal("fetch", vi.fn().mockImplementation(() => new Promise(() => {})));
     window.history.replaceState({}, "", "/transfer"); render(<App />);
     await screen.findByRole("heading", { level: 1, name: /中转行程/ }, { timeout: 10000 });
+    const hero = screen.getByRole("heading", { level: 1, name: /中转行程/ }).closest(".rail-hero");
+    expect(hero?.nextElementSibling).toBe(screen.getByRole("group", { name: "功能选择" }));
     const panel = screen.getByRole("region", { name: "中转行程查询" });
+    expect(panel).toContainElement(screen.getByRole("heading", { level: 2, name: "查询条件" }));
+    expect(panel).toHaveTextContent("01 / SEARCH");
     expect(panel).toHaveClass("rail-card");
     expect(panel).toContainElement(screen.getByRole("note"));
     expect(panel).toContainElement(screen.getByLabelText("出发站"));
