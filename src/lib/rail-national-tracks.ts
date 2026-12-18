@@ -12,6 +12,27 @@ type OverviewIndex = { root: string; version: string; tiles: string[] } & (
   { geometry: RailwayNetworkManifest["geometry"]; trackTypes: string } |
   { detail: RailDisplayTile[] }
 );
+type RasterIndex = { root: string; version: string; tiles: string[]; classified: boolean };
+let rasterRequest: Promise<RasterIndex> | undefined;
+
+async function fetchRasterIndex(path: string, classified: boolean): Promise<RasterIndex> {
+  const response = await fetch(path + "/raster.json", { signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error("铁路总览索引暂不可用");
+  const index = await response.json();
+  if (index.version !== mapVersion.version || !Array.isArray(index.tiles) || !index.tiles.length ||
+      !index.tiles.every((key: unknown) => typeof key === "string" && /^\d+-\d+-\d+$/.test(key))) {
+    throw new Error("铁路总览索引格式异常");
+  }
+  return { root: path, version: index.version, tiles: index.tiles, classified };
+}
+
+// Do not make the first overview wait for the detailed geometry/track types.
+export function loadNationalRasterIndex() {
+  rasterRequest ??= fetchRasterIndex(classifiedRoot, true).catch(() => fetchRasterIndex(legacyRoot, false))
+    .catch(error => { rasterRequest = undefined; throw error; });
+  return rasterRequest;
+}
+
 let indexRequest: Promise<OverviewIndex> | undefined;
 async function fetchOverviewIndex(path: string, classified: boolean): Promise<OverviewIndex> {
   const url = typeof window === "undefined" && globalThis.location?.origin

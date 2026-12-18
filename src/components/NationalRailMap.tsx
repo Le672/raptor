@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import { wgs84togcj02 } from "coordtransform";
 import { gcjToWgs84 } from "../lib/rail-gps";
-import { containsBounds, loadNationalOverviewIndex, regionalTracks } from "../lib/rail-national-tracks";
+import { containsBounds, loadNationalRasterIndex, regionalTracks } from "../lib/rail-national-tracks";
 import type { MapBounds } from "../lib/rail-national-tracks";
 import { nationalCategories } from "../lib/rail-national";
 import type { NationalStation, NationalTrain } from "../lib/rail-national";
@@ -213,7 +213,7 @@ function drawDots(instance: L.Map, canvas: HTMLCanvasElement, trains: NationalTr
   return { dots, stops };
 }
 
-const OSM_ATTRIBUTION = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>';
+const OSM_ATTRIBUTION = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">铁路数据 © OpenStreetMap contributors</a>';
 
 function railBounds(view: L.LatLngBounds): MapBounds {
   const [west, south] = gcjToWgs84([view.getWest(), view.getSouth()]);
@@ -292,7 +292,10 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
         stationCode.current, value.arrivals, value.equipment, projections);
     };
     queueDraw.current = () => { if (!frame) frame = requestAnimationFrame(draw); };
-    instance.on("move resize", queueDraw.current);
+    instance.on("move resize", () => {
+      if (raster?.options.opacity === 0 && cachedTracks && !containsBounds(cachedTracks, railBounds(instance.getBounds()))) raster.setOpacity(1);
+      queueDraw.current();
+    });
     instance.on("zoomstart", () => { zooming = true; canvas.style.visibility = "hidden"; });
     instance.on("zoomend", () => { zooming = false; canvas.style.visibility = ""; queueDraw.current(); });
     const applyTracks = ({ id, points, ends, types }: { id: number; points?: Float64Array; ends?: Uint32Array; types?: Uint8Array }) => {
@@ -300,8 +303,9 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       const { bounds } = requested;
       requested = undefined;
       if (instance.getZoom() < DETAIL_ZOOM.tracks) return;
-      if (!points || !ends) {
-        networkFailed = true;
+      if (!points || !ends?.length) {
+        raster?.setOpacity(1);
+        networkFailed = !points || !ends;
         notifyMap.current();
         return;
       }
@@ -316,8 +320,8 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
         weight: index > 0 ? 1.45 : 1.15, color: railTrackColors[index].color,
         opacity: index > 0 ? .9 : .73, interactive: false, attribution: OSM_ATTRIBUTION,
       }) : null).filter((layer): layer is L.Polyline => layer !== null).reverse()).addTo(instance).bringToBack();
-      raster?.setOpacity(0);
       cachedTracks = bounds;
+      raster?.setOpacity(containsBounds(bounds, railBounds(instance.getBounds())) ? 0 : 1);
       networkFailed = false;
       notifyMap.current();
     };
@@ -350,6 +354,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
         if (networkFailed) { networkFailed = false; notifyMap.current(); }
         return;
       }
+      raster?.setOpacity(1);
       if (requested && containsBounds(requested.bounds, view)) return;
       const job = { id: ++refreshId, bounds: padded };
       requested = job;
@@ -413,14 +418,14 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       if (stop) instance.setView(stationLatLng(stop.station), Math.max(instance.getZoom(), DETAIL_ZOOM.station + 1));
     });
     instance.fitBounds(nationalBounds, { padding: [14, 14] });
-    void loadNationalOverviewIndex().then(index => {
+    void loadNationalRasterIndex().then(index => {
       if (!active) return;
-      neutralOverview = !("geometry" in index);
+      neutralOverview = !index.classified;
       current.current.onTrackStyles(!neutralOverview);
       notifyMap.current();
       const available = new Set(index.tiles);
-      raster = L.tileLayer("", { minZoom: 2, maxZoom: 19, maxNativeZoom: 9,
-        opacity: regional && instance.hasLayer(regional) ? 0 : 1,
+      raster = L.tileLayer("", { minZoom: 2, maxZoom: instance.getMaxZoom(), maxNativeZoom: 9,
+        opacity: regional && instance.hasLayer(regional) && cachedTracks && containsBounds(cachedTracks, railBounds(instance.getBounds())) ? 0 : 1,
         noWrap: true, zIndex: 220, attribution: OSM_ATTRIBUTION, className: "rail-national-overview" });
       raster.getTileUrl = ({ z, x, y }) => {
         const key = `${z}-${x}-${y}`;

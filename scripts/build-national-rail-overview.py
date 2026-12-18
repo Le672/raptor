@@ -66,6 +66,13 @@ def build():
     (destination / "index.json").write_text(json.dumps({
         "version": manifest["version"], "tiles": coverage, "detail": overview["tiles"],
     }, separators=(",", ":")) + "\n", encoding="utf-8")
+    write_raster_index(destination, manifest["version"], coverage)
+
+
+def write_raster_index(destination, version, coverage):
+    (destination / "raster.json").write_text(json.dumps({
+        "version": version, "tiles": coverage,
+    }, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def classify_track(edge):
@@ -147,6 +154,7 @@ def build_classified():
         "version": version, "tiles": coverage, "geometry": geometry,
         "trackTypes": "".join(format(value, "x") for value in classes),
     }, separators=(",", ":")) + "\n", encoding="utf-8")
+    write_raster_index(destination, version, coverage)
     print("Classified railway edges by speed group:", [len(group) for group in groups], flush=True)
 
 
