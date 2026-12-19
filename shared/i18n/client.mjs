@@ -51,6 +51,7 @@ export function startPageTranslation({navigate=url=>window.location.assign(url)}
       menu.append(state,retry);wrap.append(button,menu);host.append(wrap);mountThemeControl(wrap);
       const open=()=>{closeLanguages();menu.hidden=false;button.setAttribute('aria-expanded','true');menu.querySelector('[aria-checked="true"]')?.focus();};
       button.addEventListener('click',()=>{if(menu.hidden)open();else closeLanguages();});
+      wrap.addEventListener('click',event=>{if(event.target.closest?.('[data-yukino-theme-control]'))closeLanguages();});
       wrap.addEventListener('keydown',event=>{if(event.target.closest?.('[data-yukino-theme-control]'))return;if(event.key==='Escape'){event.preventDefault();closeLanguages(true);}else if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();if(menu.hidden)open();const items=[...menu.querySelectorAll('[data-language-option]')],at=items.indexOf(document.activeElement),next=event.key==='Home'?0:event.key==='End'?items.length-1:(at+(event.key==='ArrowUp'?-1:1)+items.length)%items.length;items[next]?.focus();}});
     }
   }

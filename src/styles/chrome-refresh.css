@@ -28,6 +28,7 @@
 }
 .sidebar-toggle{display:none}
 @media(min-width:901px){
+ html{--yukino-sidebar-width:188px}
  html.yukino-sidebar-collapsed{--yukino-sidebar-width:72px}
  .collection-header .sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:35px;height:35px;padding:0;border:1px solid #e5ebf1;border-radius:7px;background:#fff;color:#60758c;cursor:pointer}
  .collection-header .sidebar-toggle:hover{background:#edf4fa;color:#416a93}
@@ -285,6 +286,12 @@ html.yukino-app-window body.site-shell{padding-left:0!important;--yukino-shell-h
   .collection-header .brand { min-width: 0; flex: 1 1 auto !important; gap: 8px; }
   .collection-header .brand-wordmark small { font-size: 8px; letter-spacing: 1.2px; }
   .collection-header .brand-mark { width: 36px; height: 36px; }
+  /* Keep the wordmark on its own row and the two appearance controls beneath it. */
+  html:not(.yukino-sidebar-collapsed) .collection-header .brand-lockup:has(> .language-control) {
+    flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding-block: 10px;
+  }
+  html:not(.yukino-sidebar-collapsed) .collection-header .brand-lockup:has(> .language-control) > .brand { flex: none !important; }
+  html:not(.yukino-sidebar-collapsed) .collection-header .brand-lockup > .language-control { align-self: center; }
   .collection-header .header-search {
     position: absolute; left: calc(50vw - var(--yukino-sidebar-width,232px)); transform: translateX(-50%);
     /* Reserve the sidebar button and its gap on both sides of the midpoint. */
