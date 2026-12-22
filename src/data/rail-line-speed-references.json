@@ -2145,6 +2145,113 @@
       "names": [
         "峨广线"
       ]
+    },
+    "ref:0023": {
+      "name": "津山线",
+      "speed": 160,
+      "sourceUrl": "https://zdzqgw.beijing.gov.cn/ztzl/jjjhxqtlsjztgh/202109/t20210903_2483937.html",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "北京市重点站区管理委员会公布津山线全长303公里、线路最高时速160公里；不是相邻京哈高铁速度。",
+      "names": [
+        "津山线",
+        "津山铁路"
+      ]
+    },
+    "ref:0539": {
+      "name": "胶新线",
+      "speed": 120,
+      "sourceUrl": "https://www.crlgc.com/NewWeb/BusinView.aspx?id=225&nid=1823",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "中铁电气化勘测设计研究院项目资料明确电化改造前后线路最高运行速度均为120公里/小时，2015年全线电化开通。",
+      "names": [
+        "胶新线",
+        "胶新铁路"
+      ]
+    },
+    "ref:0647": {
+      "name": "新长线",
+      "speed": 120,
+      "sourceUrl": "https://zx.huaian.gov.cn/book/dfml.pdf#page=284",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "《淮阴区地名志》铁路条目明确新沂至长兴的新长铁路最高运营速度120公里/小时，区别于设计速度及平行高铁。",
+      "names": [
+        "新长线",
+        "新长铁路"
+      ]
+    },
+    "ref:0058": {
+      "name": "渝怀线",
+      "speed": 120,
+      "sourceUrl": "https://www.nra.gov.cn/ztzl/hy/gcjs2023/xmjj/tljj/201405/t20140530_344146.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "国家铁路局工程验收资料确认客运实际开通速度120公里/小时；后续复线仍为同级，重庆市政府2025年回顾确认120公里铁路已通车。",
+      "names": [
+        "渝怀线",
+        "渝怀铁路"
+      ]
+    },
+    "ref:0028": {
+      "name": "京包线",
+      "speed": 160,
+      "sourceUrl": "https://china-emu.cn/RailRoads/Line/?LineName=%E4%BA%AC%E5%8C%85%E9%93%81%E8%B7%AF%E9%9B%86%E5%91%BC%E6%AE%B5",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开线路技术资料中，既有京包线葫芦—陶卜齐已开通区段最高运行速度栏为160公里/小时（线下设计200，当前无动车组服务）；取线别最高已公布运行速度，不采用京包客专350。",
+      "names": [
+        "京包线",
+        "京包铁路"
+      ]
+    },
+    "ref:0455": {
+      "name": "咸铜线",
+      "speed": 80,
+      "sourceUrl": "https://sthjt.shaanxi.gov.cn/sy/gs/202105/P020241011626823052985.pdf#page=151",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "西安局工程环评第5.3.2节给出既有咸铜线允许速度70至80公里/小时，电气化工程维持主要技术标准不变且预测区间客车80；2022年全线电化开通。",
+      "names": [
+        "咸铜线",
+        "咸铜铁路"
+      ]
+    },
+    "ref:0459": {
+      "name": "梅七线",
+      "speed": 60,
+      "sourceUrl": "https://sthjt.shaanxi.gov.cn/sy/gs/202105/P020241011626823052985.pdf#page=151",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "西安局工程环评第5.3.2节明确梅七线既有线路允许速度50至60公里/小时；电气化维持主要技术标准不变，表5.3-2预测货车实际速度40并非线路最高，2022年全线电化开通。",
+      "names": [
+        "梅七线",
+        "梅七铁路"
+      ]
+    },
+    "name:常寨联络线": {
+      "name": "常寨联络线",
+      "speed": 80,
+      "sourceUrl": "https://sthjt.shaanxi.gov.cn/sy/gs/202307/P020241011617327210744.pdf#page=54",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "甘钟铁路电气化工程报告表2.2-2明确常寨联络线改造后速度80公里/小时且主要技术标准不变，工程于2024年12月投运；不误用平面线形可满足120的条件。",
+      "names": [
+        "常寨联络线"
+      ]
+    },
+    "ref:0086": {
+      "name": "兰新线",
+      "speed": 160,
+      "sourceUrl": "https://www.yfbzb.com/inviteBid/detail/20260922_633774764.html",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "甘肃金轮地方铁路服务有限公司2026年工程招标（公开招标公告转存，统一标识A04-12620000224333349J-20260820-011133-2）明确既有兰新线张掖站—西屯站区间线路允许速度160公里/小时，非兰新高铁；其他资料确认乌鲁木齐—精河既有线允许160。取已公布线路最高值，而非所有区段都达160。",
+      "names": [
+        "兰新线",
+        "兰新铁路"
+      ]
     }
   }
 }
