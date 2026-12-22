@@ -2684,6 +2684,61 @@
       "names": [
         "仙宁线"
       ]
+    },
+    "ref:4403": {
+      "name": "呼鄂线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E5%91%BC%E9%84%82%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "台阁牧至鄂尔多斯已开通，公开技术资料明确最高运行160；试验速度176不作为运行速度。",
+      "names": [
+        "呼鄂线"
+      ]
+    },
+    "ref:0315": {
+      "name": "韩原线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E9%9F%A9%E5%8E%9F%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "韩家岭至原平全线，公开技术资料列明最高运行160、线下设计200；2025年后无图定动车组服务，此处是线路运行速度技术资料，不据车次推断。",
+      "names": [
+        "韩原线"
+      ]
+    },
+    "ref:0850": {
+      "name": "高南线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E9%AB%98%E5%8D%97%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "高兴至南充东主段与南充东至764线路所南充段均已开通，公开技术资料明确两段最高运行160。",
+      "names": [
+        "高南线"
+      ]
+    },
+    "ref:3069": {
+      "name": "吉玉线",
+      "speed": 200,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E5%90%89%E7%8E%89%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "2018年开通的铜仁至大宗坪铜玉段最高运行200；吉铜段仍在建，设计250不计入已运营线路速度。",
+      "names": [
+        "吉玉线"
+      ]
+    },
+    "ref:2819": {
+      "name": "龙老联络线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E8%B4%B5%E5%8D%97%E9%AB%98%E9%80%9F%E9%93%81%E8%B7%AF%EF%BC%88%E5%8F%8A%E8%BF%9E%E6%8E%A5%E7%BA%BF%EF%BC%89",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "龙里北至老罗堡线路所联络线已开通，公开技术资料列明最高运行160，线下设计200；不采用贵南高铁350主线速度。",
+      "names": [
+        "龙老联络线"
+      ]
     }
   }
 }
