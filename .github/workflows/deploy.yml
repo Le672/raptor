@@ -258,15 +258,32 @@ jobs:
           url="https://cr.yukino.bond/rail-network"
           folder="$expected/$(jq -er .lineSpeedFolder src/data/rail-map-version.json)"
           tile=$(jq -er '.tiles[0]' "dist/rail-network/$folder/index.json")
+          check_asset() {
+            local label="$1" path="$2" predicate="$3" body="$RUNNER_TEMP/rail-classified-smoke-$1"
+            local metadata status mime rc=0 matches=false
+            metadata=$(curl -sSL --max-time 20 -o "$body" -w '%{http_code} %{content_type}' "$url/$path?verify=$GITHUB_SHA") || rc=$?
+            status=${metadata%% *}
+            mime=${metadata#* }
+            if [[ "$rc" == 0 && "$status" =~ ^2[0-9][0-9]$ ]]; then
+              if [[ "$predicate" == png ]]; then
+                [[ "$mime" == image/png* ]] && matches=true
+              elif jq -e --arg version "$expected" --arg tile "$tile" "$predicate" "$body" >/dev/null 2>&1; then
+                matches=true
+              fi
+            fi
+            printf 'Rail smoke %s: HTTP=%s MIME=%s curl=%s matches=%s\n' "$label" "$status" "$mime" "$rc" "$matches"
+            [[ "$matches" == true ]]
+          }
+          printf 'Rail smoke expected version=%s folder=%s tile=%s\n' "$expected" "$folder" "$tile"
           healthy=false
           for attempt in {1..8}; do
-            if curl -fsSL --max-time 20 "$url/manifest.json?verify=$GITHUB_SHA" |
-                jq -e --arg version "$expected" '.version == $version' >/dev/null &&
-                curl -fsSL --max-time 20 "$url/$folder/index.json?verify=$GITHUB_SHA" |
-                jq -e --arg version "$expected" --arg tile "$tile" '.version == $version and (.tiles | index($tile)) != null' >/dev/null &&
-                curl -fsSL --max-time 20 "$url/$folder/raster.json?verify=$GITHUB_SHA" |
-                jq -e --arg version "$expected" --arg tile "$tile" '.version == $version and (.tiles | index($tile)) != null' >/dev/null &&
-                [[ $(curl -fsSL -o "$RUNNER_TEMP/rail-classified-smoke.png" -w '%{content_type}' --max-time 20 "$url/$folder/$tile.png?verify=$GITHUB_SHA") == image/png* ]]; then
+            printf 'Rail smoke attempt=%s\n' "$attempt"
+            passed=true
+            check_asset manifest manifest.json '.version == $version' || passed=false
+            check_asset index "$folder/index.json" '.version == $version and (.tiles | index($tile)) != null' || passed=false
+            check_asset raster "$folder/raster.json" '.version == $version and (.tiles | index($tile)) != null' || passed=false
+            check_asset png "$folder/$tile.png" png || passed=false
+            if [[ "$passed" == true ]]; then
               healthy=true
               break
             fi
