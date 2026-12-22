@@ -5,10 +5,10 @@ import { loadNationalRasterIndex } from "../lib/rail-national-tracks";
 afterEach(() => vi.unstubAllGlobals());
 
 it("loads only the compact same-site index before drawing the overview", async () => {
-  const fetch = vi.fn(async (_url: string) => new Response(JSON.stringify({ version: mapVersion.version, tiles: ["4-12-6"], basis: "whole-line-max-operating-v1" })));
+  const fetch = vi.fn(async (_url: string) => new Response(JSON.stringify({ version: mapVersion.version, tiles: ["4-12-6"], basis: "whole-line-max-service-v1" })));
   vi.stubGlobal("fetch", fetch);
   const index = await loadNationalRasterIndex();
   expect(fetch).toHaveBeenCalledTimes(1);
-  expect(fetch.mock.calls[0]?.[0]).toMatch(/^\/rail-network\/[^/]+\/national-types-v3(?:-[a-f0-9]{16})?\/raster\.json$/);
+  expect(fetch.mock.calls[0]?.[0]).toMatch(/^\/rail-network\/[^/]+\/national-service-v1(?:-[a-f0-9]{16})?\/raster\.json$/);
   expect(index).toMatchObject({ tiles: ["4-12-6"], classified: true });
 });

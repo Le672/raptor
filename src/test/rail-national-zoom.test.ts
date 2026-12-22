@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import mapVersion from "../data/rail-map-version.json";
 
 const version = mapVersion.version;
-const folder = (mapVersion as { lineSpeedFolder?: string }).lineSpeedFolder ?? "national-types-v3";
+const folder = (mapVersion as { lineSpeedFolder?: string }).lineSpeedFolder ?? "national-service-v1";
 const prefix = "/rail-network/" + version;
 const bounds: [number, number, number, number] = [109.95, 29.9, 110.1, 30.1];
 const lines = [[[110,30], [110.01,30]], [[110,30.001], [110.01,30.001]]];
@@ -19,12 +19,12 @@ describe("national railway zoom handoff", () => {
     const fetch = vi.fn(async (url: string) => {
       if (url === "/rail-network/" + file) return new Response(payload);
       if (url === prefix + "/" + folder + "/raster.json") return Response.json({
-        version, tiles: ["9-412-211"], basis: "whole-line-max-operating-v1",
+        version, tiles: ["9-412-211"], basis: "whole-line-max-service-v1",
       });
       if (url === prefix + "/" + folder + "/index.json") {
         if (failures > 0) { failures--; return new Response("", { status: 503 }); }
         return Response.json({ version, geometry: [{ file, first: 0, count: 2, bytes, sha256: sha, bounds }],
-          tiles: ["9-412-211"], trackTypes: "0a", basis: "whole-line-max-operating-v1" });
+          tiles: ["9-412-211"], trackTypes: "08", basis: "whole-line-max-service-v1" });
       }
       if (url === prefix + "/national-overview-v1/index.json") return Response.json({
         version, tiles: [], detail: [{ file, bytes, sha256: sha, bounds }],
@@ -40,7 +40,7 @@ describe("national railway zoom handoff", () => {
       expect((await loadNationalRasterIndex()).classified).toBe(true);
       const result = await regionalTracks(bounds, true);
       expect(result.classified).toBe(true);
-      expect(Array.from(result.types)).toEqual([0, 10]);
+      expect(Array.from(result.types)).toEqual([0, 8]);
     } finally { vi.unstubAllGlobals(); }
   });
 });

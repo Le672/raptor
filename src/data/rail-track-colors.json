@@ -1,56 +1,46 @@
 [
   {
-    "label": "待核实／专用线",
+    "label": "无已匹配客运车次／专用线",
     "color": "#8197a5",
     "alpha": 145
   },
   {
-    "label": "＜80",
-    "color": "#a9b9d8",
-    "alpha": 198
-  },
-  {
-    "label": "80–119",
+    "label": "120",
     "color": "#6c9ae8",
-    "alpha": 214
+    "alpha": 210
   },
   {
-    "label": "120–159",
+    "label": "140",
     "color": "#6bd2c4",
-    "alpha": 219
+    "alpha": 220
   },
   {
-    "label": "160–199",
+    "label": "160",
     "color": "#92d77a",
     "alpha": 224
   },
   {
-    "label": "200–249",
+    "label": "200",
     "color": "#e6cc65",
     "alpha": 229
   },
   {
-    "label": "250–299",
+    "label": "250",
     "color": "#f2a55b",
     "alpha": 235
   },
   {
-    "label": "300–309",
+    "label": "300",
     "color": "#ff815c",
-    "alpha": 238
-  },
-  {
-    "label": "310–349",
-    "color": "#ed7d91",
     "alpha": 240
   },
   {
-    "label": "350–399",
+    "label": "350",
     "color": "#bc91ff",
     "alpha": 245
   },
   {
-    "label": "≥400",
+    "label": "400级／X",
     "color": "#f75ee0",
     "alpha": 255
   }

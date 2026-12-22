@@ -105,7 +105,11 @@ jobs:
           python -m pip install Pillow==12.2.0
           python -m unittest discover -s scripts -p test_rail_network_colors.py
           python -m unittest discover -s scripts -p test_rail_speed_classes.py
-          python scripts/build-national-rail-overview.py --classified
+          python -m unittest discover -s scripts -p test_rail_service_grades.py
+          mkdir -p .wrangler/rail-map
+          git fetch --depth=1 origin refs/heads/rail-national-data
+          git show FETCH_HEAD:schedule.json > .wrangler/rail-map/service-schedule.json
+          python scripts/build-national-rail-overview.py --classified --service-timetable .wrangler/rail-map/service-schedule.json
 
       - run: npm run build
 
@@ -113,7 +117,7 @@ jobs:
         run: |
           version=$(jq -er .version dist/rail-network/manifest.json)
           folder="dist/rail-network/$version/$(jq -er .lineSpeedFolder src/data/rail-map-version.json)"
-          jq -e --arg version "$version" '.version == $version and (.tiles | length > 100) and (.geometry | length > 0) and .basis == "whole-line-max-operating-v1" and (.trackTypes | length > 0)' "$folder/index.json" >/dev/null
+          jq -e --arg version "$version" '.version == $version and (.tiles | length > 100) and (.geometry | length > 0) and .basis == "whole-line-max-service-v1" and (.trackTypes | length > 0)' "$folder/index.json" >/dev/null
           jq -en --arg version "$version" --slurpfile index "$folder/index.json" --slurpfile raster "$folder/raster.json" '
             ($raster[0].version == $version) and ($raster[0].tiles == $index[0].tiles) and ($raster[0].basis == $index[0].basis)
           ' >/dev/null

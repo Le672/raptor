@@ -13,6 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageColor, ImageDraw
 
 from rail_line_operating_speeds import OperatingSpeedRegistry, speed_class
+from rail_service_grades import classify_services
 
 ROOT = Path("public/rail-network")
 TILE = 256
@@ -148,13 +149,16 @@ def collect_classes(manifest, registry):
     return classes, audit
 
 
-def build_classified():
+def build_classified(timetable_path):
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     version = manifest["version"]
-    registry_file = Path("src/data/rail-line-operating-speeds.json")
-    raw_registry = registry_file.read_bytes()
-    registry = OperatingSpeedRegistry(json.loads(raw_registry))
-    classes, audit = collect_classes(manifest, registry)
+    raw_timetable = Path(timetable_path).read_bytes()
+    timetable = json.loads(raw_timetable)
+    if len(timetable.get("trains", ())) < 4000:
+        raise ValueError("Incomplete national passenger timetable; keep previous map")
+    classes, audit = classify_services(ROOT, manifest, timetable)
+    if audit["routeJobs"] < 4000 or audit["routedJobs"] < audit["routeJobs"] * .80:
+        raise ValueError("Insufficient timetable routing coverage; keep previous map")
     geometry = manifest["geometry"]
     palette = json.loads(Path("src/data/rail-track-colors.json").read_text(encoding="utf-8"))
     groups = [[] for _ in palette]
@@ -172,10 +176,11 @@ def build_classified():
     colors = [ImageColor.getrgb(t["color"]) + (t["alpha"],) for t in palette]
     # The graph version does not change when speeds are corrected. Hash the
     # registry, palette and classifier so stale immutable CDN tiles cannot win.
-    revision = hashlib.sha256(bytes(classes) + raw_registry + Path("src/data/rail-track-colors.json").read_bytes()
+    revision = hashlib.sha256(bytes(classes) + raw_timetable + Path("src/data/rail-track-colors.json").read_bytes()
                               + Path(__file__).read_bytes()
-                              + Path(__file__).with_name("rail_line_operating_speeds.py").read_bytes()).hexdigest()[:16]
-    folder = "national-types-v3-" + revision
+                              + Path(__file__).with_name("rail_service_grades.py").read_bytes()
+                              + Path(__file__).with_name("rail_service_router.cpp").read_bytes()).hexdigest()[:16]
+    folder = "national-service-v1-" + revision
     destination = ROOT / version / folder
     destination.mkdir(parents=True, exist_ok=True)
     coverage = []
@@ -224,12 +229,18 @@ def build_classified():
     if version_data["version"] != version:
         raise ValueError("Asset and frontend graph versions differ")
     version_path.write_text(json.dumps(dict(version_data, lineSpeedFolder=folder), separators=(",", ":")) + "\n", encoding="utf-8")
-    print("Line speed evidence:", json.dumps(audit["match"]), flush=True)
+    print("Scheduled service evidence:", json.dumps(audit["match"]), flush=True)
     print("Classified railway edges by speed group:", [len(group) for group in groups], flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--classified", action="store_true")
+    parser.add_argument("--service-timetable", type=Path)
     args = parser.parse_args()
-    (build_classified if args.classified else build)()
+    if args.classified:
+        if args.service_timetable is None:
+            parser.error("--classified requires --service-timetable")
+        build_classified(args.service_timetable)
+    else:
+        build()

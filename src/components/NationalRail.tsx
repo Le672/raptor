@@ -257,7 +257,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               <span className="rail-national-station-count">{display ? `${modeStations.length.toLocaleString("zh-CN")} / ${display.byCode.size.toLocaleString("zh-CN")} 站` : "—"}</span>
               {display && <span className="rail-national-station-count" title="按当前运行图车站统计，引用公开资料，并非国铁完整名录。">站等覆盖 {display.knownGradeCount.toLocaleString("zh-CN")} / {display.byCode.size.toLocaleString("zh-CN")} 站</span>}
             </div>
-            {classifiedTracks && <ul className="rail-national-track-legend" aria-label="线路最高运营限速（km/h）"><li className="rail-national-speed-key">全线最高运营限速（km/h）</li>
+            {classifiedTracks && <ul className="rail-national-track-legend" aria-label="线路最高开行列车等级（km/h）"><li className="rail-national-speed-key" title="按时刻表列车类别及停站径路推定，同一线路使用所匹配的最高开行等级；不表示轨道限速、列车实速或逐趟车型。">全线最高开行列车等级（km/h）</li>
               {railTrackColors.map(({ label, color }) => <li key={label}><span style={{ backgroundColor: color }} />{label}</li>)}
             </ul>}
           </div>
@@ -267,7 +267,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           <div className="rail-national-map-caption">
             <span>{detailZoom >= DETAIL_ZOOM.station ? "琥珀色轮廓为站台。虚线车身沿站台示意，具体股道未确认。"
               : detailZoom >= DETAIL_ZOOM.lengths ? "车身沿估算路径按地图比例显示，继续放大可查看附近车站的站台。"
-              : "滚轮可缩放。圆点代表车次，数字为聚合车次数。放大后显示轨道、车身和站台。"}</span>
+              : "滚轮可缩放。圆点代表车次，数字为聚合车次数。放大后显示轨道、车身和站台。线路配色按时刻表车次等级及停站径路推定，不代表线路限速。"}</span>
             <span id="rail-station-filter-help">{stationDisplay.startsWith("grade-")
               ? stationDisplay === "grade-unknown" ? "没有可靠来源的车站不猜等级。" : "站等来自预载资料。部分为公开资料参考，并非完整官方名录。"
               : stationDisplay === "hidden" ? "车次照常显示，定位或选中的停站仍可见。"
