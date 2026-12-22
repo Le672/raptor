@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "retrieved": "2026-12-22",
+  "retrieved": "2026-12-23",
   "lines": {
     "ref:3003": {
       "name": "京港高速线",
@@ -2049,10 +2049,10 @@
     "ref:0430": {
       "name": "汉丹线",
       "speed": 160,
-      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E6%B1%89%E4%B8%B9%E9%93%81%E8%B7%AF",
-      "kind": "published_reference",
-      "asOf": "2026-12-22",
-      "note": "襄枣、枣随、随县、随孝、长江埠、孝武等运营段均列160；设计200不当现行速度。",
+      "sourceUrl": "https://www.thepaper.cn/newsDetail_forward_34365488",
+      "kind": "operating_report",
+      "asOf": "2026-12-23",
+      "note": "中铁大桥局2026年10月公开报道明确既有汉丹铁路列车最高运行160，与2019湖北电视台报道及此前技术资料一致；设计200不作现行运营速度。",
       "names": [
         "汉丹线"
       ]
@@ -2818,6 +2818,61 @@
       "names": [
         "南沙港线",
         "南沙港線"
+      ]
+    },
+    "ref:0693": {
+      "name": "龙漳线",
+      "speed": 200,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E9%BE%99%E6%BC%B3%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-23",
+      "note": "现行线路技术资料记录龙岩至漳州114公里已开通主线最高运行200，试验220单独列示；漳州枢纽延伸段局部限速不改变整线最高值。",
+      "names": [
+        "龙漳线"
+      ]
+    },
+    "ref:0661": {
+      "name": "赣龙线",
+      "speed": 120,
+      "sourceUrl": "https://news.fznews.com.cn/fuzhou/20150415/552db3b0d248d.shtml",
+      "kind": "published_reference",
+      "asOf": "2026-12-23",
+      "note": "福建省发改委资料报道明确既有赣龙铁路运营时速120；后建赣瑞龙双线200为独立铁路，不能套入既有线。",
+      "names": [
+        "赣龙线"
+      ]
+    },
+    "ref:0605": {
+      "name": "阜淮线",
+      "speed": 120,
+      "sourceUrl": "https://www.spp.gov.cn/xwfbh/wsfbt/202501/t20250118_679938.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-23",
+      "note": "最高人民检察院与国铁集团2025年联合发布的公开资料明确阜淮既有铁路列车最高时速120。",
+      "names": [
+        "阜淮线"
+      ]
+    },
+    "ref:0204": {
+      "name": "白阿线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E7%99%BD%E9%98%BF%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-23",
+      "note": "白城至乌兰浩特段2017年开通，公开线路技术资料列最高运行160、试验220、设计200；乌兰浩特至阿尔山段2026年仍扩能改造，不采用规划值。",
+      "names": [
+        "白阿线"
+      ]
+    },
+    "ref:0918": {
+      "name": "中川线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E5%85%B0%E5%BC%A0%E9%AB%98%E9%80%9F%E9%93%81%E8%B7%AF%EF%BC%88%E5%8F%8A%E8%BF%9E%E6%8E%A5%E7%BA%BF%EF%BC%89",
+      "kind": "published_reference",
+      "asOf": "2026-12-23",
+      "note": "现行资料注明工电中川线兰州西至福利区运营120，福利区至中川机场开通运营最高160；176试验不采用。",
+      "names": [
+        "中川线"
       ]
     }
   }
