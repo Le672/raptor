@@ -2913,6 +2913,17 @@
         "干武線",
         "干武铁路"
       ]
+    },
+    "ref:0541": {
+      "name": "沂沭线",
+      "speed": 120,
+      "sourceUrl": "https://shandong-chorography.org/database/cga/section/14/article/18/",
+      "kind": "operating_report",
+      "asOf": "2026-12-23",
+      "note": "《临沭年鉴（2016）》记载2015-12-16沂沭铁路正式开通时全线行车速度120；同日大众网报道与临沂车务段介绍一致。2026-12-23复核未发现后续提降速公告；该值是最后公开运行速度，并非2026年实测。",
+      "names": [
+        "沂沭线"
+      ]
     }
   }
 }
