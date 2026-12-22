@@ -2558,6 +2558,52 @@
       "names": [
         "湘潭城际线"
       ]
+    },
+    "ref:0663": {
+      "name": "甬金线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E7%94%AC%E9%87%91%E9%93%81%E8%B7%AF%EF%BC%88%E5%8F%8A%E8%81%94%E7%BB%9C%E7%BA%BF%EF%BC%89",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "甬金铁路云龙至义乌已开通，技术资料最高运行速度160、线下设计200；《绍兴年鉴2022》亦明确运营160、预留200。",
+      "names": [
+        "甬金线"
+      ]
+    },
+    "ref:0864": {
+      "name": "大临线",
+      "speed": 160,
+      "sourceUrl": "https://journey.china-emu.cn/RailRoads/Line/?LineName=%E5%A4%A7%E4%B8%B4%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "大理至临沧已于2020年12月开通，技术资料明确最高运行速度160；与设计速度字段分别记载。",
+      "names": [
+        "大临线",
+        "大臨線"
+      ]
+    },
+    "ref:0125": {
+      "name": "鹤岗线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E9%B9%A4%E5%B2%97%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "莲江口至鹤岗全线分段运行速度均160；鹤立至大陆段设计预留200，不是当前运营速度。",
+      "names": [
+        "鹤岗线",
+        "鶴崗線"
+      ]
+    },
+    "ref:0902": {
+      "name": "敦煌线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E6%95%A6%E7%85%8C%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "敦煌铁路双塔至敦煌已于2018年开通，技术资料明确最高运行160；同工电线号其他区段不代表同一限速，本指标取已证实最高值。",
+      "names": [
+        "敦煌线"
+      ]
     }
   }
 }
