@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LocateFixed, Search, TrainFront, CircleHelp, TriangleAlert } from "lucide-react";
 import { NationalRailMap } from "./NationalRailMap";
-import { beijingDay, categoryOf, nationalCategories, nationalCategoryOptions, nationalTrainsAt, parseNationalTimetable, trainPrefixOf } from "../lib/rail-national";
+import { beijingDay, categoryOf, NEW_TRAIN_PREFIX_DATE, nationalCategoryOptions, nationalTrainColor, nationalTrainsAt, parseNationalTimetable, trainPrefixOf } from "../lib/rail-national";
 import type { NationalTimetable, NationalTrain } from "../lib/rail-national";
 import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
@@ -105,7 +105,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const todayCoverage = data?.rosterCoverage?.find(day => day.date === today);
   const active = useMemo(() => data ? nationalTrainsAt(data, now) : [], [data, now]);
   const catalogCodes = useMemo(() => data?.trains.map(([code]) => code) ?? [], [data]);
-  const prefixOptions = useMemo(() => nationalCategoryOptions(today, catalogCodes), [today, catalogCodes]);
+  const prefixOptions = useMemo(() => nationalCategoryOptions(NEW_TRAIN_PREFIX_DATE, catalogCodes), [catalogCodes]);
   const baseMatches = useMemo(() => {
     const key = query.trim().toUpperCase();
     return active.filter(train => (prefix === "all" || trainPrefixOf(train.code) === prefix)
@@ -201,7 +201,9 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               <i style={{ background: value.color }} />{value.label}
             </button>);
           })}
-        </div></div>
+        </div>
+          {today < NEW_TRAIN_PREFIX_DATE && <small className="rail-national-prefix-note">图例提前展示新规；列车标记按始发日期归类，12月28日起采用新配色，跨夜旧车次仍使用原配色。</small>}
+        </div>
         <div className="rail-national-bureau">
           <span className="rail-national-control-label" id="rail-national-operator-label">担当局／运营方</span>
           <div className="rail-national-filters rail-national-operator-filters" role="group" aria-labelledby="rail-national-operator-label">
@@ -301,7 +303,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           <ul className="rail-national-trains">
             {filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map(train => <li key={train.id}>
               <button type="button" aria-pressed={train.id === selectedId} onClick={() => select(train)}>
-                <i style={{ background: nationalCategories[train.category].color }} /><strong>{train.code}</strong>
+                <i style={{ background: nationalTrainColor(train.code, train.date, train.category) }} /><strong>{train.code}</strong>
                 <span className="rail-national-train-summary"><b>{train.from} → {train.to}</b><span><small>{train.stopped ? "当前停站" : "当前区间"}</small>{train.stopped ? train.previous : `${train.previous} → ${train.next}`}</span></span>
               </button>
             </li>)}
@@ -332,7 +334,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               <div><strong>{row.train}</strong><span>{row.platform ? `${row.platform} · 12306` : "站台未提供"}</span></div>
               <p>{row.from} → {row.to}</p>
               <p>{stopClock.format(row.arrivalAt)} 到 · {stopClock.format(row.departureAt)} 发{row.wicket ? ` · 检票口 ${row.wicket}` : ""}</p>
-              <div className="rail-national-length-bar" aria-hidden="true"><i style={{ width: `${length.meters / 8}%`, background: nationalCategories[categoryOf(code, row.originDate)].color }} /></div>
+              <div className="rail-national-length-bar" aria-hidden="true"><i style={{ width: `${length.meters / 8}%`, background: nationalTrainColor(code, row.originDate) }} /></div>
               <small>{length.source === "12306" ? "" : "约 "}{length.meters} 米{length.coaches ? ` · ${length.coaches} 辆` : ""} · {length.source}
                 {row.platform && !mapped ? " · 站台号未匹配地图几何" : mapped && !mapped.track ? " · 车身沿站台示意" : ""}</small>
               <button type="button" onClick={() => {

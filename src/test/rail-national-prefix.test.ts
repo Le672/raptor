@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { categoryOf, nationalCategoryOptions, nationalTrainsAt, trainPrefixOf, type NationalTimetable } from "../lib/rail-national";
+import { categoryOf, nationalCategoryOptions, nationalTrainColor, nationalTrainsAt, trainPrefixOf, type NationalTimetable } from "../lib/rail-national";
 
 test("uses the 12/28 Beijing departure date, not the observer date, to distinguish reused prefixes", () => {
   expect(categoryOf("T10", "2026-12-27")).toBe("classic");
@@ -38,4 +38,19 @@ test("one prefix never swallows a different prefix or a different number shape",
     .toEqual(["G","X","T","K","numeric","other"]);
   expect(trainPrefixOf("G1/G2")).toBe("G");
   expect(trainPrefixOf("R100")).toBe("R");
+});
+
+test("uses new-rule palette in the upcoming filter while live services retain their departure-day color", () => {
+  const newOptions = nationalCategoryOptions("2026-12-28");
+  const legacyOptions = nationalCategoryOptions("2026-12-27");
+  const color = (options: typeof newOptions, id: string) => options.find(row => row.id === id)?.color;
+  expect(new Set([color(newOptions, "G"), color(newOptions, "T"), color(newOptions, "K"), color(newOptions, "D"), color(newOptions, "Z")]).size).toBe(5);
+  expect(color(legacyOptions, "T")).toBe(color(legacyOptions, "Z"));
+  expect(color(legacyOptions, "K")).toBe(color(legacyOptions, "Z"));
+  for (const code of ["T", "K"]) {
+    expect(nationalTrainColor(code + "10", "2026-12-27")).toBe(color(legacyOptions, code));
+    expect(nationalTrainColor(code + "10", "2026-12-28")).toBe(color(newOptions, code));
+  }
+  // A known Hong Kong high-speed service keeps its explicit high-speed classification.
+  expect(nationalTrainColor("T10", "2026-12-27", "high")).toBe(color(legacyOptions, "G"));
 });

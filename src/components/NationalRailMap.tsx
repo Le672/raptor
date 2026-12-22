@@ -5,7 +5,7 @@ import { wgs84togcj02 } from "coordtransform";
 import { gcjToWgs84 } from "../lib/rail-gps";
 import { containsBounds, loadNationalRasterIndex, regionalTracks } from "../lib/rail-national-tracks";
 import type { MapBounds } from "../lib/rail-national-tracks";
-import { nationalCategories } from "../lib/rail-national";
+import { nationalTrainColor } from "../lib/rail-national";
 import type { NationalStation, NationalTrain } from "../lib/rail-national";
 import { DETAIL_ZOOM, dwellForTrain, movingTrainBody, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport, StationDwell, StationGeometry } from "../lib/rail-national-detail";
@@ -166,7 +166,7 @@ function drawDots(instance: L.Map, canvas: HTMLCanvasElement, trains: NationalTr
     let { x, y } = dot;
     const group = dot.trains;
     const train = group[0], active = train.id === selected, count = group.length;
-    const color = count === 1 ? nationalCategories[train.category].color : "#d0edf7";
+    const color = count === 1 ? nationalTrainColor(train.code, train.date, train.category) : "#d0edf7";
     if (count === 1 && zoom >= DETAIL_ZOOM.lengths) {
       const length = symbolLength(train, equipment[equipmentKey(train)]);
       const assignment = train.stopped && train.stationCode === stationCode ? dwellForTrain(train, arrivals) : undefined;

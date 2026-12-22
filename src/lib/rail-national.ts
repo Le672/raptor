@@ -79,6 +79,20 @@ export function categoryOf(code: string, departureDate: string): NationalCategor
   return "classic";
 }
 
+// Keep high-speed colors visually distinct by speed tier, without changing
+// NationalCategory semantics used by equipment and the timetable.
+const newHighSpeedColors: Readonly<Record<string, string>> = {
+  T: "#37cdb3", // 300 km/h: teal
+  K: "#b4de81", // 200–250 km/h: light green
+};
+
+/** Service markers use the originating day, including trains crossing midnight. */
+export function nationalTrainColor(code: string, departureDate: string, category = categoryOf(code, departureDate)): string {
+  const prefix = code.normalize("NFKC").trim().toUpperCase().charAt(0);
+  if (departureDate >= NEW_TRAIN_PREFIX_DATE && category === "high" && newHighSpeedColors[prefix]) return newHighSpeedColors[prefix];
+  return nationalCategories[category].color;
+}
+
 const nationalTrainPrefixes = ["X", "G", "T", "K", "D", "C", "S", "Z", "N", "V", "Y", "L", "A"] as const;
 const regularPrefixes = new Set<string>(nationalTrainPrefixes);
 
@@ -103,7 +117,7 @@ export function nationalCategoryOptions(date: string, codes: Iterable<string> = 
   }
   return [...nationalTrainPrefixes, ...[...additional].sort(), "numeric", "other"].map(id => ({
     id, label: labels[id] ?? id,
-    color: nationalCategories[/^[A-Z]$/.test(id) ? categoryOf(id, date) : "classic"].color,
+    color: /^[A-Z]$/.test(id) ? nationalTrainColor(id, date) : nationalCategories.classic.color,
   }));
 }
 

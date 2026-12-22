@@ -39,12 +39,16 @@ test("loads confirmed bureau choices once without per-train requests", async () 
     expect(view.getByText(/当前运行车次已标注 2 \/ 2 趟/)).toBeTruthy();
     const types = within(view.getByRole("group", { name: "列车类别" }));
     expect(types.getAllByRole("button")).toHaveLength(16);
-    for (const label of ["高铁 G", "高铁 X", "特快 T", "快速 K", "直达 Z", "N", "V", "纯数字车次", "其他"]) {
+    for (const label of ["高速 G · 350", "高速 X · >350", "高速 T · 300", "高速 K · 200–250", "普速 Z · 160", "普速 N · 140", "普速 V · 120", "纯数字车次", "其他"]) {
       expect(types.getByRole("button", { name: label })).toBeTruthy();
     }
-    fireEvent.click(types.getByRole("button", { name: "高铁 X" }));
+    expect(view.getByText(/12月28日起采用新配色/)).toBeTruthy();
+    const dotColor = (label: string) => types.getByRole("button", { name: label }).querySelector("i")?.style.background;
+    expect(dotColor("高速 T · 300")).not.toBe(dotColor("普速 Z · 160"));
+    expect(dotColor("高速 K · 200–250")).not.toBe(dotColor("普速 Z · 160"));
+    fireEvent.click(types.getByRole("button", { name: "高速 X · >350" }));
     expect(view.queryByText("G1")).toBeNull();
-    fireEvent.click(types.getByRole("button", { name: "高铁 G" }));
+    fireEvent.click(types.getByRole("button", { name: "高速 G · 350" }));
     expect(view.getByText("G1")).toBeTruthy();
     fireEvent.click(types.getByRole("button", { name: "全部" }));
 
