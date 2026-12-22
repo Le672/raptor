@@ -416,10 +416,10 @@
     "ref:3054": {
       "name": "丹大線",
       "speed": 200,
-      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
-      "kind": "published_reference",
-      "asOf": "2026-12-22",
-      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "sourceUrl": "https://www.china.com.cn/v/news/2015-12/17/content_37338522.htm",
+      "kind": "operating_report",
+      "asOf": "2026-12-23",
+      "note": "央视网转载央广2015年正式开通运营报道明确全程最高时速200；2026年中国网运营十周年报道再次确认200公里时速运输。",
       "names": [
         "丹大線",
         "丹大线"
@@ -2873,6 +2873,45 @@
       "note": "现行资料注明工电中川线兰州西至福利区运营120，福利区至中川机场开通运营最高160；176试验不采用。",
       "names": [
         "中川线"
+      ]
+    },
+    "ref:0450": {
+      "name": "长荆线",
+      "speed": 120,
+      "sourceUrl": "https://www.hb-railway.cn/jtqy/202409/t20240913_134617.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-23",
+      "note": "湖北长荆铁路公司公开2010年电气化完成后提速到120；2026年武汉交通运输局再次确认，非规划速度。",
+      "names": [
+        "长荆线",
+        "長荊線",
+        "长荆铁路"
+      ]
+    },
+    "ref:0687": {
+      "name": "阜六线",
+      "speed": 160,
+      "sourceUrl": "https://news.cnr.cn/native/city/201406/t20140625_515726375.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-23",
+      "note": "央广网2014年6月客运开通报道明确全线一次性以160速度等级开通；不是远期200预留值。",
+      "names": [
+        "阜六线",
+        "阜六線",
+        "阜六铁路"
+      ]
+    },
+    "ref:0903": {
+      "name": "干武线",
+      "speed": 120,
+      "sourceUrl": "https://zdhyy.ijournals.cn/zdhyy/article/pdf/20240205",
+      "kind": "operating_report",
+      "asOf": "2026-12-23",
+      "note": "2024年刊发的既有线工程技术论文明确干武普速线最高旅客列车运行速度120；非设计或试验速度。",
+      "names": [
+        "干武线",
+        "干武線",
+        "干武铁路"
       ]
     }
   }
