@@ -2470,6 +2470,94 @@
       "names": [
         "银巴线"
       ]
+    },
+    "ref:0094": {
+      "name": "临哈线",
+      "speed": 120,
+      "sourceUrl": "https://www.xinhuanet.com/politics/2015-12/01/c_128487752.htm",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "新华社2015-12-01报道额济纳至哈密段开通运营时速120，临河至哈密线最高运营速度依据已开通区段。",
+      "names": [
+        "临哈线"
+      ]
+    },
+    "ref:0057": {
+      "name": "宝成线",
+      "speed": 80,
+      "sourceUrl": "https://www.xinhuanet.com/20240810/e2ca5f5456d7458ab4ae52d6129e3cf4/c.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "新华社2024-08-10明确宝鸡至成都铁路最高运行时速80。",
+      "names": [
+        "宝成线"
+      ]
+    },
+    "ref:0968": {
+      "name": "阿准线",
+      "speed": 120,
+      "sourceUrl": "https://politics.people.com.cn/n1/2020/1207/c1001-31957744.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "国铁集团2020年公布阿富准铁路全线贯通运营，最高运营时速120。",
+      "names": [
+        "阿准线"
+      ]
+    },
+    "ref:0630": {
+      "name": "金山线",
+      "speed": 160,
+      "sourceUrl": "https://sh.people.com.cn/n2/2022/0929/c134768-40144394.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "上海金山铁路公司负责人介绍最高时速160。",
+      "names": [
+        "金山线"
+      ]
+    },
+    "ref:0324": {
+      "name": "津蓟线",
+      "speed": 100,
+      "sourceUrl": "https://zdzqgw.beijing.gov.cn/ztzl/jjjhxqtlsjztgh/202109/t20210903_2483937.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "北京市政府京津冀交通专题资料明确已运营津蓟铁路最高时速100。",
+      "names": [
+        "津蓟线"
+      ]
+    },
+    "relation:13349192": {
+      "name": "钦港铁路",
+      "speed": 90,
+      "sourceUrl": "https://m.tv.gxnews.com.cn/article.php?id=21731091",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "广西新闻网2025年引述钦州港东站站长，钦港货运铁路2024年货车最高运行时速由80提高至90。",
+      "names": [
+        "钦港铁路"
+      ]
+    },
+    "ref:3064": {
+      "name": "长株城际线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?Intercity=%E9%95%BF%E6%A0%AA%E5%9F%8E%E9%99%85%E9%93%81%E8%B7%AF%EF%BC%88%E5%8F%8A%E8%81%94%E7%BB%9C%E7%BA%BF%EF%BC%89",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "工电线长株段实际最高运行160，与设计200区分；长沙西段实际最高120。",
+      "names": [
+        "长株城际线"
+      ]
+    },
+    "ref:3065": {
+      "name": "湘潭城际线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E9%95%BF%E6%A0%AA%E5%9F%8E%E9%99%85%E6%B9%98%E6%BD%AD%E6%94%AF%E7%BA%BF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "工电线湘潭支线实际最高运行160，与设计200区分。",
+      "names": [
+        "湘潭城际线"
+      ]
     }
   }
 }
