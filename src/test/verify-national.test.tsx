@@ -30,6 +30,10 @@ test("loads confirmed bureau choices once without per-train requests", async () 
   const view = render(<NationalRail onPosition={vi.fn()} />);
   try {
     await act(async () => { await vi.advanceTimersByTimeAsync(15000); });
+    const notice = view.getByRole("note", { name: "铁路覆盖网使用说明" });
+    expect(notice.textContent).toContain("非地理地图");
+    expect(notice.textContent).toContain("不表示行政区划或国界");
+    expect(notice.textContent).toContain("不可用于导航");
     expect(fetcher.mock.calls.map(([url]) => url).sort()).toEqual(["/api/rail-bureaus", "/api/rail-national"]);
     expect(equipment).not.toHaveBeenCalled();
     expect(view.getByText(/当前运行车次已标注 2 \/ 2 趟/)).toBeTruthy();

@@ -70,7 +70,7 @@ export const beijingDay = (now: number) => new Date(now + 8 * 3600_000).toISOStr
 export const NEW_TRAIN_PREFIX_DATE = "2026-12-28";
 export function categoryOf(code: string, departureDate: string): NationalCategory {
   const prefix = code.toUpperCase().charAt(0);
-  const highPrefix = departureDate < NEW_TRAIN_PREFIX_DATE ? /^[GX]$/ : /^[GTK]$/;
+  const highPrefix = departureDate < NEW_TRAIN_PREFIX_DATE ? /^[GX]$/ : /^[XGTK]$/;
   if (highPrefix.test(prefix)) return "high";
   if (prefix === "D") return "emu";
   if (prefix === "C") return "intercity";
@@ -79,7 +79,7 @@ export function categoryOf(code: string, departureDate: string): NationalCategor
   return "classic";
 }
 
-const nationalTrainPrefixes = ["G", "X", "D", "C", "S", "T", "K", "Z", "N", "V", "Y", "L", "A"] as const;
+const nationalTrainPrefixes = ["X", "G", "T", "K", "D", "C", "S", "Z", "N", "V", "Y", "L", "A"] as const;
 const regularPrefixes = new Set<string>(nationalTrainPrefixes);
 
 export function trainPrefixOf(code: string): string {
@@ -91,9 +91,9 @@ export function trainPrefixOf(code: string): string {
 export function nationalCategoryOptions(date: string, codes: Iterable<string> = []): { id: string; label: string; color: string }[] {
   const newRules = date >= NEW_TRAIN_PREFIX_DATE;
   const labels: Record<string, string> = {
-    G: "高铁 G", X: "高铁 X", D: newRules ? "动集 D" : "动车 D", C: "城际 C", S: "市郊 S",
-    T: newRules ? "高速 T" : "特快 T", K: newRules ? "高速 K" : "快速 K",
-    Z: newRules ? "普速 Z" : "直达 Z", Y: "旅游 Y", L: "临客 L",
+    G: newRules ? "高速 G · 350" : "高铁 G", X: newRules ? "高速 X · >350" : "高铁 X", D: newRules ? "动集 D · ≤200" : "动车 D", C: newRules ? "城际 C · ≤200" : "城际 C", S: newRules ? "市郊 S · ≤160" : "市郊 S",
+    T: newRules ? "高速 T · 300" : "特快 T", K: newRules ? "高速 K · 200–250" : "快速 K",
+    Z: newRules ? "普速 Z · 160" : "直达 Z", N: newRules ? "普速 N · 140" : "N", V: newRules ? "普速 V · 120" : "V", Y: "旅游 Y", L: "临客 L",
     numeric: "纯数字车次", other: "其他",
   };
   const additional = new Set<string>();

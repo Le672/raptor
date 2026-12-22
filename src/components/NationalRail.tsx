@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, LocateFixed, Search, TrainFront, CircleHelp } from "lucide-react";
+import { ChevronLeft, ChevronRight, LocateFixed, Search, TrainFront, CircleHelp, TriangleAlert } from "lucide-react";
 import { NationalRailMap } from "./NationalRailMap";
 import { beijingDay, categoryOf, nationalCategories, nationalCategoryOptions, nationalTrainsAt, parseNationalTimetable, trainPrefixOf } from "../lib/rail-national";
 import type { NationalTimetable, NationalTrain } from "../lib/rail-national";
@@ -192,7 +192,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
         <div><strong>{todayPlan ? mapped.toLocaleString("zh-CN") : "—"}</strong><span>地图可定位</span></div>
       </div>
       <div className="rail-national-toolbar">
-        <div className="rail-national-filter-group"><span className="rail-national-control-label" title="按车次前缀筛选；没有在跑的类型也保留。地图配色仍按列车始发日分类。">列车类别</span><div className="rail-national-filters" role="group" aria-label="列车类别">
+        <div className="rail-national-filter-group"><span className="rail-national-control-label" title="按新规速度等级排列车次前缀；12月28日零时起 T 为300、K 为200–250 km/h。切换前的车次及跨夜列车仍按始发日归类。">列车类别</span><div className="rail-national-filters" role="group" aria-label="列车类别">
           <button type="button" aria-pressed={prefix === "all"} onClick={() => { setPrefix("all"); setPage(0); setSelectedId(""); }}>全部</button>
           {prefixOptions.map(value => {
             const { id } = value;
@@ -228,6 +228,13 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
       </div>
       <div className="rail-national-grid">
         <div className="rail-national-map-panel">
+          <div className="rail-national-coverage-notice" role="note" aria-label="铁路覆盖网使用说明">
+            <TriangleAlert size={22} aria-hidden="true" />
+            <div>
+              <strong>铁路线路覆盖示意 · 非地理地图</strong>
+              <p>本图仅呈现铁路线路及列车运行示意，不表示行政区划或国界，不可用于导航、测绘或地理边界判断。列车位置依据时刻表估算，并非实时定位。</p>
+            </div>
+          </div>
           <div className="rail-national-map-tools">
             <div className="rail-national-station-filter">
               <label><span>车站标记</span>

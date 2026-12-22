@@ -23,11 +23,13 @@ test("uses the 12/28 Beijing departure date, not the observer date, to distingui
 });
 
 test("lists each public prefix even without trains, and adds new letters found in the snapshot", () => {
-  const base = ["G", "X", "D", "C", "S", "T", "K", "Z", "N", "V", "Y", "L", "A", "numeric", "other"];
+  const base = ["X", "G", "T", "K", "D", "C", "S", "Z", "N", "V", "Y", "L", "A", "numeric", "other"];
   expect(nationalCategoryOptions("2026-12-18").map(({ id }) => id)).toEqual(base);
   const withOther = nationalCategoryOptions("2026-12-28", ["p120", "P121", "Ｒ１０", "G2", "6888"]);
   expect(withOther.map(({ id }) => id)).toEqual([...base.slice(0, -2), "P", "R", "numeric", "other"]);
-  expect(withOther.find(x => x.id === "T")?.label).toBe("高速 T");
+  expect(withOther.find(x => x.id === "T")?.label).toBe("高速 T · 300");
+  expect(withOther.find(x => x.id === "K")?.label).toBe("高速 K · 200–250");
+  expect(categoryOf("X10", "2026-12-28")).toBe("high");
   expect(nationalCategoryOptions("2026-12-18").find(x => x.id === "T")?.label).toBe("特快 T");
 });
 
