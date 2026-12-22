@@ -36,3 +36,9 @@ it("groups documented Guangdong Intercity under Guangzhou Metro without replacin
  expect(resolveNationalRailOperator({...trip, guangdongIntercity:false}, daily, new Map())).toEqual({official:"广州局", operator:"广州局"});
  expect(resolveNationalRailOperator({...trip, trainNo:"6C0000C47212",guangdongIntercity:false}, daily, new Map())).toEqual({official:undefined, operator:undefined});
 });
+
+it("recognizes the official 青藏公司 alias and preserves exact suffix-bearing train codes",()=>{
+ expect(bureauFromOperator("青藏公司")).toBe("青藏局");
+ const row={date:"2026-12-22",code:"G123A",trainNo:"2400000G123A",bureau:"青藏公司"};
+ expect(buildBureauIndex([row]).get(bureauKey(row))).toBe("青藏局");
+});

@@ -1,0 +1,8 @@
+[{
+  "code": "Z21",
+  "trainNo": "2400000Z210Y",
+  "queryDate": "2026-12-22",
+  "checkedAt": 1797929422311,
+  "endpoint": "https://kyfw.12306.cn/wxxcx/wechat/bigScreen/queryTrainBureau",
+  "response": {"noLogin":"Y","data":{"bureau_code_name":"青藏公司","bureau_code":"O"},"now":"1797929422311","errorCode":"","status":true,"errorMsg":""}
+}]

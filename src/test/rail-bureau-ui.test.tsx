@@ -16,7 +16,7 @@ it("filters the plotted trains and list together, including a separate unknown o
  render(<NationalRail onPosition={()=>{}}/>);
  await screen.findByRole("button",{name:"上海局（1）"});
  expect(screen.queryByRole("button",{name:/自动核对/})).not.toBeInTheDocument();
- expect(screen.getByText(/每周更新/)).toBeInTheDocument();
+ expect(screen.getByText(/非当日全量复核/)).toBeInTheDocument();
  const selector=within(screen.getByRole("group",{name:"担当局／运营方"}));
  fireEvent.click(selector.getByRole("button",{name:/^上海局（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G1$/);

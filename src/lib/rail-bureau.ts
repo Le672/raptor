@@ -37,7 +37,7 @@ export function bureauFromOperator(value: unknown): string | null {
   const match = value.split("·", 1)[0].trim().replace(/^中国铁路/, "").replace(/集团(?:有限)?公司$/, "").replace(/铁路局$/, "局");
   if (["广州地铁", "广州地铁集团", "广东城际", "广东城际运营公司", "广东城际铁路运营公司", "广东城际铁路运营有限公司"].includes(match)) return GUANGZHOU_METRO;
   if (["广铁集团", "广铁", "广州铁路"].includes(match)) return "广州局";
-  if (["青藏铁路", "青藏集团"].includes(match)) return "青藏局";
+  if (["青藏铁路", "青藏集团", "青藏公司"].includes(match)) return "青藏局";
   return match.endsWith("局") && bureaus.includes(match.slice(0, -1)) ? match : null;
 }
 export type BureauIdentity = { date: string; code: string; trainNo?: string };
@@ -47,7 +47,7 @@ export function buildBureauIndex(input: unknown): Map<string, string> {
   if (!Array.isArray(input) || input.length > 30000) return index;
   for (const row of input) {
     if (!row || typeof row.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)
-      || typeof row.code !== "string" || !/^[A-Z]?\d{1,5}$/.test(row.code)
+      || typeof row.code !== "string" || !/^(?:[A-Z]?\d{1,5}|[A-Z]\d{1,4}[A-Z])$/.test(row.code)
       || typeof row.trainNo !== "string" || !/^[A-Z0-9]{6,24}$/i.test(row.trainNo)) continue;
     const bureau = bureauFromOperator(row.bureau), key = bureauKey(row);
     if (!bureau || ambiguous.has(key)) continue;

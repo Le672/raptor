@@ -9,6 +9,7 @@ on:
       - '.github/workflows/update-rail-bureaus.yml'
       - 'scripts/build-rail-bureaus.mjs'
       - 'scripts/test-build-rail-bureaus.mjs'
+      - 'scripts/rail-bureau-observations.json'
 permissions:
   contents: write
 concurrency:
@@ -17,17 +18,15 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 295
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node --test scripts/test-build-rail-bureaus.mjs
-      - name: Refresh dated roster reference with a serial budget
-        env:
-          # A requested workflow dispatch or collector update must recheck cached identities as well.
-          RAIL_BUREAU_MISSING_ONLY: '0'
+      - name: Validate recorded 12306 evidence offline
+        # No automated 12306 traffic; an operator-approved source is required for new acquisition.
         run: |
           mkdir -p .rail-bureaus
           git fetch --depth=1 origin refs/heads/rail-national-data
@@ -37,7 +36,7 @@ jobs:
             git fetch --depth=1 origin "$parent"
             git show "$parent:bureaus.json" > .rail-bureaus/previous.json
           fi
-          node scripts/build-rail-bureaus.mjs .rail-bureaus/schedule.json .rail-bureaus/previous.json .rail-bureaus/bureaus.json
+          node scripts/build-rail-bureaus.mjs --offline .rail-bureaus/schedule.json .rail-bureaus/previous.json .rail-bureaus/bureaus.json scripts/rail-bureau-observations.json
           if [[ ! -s .rail-bureaus/bureaus.json ]]; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

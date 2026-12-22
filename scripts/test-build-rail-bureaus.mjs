@@ -62,3 +62,32 @@ test('passes full identity to fetch the correct 12306 running date and refreshes
  assert.deepEqual(seen,[row]);
  assert.deepEqual(batch.rows,[[...row,'上海局',clock]]);
 });
+import { rosterCoverage, mergeRecordedBureaus } from './build-rail-bureaus.mjs';
+test('retains verified history but records only exact official dated evidence, never a guessed operator',()=>{
+ const now=1797929422311;
+ const timetable={schema:1,days:[['2026-12-21'],['2026-12-22']],trains:[
+   ['Z21',2,[],[],'2400000Z210Y'],['G1',3,[],[],'24000000100A'],['G1',3,[],[],'24000000100A'],
+   ['G2',1,[],[],'24000000200A'],['G2',2,[],[],'24000000200B'],['G3',2,[],[],'24000000300A'],['G3',2,[],[],'24000000300B'],
+ ]};
+ const prior={schema:1,generatedAt:now-1000,eligible:6,rows:[['G1','24000000100A','北京局',now-1000],['G9','24000000900A','广州局',now-2000]]};
+ const evidence=(code,trainNo,queryDate,raw)=>({code,trainNo,queryDate,checkedAt:now,endpoint:'https://kyfw.12306.cn/wxxcx/wechat/bigScreen/queryTrainBureau',response:{status:true,data:{bureau_code_name:raw,bureau_code:'O'}}});
+ const covered=rosterCoverage(timetable);
+ assert.deepEqual(covered,{validIdentities:6,eligible:4,excludedAmbiguous:2,invalidRows:0,duplicateRows:1});
+ const result=mergeRecordedBureaus(timetable,prior,[
+   evidence('Z21','2400000Z210Y','2026-12-22','青藏公司'),
+   evidence('G2','24000000200B','2026-12-21','上海'), // wrong identity/date
+   evidence('G3','24000000300A','2026-12-22','上海'), // ambiguous same date
+   evidence('G2','24000000200A','2026-12-21','未知'), // unrecognized official value
+ ],{now});
+ assert.equal(result.eligible,4); assert.equal(result.updated,1); assert.equal(result.retained,1); assert.equal(result.unknown,2);
+ assert.equal(result.rejectedEvidence,3); assert.equal(result.rows.length,2);
+ assert.deepEqual(result.archivedRows,[prior.rows[1]]);
+ assert.equal(result.rows.find(r=>r[0]==='Z21')[2],'青藏局');
+ assert.deepEqual(result.rows.find(r=>r[0]==='Z21').slice(3),[now,{queryDate:'2026-12-22',rawBureau:'青藏公司',bureauCode:'O',source:'12306',endpoint:'https://kyfw.12306.cn/wxxcx/wechat/bigScreen/queryTrainBureau'}]);
+ assert.deepEqual(result.rows.find(r=>r[0]==='G1'),prior.rows[0]);
+ const second=mergeRecordedBureaus(timetable,result,[evidence('Z21','2400000Z210Y','2026-12-22','青藏公司')],{now:now+100});
+ assert.equal(second.updated,0); assert.equal(second.generatedAt,result.generatedAt); assert.deepEqual(second.rows,result.rows); assert.deepEqual(second.archivedRows,result.archivedRows);
+ const reappeared={...timetable,trains:[...timetable.trains,['G9',2,[],[],'24000000900A']]};
+ const third=mergeRecordedBureaus(reappeared,result,[],{now:now+100});
+ assert.deepEqual(third.rows.find(r=>r[0]==='G9'),prior.rows[1]); assert.equal(third.updated,0);
+});

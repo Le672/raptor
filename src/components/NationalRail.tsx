@@ -221,7 +221,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           <div className="rail-national-bureau-meta" title="担当局采用 12306 数据；港铁按官方时刻表的动感号车次及始终到核对，单列运营方，不覆盖 12306 担当局。">
             {filterCompany && <strong>运营公司：{filterCompany}</strong>}
             <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前运行车次已标注 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
-            <small>{snapshot ? `12306 快照 ${snapshot.date} · 每周更新` : "每周更新 · 未标注不推断"}</small>
+            <small>{snapshot ? `12306 历史参考快照 ${snapshot.date} · 非当日全量复核` : "暂无已验证快照 · 未标注不推断"}</small>
           </div>
         </div>
         <div className="rail-national-view-actions">
