@@ -90,7 +90,7 @@ export function equipmentFields(equipment: TrainEquipment): EquipmentFields {
 export function equipmentLabel(train: EquipmentFields) {
   return `${train.trainsetScope === "inferred" ? "历史推断车型" : train.trainsetScope === "reference" && train.trainsetModel ? "参考车型" : "车型"}：${train.trainsetModel || "暂无可核实资料"}` +
     (train.trainsetScope === "inferred" && train.trainsetHistory ? ` · 最近记录 ${train.trainsetHistory.lastSeen}${train.trainsetHistory.changed ? " · 近期有换型" : ""}` : "") +
-    (train.trainOperator ? ` · 担当 ${train.trainOperator}` : "") + (train.trainsetOwner ? ` · 配属 ${train.trainsetOwner}` : "");
+    (train.trainOperator ? ` · 担当参考（未绑定日期） ${train.trainOperator}` : "") + (train.trainsetOwner ? ` · 配属 ${train.trainsetOwner}` : "");
 }
 export function equipmentTitle(train: EquipmentFields) {
   if (!train.trainsetSource) return undefined;
@@ -101,5 +101,5 @@ export function equipmentTitle(train: EquipmentFields) {
       (h.confidence === "limited" ? "样本有限或记录较旧，仅供参考。" : "") + "实际编组可能调整。";
   }
   return `${train.trainsetSource} ${train.trainsetScope === "dated" ? `按 ${train.trainsetDate} 始发日请求的计划车型资料` : "参考车型资料（未绑定指定日期）"}` +
-    (train.trainsetNumber ? ` · 车组 ${train.trainsetNumber}` : "") + "；具体编组可能调整。担当为客运运营单位，配属为车辆单位。";
+    (train.trainsetNumber ? ` · 车组 ${train.trainsetNumber}` : "") + "；具体编组可能调整。担当资料来自未绑定日期的参考接口，并非当日核实路局；配属为车辆单位。";
 }

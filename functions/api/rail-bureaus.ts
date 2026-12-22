@@ -1,4 +1,4 @@
-import { readRailBureaus } from "../_utils/rail-bureaus";
+// Legacy D1 rail_bureau_observations were populated by undated duty data; preserve but do not publish them as dated evidence.
 import type { PortalDatabase } from "../_utils/db";
 import { beijingDay } from "../../src/lib/rail-national";
 import { buildBureauReferences, type BureauSnapshot } from "../../src/lib/rail-bureau";
@@ -46,16 +46,9 @@ async function readSnapshot(now: number): Promise<BureauSnapshot | null> {
   }
 }
 
-export async function onRequestGet({ env }: { env: { DB?: PortalDatabase } }) {
-  const now = Date.now(), today = beijingDay(now);
-  const [snapshotResult, observed] = await Promise.allSettled([
-    readSnapshot(now), env.DB ? readRailBureaus(env.DB, today) : Promise.resolve([]),
-  ]);
-  const snapshot = snapshotResult.status === "fulfilled" ? snapshotResult.value :
-    previous?.value && Date.parse(previous.value.date + "T00:00:00+08:00") >= now - 21 * 86400000 ? previous.value : null;
-  const rows = observed.status === "fulfilled" ? observed.value : [];
-  if (!snapshot && snapshotResult.status === "rejected" && observed.status === "rejected") {
-    return Response.json({ error: "担当铁路局资料暂不可用" }, { status: 503, headers: { "Cache-Control": "no-store" } });
-  }
-  return Response.json({ source: "12306", rows, snapshot }, { headers: { "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } });
+export async function onRequestGet(_context: { env: { DB?: PortalDatabase } }) {
+  const snapshot = await readSnapshot(Date.now());
+  // Historical snapshots are the verified dated source. Legacy D1 observations
+  // have no provenance and must never override or increase verified coverage.
+  return Response.json({ source: "12306", rows: [], snapshot }, { headers: { "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } });
 }

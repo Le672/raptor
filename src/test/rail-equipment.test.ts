@@ -15,7 +15,7 @@ describe("official equipment priority and identity", () => {
     expect(equipment).toMatchObject({ model: "CR400AF-A", number: "CR400AF-A-2194", source: "12306", scope: "dated", date,
       owner: null, operator: "广州局 · 长沙客运段", checkedAt: at });
     expect(equipment).not.toHaveProperty("coachPicList");
-    expect(equipmentLabel({ trainsetModel: equipment.model, trainOperator: equipment.operator })).toBe("车型：CR400AF-A · 担当 广州局 · 长沙客运段");
+    expect(equipmentLabel({ trainsetModel: equipment.model, trainOperator: equipment.operator })).toBe("车型：CR400AF-A · 担当参考（未绑定日期） 广州局 · 长沙客运段");
   });
   it("marks undated records as references and rejects unsuccessful service envelopes", () => {
     expect(parseOfficialEquipment({ ...car, status: -1 }, duty, date, at)).toMatchObject({ model: "CR400AF", scope: "reference", number: null });
