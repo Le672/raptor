@@ -26,7 +26,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "check": "tsc -b --noEmit",
-    "test": "vitest run",
+    "test": "node scripts/run-tests.mjs",
     "cap:sync": "npm run build && npx cap sync android",
     "cap:android": "npm run build && npx cap sync android && npx cap open android",
     "electron:dev": "npm run build:desktop && electron electron/main.cjs",
@@ -39,7 +39,8 @@
     "nations:test": "vitest run --config games/age-of-nations/vitest.config.ts",
     "mystery:dev": "vite --config games/fog-harbor-files/vite.config.ts",
     "mystery:build": "tsc -p games/fog-harbor-files/tsconfig.json && node scripts/build-fog-harbor-files.mjs",
-    "mystery:test": "vitest run --config games/fog-harbor-files/vitest.config.ts"
+    "mystery:test": "vitest run --config games/fog-harbor-files/vitest.config.ts",
+    "test:browser": "playwright test --config games/age-of-nations/playwright.config.mjs && npm run mystery:build && playwright test --config games/fog-harbor-files/playwright.config.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.1",
@@ -59,6 +60,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
+    "@playwright/test": "1.66.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
     "@types/leaflet": "1.9.21",
@@ -68,8 +70,10 @@
     "@vitejs/plugin-react": "^4.4.1",
     "autoprefixer": "^10.4.21",
     "babel-plugin-react-dev-locator": "^1.0.0",
+    "crypto-js": "4.2.0",
     "electron": "^31.7.7",
     "electron-builder": "^24.13.3",
+    "esbuild": "0.25.12",
     "eslint": "^9.25.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
@@ -83,7 +87,6 @@
     "vite": "^6.3.5",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^3.2.4",
-    "wrangler": "^4.115.0",
-    "esbuild": "0.25.12"
+    "wrangler": "^4.115.0"
   }
 }
