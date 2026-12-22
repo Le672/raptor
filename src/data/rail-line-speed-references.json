@@ -1934,6 +1934,217 @@
       "names": [
         "魏塔线"
       ]
+    },
+    "ref:0454": {
+      "name": "西户线",
+      "speed": 100,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E8%A5%BF%E6%88%B7%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "阿房宫南至户县段现行技术资料分别列最高运行速度100，非预留120。",
+      "names": [
+        "西户线"
+      ]
+    },
+    "ref:0508": {
+      "name": "张博线",
+      "speed": 70,
+      "sourceUrl": "https://jt.zibo.gov.cn/gongkai/channel_c_5f9fa491ab327f36e4c1306c_5fb3bcd2a40661f2aebb98a8/doc_621dbba742c60ef99a4c22c1_d0c06315df59aa6fd61142037ea49f49.pdf",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "既有货运速度维持70；2026年仍处改造阶段，不采用拟定客运100。",
+      "names": [
+        "张博线"
+      ]
+    },
+    "ref:0005": {
+      "name": "京九线",
+      "speed": 160,
+      "sourceUrl": "https://news.cnr.cn/native/gd/20260901/t20260901_527801042.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "2026年通车30周年报道明确目前旅客列车最高运行时速160。",
+      "names": [
+        "京九线",
+        "京九線"
+      ]
+    },
+    "ref:0313": {
+      "name": "大秦线",
+      "speed": 90,
+      "sourceUrl": "https://news.cnr.cn/native/gd/20180906/t20180906_524352659.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "重车80、空车90，以公开现行运行速度较高者90为全线等级。",
+      "names": [
+        "大秦线"
+      ]
+    },
+    "ref:2302": {
+      "name": "朔黄线",
+      "speed": 90,
+      "sourceUrl": "https://m.fx361.com/news/2020/1009/15220694.html",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "中铁五院技术论文明确神池南至黄骅港各区段线路允许速度80或90；采用最高90。",
+      "names": [
+        "朔黄线"
+      ]
+    },
+    "ref:0097": {
+      "name": "瓦日线",
+      "speed": 90,
+      "sourceUrl": "https://www.jcgov.gov.cn/dtxx/sxyw/202512/t20251226_2301642.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "晋城市政府2025年12月报道明确最高运行时速由80提升90，不取设计120。",
+      "names": [
+        "瓦日线"
+      ]
+    },
+    "ref:0099": {
+      "name": "浩吉线",
+      "speed": 120,
+      "sourceUrl": "https://journals.nassg.org/index.php/ptc/article/viewFile/6845/6403#page=2",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "西安局机务段工程技术研究2025年列线路最高允许速度120，区别货车实际运行通常80至90。",
+      "names": [
+        "浩吉线"
+      ]
+    },
+    "ref:0954": {
+      "name": "南疆线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E5%8D%97%E7%96%86%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "现行技术资料吐鲁番至库尔勒各运营段最高运行速度160，库喀区段不据设计或拟建提速。",
+      "names": [
+        "南疆线"
+      ]
+    },
+    "ref:0095": {
+      "name": "包西线",
+      "speed": 200,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E5%8C%85%E8%A5%BF%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "甘富段技术最高运行200，包罕、罕神及富西等段160；按最高运营技术级归并。",
+      "names": [
+        "包西线"
+      ]
+    },
+    "ref:0694": {
+      "name": "昌福线",
+      "speed": 200,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E6%98%8C%E7%A6%8F%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "技术资料最高运行200，试验220不计入。",
+      "names": [
+        "昌福线"
+      ]
+    },
+    "ref:0430": {
+      "name": "汉丹线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E6%B1%89%E4%B8%B9%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "襄枣、枣随、随县、随孝、长江埠、孝武等运营段均列160；设计200不当现行速度。",
+      "names": [
+        "汉丹线"
+      ]
+    },
+    "ref:0816": {
+      "name": "达成线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E8%BE%BE%E6%88%90%E9%93%81%E8%B7%AF%EF%BC%88%E5%8F%8A%E8%81%94%E7%BB%9C%E7%BA%BF%EF%BC%89",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "工电达成线达遂段2011降到160；遂成段是另一个物理线号，不据旧全程同名抬级。",
+      "names": [
+        "达成线"
+      ]
+    },
+    "ref:0717": {
+      "name": "石长线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E7%9F%B3%E9%95%BF%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "石门县北至捞刀河最高技术运行160，试验176不计。",
+      "names": [
+        "石长线"
+      ]
+    },
+    "ref:0096": {
+      "name": "太中线",
+      "speed": 160,
+      "sourceUrl": "https://journey.china-emu.cn/RailRoads/Line/?LineName=%E5%A4%AA%E4%B8%AD%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "太定、定中运营段最高运行160，设计200、试验220均排除。",
+      "names": [
+        "太中线"
+      ]
+    },
+    "ref:0830": {
+      "name": "中老昆万线",
+      "speed": 200,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E4%B8%AD%E8%80%81%E6%98%86%E4%B8%87%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "中国境内物理线号昆玉段最高200，玉景、景磨最高160，按同线最高200；不以跨境车辆速度抬升。",
+      "names": [
+        "中老昆万线",
+        "中老昆萬綫"
+      ]
+    },
+    "ref:0056": {
+      "name": "襄渝线",
+      "speed": 160,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E8%A5%84%E6%B8%9D%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开现行资料列新建二线最高160，线路原段限速较低；达州段技术资料亦为160。",
+      "names": [
+        "襄渝线"
+      ]
+    },
+    "ref:0349": {
+      "name": "唐包线",
+      "speed": 160,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%94%90%E5%8C%85%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开线路技术表最高运行：张唐120、张集160、集包100，按同一物理线最高160。",
+      "names": [
+        "唐包线"
+      ]
+    },
+    "ref:4094": {
+      "name": "格库线",
+      "speed": 120,
+      "sourceUrl": "https://www.xinhuanet.com/politics/2020-12/09/c_1126839404.htm",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "开通公告明确最高运营时速120，非仅设计。",
+      "names": [
+        "格库线"
+      ]
+    },
+    "ref:0084": {
+      "name": "峨广线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E6%88%90%E6%98%86%E9%93%81%E8%B7%AF%E5%A4%8D%E7%BA%BF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "峨冕、冕米、米攀、攀永、永广已开通段均列最高运行160；2024官方暂不适合提至200。",
+      "names": [
+        "峨广线"
+      ]
     }
   }
 }
