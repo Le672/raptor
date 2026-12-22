@@ -2739,6 +2739,86 @@
       "names": [
         "龙老联络线"
       ]
+    },
+    "ref:0810": {
+      "name": "重庆东环线",
+      "speed": 160,
+      "sourceUrl": "https://admin.cq.gov.cn/ywdt/bmts/202306/t20230614_12064337.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "重庆市政府2023报道线路全长158公里，运营时速160公里。",
+      "names": [
+        "重庆东环线"
+      ]
+    },
+    "ref:0501": {
+      "name": "胶济线",
+      "speed": 120,
+      "sourceUrl": "https://www.fx361.com/page/2021/1216/9381617.shtml",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "《四川建筑》2021年第5期论文明确既有线最高运行120，与客专200和160提速研究方案区分。",
+      "names": [
+        "胶济线"
+      ]
+    },
+    "ref:0644": {
+      "name": "合九线",
+      "speed": 120,
+      "sourceUrl": "https://m.thepaper.cn/newsDetail_forward_10446450",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "中国铁路上海局集团官方发布2020年资料，明确合安高铁开通前既有合九铁路客车最高时速120；后续未查见既有主线提高客运速度。",
+      "names": [
+        "合九线",
+        "合九線"
+      ]
+    },
+    "relation:19325515": {
+      "name": "隆泸叙线",
+      "speed": 120,
+      "sourceUrl": "https://wap.sasac.gov.cn/n2588025/n2588129/c35204745/content.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "国资委发布2025年开通并明确线路由80跃升120，需生产身份核实。 已核对新线关系19325515；旧隆叙关系12379522不覆盖。",
+      "names": [
+        "隆泸叙线"
+      ]
+    },
+    "ref:2751": {
+      "name": "南防线",
+      "speed": 120,
+      "sourceUrl": "https://news.cnhubei.com/shehui/p/10819997.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "2019年5月31日南防铁路电气化全线开通，报道明确线路最高运行120、货物列车最高80；广西政协2019年消息亦确认。",
+      "names": [
+        "南防线"
+      ]
+    },
+    "ref:0710": {
+      "name": "广珠线",
+      "speed": 120,
+      "sourceUrl": "https://finance.people.com.cn/n/2012/1230/c70846-20058435.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "2012年开通时铁路部门明确江村至高栏港线路最高运行速度120；不同于货运列车具体运行速度。",
+      "names": [
+        "广珠线",
+        "廣珠線"
+      ]
+    },
+    "ref:0713": {
+      "name": "南沙港线",
+      "speed": 120,
+      "sourceUrl": "https://www.gz.gov.cn/attachment/7/7874/7874348/8495357.pdf#page=12",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "广州市政府发布枢纽报告，明确2021年开通运营的南沙港铁路时速120、正线88公里，广东大湾区门户另有同样运营线路参数。",
+      "names": [
+        "南沙港线",
+        "南沙港線"
+      ]
     }
   }
 }
