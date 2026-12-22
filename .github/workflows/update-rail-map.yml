@@ -48,16 +48,13 @@ jobs:
       - name: Verify classified assets and Pages file limit before publishing data
         if: steps.rail-map.outputs.generated == 'true'
         run: |
-          python -m unittest discover -s scripts -p test_rail_service_grades.py
-          mkdir -p .wrangler/rail-map
-          git fetch --depth=1 origin refs/heads/rail-national-data
-          git show FETCH_HEAD:schedule.json > .wrangler/rail-map/service-schedule.json
-          python scripts/build-national-rail-overview.py --classified --service-timetable .wrangler/rail-map/service-schedule.json
+          python -m unittest discover -s scripts -p test_rail_actual_line_speeds.py
+          python scripts/build-national-rail-overview.py --classified
           npm run build
           test "$(find dist -type f | wc -l)" -le 20000
           version=$(jq -er .version dist/rail-network/manifest.json)
           folder="dist/rail-network/$version/$(jq -er .lineSpeedFolder src/data/rail-map-version.json)"
-          jq -e --arg version "$version" '.version == $version and .basis == "whole-line-max-service-v1" and (.tiles | length > 100)' "$folder/raster.json" >/dev/null
+          jq -e --arg version "$version" '.version == $version and .basis == "whole-line-source-speed-v2" and (.tiles | length > 100)' "$folder/raster.json" >/dev/null
           test "$(wc -c < "$folder/raster.json")" -lt 65000
       - name: Publish only the validated railway snapshot
         if: steps.rail-map.outputs.generated == 'true'

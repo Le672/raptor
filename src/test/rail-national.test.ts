@@ -98,8 +98,8 @@ describe("nationwide timetable positions", () => {
       lines: [[[110, 30], [110.02, 30]], [[110, 30.01], [110.02, 30.01]]] });
     const fetchMock = vi.fn(async (url: string) => {
       if (url === `/rail-network/${file}`) return new Response(payload);
-      if (url === `/rail-network/${version}/${(mapVersion as { lineSpeedFolder?: string }).lineSpeedFolder ?? "national-service-v1"}/index.json`) return Response.json({
-        version, tiles: [], trackTypes: "80", basis: "whole-line-max-service-v1",
+      if (url === `/rail-network/${version}/${(mapVersion as { lineSpeedFolder?: string }).lineSpeedFolder ?? "national-source-speed-v2"}/index.json`) return Response.json({
+        version, tiles: [], trackTypes: "80", basis: "whole-line-source-speed-v2",
         geometry: [{ file, first: 0, count: 2, bytes: new TextEncoder().encode(payload).length,
           sha256: "", bounds: [109, 29, 111, 31] }],
       });

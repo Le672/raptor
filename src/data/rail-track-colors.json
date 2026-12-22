@@ -1,8 +1,18 @@
 [
   {
-    "label": "无已匹配客运车次／专用线",
+    "label": "无速度资料／专用线",
     "color": "#8197a5",
     "alpha": 145
+  },
+  {
+    "label": "≤80",
+    "color": "#7f8da6",
+    "alpha": 200
+  },
+  {
+    "label": "100",
+    "color": "#8f99c7",
+    "alpha": 205
   },
   {
     "label": "120",
@@ -35,12 +45,17 @@
     "alpha": 240
   },
   {
-    "label": "350",
-    "color": "#bc91ff",
-    "alpha": 245
+    "label": "310",
+    "color": "#e76d8b",
+    "alpha": 244
   },
   {
-    "label": "400级／X",
+    "label": "350",
+    "color": "#bc91ff",
+    "alpha": 248
+  },
+  {
+    "label": "400",
     "color": "#f75ee0",
     "alpha": 255
   }

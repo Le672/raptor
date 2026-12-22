@@ -1,0 +1,111 @@
+"""Whole-line actual-speed references, never a train-number or design-speed estimate.
+
+Published operating reports/technical references override OSM speed tags. Where
+independent operating evidence is absent, OSM explicit maxspeed is a reference
+only (not an assertion of commercial operating speed). Unknown remains neutral.
+"""
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import json
+from rail_line_operating_speeds import OUT_OF_SCOPE, OperatingSpeedRegistry, normalized
+from rail_service_grades import LineGroups, read_asset
+
+BASIS = 'whole-line-source-speed-v2'
+BANDS = (80,100,120,140,160,200,250,300,310,350,400)
+
+
+def band(speed):
+    return 0 if not speed else 1+sum(speed >= x for x in BANDS[1:])
+
+
+def classify_records(records, sources, today=None):
+    today = today or (datetime.now(timezone.utc)+timedelta(hours=8)).date().isoformat()
+    lengths=Counter(); names=defaultdict(Counter); tags=defaultdict(Counter); ways={}; first_ways={}
+    for key,way,length,speed,flags,labels in records:
+        if not key or flags & OUT_OF_SCOPE:continue
+        lengths[key]+=length
+        first_ways.setdefault(key,way)
+        for label in labels:names[key][label]+=length
+        if 0 < speed <= 350:
+            tags[key][speed]+=length
+            if (key,speed) not in ways:ways[key,speed]=way
+    lines={}
+    for key,length in lengths.items():
+        row=sources.get(key)
+        # An OSM ref may be reused. Require agreement with its actual mapped
+        # infrastructure name before applying an archived reference.
+        if row and row.get('names') and not (set(map(normalized,row['names'])) & set(map(normalized,names[key]))):row=None
+        if row:
+            row=dict(row); future=row.pop('future',None)
+            if future and today>=future['effectiveDate']:
+                row.update(future)
+        else:
+            # Avoid a tiny station/junction track setting the class of a long
+            # main line. Preserve the actual highest consistently tagged speed.
+            minimum=min(length,10000,max(100,min(500,length*.1),length*.02))
+            candidates=[s for s,n in tags[key].items() if n>=minimum]
+            if candidates:
+                speed=max(candidates)
+                row={'speed':speed,'kind':'mapped_speed','sourceUrl':f'https://www.openstreetmap.org/way/{ways[key,speed]}','taggedAtSpeedKm':round(tags[key][speed]/1000,3)}
+            else:
+                row={'speed':0,'kind':'no_public_speed','sourceUrl': f'https://www.openstreetmap.org/relation/{key.split(":",1)[1]}' if key.startswith('relation:') else f'https://www.openstreetmap.org/way/{first_ways[key]}'}
+        lines[key]={**row,'name':row.get('name') or next(iter(names[key].most_common(1)),(key,0))[0],'names':list(names[key]),'trackKm':round(length/1000,3),'mappedSpeedKm':{str(s):round(n/1000,3) for s,n in sorted(tags[key].items())}}
+    classes=[]; counts=defaultdict(Counter)
+    for key,way,length,speed,flags,labels in records:
+        if flags&OUT_OF_SCOPE:
+            kind,value='excluded',0
+        elif key:
+            row=lines[key];kind,value=row['kind'],row['speed']
+        elif 0<speed<=350:
+            kind,value='unidentified_mapped_speed',speed
+        else:
+            kind,value='unidentified_no_speed',0
+        classes.append(band(value));counts[kind]['edges']+=1;counts[kind]['meters']+=length
+    return classes,{'basis':BASIS,'asOf':today,'lines':lines,'lineCount':len(lines),'match':{k:{'edges':v['edges'],'trackKm':round(v['meters']/1000,3)} for k,v in counts.items()}}
+
+
+def classify_network(root,manifest,catalog,registry_data,today=None):
+    if catalog.get('schema')!=1:raise ValueError('Invalid railway speed source catalog')
+    source_rows=catalog['lines']; today=today or (datetime.now(timezone.utc)+timedelta(hours=8)).date().isoformat()
+    for key,row in source_rows.items():
+        if not (0<row['speed']<=400 or row['speed']==0 and row['kind']=='not_operating_yet') or not row['sourceUrl'].startswith(('https://','http://')):
+            raise ValueError(f'Invalid line speed source {key}')
+    version=manifest['version']; graph=read_asset(root,manifest['graph']);edges=[]
+    for desc in graph['edgeFiles']:
+        part=read_asset(root,desc)
+        if part['version']!=version or part['first']!=len(edges) or len(part['edges'])!=desc['count']:raise ValueError('Incomplete speed graph')
+        edges.extend(part['edges'])
+    if len(edges)!=manifest['counts']['edges']:raise ValueError('Missing edges')
+    identity=read_asset(root,manifest['lineIdentity']);
+    if identity['version']!=version:raise ValueError('Wrong line identity')
+    metadata={w:(n,r,l) for w,n,r,l in identity['ways']};groups=LineGroups(metadata)
+    # Only exact, specific names without a contradictory reference/relation
+    # may receive an identity. Generic line labels are not merged nationally.
+    name_to_keys=defaultdict(set)
+    for w,m in metadata.items():
+        k=groups.key(m)
+        if k:
+            for n in m[0]:name_to_keys[normalized(n)].add(k)
+    reg=OperatingSpeedRegistry(registry_data); legacy=defaultdict(set);records=[]
+    for desc in manifest['geometry']:
+        part=read_asset(root,desc)
+        if part['version']!=version or part['first']!=len(records) or len(part['osmWays'])!=desc['count']:raise ValueError('Incomplete speed geometry')
+        for w in part['osmWays']:
+            _,_,length,speed,flags=edges[len(records)];m=metadata.get(w,((),(),()));key=groups.key(m)
+            if not key and not m[1] and not m[2] and m[0]:
+                candidates=set().union(*(name_to_keys[normalized(n)] for n in m[0]))
+                if len(candidates)==1:key=next(iter(candidates))
+                elif not candidates and len(m[0])==1 and len(m[0][0])>=3 and (m[0][0].endswith('线') or m[0][0].endswith('铁路')) and m[0][0] not in {'联络线','铁路正线','铁路支线','西干线','东干线','南干线','北干线'}:key='name:'+m[0][0]
+            if key and key not in source_rows:
+                rid,_=reg.resolve(w,flags,m)
+                if rid:legacy[key].add(rid)
+            records.append((key,w,length,speed,flags,m[0]))
+    if len(records)!=len(edges):raise ValueError('Geometry/graph length mismatch')
+    merged=dict(source_rows)
+    for key,ids in legacy.items():
+        if len(ids)==1:
+            row=reg.lines[next(iter(ids))];merged[key]={'speed':row['maxOperatingSpeedKmh'],'name':row['name'],'sourceUrl':row['sourceUrl'],'kind':'operating_report','note':row.get('sectionNote')}
+    classes,audit=classify_records(records,merged,today)
+    audit['version']=version;audit['geometrySnapshotAt']=manifest.get('snapshotAt');audit['source']='Line-specific public operating/technical evidence and explicit OSM maxspeed records; no timetable category or design-speed inference.'
+    return classes,audit

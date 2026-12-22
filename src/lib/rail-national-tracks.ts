@@ -5,7 +5,7 @@ import type { RailDisplayTile, RailwayNetworkManifest } from "./rail-network";
 import type { Coordinate } from "./train-position";
 
 const root = `/rail-network/${mapVersion.version}`;
-const classifiedRoot = root + "/" + ((mapVersion as { lineSpeedFolder?: string }).lineSpeedFolder ?? "national-service-v1");
+const classifiedRoot = root + "/" + ((mapVersion as { lineSpeedFolder?: string }).lineSpeedFolder ?? "national-source-speed-v2");
 const legacyRoot = root + "/national-overview-v1";
 export type MapBounds = [west: number, south: number, east: number, north: number];
 type OverviewIndex = { root: string; version: string; tiles: string[] } & (
@@ -19,7 +19,7 @@ async function fetchRasterIndex(path: string, classified: boolean): Promise<Rast
   const response = await fetch(path + "/raster.json", { signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error("铁路总览索引暂不可用");
   const index = await response.json();
-  if (index.version !== mapVersion.version || (classified && index.basis !== "whole-line-max-service-v1") ||
+  if (index.version !== mapVersion.version || (classified && index.basis !== "whole-line-source-speed-v2") ||
       !Array.isArray(index.tiles) || !index.tiles.length ||
       !index.tiles.every((key: unknown) => typeof key === "string" && /^\d+-\d+-\d+$/.test(key))) {
     throw new Error("铁路总览索引格式异常");
@@ -44,7 +44,7 @@ async function fetchOverviewIndex(path: string, classified: boolean): Promise<Ov
   const index = await response.json();
   if (index.version !== mapVersion.version || !Array.isArray(index.tiles)) throw new Error("铁路瓦片索引格式异常");
   if (classified) {
-    if (index.basis !== "whole-line-max-service-v1" || !Array.isArray(index.geometry) || typeof index.trackTypes !== "string" || !/^[0-8]+$/.test(index.trackTypes) ||
+    if (index.basis !== "whole-line-source-speed-v2" || !Array.isArray(index.geometry) || typeof index.trackTypes !== "string" || !/^[0-9a-b]+$/.test(index.trackTypes) ||
         index.geometry.reduce((size: number, part: { first: number; count: number; bounds: number[] }) =>
           part.first === size && Number.isSafeInteger(part.count) && part.count > 0 && part.bounds?.length === 4
             ? size + part.count : NaN, 0) !== index.trackTypes.length) {

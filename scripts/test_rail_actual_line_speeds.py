@@ -1,0 +1,26 @@
+import unittest
+from rail_actual_line_speeds import classify_records, band
+
+class ActualLineSpeedTests(unittest.TestCase):
+    def test_published_speed_overrides_mapped_and_whole_line(self):
+        records=[('ref:3029',1,15000,350,0,('南广线',)),('ref:3029',2,3000,120,0,('南广线',)),('ref:3021',3,9000,250,0,('广深港高速线',)),('ref:3021',4,2000,200,0,('广深港高速线',))]
+        sources={'ref:3029':{'speed':250,'name':'南广线','sourceUrl':'https://example.org/1','kind':'operating_report'},'ref:3021':{'speed':310,'name':'广深港高速线','sourceUrl':'https://example.org/2','kind':'published_reference'}}
+        classes,audit=classify_records(records,sources)
+        self.assertEqual(classes,[band(250),band(250),band(310),band(310)])
+        self.assertEqual(audit['lines']['ref:3029']['speed'],250)
+    def test_no_grade_from_train_or_design_and_no_short_junction_upgrade(self):
+        rows=[('ref:1234',7,10000,160,0,('某线',)),('ref:1234',8,100,350,0,('某线',)),('ref:1234',9,1000,0,0,('某线',)),(None,10,1000,0,0,()),('ref:5678',11,10000,0,0,('另一线',)),('ref:1234',12,1000,350,2,('某线',))]
+        cls,audit=classify_records(rows,{})
+        self.assertEqual(cls,[band(160),band(160),band(160),0,0,0])
+        self.assertEqual(audit['lines']['ref:1234']['kind'],'mapped_speed')
+        self.assertEqual(audit['lines']['ref:1234']['sourceUrl'],'https://www.openstreetmap.org/way/7')
+    def test_effective_date_pending_and_reused_ref(self):
+        rows=[('ref:1',1,10000,310,0,('甲线',)),('ref:2',2,10000,350,0,('乙线',)),('ref:3',3,10000,160,0,('丙线',))]
+        refs={'ref:1':{'names':['甲线'],'speed':310,'kind':'published_reference','future':{'speed':350,'effectiveDate':'2026-12-28'}},
+              'ref:2':{'names':['乙线'],'speed':0,'kind':'not_operating_yet'},
+              'ref:3':{'names':['丁线'],'speed':350,'kind':'published_reference'}}
+        self.assertEqual(classify_records(rows,refs,'2026-12-22')[0],[band(310),0,band(160)])
+        self.assertEqual(classify_records(rows,refs,'2026-12-28')[0],[band(350),0,band(160)])
+    def test_band(self):
+        self.assertEqual([band(s) for s in (0,80,100,120,140,160,200,250,300,310,350,400)],list(range(12)))
+if __name__=='__main__':unittest.main()

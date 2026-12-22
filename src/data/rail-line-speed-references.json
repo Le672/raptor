@@ -1,0 +1,1806 @@
+{
+  "schema": 1,
+  "retrieved": "2026-12-22",
+  "lines": {
+    "ref:3003": {
+      "name": "京港高速线",
+      "speed": 350,
+      "sourceUrl": "https://paper.people.com.cn/rmrbhwb/pc/content/202609/29/content_30183657.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "雄商段最高运营350",
+      "names": [
+        "京港高速线",
+        "京港高速線"
+      ]
+    },
+    "ref:3009": {
+      "name": "杭深線",
+      "speed": 300,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "杭深線",
+        "杭深线"
+      ]
+    },
+    "ref:3011": {
+      "name": "胶济客专线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "胶济客专线"
+      ]
+    },
+    "ref:3012": {
+      "name": "石太客专线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "石太客专线"
+      ]
+    },
+    "ref:3014": {
+      "name": "成灌线",
+      "speed": 140,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "成灌线"
+      ]
+    },
+    "ref:3016": {
+      "name": "广珠城际线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "广珠城际线"
+      ]
+    },
+    "ref:3017": {
+      "name": "昌九城际线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "昌九城际线"
+      ]
+    },
+    "ref:3018": {
+      "name": "海南东环高速线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "海南东环高速线"
+      ]
+    },
+    "ref:3019": {
+      "name": "沈大高速線",
+      "speed": 300,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "沈大高速線",
+        "沈大高速线"
+      ]
+    },
+    "ref:3020": {
+      "name": "長琿城際鐵路",
+      "speed": 250,
+      "sourceUrl": "https://www.nxshgzb.gov.cn/szyw/zyjs/202509/t20250923_1041450.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "2025报道实际动车组以250运行。",
+      "names": [
+        "長琿城際鐵路",
+        "长珲城际线"
+      ]
+    },
+    "ref:3022": {
+      "name": "津霸客专线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "津霸客专线",
+        "津霸客專缐"
+      ]
+    },
+    "ref:3023": {
+      "name": "津秦高速线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=津秦高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "最高运行310，初期商业运营300。",
+      "names": [
+        "津秦高速线",
+        "津秦高速線"
+      ]
+    },
+    "ref:3024": {
+      "name": "合蚌客专线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=合蚌高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "技术记录调图前310；央视2026-11-30报道名义300，预计2027一季度调图提速。",
+      "names": [
+        "合蚌客专线"
+      ],
+      "future": {
+        "effectiveDate": "2026-12-28",
+        "speed": 350,
+        "sourceUrl": "https://news.hangzhou.com.cn/gnxw/content/2026-11/30/content_9378714.htm"
+      }
+    },
+    "ref:3025": {
+      "name": "盘营高速线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=盘营高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "技术资料最高运行速度310，与设计350及名义商业等级300区分。",
+      "names": [
+        "盘营高速线"
+      ]
+    },
+    "ref:3026": {
+      "name": "宁杭高速线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=宁杭高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "最高运行310，设计350。",
+      "names": [
+        "宁杭高速线",
+        "寧杭高速線"
+      ]
+    },
+    "ref:3027": {
+      "name": "大西高速线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "大西高速线"
+      ]
+    },
+    "ref:3028": {
+      "name": "柳南客专线",
+      "names": [
+        "柳南客专线"
+      ],
+      "speed": 250,
+      "sourceUrl": "https://www.gxzx.gov.cn/index.php?a=show&c=index&catid=22&id=49659&m=content",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "线路专项公开资料。"
+    },
+    "ref:3031": {
+      "name": "钦防线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "钦防线"
+      ]
+    },
+    "ref:3032": {
+      "name": "兰新客专线",
+      "names": [
+        "兰新客专线"
+      ],
+      "speed": 250,
+      "sourceUrl": "https://lycy.al.gov.cn/info/2263/13342.htm",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "兰州至西宁最高已核实，不包括既有兰新普速线。"
+    },
+    "ref:3033": {
+      "name": "武九客专线",
+      "names": [
+        "武九客专线"
+      ],
+      "speed": 250,
+      "sourceUrl": "https://news.cnr.cn/native/city/20170612/t20170612_523797119.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "线路专项公开资料。"
+    },
+    "ref:3034": {
+      "name": "武咸城际线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "武咸城际线"
+      ]
+    },
+    "ref:3035": {
+      "name": "武孝城际线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "武孝城际线",
+        "武孝城際線"
+      ]
+    },
+    "ref:3036": {
+      "name": "武冈城际线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "武冈城际线"
+      ]
+    },
+    "ref:3038": {
+      "name": "青荣城际线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "青荣城际线"
+      ]
+    },
+    "ref:3040": {
+      "name": "西成客专线",
+      "speed": 250,
+      "sourceUrl": "https://www.cneb.gov.cn/2017/12/03/ARTI1512312003397197.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "西成客专线",
+        "西成客專線"
+      ]
+    },
+    "ref:3041": {
+      "name": "成贵客专线",
+      "speed": 250,
+      "sourceUrl": "https://www.scjg.gov.cn/news/4351.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "成贵客专线",
+        "成貴客專線"
+      ]
+    },
+    "ref:3043": {
+      "name": "杭昌高速线",
+      "speed": 350,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "杭昌高速线"
+      ]
+    },
+    "ref:3044": {
+      "name": "贵广客专线",
+      "speed": 300,
+      "sourceUrl": "https://www.cq.gov.cn/ywdt/jrcq/202310/t20231011_12416455.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "贵广客专线"
+      ]
+    },
+    "ref:3045": {
+      "name": "沈丹客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "沈丹客专线"
+      ]
+    },
+    "ref:3046": {
+      "name": "哈齐客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "哈齐客专线",
+        "哈齊客專線"
+      ]
+    },
+    "ref:3047": {
+      "name": "合福高速線",
+      "speed": 300,
+      "sourceUrl": "https://app.www.gov.cn/govdata/gov/201603/09/373135/article.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "合福高速線",
+        "合福高速线"
+      ]
+    },
+    "ref:3048": {
+      "name": "渝贵线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "渝贵线"
+      ]
+    },
+    "ref:3049": {
+      "name": "郑太客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "郑太客专线"
+      ]
+    },
+    "ref:3050": {
+      "name": "郑开城际线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "郑开城际线"
+      ]
+    },
+    "ref:3052": {
+      "name": "广惠城际线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "广惠城际线",
+        "廣惠城際線"
+      ]
+    },
+    "ref:3053": {
+      "name": "宁安客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "宁安客专线",
+        "寧安客專線"
+      ]
+    },
+    "ref:3054": {
+      "name": "丹大線",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "丹大線",
+        "丹大线"
+      ]
+    },
+    "ref:3055": {
+      "name": "赣瑞龙线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "赣瑞龙线"
+      ]
+    },
+    "ref:3056": {
+      "name": "南昆客专线",
+      "speed": 250,
+      "sourceUrl": "https://www.gxzx.gov.cn/index.php?a=show&c=index&catid=22&id=49659&m=content",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "南昆客专线",
+        "南昆客專線"
+      ]
+    },
+    "ref:3057": {
+      "name": "郑机城际线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "郑机城际线"
+      ]
+    },
+    "ref:3058": {
+      "name": "金温线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "金温线"
+      ]
+    },
+    "ref:3059": {
+      "name": "海南西环高速线",
+      "names": [
+        "海南西环高速线"
+      ],
+      "speed": 200,
+      "sourceUrl": "https://www.crsc.com.cn/news/tsi_5133_12212_16161.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "线路专项公开资料。"
+    },
+    "ref:3060": {
+      "name": "广肇城际线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "广肇城际线"
+      ]
+    },
+    "ref:3062": {
+      "name": "兰渝线",
+      "speed": 160,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "兰渝线"
+      ]
+    },
+    "ref:3066": {
+      "name": "京包客专线",
+      "speed": 350,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "京包客专线",
+        "京包客專線"
+      ]
+    },
+    "ref:3067": {
+      "name": "石济客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "石济客专线"
+      ]
+    },
+    "ref:3070": {
+      "name": "哈佳线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "哈佳线",
+        "哈佳線"
+      ]
+    },
+    "ref:3071": {
+      "name": "深湛線",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "深湛線",
+        "深湛线"
+      ]
+    },
+    "ref:3072": {
+      "name": "新通客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "新通客专线"
+      ]
+    },
+    "ref:3073": {
+      "name": "哈牡客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "哈牡客专线",
+        "哈牡客專線"
+      ]
+    },
+    "ref:3074": {
+      "name": "南龙线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "南龙线"
+      ]
+    },
+    "ref:3075": {
+      "name": "楚大线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "楚大线",
+        "楚大線"
+      ]
+    },
+    "ref:3077": {
+      "name": "济青高速线",
+      "speed": 300,
+      "sourceUrl": "https://www.qingdao.gov.cn/ywdt/tpxw/202010/t20201013_339581.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "济青高速线"
+      ]
+    },
+    "ref:3078": {
+      "name": "怀衡线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "怀衡线"
+      ]
+    },
+    "ref:3079": {
+      "name": "青盐线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "青盐线"
+      ]
+    },
+    "ref:3080": {
+      "name": "梅汕线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "梅汕线"
+      ]
+    },
+    "ref:3081": {
+      "name": "银兰高速线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "银兰高速线"
+      ]
+    },
+    "ref:3082": {
+      "name": "武西高速线",
+      "speed": 350,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "武西高速线"
+      ]
+    },
+    "ref:3083": {
+      "name": "徐盐客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "徐盐客专线"
+      ]
+    },
+    "ref:3084": {
+      "name": "郑阜高速线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=郑阜高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "技术资料最高运行速度310，与设计350及名义商业等级300区分。",
+      "names": [
+        "郑阜高速线"
+      ]
+    },
+    "ref:3085": {
+      "name": "京雄城际线",
+      "names": [
+        "京雄城际线"
+      ],
+      "speed": 300,
+      "sourceUrl": "https://www.xinhuanet.com/politics/2020-12/27/c_1126911723.htm",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "线路专项公开资料。"
+    },
+    "ref:3086": {
+      "name": "徐连高速线",
+      "speed": 300,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "徐连高速线"
+      ]
+    },
+    "ref:3088": {
+      "name": "福平线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "福平线"
+      ]
+    },
+    "ref:3089": {
+      "name": "连镇客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "连镇客专线"
+      ]
+    },
+    "ref:3090": {
+      "name": "日兰高速线",
+      "speed": 350,
+      "sourceUrl": "https://jtt.shandong.gov.cn/art/2024/7/19/art_12549_10320271.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "贯通后最高时速350。",
+      "names": [
+        "日兰高速线"
+      ]
+    },
+    "ref:3091": {
+      "name": "渝厦高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.nra.gov.cn/xwzx/tpsp/tpxx/202506/t20250627_349123.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "重庆东至黔江段最高时速350。",
+      "names": [
+        "渝厦高速线"
+      ]
+    },
+    "ref:3092": {
+      "name": "张大客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "张大客专线"
+      ]
+    },
+    "ref:3093": {
+      "name": "安六客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "安六客专线"
+      ]
+    },
+    "ref:3094": {
+      "name": "贵阳环线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "贵阳环线"
+      ]
+    },
+    "ref:3095": {
+      "name": "喀赤客专线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "喀赤客专线"
+      ]
+    },
+    "ref:3096": {
+      "name": "合杭高速線",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=合杭高速铁路（及联络线）",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "宣湖、湖杭段最高310。",
+      "names": [
+        "合杭高速線",
+        "合杭高速线"
+      ]
+    },
+    "ref:3097": {
+      "name": "朝凌高速线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=朝凌高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "技术资料最高运行速度310，与设计350及名义商业等级300区分。",
+      "names": [
+        "朝凌高速线"
+      ]
+    },
+    "ref:3098": {
+      "name": "沪苏通线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "沪苏通线",
+        "滬蘇通線"
+      ]
+    },
+    "ref:3100": {
+      "name": "银西高速线",
+      "names": [
+        "银西高速线"
+      ],
+      "speed": 250,
+      "sourceUrl": "https://news.cnr.cn/native/city/20201226/t20201226_525375041.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "线路专项公开资料。"
+    },
+    "ref:3101": {
+      "name": "盐通高速线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=盐通高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "技术资料最高运行速度310，与设计350及名义商业等级300区分。",
+      "names": [
+        "盐通高速线"
+      ]
+    },
+    "ref:3102": {
+      "name": "潍荣高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=潍荣高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "潍莱310、莱荣350。",
+      "names": [
+        "潍荣高速线"
+      ]
+    },
+    "ref:3103": {
+      "name": "仙桃城际线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "仙桃城际线"
+      ]
+    },
+    "ref:3104": {
+      "name": "绵泸高速线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "绵泸高速线"
+      ]
+    },
+    "ref:3106": {
+      "name": "张吉怀高速线",
+      "speed": 300,
+      "sourceUrl": "https://www.hunan.gov.cn/hnszf/hnyw/sy/hnyw1/202112/t20211205_21247681.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "张吉怀高速线"
+      ]
+    },
+    "ref:3108": {
+      "name": "杭台高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Area/",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "温玉段2026-08-08开通运行速度350。",
+      "names": [
+        "杭台高速线"
+      ]
+    },
+    "ref:3109": {
+      "name": "济郑高速线",
+      "speed": 350,
+      "sourceUrl": "https://jtt.shandong.gov.cn/art/2023/12/9/art_12549_10316770.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "全线贯通后最高350。",
+      "names": [
+        "济郑高速线",
+        "濟鄭高速線"
+      ]
+    },
+    "ref:3110": {
+      "name": "弥蒙高速线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "弥蒙高速线"
+      ]
+    },
+    "ref:3111": {
+      "name": "南凭高速线",
+      "speed": 250,
+      "sourceUrl": "https://paper.people.com.cn/rmrb/pc/content/202512/06/content_30118734.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "南凭高速线"
+      ]
+    },
+    "ref:3112": {
+      "name": "京唐城际线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=京唐城际铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "技术资料最高运行速度310，与设计350及名义商业等级300区分。",
+      "names": [
+        "京唐城际线"
+      ]
+    },
+    "ref:3113": {
+      "name": "京滨城际线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "京滨城际线"
+      ]
+    },
+    "ref:3114": {
+      "name": "济莱高速线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=济莱高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "技术资料最高运行速度310，与设计350及名义商业等级300区分。",
+      "names": [
+        "济莱高速线"
+      ]
+    },
+    "ref:3115": {
+      "name": "贵南高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=贵南高速铁路（及连接线）",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "荔南段2025-07-01提速350、贵荔段310。",
+      "names": [
+        "贵南高速线"
+      ]
+    },
+    "ref:3116": {
+      "name": "甬广高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.mot.gov.cn/xinwen/jiaotongyaowen/202512/t20251226_4184192.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "广汕、汕汕所在甬广高铁通道最高350。",
+      "names": [
+        "甬广高速线"
+      ]
+    },
+    "ref:3117": {
+      "name": "津兴城际线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "津兴城际线"
+      ]
+    },
+    "ref:3118": {
+      "name": "龙龙高速线",
+      "speed": 350,
+      "sourceUrl": "https://jx.cnr.cn/yw/20240913/t20240913_526901253.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "梅龙段最高运营350",
+      "names": [
+        "龙龙高速线"
+      ]
+    },
+    "ref:3119": {
+      "name": "沪宁沿江高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.wuhan.gov.cn/sy/whyw/202406/t20240616_2416384.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "沪宁沿江高速线"
+      ]
+    },
+    "ref:3120": {
+      "name": "川青线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "川青线",
+        "川青線"
+      ]
+    },
+    "ref:3121": {
+      "name": "防东线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "防东线"
+      ]
+    },
+    "ref:3122": {
+      "name": "成宜高速线",
+      "speed": 350,
+      "sourceUrl": "https://finance.people.com.cn/n1/2023/1228/c1004-40148072.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "成宜高速线",
+        "成宜高速線"
+      ]
+    },
+    "ref:3123": {
+      "name": "渝昆高速线",
+      "speed": 350,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "渝昆高速线",
+        "渝昆高速線"
+      ]
+    },
+    "ref:3124": {
+      "name": "池黃高速線",
+      "speed": 350,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "池黃高速線",
+        "池黄高速线"
+      ]
+    },
+    "ref:3125": {
+      "name": "巴南高速线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "巴南高速线"
+      ]
+    },
+    "ref:3126": {
+      "name": "杭温高速线",
+      "speed": 350,
+      "sourceUrl": "https://news.cctv.cn/2024/09/06/ARTILIKZOwzTRJ18q4AznxDo240906.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "最高运营时速350。",
+      "names": [
+        "杭温高速线"
+      ]
+    },
+    "ref:3127": {
+      "name": "兰张高速线",
+      "speed": 250,
+      "sourceUrl": "https://railway.china.com.cn/2024-07/01/content_117284652.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "证据为已开通的兰州至武威段。",
+      "names": [
+        "兰张高速线"
+      ]
+    },
+    "ref:3128": {
+      "name": "荆荆高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.wuhan.gov.cn/sy/whyw/202412/t20241207_2494970.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "荆荆开通最高350",
+      "names": [
+        "荆荆高速线"
+      ]
+    },
+    "ref:3129": {
+      "name": "宣績高速線",
+      "speed": 350,
+      "sourceUrl": "https://ah.people.com.cn/n2/2024/1011/c358428-41003376.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "宣绩开通最高350",
+      "names": [
+        "宣績高速線",
+        "宣绩高速线"
+      ]
+    },
+    "ref:3130": {
+      "name": "怀兴城际线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "怀兴城际线"
+      ]
+    },
+    "ref:3131": {
+      "name": "包银高速线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "包银高速线"
+      ]
+    },
+    "ref:3132": {
+      "name": "沪苏湖高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.xuancheng.gov.cn/Content/show/1601730.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "沪苏湖高速线",
+        "沪苏湖高速铁路"
+      ]
+    },
+    "ref:3133": {
+      "name": "乌大高速线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "乌大高速线"
+      ]
+    },
+    "ref:3134": {
+      "name": "潍烟高速线",
+      "speed": 350,
+      "sourceUrl": "https://jtt.shandong.gov.cn/art/2024/10/21/art_12549_10321632.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "潍烟最高运营350。",
+      "names": [
+        "潍烟高速线"
+      ]
+    },
+    "ref:3135": {
+      "name": "南珠高速线",
+      "names": [
+        "南珠高速线"
+      ],
+      "speed": 350,
+      "sourceUrl": "https://wap.sasac.gov.cn/n2588025/n2588129/c32497172/content.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "南玉段已开通实际350。"
+    },
+    "ref:3136": {
+      "name": "沪渝蓉高速线",
+      "speed": 350,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "沪渝蓉高速线"
+      ]
+    },
+    "ref:3137": {
+      "name": "襄荆高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.xinhuanet.com/20250925/233090e811aa45a09c1e14a65d0052f4/c.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "襄荆开通最高350",
+      "names": [
+        "襄荆高速线"
+      ]
+    },
+    "ref:3138": {
+      "name": "宜兴高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Mainlines/",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "宜兴段2026-09-28开通运行速度350。",
+      "names": [
+        "宜兴高速线"
+      ]
+    },
+    "ref:3139": {
+      "name": "合新高速線",
+      "names": [
+        "合新高速線",
+        "合新高速线"
+      ],
+      "speed": 350,
+      "sourceUrl": "https://www.wuhe.gov.cn/xwzx/shdt/81370818.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "合泗段开通最高350。"
+    },
+    "ref:3140": {
+      "name": "杭衢高速线",
+      "speed": 350,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "杭衢高速线"
+      ]
+    },
+    "ref:3141": {
+      "name": "广湛高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.news.cn/politics/20251222/86ae17409bfc4d9e911ea1571d473f31/c.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "广湛高速线"
+      ]
+    },
+    "ref:3142": {
+      "name": "包西高速线",
+      "speed": 350,
+      "sourceUrl": "https://sn.people.com.cn/n2/2025/1224/c226647-41453241.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "西延段最高350。",
+      "names": [
+        "包西高速线"
+      ]
+    },
+    "ref:3143": {
+      "name": "盘兴高速线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "盘兴高速线"
+      ]
+    },
+    "ref:3144": {
+      "name": "哈伊高速线",
+      "speed": 250,
+      "sourceUrl": "https://wlt.hlj.gov.cn/wlt/c114169/202609/c00_31980256.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "哈伊开通最高运营250。",
+      "names": [
+        "哈伊高速线"
+      ]
+    },
+    "ref:3145": {
+      "name": "金建高速线",
+      "speed": 250,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "金建高速线"
+      ]
+    },
+    "ref:3146": {
+      "name": "西渝高速線",
+      "speed": 350,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "西渝高速線",
+        "西渝高速线"
+      ]
+    },
+    "ref:3147": {
+      "name": "淮蚌高速線",
+      "speed": 350,
+      "sourceUrl": "https://jsnews.jschina.com.cn/jsyw/202611/t20261127_s6b091f70e4b0a9e349487acf.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "三条新线开通最高运营350。",
+      "names": [
+        "淮蚌高速線",
+        "淮蚌高速线"
+      ]
+    },
+    "ref:3149": {
+      "name": "淮阜高速線",
+      "speed": 350,
+      "sourceUrl": "https://jsnews.jschina.com.cn/jsyw/202611/t20261127_s6b091f70e4b0a9e349487acf.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "三条新线开通最高运营350。",
+      "names": [
+        "淮阜高速線",
+        "淮阜高速线"
+      ]
+    },
+    "ref:0001": {
+      "name": "京广线",
+      "names": [
+        "京广线",
+        "京广线大瑶山隧道"
+      ],
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=京广铁路京武段",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "既有线公开运行速度及高速另线资料。"
+    },
+    "ref:0002": {
+      "name": "京沪线",
+      "names": [
+        "京沪线",
+        "京滬線"
+      ],
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=京沪铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "现行普速既有线运营记录，区分曾设计200/250。"
+    },
+    "ref:0003": {
+      "name": "陇海线",
+      "speed": 160,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "陇海线",
+        "陇海货线"
+      ]
+    },
+    "ref:0007": {
+      "name": "京哈线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "京哈线",
+        "京哈線"
+      ]
+    },
+    "ref:0008": {
+      "name": "沪昆线",
+      "names": [
+        "沪昆线",
+        "滬昆線"
+      ],
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=沪昆铁路沪株段",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "沪株既有线2011年降速160；非沪昆高速线。"
+    },
+    "ref:0203": {
+      "name": "长白线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "长白线"
+      ]
+    },
+    "ref:0610": {
+      "name": "宁启线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "宁启线",
+        "毕庄联络线"
+      ]
+    },
+    "ref:0073": {
+      "name": "衡柳线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "衡柳线"
+      ]
+    },
+    "ref:0151": {
+      "name": "滨绥线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "滨绥线",
+        "濱綏線"
+      ]
+    },
+    "ref:0091": {
+      "name": "衢九线",
+      "speed": 200,
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%8D%8E%E4%BA%BA%E6%B0%91%E5%85%B1%E5%92%8C%E5%9B%BD%E9%AB%98%E9%93%81%E7%BA%BF%E8%B7%AF%E5%88%97%E8%A1%A8",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开汇总的最高运营速度栏；对应工务线号。",
+      "names": [
+        "衢九线"
+      ]
+    },
+    "ref:3001": {
+      "name": "京广高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.wuhan.gov.cn/sy/whyw/202406/t20240616_2416384.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "京广高速线",
+        "天興洲長江大橋"
+      ]
+    },
+    "ref:3002": {
+      "name": "京沪高速线",
+      "speed": 350,
+      "sourceUrl": "https://source.nra.gov.cn/xwzx/xwxx/xwlb/202301/t20230113_339569.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "京沪高速线",
+        "京沪高铁"
+      ]
+    },
+    "ref:3007": {
+      "name": "京哈高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.news.cn/20250829/eceeef32a77c41228be81c840836f068/c.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "最高已核实区段：北京至沈阳。",
+      "names": [
+        "京哈高速线",
+        "京哈高速線"
+      ]
+    },
+    "ref:3008": {
+      "name": "沪昆高速线",
+      "speed": 350,
+      "sourceUrl": "https://news.cctv.com/2025/06/29/ARTINCW9EtwO6VKvyLwyOUSO250629.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "最高已核实区段：杭州至长沙；不代表沪昆普速线。",
+      "names": [
+        "沪昆高速线",
+        "滬昆高速線"
+      ]
+    },
+    "ref:3010": {
+      "name": "京津城际线",
+      "speed": 350,
+      "sourceUrl": "https://source.nra.gov.cn/xwzx/xwxx/xwlb/202301/t20230113_339569.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "京津城际线",
+        "京津城際線"
+      ]
+    },
+    "ref:3015": {
+      "name": "沪宁城际线",
+      "speed": 300,
+      "sourceUrl": "https://ccmc.ecnu.edu.cn/d7/78/c26237a317304/page.htm",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "沪宁城际线",
+        "滬寧城際線"
+      ]
+    },
+    "ref:3029": {
+      "name": "南广线",
+      "speed": 250,
+      "sourceUrl": "https://www.gxzx.gov.cn/index.php?a=show&c=index&catid=22&id=49659&m=content",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "南广线",
+        "南廣綫"
+      ]
+    },
+    "ref:3030": {
+      "name": "邕北线",
+      "speed": 250,
+      "sourceUrl": "https://www.gxzx.gov.cn/index.php?a=show&c=index&catid=22&id=49659&m=content",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "邕北线"
+      ]
+    },
+    "ref:3051": {
+      "name": "成渝高速线",
+      "speed": 350,
+      "sourceUrl": "https://source.nra.gov.cn/xwzx/xwxx/xwlb/202301/t20230113_339569.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "names": [
+        "成渝高速线",
+        "成渝高速線"
+      ]
+    },
+    "ref:3063": {
+      "name": "郑渝高速线",
+      "speed": 310,
+      "sourceUrl": "https://sw.wuhan.gov.cn/xwdt/mtbd/202206/t20220620_1989952.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "郑州东至万州北运营时速按310，万州北至重庆段250。",
+      "names": [
+        "郑渝高速线"
+      ]
+    },
+    "ref:0907": {
+      "name": "青藏线",
+      "speed": 160,
+      "sourceUrl": "https://www.luoshan.gov.cn/2024/06-20/325623.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "最高已核实区段：西宁至格尔木。",
+      "names": [
+        "青藏线",
+        "青藏線"
+      ]
+    },
+    "ref:0706": {
+      "name": "广深线",
+      "speed": 200,
+      "sourceUrl": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225054974.PDF#page=20",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "不包括广深港高速线。",
+      "names": [
+        "广深线",
+        "廣深線"
+      ]
+    },
+    "ref:3021": {
+      "name": "广深港高速线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=广深港高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "广深段最高运行310，深圳及深港段200；公开商业运营口径为300。",
+      "names": [
+        "广深港高速线",
+        "廣深港高速綫"
+      ]
+    },
+    "ref:3005": {
+      "name": "沪蓉线",
+      "speed": 250,
+      "sourceUrl": "https://www.wuhan.gov.cn/sy/whyw/202601/t20260118_2713217.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "合武既有铁路区段最高运营时速250",
+      "names": [
+        "沪蓉线",
+        "滬蓉線"
+      ]
+    },
+    "ref:3105": {
+      "name": "沈佳高速线",
+      "speed": 350,
+      "sourceUrl": "https://www.ln.gov.cn/web/ywdt/msrd/2025103109031535907/index.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "沈佳高速线沈白段350。",
+      "names": [
+        "沈佳高速线",
+        "瀋佳高速線"
+      ]
+    },
+    "ref:0420": {
+      "name": "锡乌线",
+      "speed": 120,
+      "sourceUrl": "https://www.xam.gov.cn/xam/2021-11/10/article_2024041412131195475.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "公开开通运营速度120，160为设计区段目标。",
+      "names": [
+        "锡乌线"
+      ]
+    },
+    "ref:2304": {
+      "name": "神朔线",
+      "speed": 80,
+      "sourceUrl": "https://www.ceic.com/gjnyjtww/chnjcxw/202008/35f7ffcc8c4244a19f4e2ee66a801d79.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "运营方三次提速至80。",
+      "names": [
+        "神朔线"
+      ]
+    },
+    "relation:4287523": {
+      "name": "嘉策铁路",
+      "names": [
+        "嘉策铁路"
+      ],
+      "speed": 70,
+      "sourceUrl": "https://www.qianhechuban.com/uploads/20250702/9ad8749f59665b56efec08097b56fbda.pdf#page=1",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "2025技术研究给出既有限制行车速度70，优先于百科的120。"
+    },
+    "ref:3013": {
+      "name": "徐兰高速线",
+      "speed": 310,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=徐兰高速铁路",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "郑西、郑州段最高运行310；郑徐12月28日提速350。",
+      "future": {
+        "effectiveDate": "2026-12-28",
+        "speed": 350,
+        "sourceUrl": "https://jsgzw.jiangsu.gov.cn/art/2026/12/14/art_63902_11874207.html"
+      },
+      "names": [
+        "徐兰高速线"
+      ]
+    },
+    "ref:0411": {
+      "name": "集通线",
+      "names": [
+        "集通线"
+      ],
+      "speed": 120,
+      "sourceUrl": "https://nm.people.com.cn/n2/2025/0107/c192247-41099781.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "电气化后2025年调图旅客列车时速120。"
+    },
+    "ref:3151": {
+      "name": "济滨高速线",
+      "names": [
+        "济滨高速线"
+      ],
+      "speed": 0,
+      "sourceUrl": "https://jnjtj.jinan.gov.cn/col/col15131/art/2026/art_0277a4c2dbc94600b47e03201f68fa7c.html",
+      "kind": "not_operating_yet",
+      "asOf": "2026-12-22",
+      "note": "试运行不算运营，待正式开通证据。"
+    },
+    "ref:3148": {
+      "name": "衡港高速线",
+      "names": [
+        "衡港高速线"
+      ],
+      "speed": 0,
+      "sourceUrl": "https://finance.people.com.cn/n1/2026/1026/c1004-40821937.html",
+      "kind": "not_operating_yet",
+      "asOf": "2026-12-22",
+      "note": "未确认正式开通，不能把设计值当现行运营值。"
+    },
+    "relation:2148885": {
+      "name": "嫩黑线",
+      "names": [
+        "嫩黑线"
+      ],
+      "speed": 70,
+      "kind": "published_reference",
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%AB%A9%E9%BB%91%E9%93%81%E8%B7%AF",
+      "note": "公开资料列60至70 km/h，落入同一80及以下等级。",
+      "asOf": "2026-12-22",
+      "sourceRevision": 95434054
+    },
+    "ref:0519": {
+      "name": "龙烟线",
+      "names": [
+        "龙烟线"
+      ],
+      "speed": 160,
+      "kind": "published_reference",
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=龙烟铁路",
+      "note": "线路技术速度资料，最高160 km/h。",
+      "asOf": "2026-12-22",
+      "sourceRevision": 91150465
+    },
+    "ref:0523": {
+      "name": "梓权线",
+      "names": [
+        "梓权线"
+      ],
+      "speed": 120,
+      "kind": "published_reference",
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E6%A2%93%E6%9D%83%E9%93%81%E8%B7%AF",
+      "note": "百科线路条目的最高速度资料；并非独立实测。",
+      "asOf": "2026-12-22",
+      "sourceRevision": 90495528
+    },
+    "ref:0310": {
+      "name": "介西线",
+      "names": [
+        "介西线"
+      ],
+      "speed": 120,
+      "kind": "published_reference",
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E4%BB%8B%E8%A5%BF%E9%93%81%E8%B7%AF",
+      "note": "百科线路条目的最高速度资料；并非独立实测。",
+      "asOf": "2026-12-22",
+      "sourceRevision": 96084553
+    },
+    "ref:8362": {
+      "name": "岢瓦线",
+      "names": [
+        "岢瓦线"
+      ],
+      "speed": 120,
+      "kind": "published_reference",
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E5%B2%A2%E7%93%A6%E9%93%81%E8%B7%AF",
+      "note": "百科线路条目的最高速度资料；并非独立实测。",
+      "asOf": "2026-12-22",
+      "sourceRevision": 95434139
+    },
+    "name:甬舟铁路": {
+      "name": "甬舟铁路",
+      "names": [
+        "甬舟铁路"
+      ],
+      "speed": 0,
+      "kind": "not_operating_yet",
+      "sourceUrl": "https://zh.wikipedia.org/wiki/%E7%94%AC%E8%88%9F%E9%93%81%E8%B7%AF",
+      "note": "尚未运营，不采用设计时速。",
+      "asOf": "2026-12-22",
+      "sourceRevision": 91319194
+    },
+    "name:嘉策铁路": {
+      "name": "嘉策铁路",
+      "names": [
+        "嘉策铁路"
+      ],
+      "speed": 70,
+      "sourceUrl": "https://www.qianhechuban.com/uploads/20250702/9ad8749f59665b56efec08097b56fbda.pdf#page=1",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "2025技术研究给出既有限制行车速度70，优先于百科的120。"
+    }
+  }
+}

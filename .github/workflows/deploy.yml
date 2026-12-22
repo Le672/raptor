@@ -4,7 +4,7 @@ on:
   push:
     branches: [master]
   schedule:
-    # Daily 03:35 in Asia/Shanghai; publish F1 only when content changed.
+    # Daily 03:35 in Asia/Shanghai; publish when F1 or a dated railway layer changed.
     - cron: '35 19 * * *'
   workflow_run:
     workflows: ['Refresh railway bureau reference']
@@ -105,11 +105,20 @@ jobs:
           python -m pip install Pillow==12.2.0
           python -m unittest discover -s scripts -p test_rail_network_colors.py
           python -m unittest discover -s scripts -p test_rail_speed_classes.py
-          python -m unittest discover -s scripts -p test_rail_service_grades.py
-          mkdir -p .wrangler/rail-map
-          git fetch --depth=1 origin refs/heads/rail-national-data
-          git show FETCH_HEAD:schedule.json > .wrangler/rail-map/service-schedule.json
-          python scripts/build-national-rail-overview.py --classified --service-timetable .wrangler/rail-map/service-schedule.json
+          python -m unittest discover -s scripts -p test_rail_actual_line_speeds.py
+          python scripts/build-national-rail-overview.py --classified
+
+      - name: Compare railway speed layer with deployed version
+        id: rail-speed-version
+        run: |
+          version=$(jq -er .version src/data/rail-map-version.json)
+          folder=$(jq -er .lineSpeedFolder src/data/rail-map-version.json)
+          url="https://cr.yukino.bond/rail-network/$version/$folder/raster.json"
+          if curl -fsSL --max-time 20 "$url" -o "$RUNNER_TEMP/rail-speed-live.json" && cmp -s "$RUNNER_TEMP/rail-speed-live.json" "public/rail-network/$version/$folder/raster.json"; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
 
       - run: npm run build
 
@@ -117,7 +126,7 @@ jobs:
         run: |
           version=$(jq -er .version dist/rail-network/manifest.json)
           folder="dist/rail-network/$version/$(jq -er .lineSpeedFolder src/data/rail-map-version.json)"
-          jq -e --arg version "$version" '.version == $version and (.tiles | length > 100) and (.geometry | length > 0) and .basis == "whole-line-max-service-v1" and (.trackTypes | length > 0)' "$folder/index.json" >/dev/null
+          jq -e --arg version "$version" '.version == $version and (.tiles | length > 100) and (.geometry | length > 0) and .basis == "whole-line-source-speed-v2" and (.trackTypes | length > 0)' "$folder/index.json" >/dev/null
           jq -en --arg version "$version" --slurpfile index "$folder/index.json" --slurpfile raster "$folder/raster.json" '
             ($raster[0].version == $version) and ($raster[0].tiles == $index[0].tiles) and ($raster[0].basis == $index[0].basis)
           ' >/dev/null
@@ -227,7 +236,7 @@ jobs:
           fi
 
       - name: Deploy to Cloudflare Pages
-        if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_run' || env.SNAPSHOT_REFRESH != 'true' || steps.f1-version.outputs.changed == 'true'
+        if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_run' || env.SNAPSHOT_REFRESH != 'true' || steps.f1-version.outputs.changed == 'true' || steps.rail-speed-version.outputs.changed == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -243,7 +252,7 @@ jobs:
         run: bash scripts/bind-user-hub-domain.sh
 
       - name: Verify the deployed railway map and classified tiles
-        if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_run' || env.SNAPSHOT_REFRESH != 'true' || steps.f1-version.outputs.changed == 'true'
+        if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_run' || env.SNAPSHOT_REFRESH != 'true' || steps.f1-version.outputs.changed == 'true' || steps.rail-speed-version.outputs.changed == 'true'
         run: |
           expected=$(jq -er .version dist/rail-network/manifest.json)
           url="https://cr.yukino.bond/rail-network"
