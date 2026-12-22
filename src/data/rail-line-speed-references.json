@@ -2252,6 +2252,144 @@
         "兰新线",
         "兰新铁路"
       ]
+    },
+    "relation:21174940": {
+      "name": "渝万高速线",
+      "names": [
+        "渝万高速线"
+      ],
+      "speed": 0,
+      "sourceUrl": "https://wap.sasac.gov.cn/n2588025/n2588124/c36369405/content.html",
+      "kind": "not_operating_yet",
+      "asOf": "2026-12-22",
+      "note": "国资委12月21日转载中国中铁消息：12月15日新建重庆东至万州高速铁路进入运行试验，尚非正式运营；不混淆已开通渝万城际。"
+    },
+    "relation:17086332": {
+      "name": "雄忻高速线",
+      "names": [
+        "雄忻高速线"
+      ],
+      "speed": 0,
+      "sourceUrl": "https://www.xiongan.gov.cn/20261130/b56ac650555745b8859328bf2b0ae933/c.html",
+      "kind": "not_operating_yet",
+      "asOf": "2026-12-22",
+      "note": "雄安官方11月30日确认河北段刚进入联调联试；山西段预计2027年3月底具备开通条件，未公布正式运营日期。"
+    },
+    "relation:17548865": {
+      "name": "柳广线",
+      "names": [
+        "柳广线"
+      ],
+      "speed": 0,
+      "sourceUrl": "https://wap.sasac.gov.cn/n2588025/n2588129/c36281358/content.html",
+      "kind": "not_operating_yet",
+      "asOf": "2026-12-22",
+      "note": "国资委12月3日转发投资建设方：柳州至广州铁路柳梧段尚处动态检测和工程验收环节；设计160不是当前运营速度。"
+    },
+    "relation:20269328": {
+      "name": "天蒲线",
+      "names": [
+        "天蒲線",
+        "天蒲线"
+      ],
+      "speed": 200,
+      "sourceUrl": "https://finance.people.com.cn/n1/2026/1104/c1004-40827213.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "人民日报海外版报道2026年10月30日新建天蒲铁路开通运营，最高运行速度200公里/小时。"
+    },
+    "ref:0314": {
+      "name": "西长线",
+      "names": [
+        "西长线"
+      ],
+      "speed": 120,
+      "sourceUrl": "https://www.bmilpc.com/zh/files/file/20220830/20220830155001_767.pdf#page=38",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "市郊铁路城市副中心线整体提升工程报告表2.1-1明确既有西长线允许速度120，京广线相邻区间165不可混用。"
+    },
+    "ref:0652": {
+      "name": "峰福线",
+      "names": [
+        "峰福線",
+        "峰福线",
+        "峰福鐵路"
+      ],
+      "speed": 80,
+      "sourceUrl": "https://m.fznews.com.cn/node/21728/20250127/1737948660000.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "2025年南平车站相关工作人员张林明确称峰福线最高运行时速80公里，与实际运营客车速度70-75有区别。"
+    },
+    "ref:0092": {
+      "name": "衢宁线",
+      "names": [
+        "衢宁线"
+      ],
+      "speed": 160,
+      "sourceUrl": "https://m.fznews.com.cn/node/21728/1737948660000.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "2025年报道引用车站工作人员确认松溪至政和实际普速列车运行时速可达160公里，不采用车辆额定速度推断。"
+    },
+    "ref:0636": {
+      "name": "萧甬线",
+      "names": [
+        "萧甬线"
+      ],
+      "speed": 120,
+      "sourceUrl": "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3600/site/attach/0/36defc3067b04b29a3596d08e0f9c4e3.pdf#page=27",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "宁波至余姚城际工程环评明确利用萧甬既有线最高允许运营速度120，车辆160非线路速度；公开铁路资料也确认杭州南至庄桥120。"
+    },
+    "ref:0241": {
+      "name": "凤上线",
+      "names": [
+        "凤上线",
+        "上河口铁路桥"
+      ],
+      "speed": 70,
+      "sourceUrl": "https://jtt.ln.gov.cn/jtt/zfxxgk/fdzdgknr/jyta/srddbjy/sssjrdychy2023n/2023112718304912518/index.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "辽宁省交通运输厅2023年答复：凤上线凤凰城至灌水既有段允许速度70公里/小时。后续增会让站扩能，不提速。"
+    },
+    "ref:0327": {
+      "name": "京承线",
+      "names": [
+        "京承线",
+        "京承線"
+      ],
+      "speed": 110,
+      "sourceUrl": "https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202504/9578125019961.pdf#page=73",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "2025年工程招标资料列明京承线张辛站邻近线路允许速度110，站区长期限速90；按已公开可核实较高值，不使用市郊列车车辆额定时速。"
+    },
+    "ref:0905": {
+      "name": "兰青线",
+      "names": [
+        "兰青线"
+      ],
+      "speed": 140,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E5%85%B0%E9%9D%92%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "专业公开线路技术资料主线河口南至西宁最高运行速度140，线下设计160及复线设计200并非运营速度；甘肃地方志亦记录兰青最高允许速度提至140。"
+    },
+    "ref:0805": {
+      "name": "成渝线",
+      "names": [
+        "成渝线",
+        "成渝铁路"
+      ],
+      "speed": 80,
+      "sourceUrl": "https://e.thecover.cn/shtml/hxdsb/20210927/160906.shtml",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "四川省区域经济研究会会长戴宾在2021年公开采访明确区分现行三条通道：既有成渝铁路时速80、成遂渝200、成渝城际350；不将平行高速铁路速度映射到原普速成渝线。"
     }
   }
 }
