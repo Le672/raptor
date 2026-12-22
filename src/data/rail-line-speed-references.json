@@ -2604,6 +2604,86 @@
       "names": [
         "敦煌线"
       ]
+    },
+    "ref:0009": {
+      "name": "滇藏线",
+      "speed": 140,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E6%BB%87%E8%97%8F%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "大丽、丽香两段现均开通，公开技术资料分别列最高运行速度140；原大丽段2019年提速。",
+      "names": [
+        "滇藏线",
+        "滇藏線"
+      ]
+    },
+    "ref:0628": {
+      "name": "金台线",
+      "speed": 160,
+      "sourceUrl": "https://china-emu.cn/RailRoads/Line/?LineName=%E9%87%91%E5%8F%B0%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "永康南至台州南2021开通，技术资料列明实际最高运行速度160，台州市郊列车运行速度资料亦确认。",
+      "names": [
+        "金台线"
+      ]
+    },
+    "ref:0650": {
+      "name": "宁波北环线",
+      "speed": 120,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E7%94%AC%E9%87%91%E9%93%81%E8%B7%AF%EF%BC%88%E5%8F%8A%E8%81%94%E7%BB%9C%E7%BA%BF%EF%BC%89",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "甬金铁路及联络线技术资料明确标记宁波北环线邱隘至云龙最高运行120；与甬金主线160区分。",
+      "names": [
+        "宁波北环线"
+      ]
+    },
+    "ref:0827": {
+      "name": "广昆线",
+      "speed": 200,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E6%98%86%E6%A5%9A%E5%A4%A7%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "昆楚大铁路技术资料列明工电广昆线昆明段120、读书铺至广通北最高运行200，非220试验速度。",
+      "names": [
+        "广昆线",
+        "廣昆線"
+      ]
+    },
+    "ref:0851": {
+      "name": "贵开线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E8%B4%B5%E5%BC%80%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "贵阳北至开阳2015年开通，技术资料列明最高运行160、设计200。",
+      "names": [
+        "贵开线"
+      ]
+    },
+    "ref:0863": {
+      "name": "大瑞线",
+      "speed": 140,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E5%A4%A7%E7%91%9E%E9%93%81%E8%B7%AF",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "2022年开通的大理至保山段最高运行140；蒲缥至瑞丽尚在建，未以其设计速度作为运行证据。",
+      "names": [
+        "大瑞线",
+        "大瑞線"
+      ]
+    },
+    "ref:2646": {
+      "name": "仙宁线",
+      "speed": 160,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E5%AE%81%E5%AE%89%E5%9F%8E%E9%99%85%E9%93%81%E8%B7%AF%EF%BC%88%E5%8F%8A%E8%81%94%E7%BB%9C%E7%BA%BF%EF%BC%89",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "技术资料明确南京仙林至南京南独立仙宁线2011开通，最高运行160，而非宁安城际主线250。",
+      "names": [
+        "仙宁线"
+      ]
     }
   }
 }
