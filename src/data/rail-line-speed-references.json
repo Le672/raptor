@@ -1801,6 +1801,139 @@
       "kind": "published_reference",
       "asOf": "2026-12-22",
       "note": "2025技术研究给出既有限制行车速度70，优先于百科的120。"
+    },
+    "ref:0270": {
+      "name": "通霍线",
+      "speed": 120,
+      "sourceUrl": "https://bkso.baidu.com/item/%E9%80%9A%E9%9C%8D%E9%93%81%E8%B7%AF/346916?fromModule=lemma_inlink",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "资料列客运最高120、货运另有90运行报道；采用公开客运最高速度，非设计值。",
+      "names": [
+        "通霍线"
+      ]
+    },
+    "ref:0272": {
+      "name": "珠珠线",
+      "speed": 80,
+      "sourceUrl": "https://peoplerail.com/newszb/html/2025-08/18/content_2_55596.htm",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "人民铁道报2025-08-18：线路允许速度由70提升至80；最高已公布速度。",
+      "names": [
+        "珠珠线"
+      ]
+    },
+    "ref:0042": {
+      "name": "赤大白线",
+      "speed": 120,
+      "sourceUrl": "https://bkso.baidu.com/item/%E8%B5%A4%E5%A4%A7%E7%99%BD%E9%93%81%E8%B7%AF/4974193?fromModule=lemma_inlink",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开资料明确运营速度120；2024年已开通客运，非仅设计值。",
+      "names": [
+        "赤大白线"
+      ]
+    },
+    "relation:2105195": {
+      "name": "大准铁路",
+      "speed": 80,
+      "sourceUrl": "https://www.chnenergybidding.com.cn/bidweb/001/001002/001002003/20261222/debd53c9-8495-4bba-89bc-6fe5e6eab6b6.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "运营单位2026-12-22招标公告明确线路限速80。",
+      "names": [
+        "大准铁路"
+      ]
+    },
+    "relation:7951532": {
+      "name": "准池铁路",
+      "speed": 80,
+      "sourceUrl": "https://www.chnenergybidding.com.cn/bidweb/001/001002/001002003/20261222/debd53c9-8495-4bba-89bc-6fe5e6eab6b6.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "运营单位2026-12-22招标公告明确线路限速80。",
+      "names": [
+        "准池铁路"
+      ]
+    },
+    "relation:8396833": {
+      "name": "巴准铁路",
+      "speed": 80,
+      "sourceUrl": "https://www.chnenergybidding.com.cn/bidweb/001/001002/001002003/20261222/debd53c9-8495-4bba-89bc-6fe5e6eab6b6.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "运营单位2026-12-22公告明确两个区段均限速80。",
+      "names": [
+        "巴准铁路",
+        "巴准线"
+      ]
+    },
+    "ref:2475": {
+      "name": "甘钟线",
+      "speed": 80,
+      "sourceUrl": "https://sthjt.shaanxi.gov.cn/sy/gs/202307/P020241011617327210744.pdf#page=54",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "既有线现状客车最高行车速度80；电气化改造维持既有线路速度，非甘泉铁路。",
+      "names": [
+        "甘钟线"
+      ]
+    },
+    "ref:0217": {
+      "name": "浑白线",
+      "speed": 70,
+      "sourceUrl": "https://bkso.baidu.com/item/%E6%B5%91%E7%99%BD%E9%93%81%E8%B7%AF/55766310?fromModule=lemma_inlink",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "公开线路资料明确现行运营70；不采用改线工程设计速度。",
+      "names": [
+        "浑白线"
+      ]
+    },
+    "ref:1999": {
+      "name": "桃威线",
+      "speed": 80,
+      "sourceUrl": "https://www.whnews.cn/news/node/2019-09/26/content_7108178.htm",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "威海铁路发展中心确认既有80，120为拟改造目标；2026年招标仍按80技术标准。",
+      "names": [
+        "桃威线"
+      ]
+    },
+    "ref:0540": {
+      "name": "海青线",
+      "speed": 160,
+      "sourceUrl": "https://www.qingdaonews.com/content/2013-12/07/content_10161212.htm",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "青岛铁路建设指挥部宣布通车后按160运行，现行公开汇总亦列160；不使用预留200。",
+      "names": [
+        "海青线"
+      ]
+    },
+    "ref:0265": {
+      "name": "叶赤线",
+      "speed": 120,
+      "sourceUrl": "https://m.cnr.cn/news/20191229/t20191229_524917477.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "电气化扩能通过正式验收并开通，建设方明确列车最高运行120。",
+      "names": [
+        "叶赤线"
+      ]
+    },
+    "ref:0268": {
+      "name": "魏塔线",
+      "speed": 40,
+      "sourceUrl": "https://www.kazuo.gov.cn/html/KZXZF/202110/0167731518281266.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "喀左县十四五交通规划载魏塔铁路运营速度40；按公开已记录最高速度，不以局部救援限速代替。",
+      "names": [
+        "魏塔线"
+      ]
     }
   }
 }
