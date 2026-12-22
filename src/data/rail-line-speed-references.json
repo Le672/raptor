@@ -2390,6 +2390,86 @@
       "kind": "published_reference",
       "asOf": "2026-12-22",
       "note": "四川省区域经济研究会会长戴宾在2021年公开采访明确区分现行三条通道：既有成渝铁路时速80、成遂渝200、成渝城际350；不将平行高速铁路速度映射到原普速成渝线。"
+    },
+    "ref:0004": {
+      "name": "焦柳线",
+      "speed": 120,
+      "sourceUrl": "https://www.crecg.com/web/xwzx61/zfgsdt39/2025021110082386931/index.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "中铁2020年12月怀柳电化改造开通报道：既有焦柳线路改造完成机车最高时速120；不是测试时速。",
+      "names": [
+        "焦柳线"
+      ]
+    },
+    "ref:0085": {
+      "name": "成昆线",
+      "speed": 80,
+      "sourceUrl": "https://www.nra.gov.cn/tlfc/tpsy/202212/t20221228_339384.shtml",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "国家铁路局2022年12月新老成昆对照：旧线列车时速80，新线复兴号160；该工务线号匹配旧成昆。",
+      "names": [
+        "成昆线",
+        "成昆線"
+      ]
+    },
+    "ref:0022": {
+      "name": "锦承线",
+      "speed": 120,
+      "sourceUrl": "https://epaper.lnd.com.cn/lswbepaper/pc/con/202405/21/content_237620.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "辽宁日报2024年明确扩能改造后线路时速由100提升至120；2019已开通。",
+      "names": [
+        "锦承线"
+      ]
+    },
+    "relation:12626186": {
+      "name": "巢马高速线",
+      "speed": 350,
+      "sourceUrl": "https://yptimes.shyp.gov.cn/html/2026-12/03/content_9405_20072989.htm",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "2026年11月27日巢马、淮蚌、淮阜正式开通，三线最高时速350运营。",
+      "names": [
+        "巢馬高速線",
+        "巢马高速线"
+      ]
+    },
+    "relation:11948859": {
+      "name": "广清城际线",
+      "speed": 200,
+      "sourceUrl": "https://www.imsilkroad.com/news/p/436734.html",
+      "kind": "operating_report",
+      "asOf": "2026-12-22",
+      "note": "新华社引述中铁正式开通报道，广清城际最高200；不可与广州东环或北延试验220混淆。",
+      "names": [
+        "广清城际线"
+      ]
+    },
+    "relation:17925541": {
+      "name": "市域铁机场联络线",
+      "speed": 160,
+      "sourceUrl": "https://www.cnfin.com/qy-lb/detail/20240711/4074331_1.html",
+      "kind": "published_reference",
+      "asOf": "2026-12-22",
+      "note": "上海申铁明确最高运行速度160，与试验176分开；2024年底投入运营。",
+      "names": [
+        "市域鐵機場聯絡線",
+        "市域铁机场联络线"
+      ]
+    },
+    "relation:17882253": {
+      "name": "银巴线",
+      "speed": 0,
+      "sourceUrl": "https://www.nra.gov.cn/xwzx/tpsp/tpxx/202611/t20261125_352420.shtml",
+      "kind": "not_operating_yet",
+      "asOf": "2026-12-22",
+      "note": "国家铁路局2026年11月25日运行试验报道，12月11日初步验收，当前尚未查到开通运营公告；不能染成200运营。",
+      "names": [
+        "银巴线"
+      ]
     }
   }
 }
