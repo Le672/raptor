@@ -93,3 +93,7 @@ New direct ranks: HVU 杭州西 special, LHA 隆回 3, NRH 绩溪北 2, PXQ 恩�
 ## 2026-12-23: checks 42–46
 
 Seven additional precisely matched station identities: UBE 荔波 and QXE 黔西 class 3, VZH 湖州 class 1 (reference only); XHH 杭州南 special, XQH 新桥 class 3, VON 黄州 and VJW 广安 class 2 (government/direct sources). R42's commercial tender listing and all other advisory records were not used as rank evidence. No station of another physical identity was modified.
+
+## 2026-12-23: checks 47–51
+
+New stronger-source grades LZE 阆中3, DGY 丹凤3, HMY 神木3, OLY 商洛2, HUN 花园3; QAY 岐山 and TGY 潼关 remain grade 3, upgraded to directly published railway sources. Historical station-authored yearbook and modern identity cross-check support JUK 嘉祥3 as reference. MGH 明光3 is reference only: the 2020 modernized station report was located via search index but the article itself could not be directly opened, and consistent modern same-identity material is supplementary; the 2019 expected upgrade was not used. No historic/planning assertion is treated as today’s official rank.

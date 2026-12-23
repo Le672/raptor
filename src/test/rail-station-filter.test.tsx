@@ -1009,3 +1009,7 @@ it('adds seven precise new station identities without promoting the reviewed ref
  const lib=await import('../lib/rail-national-stations');
  for(const [code,name,grade,reference] of [['UBE','荔波',3,true],['QXE','黔西',3,true],['XHH','杭州南',0,false],['VZH','湖州',1,true],['XQH','新桥',3,false],['VON','黄州',2,false],['VJW','广安',2,false]] as const){expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});expect(lib.railwayStationGrade([code,'错误',0,0])).toBeUndefined();}
 });
+
+it('adds seven exact sourced grades and upgrades two previously referenced third-class stations without inflating the rank',async()=>{
+ const lib=await import('../lib/rail-national-stations');for(const [code,name,grade,reference] of [['LZE','阆中',3,false],['DGY','丹凤',3,false],['HMY','神木',3,false],['OLY','商洛',2,false],['HUN','花园',3,false],['JUK','嘉祥',3,true],['MGH','明光',3,true],['QAY','岐山',3,false],['TGY','潼关',3,false]] as const){expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});expect(lib.railwayStationGrade([code,'错误',0,0])).toBeUndefined();}
+});
