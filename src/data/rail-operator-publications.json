@@ -1142,6 +1142,34 @@
       ],
       "stableIdentity": true,
       "from": "郑州东"
+    },
+    {
+      "code": "D102",
+      "trainNo": "880000D10200",
+      "fromCode": "XNO",
+      "toCode": "BXP",
+      "to": "北京西",
+      "bureau": "青藏局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://peoplerail.com/rail/show-3300-576802-1.html",
+          "publicationDate": "2026-07-07",
+          "publisher": "人民铁道报-人民铁道网（记者王惠波）",
+          "claim": "7月1日，西宁站内，一场简单交接完成了西宁客运段北京车队的精神接力。 铁路官方报纸记载原Z151乘务员将列车方向牌交给D102列车长；同文明确新动卧西宁至北京西，西宁客运段北京车队接续首发，实际明确值乘。只确认西宁始发D102方向。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "西宁"
     }
   ]
 }

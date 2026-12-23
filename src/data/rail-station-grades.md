@@ -63,3 +63,13 @@ Against the 7e06a0d baseline (excluding the separate seventeenth batch) the same
 ## 2026-12-23 complementary seventeenth/eighteenth passes
 
 Independent source audits add five further exact current identities: JYH Jinyun second class (not Jinyun West), LBM Longtangba fourth class, HTY Heyang North fourth class, SNW Sanjiang fourth class, JRN Jianshi third class as reference only. The first four have directly attributable government or railway organization records, including explicit rank and known station identity. For five prior grades (WOX, THB, JLS, AGM, XBW), the grade itself is unchanged but prior reference entries are removed and replaced by direct railway/government source records. Combined with the northern batch the 3321 stations comprise 1980 numeric grades (282 direct-source, 1698 reference), 163 independent statuses, and 1178 unknown.
+
+## 2026-12-23 northern/northwestern evidence pass after round 22
+
+Fourteen further exact current timetable identities: XIR Xinhe third grade is directly described in the People's Railway Daily report published June 4, 2026 and republished by the Aksu news outlet. The report is newer direct field reporting than conflicting older community fourth-grade descriptions. Thirteen cross-checked, reference-only ranks: GMP Gaobeidian East 2, UDP Luanhe 2, FOP Bazhou West 3, IRP Xinglongxian West 3, ZRK Zibo North 1, BCR Bachu 3, ATR Atushi 4, YIR Yingjisha 3, PEY Pucheng East 3, ZHY Zichang 2, JTJ Jingtai 3, MBJ Minle 3, JAJ Jingchuan 4. Each is matched by the exact present station code and name, with source distinctions preserved. Conflicting Hetian, Xiahuayuan North, and old name identities Laixi/Huangling are not inferred.
+
+On the 7d0db57 baseline before the separate nineteenth through twenty-second batches, 1994 numeric grades (283 direct-source, 1711 references), 163 independent statuses and 1164 unknown out of 3321.
+
+## 2026-12-23 combined rounds 19–23
+
+Nine additional unknown station identities receive directly sourced ranks (including Chengjisihan); 39 previously reference-only ranks receive operator/government source records, of which Shiquan County SXY is corrected from fourth to third on the explicit published station-rank table. Three former undetermined-reference status identities (DYC, KBF and LUF) receive directly sourced ranks and those outdated status records are removed. Existing independent statuses and direct-source grades outside the enumerated identities are not changed. The northern round lists another 14 previously unknown ranks, independently checked against the separate sources. Combined actual totals: 2006 numeric ranks (334 direct-source, 1672 references), 160 independent statuses and 1155 unknown.

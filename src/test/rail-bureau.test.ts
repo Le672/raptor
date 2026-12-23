@@ -333,3 +333,15 @@ it("adds seventh through ninth verified public crew assignments without overridi
   expect(resolveNationalRailOperator(candidate,proof,historical,true)).toMatchObject({operator:"港铁",operatorEvidence:"independent-schedule"});
  }
 });
+
+it("recognizes the reported D102 direction alone while preserving stronger evidence",()=>{
+ const candidate={date:"2026-12-23",code:"D102",trainNo:"880000D10200",fromCode:"XNO",from:"西宁",toCode:"BXP",to:"北京西"};
+ expect(resolveNationalRailOperator(candidate,new Map(),new Map())).toMatchObject({operator:"青藏局",operatorEvidence:"railway-operator-publication",official:undefined});
+ expect(resolveNationalRailOperator({...candidate,date:"2027-01-03"},new Map(),new Map())).toMatchObject({operator:"青藏局",official:undefined});
+ for(const mismatch of [{date:"2026-12-18"},{date:"2027-02-29"},{code:"D101"},{trainNo:"880000D10201"},{fromCode:"BAD"},{from:"错误"},{toCode:"BAD"},{to:"错误"},{fromCode:"BXP",from:"北京西",toCode:"XNO",to:"西宁"}])expect(resolveNationalRailOperator({...candidate,...mismatch},new Map(),new Map()).operator).toBeUndefined();
+ const cached=buildBureauReferences([["D102","880000D10200","北京局",now-86400000]]);
+ expect(resolveNationalRailOperator(candidate,new Map(),cached)).toMatchObject({operator:"北京局",operatorEvidence:"cached-reference",official:undefined});
+ const official=buildBureauIndex([evidence({...candidate,queryDate:candidate.date,bureau:"上海局",rawBureau:"上海"})],now);
+ expect(resolveNationalRailOperator(candidate,official,cached)).toMatchObject({operator:"上海局",operatorEvidence:"official-dated",official:"上海局"});
+ expect(resolveNationalRailOperator(candidate,official,cached,true)).toMatchObject({operator:"港铁",operatorEvidence:"independent-schedule"});
+});
