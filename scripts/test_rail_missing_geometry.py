@@ -90,6 +90,166 @@ class TestMissing(unittest.TestCase):
         self.assertEqual(stations[1][2:],[104.57404,30.73493])
         self.assertEqual(stations[2][2:],[104.57404,30.73493])
         self.assertEqual(changes["CEE"]["previous"],[104.57404,30.73493])
+    def test_verified_september_station_coordinate_corrections(self):
+        # Actual current 12/22 feed duplicates the adjacent major hubs.
+        rows=[
+            ("NGY","牛背梁",(109.05894,34.21551),(109.0465992,33.8548957)),
+            ("ZCY","柞水西",(109.05894,34.21551),(109.0954975,33.6602466)),
+            ("ZTY","镇安西",(109.05894,34.21551),(109.1076677,33.4415021)),
+            ("QQI","清河西",(115.92258,36.86862),(115.6051457,37.0725218)),
+            ("VVK","临清东",(115.92258,36.86862),(115.757203,36.8228472)),
+            ("ZQI","枣强南",(115.92258,36.86862),(115.6657174,37.3248736)),
+            ("SGB","绥化南",(127.09919,46.16396),(126.9985839,46.6114468)),
+            ("TGP","塘沽",(117.65494,39.0287),(117.634889,39.0264297)),
+            ("KYB","呼兰北",(126.86232,45.962),(126.5932089,46.007694)),
+        ]
+        stations=[[c,n,*old] for c,n,old,new in rows]+[["XDY","西安东",109.05894,34.21551],["NGY","别站",109.05894,34.21551],["ZZZ","牛背梁",109.05894,34.21551]]
+        graph={c:{"name":n,"coordinate":list(new),"candidates":[0]} for c,n,old,new in rows}
+        graph["XDY"]={"name":"西安东","coordinate":[109.0592545,34.2154433],"candidates":[0]}
+        corrected=correct_station_coordinates(stations,graph)
+        self.assertEqual(set(corrected),{r[0] for r in rows})
+        self.assertEqual([tuple(x[2:]) for x in stations[:len(rows)]],[r[3] for r in rows])
+        self.assertEqual(stations[-3][2:],[109.05894,34.21551])
+        self.assertEqual(stations[-2][2:],stations[-1][2:])
+        # Distinct false graph identities never overwrite a separately
+        # verified current location: same code/name alone is not proof.
+        for c,n,good,bad in [
+            ("JXF","郏县",[113.26441,33.94671],[113.2414534,34.0933465]),
+            ("LZA","龙镇",[126.70919,48.68452],[113.40432735,36.0609615]),
+            ("UDP","滦河",[118.66645,39.85289],[117.7337937,40.9444516]),
+        ]:
+            current=[[c,n,*good]]
+            self.assertEqual(correct_station_coordinates(current,{c:{"name":n,"coordinate":bad,"candidates":[0]}}),{})
+            self.assertEqual(current[0][2:],good)
+    def test_original_vertex_station_split_preserves_graph_identity(self):
+        from rail_missing_geometry import split_verified_station_vertices
+        point=(104.63066,28.73087)
+        a,b=(104.622,28.73087),(104.639,28.73087)
+        c,d=(104.63066,28.722),(104.63066,28.739)
+        e,f=(104.622,28.73087),(104.639,28.73087)
+        nodes=[a,b,c,d,e,f]
+        edges=[(0,1,1800,250,1),(2,3,1900,200,0),(4,5,1800,0,2)]
+        lines=[[a,point,b],[c,point,d],[e,point,f]]
+        stations=[["YKE","宜宾",*point],["YKE","别站",*point],["ZZZ","宜宾",*point],["YKE","宜宾",104.70066,28.73087]]
+        new_nodes,new_edges,new_lines,anchors=split_verified_station_vertices(stations,{},nodes,edges,lines)
+        self.assertEqual(set(anchors),{0})
+        self.assertEqual(len(anchors[0]),2)
+        self.assertNotEqual(anchors[0][0],anchors[0][1])
+        self.assertEqual([tuple(new_nodes[n]) for n in anchors[0]],[point,point])
+        self.assertEqual(len(new_nodes),8)
+        self.assertEqual(len(new_edges),5)
+        self.assertEqual(new_edges[2],edges[2]) # prohibited railway edge unchanged
+        self.assertEqual(new_lines[2],lines[2])
+        self.assertEqual(len(nodes),6) # published graph untouched
+        first=[e for e in new_edges if e[3:]==(250,1)]
+        second=[e for e in new_edges if e[3:]==(200,0)]
+        self.assertAlmostEqual(sum(e[2] for e in first),1800)
+        self.assertAlmostEqual(sum(e[2] for e in second),1900)
+        self.assertTrue(all(tuple(line[0])==tuple(new_nodes[e[0]]) and tuple(line[-1])==tuple(new_nodes[e[1]]) for e,line in zip(new_edges,new_lines)))
+        # Coincident geometric vertices on different original edges are NOT
+        # made into a new transfer junction.
+        jobs=[([0],[3],5000,0),([0],anchors[0],3000,2)]
+        routed=list(route_jobs(new_nodes,new_edges,jobs))
+        self.assertEqual(routed[0],([],[]))
+        self.assertTrue(routed[1][0])
+        route=route_points(routed[1][0],new_edges,new_nodes,new_lines.__getitem__,{0},set(anchors[0]))
+        self.assertEqual([tuple(p) for p in route],[a,point])
+        matches,low=station_anchors(stations,{},new_nodes,new_edges,{},new_lines.__getitem__,anchors)
+        self.assertEqual(matches[0][1],anchors[0])
+        self.assertEqual(low,{0})
+        self.assertTrue(all(match is None for match in matches[1:]))
+    def test_verified_entity_rejects_near_but_conflicting_indexed_station(self):
+        from rail_missing_geometry import split_verified_station_vertices
+        point=(104.63066,28.73087); a,b=(104.622,28.73087),(104.639,28.73087)
+        wrong=(104.636,28.734)
+        nodes=[a,b,wrong,(104.637,28.734)]
+        edges=[(0,1,1800,250,1),(2,3,100,80,0)]
+        lines=[[a,point,b],[wrong,nodes[3]]]
+        indexed={"YKE":{"name":"宜宾","coordinate":wrong,"candidates":[2]}}
+        stations=[["YKE","宜宾",*point]]
+        nn,ee,ll,anchors=split_verified_station_vertices(stations,indexed,nodes,edges,lines)
+        self.assertTrue(anchors[0])
+        matches,low=station_anchors(stations,indexed,nn,ee,{},ll.__getitem__,anchors)
+        self.assertEqual(matches[0][1],anchors[0]);self.assertEqual(low,{0})
+        self.assertNotIn(2,matches[0][1])
+    def test_virtual_anchor_requires_actual_nearby_vertex_not_interpolation(self):
+        from rail_missing_geometry import split_verified_station_vertices
+        point=(104.63066,28.73087);a,b=(104.622,28.73087),(104.639,28.73087)
+        nodes=[a,b];edges=[(0,1,1800,250,1)]
+        # Line happens to pass through the station; no existing vertex in
+        # 80m. Do not fabricate an interpolated point or relax the threshold.
+        for line in [[a,b],[a,(104.63066,28.732),b]]:
+            new_nodes,new_edges,new_lines,anchors=split_verified_station_vertices([["YKE","宜宾",*point]],{},nodes,edges,[line])
+            self.assertEqual(anchors,{})
+            self.assertEqual(new_nodes,nodes)
+            self.assertEqual(new_edges,edges)
+    def test_whitelisted_interior_projection_preserves_original_segment_and_topology(self):
+        from rail_missing_geometry import split_verified_station_vertices
+        from rail_service_grades import physical_distance
+        # Same station, no original vertex within 80 m. Two independent
+        # operating lines cross visually, plus a non-operating forbidden edge.
+        point=(104.63066,28.73087)
+        a,b=(104.622,28.73087),(104.639,28.73087)
+        c,d=(104.63066,28.722),(104.63066,28.739)
+        e,f=(104.622,28.73088),(104.639,28.73088)
+        nodes=[a,b,c,d,e,f]
+        lines=[[a,b],[c,d],[e,f]]
+        edges=[(0,1,physical_distance(a,b),250,1),(2,3,physical_distance(c,d),160,0),(4,5,physical_distance(e,f),80,2)]
+        stations=[["YKE","宜宾",*point],["ZZZ","宜宾",*point]]
+        nn,ee,ll,anchors=split_verified_station_vertices(stations,{},nodes,edges,lines)
+        self.assertEqual(anchors,{}) # no edge whitelist, no synthetic point
+        receipts={}
+        nn,ee,ll,anchors=split_verified_station_vertices(stations,{},nodes,edges,lines,{"YKE":{0,1,2}},receipts)
+        self.assertEqual(set(anchors),{0});self.assertEqual(set(receipts),{0})
+        self.assertEqual(len(anchors[0]),2);self.assertNotEqual(*anchors[0])
+        self.assertTrue(all(tuple(nn[n])==point for n in anchors[0]))
+        self.assertEqual(ee[2],edges[2]);self.assertEqual(ll[2],lines[2]);self.assertEqual(len(nodes),6)
+        self.assertAlmostEqual(sum(e[2] for e in ee if e[3:]==(250,1)),edges[0][2])
+        self.assertAlmostEqual(sum(e[2] for e in ee if e[3:]==(160,0)),edges[1][2])
+        jobs=[([0],[3],5000,0),([0],anchors[0],3000,2)]
+        got=list(route_jobs(nn,ee,jobs))
+        self.assertEqual(got[0],([],[]))
+        route=route_points(got[1][0],ee,nn,ll.__getitem__,{0},set(anchors[0]))
+        self.assertEqual([tuple(x) for x in route],[a,point])
+    def test_projection_edge_whitelist_is_pinned_to_exact_manifest(self):
+        from rail_missing_geometry import projection_edges_for_graph, PROJECTION_EDGE_EVIDENCE
+        from types import SimpleNamespace
+        self.assertEqual(PROJECTION_EDGE_EVIDENCE["YKE"],frozenset((83564,83560)))
+        self.assertNotIn("GZA",PROJECTION_EDGE_EVIDENCE)
+        self.assertNotIn("TIE",PROJECTION_EDGE_EVIDENCE)
+        self.assertNotIn("YQL",PROJECTION_EDGE_EVIDENCE)
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);(root/"manifest.json").write_text("{}")
+            self.assertEqual(projection_edges_for_graph(SimpleNamespace(version="202612212122-v1",root=root)),{})
+            self.assertEqual(projection_edges_for_graph(SimpleNamespace(version="other",root=root)),{})
+    def test_projection_requires_authorized_matching_operating_edge_and_80m(self):
+        from rail_missing_geometry import split_verified_station_vertices
+        from rail_service_grades import physical_distance
+        point=(104.63066,28.73087)
+        a,b=(104.622,28.732),(104.639,28.732) # 125 m from true station
+        c,d=(104.622,28.73087),(104.639,28.73087)
+        nodes=[a,b,c,d]
+        edges=[(0,1,physical_distance(a,b),250,1),(2,3,physical_distance(c,d),250,1)]
+        stations=[["YKE","宜宾",*point]]
+        nn,ee,ll,anchors=split_verified_station_vertices(stations,{},nodes,edges,[[a,b],[c,d]],{"YKE":{0}})
+        self.assertEqual(anchors,{}) # no fallback to unapproved coincident line
+        self.assertEqual(nn,nodes);self.assertEqual(ee,edges)
+    def test_two_verified_stations_on_one_edge_keep_original_vertex_order(self):
+        from rail_missing_geometry import split_verified_station_vertices
+        first=(104.63066,28.73087);second=(104.95269,28.88202)
+        a,b=(104.60,28.70),(105.00,28.90)
+        from rail_service_grades import physical_distance
+        line=[a,first,second,b]; meters=sum(physical_distance(u,v) for u,v in zip(line,line[1:]))
+        nodes=[a,b]; edges=[(0,1,meters,250,1)];lines=[line]
+        stations=[["YKE","宜宾",*first],["NEE","南溪",*second]]
+        new_nodes,new_edges,new_lines,anchors=split_verified_station_vertices(stations,{},nodes,edges,lines)
+        self.assertEqual(set(anchors),{0,1})
+        self.assertEqual(len(new_edges),3)
+        self.assertAlmostEqual(sum(e[2] for e in new_edges),meters)
+        jobs=[(anchors[0],anchors[1],meters,2)]
+        route=list(route_jobs(new_nodes,new_edges,jobs))[0][0]
+        points=route_points(route,new_edges,new_nodes,new_lines.__getitem__,set(anchors[0]),set(anchors[1]))
+        self.assertEqual([tuple(p) for p in points],[first,second])
     def test_verified_station_anchor_no_nearby_other_station(self):
         stations=[["GGN","高坪",110.08491,30.66667],["ZZZ","高坪",110.08491,30.66667]]
         nodes=[(110.08491,30.66667),(110.086,30.66667),(110.0868,30.66667),(110.087,30.66667)]

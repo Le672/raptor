@@ -6,6 +6,7 @@ coordinates are only used to validate already indexed station anchors.
 """
 import json
 import heapq
+import hashlib
 import math
 import subprocess
 import tempfile
@@ -119,8 +120,13 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
     all_lines=[]
     for ordinal in range(len(graph.manifest["geometry"])): all_lines.extend(graph.geometry(ordinal))
     if len(all_lines)!=len(graph.edges):raise ValueError("incomplete rail geometry")
+    projection_receipts={}
+    graph.nodes,graph.edges,all_lines,virtual_anchors=split_verified_station_vertices(
+        stations,graph.stations,graph.nodes,graph.edges,all_lines,projection_edges_for_graph(graph),projection_receipts)
     geometry=all_lines.__getitem__
-    matches,low_anchors=station_anchors(stations,graph.stations,graph.nodes,graph.edges,{i:list(v.values()) for i,v in anchor_hints.items()},geometry)
+    matches,low_anchors=station_anchors(stations,graph.stations,graph.nodes,graph.edges,{i:list(v.values()) for i,v in anchor_hints.items()},geometry,virtual_anchors)
+    report["verifiedVertexAnchors"]=len(virtual_anchors)-len(projection_receipts)
+    report["verifiedProjectedAnchors"]=len(projection_receipts)
     report["inferredAnchors"]=len(low_anchors)
     for tr in trains:
         code,mask,stops,legs,*_=tr
@@ -208,6 +214,8 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
             if history_supported:
                 meta[str(pid)]["historicalCorridorDate"]=native_prior["feedDate"]
                 report["priorSupported"]+=len(viable)
+            if p in projection_receipts or q in projection_receipts:
+                meta[str(pid)]["anchorEvidence"]="verified-station-original-edge-projection"
             if confidence_low:
                 meta[str(pid)]["confidence"]="low"
                 meta[str(pid)]["corridor"]="铁路网推算（低置信，非实时定位）"
@@ -365,6 +373,43 @@ STATION_EVIDENCE={
  "DOP":("定州东",(115.06906,38.50777),"https://mapcarta.com/N8401357513"),
  "GGN":("高坪",(110.08491,30.66667),"https://mapcarta.com/N10120263998"),
  "TIE":("天府机场",(104.4415694,30.3136),"https://www.sctyzx.gov.cn/scyw/202312/54301809.html"),
+ # 2026-09-28 officially opened 西康高铁 stations:
+ # https://esb.sxdaily.com.cn/pad/content/202609/27/content_2588466.html
+ "NGY":("牛背梁",(109.0470083,33.8549222),"https://zh.wikipedia.org/wiki/牛背梁站"),
+ "ZCY":("柞水西",(109.0953861,33.6605694),"https://zh.wikipedia.org/wiki/柞水西站"),
+ "ZTY":("镇安西",(109.1075722,33.4412944),"https://zh.wikipedia.org/wiki/镇安西站"),
+ # 2026-09-28 actual opened Xiong'an-Shangqiu HSR station sequence:
+ # https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202609/t20260929_4884722.html
+ "QQI":("清河西",(115.6052806,37.0723972),"https://zh.wikipedia.org/w/index.php?oldid=95556079"),
+ "VVK":("临清东",(115.7570583,36.8230056),"https://zh.wikipedia.org/w/index.php?oldid=95556313"),
+ "ZQI":("枣强南",(115.6660111,37.3245306),"https://zh.wikipedia.org/w/index.php?oldid=96029922"),
+ "SGB":("绥化南",(126.9985839,46.6114468),"https://mapcarta.com/zh/N12750145341"),
+ "TGP":("塘沽",(117.634889,39.0264297),"https://mapcarta.com/N2349729514"),
+ "KYB":("呼兰北",(126.5932139,46.0077111),"https://www.zgjtb.com/2026-09/28/content_539105.html"),
+ # Independently identified public rail station entities. These locations are
+ # used only to validate a nearby original polyline vertex; never invent a
+ # connector or change a discrepant graph station position using a name alone.
+ "YKE":("宜宾",(104.63066,28.73087),"https://mapcarta.com/N9878566698"),
+ "YZF":("禹州",(113.5657917,34.1258778),"https://commons.wikimedia.org/wiki/File:20240820_Yuzhou_Railway_Station_01.jpg"),
+ "NEE":("南溪",(104.95269,28.88202),"https://mapcarta.com/W1319038607"),
+ "WRQ":("阳江",(111.98599,21.8131),"https://mapcarta.com/N5485730495"),
+ "JXF":("郏县",(113.26441,33.94671),"https://mapcarta.com/N5575721523"),
+ "LZA":("龙镇",(126.70941,48.68424),"https://mapcarta.com/W1033904862"),
+ "LVO":("海东",(102.3893889,36.4671361),"https://zh.wikipedia.org/wiki/海东站"),
+ "UDP":("滦河",(118.66645,39.85289),"https://mapcarta.com/W519375354"),
+ "HRJ":("哈尔盖",(100.4161,37.18259),"https://mapcarta.com/N1602495967"),
+ "JHQ":("锦和",(109.594203,27.718010),"https://mapcarta.com/N7245028947"),
+ "MYX":("牧原",(121.1264,49.40657),"https://mapcarta.com/zh/N1595119272"),
+ "MTX":("煤田",(121.31337,49.47761),"https://mapcarta.com/zh/W1117600129"),
+ "TOO":("天峻",(99.192358,37.191758),"https://commons.wikimedia.org/wiki/Category:Tianjun_Railway_Station"),
+ "GSW":("赶水",(106.70745,28.75013),"https://mapcarta.com/zh/N2327990930"),
+ "MEW":("木竹河",(106.865044,28.638325),"https://zh.wikipedia.org/wiki/木竹河站"),
+ "TIW":("太白",(106.849555,28.397175),"https://zh.wikipedia.org/wiki/太白站"),
+ "MUW":("蒙渡",(106.839275,28.436143),"https://zh.wikipedia.org/wiki/蒙渡站"),
+ "YCW":("永川",(105.89726,29.3441),"https://mapcarta.com/zh/N1586701917"),
+ "LNW":("临江场",(105.94651611,29.23332694),"https://zh.wikipedia.org/wiki/临江场站"),
+ "YQL":("永庆",(128.237111,42.705694),"https://zh.wikipedia.org/wiki/永庆站"),
+ "WEI":("成都东",(104.13892,30.6313),"https://zh.wikipedia.org/wiki/成都东站"),
 }
 def correct_station_coordinates(stations,indexed):
     corrections={}
@@ -384,7 +429,173 @@ def correct_station_coordinates(stations,indexed):
                            "reason":"公开车站实体、站码及独立位置证据；不覆盖同名异站"}
     return corrections
 
-def station_anchors(stations,indexed,nodes,edges,hints,geometry=None):
+
+# Each entry is an independently verified same-code, same-name operating
+# station. Do not extend by geographic proximity alone. In particular GZA
+# (广清场) and GBA (国铁场) must not be conflated; NAM is unresolved.
+VIRTUAL_ANCHOR_EVIDENCE=frozenset((
+    "DOP","GGN","TIE","YKE","YZF","NEE","WRQ","JXF","LZA","LVO","UDP",
+    "HRJ","JHQ","MYX","MTX","TOO","GSW","MEW","TIW","MUW","YCW","LNW","YQL","WEI",
+))
+
+
+# Projection edge IDs are valid only for the exact integrity-checked 12/21
+# release, with each original OSM way's lineIdentity verified separately.
+PROJECTION_MANIFEST_VERSION="202612212122-v1"
+PROJECTION_MANIFEST_SHA256="4c8b92a4c7330b81f351420d37b25951a9fd115b048f539f8e5677839c976bdf"
+PROJECTION_EDGE_EVIDENCE={
+    "YKE":frozenset((83564,83560)),   # 渝昆高速线 3123, ways 917657524/917657523; NOT 宜宾西联络线
+    "YZF":frozenset((310404,309728)), # 郑渝高速线 3063, ways 1246323597/757255748
+    "NEE":frozenset((84219,83637)),   # 渝昆高速线 3123, ways 1558133488/1216782901
+    "WRQ":frozenset((226399,226393)), # 深湛线 3071, ways 627789208/570573123
+    "JXF":frozenset((291419,292179)), # 郑渝高速线 3063, ways 757255749/1337012214
+    "LVO":frozenset((46085,46226)),   # 兰新客专线 3032, ways 229269648/1293711412
+}
+def projection_edges_for_graph(graph):
+    if graph.version!=PROJECTION_MANIFEST_VERSION:return {}
+    if hashlib.sha256((graph.root/"manifest.json").read_bytes()).hexdigest()!=PROJECTION_MANIFEST_SHA256:return {}
+    return PROJECTION_EDGE_EVIDENCE
+
+def verified_interior_projection(point,a,b):
+    """A quantized point on an existing segment, never a new connector."""
+    scale=111195*math.cos(math.radians(point[1]))
+    def xy(p):return ((p[0]-point[0])*scale,(p[1]-point[1])*111195)
+    ax,ay=xy(a);bx,by=xy(b);dx=bx-ax;dy=by-ay
+    span=dx*dx+dy*dy
+    if span<=0:return None
+    t=-(ax*dx+ay*dy)/span
+    if not 0<t<1:return None
+    distance=math.hypot(ax+t*dx,ay+t*dy)
+    if distance>80:return None
+    projected=(round(a[0]+(b[0]-a[0])*t,7),round(a[1]+(b[1]-a[1])*t,7))
+    if projected in (tuple(a),tuple(b)):return None
+    qx,qy=xy(projected)
+    qt=((qx-ax)*dx+(qy-ay)*dy)/span
+    error=math.hypot(qx-ax-qt*dx,qy-ay-qt*dy)
+    if not 0<qt<1 or error>0.02 or math.hypot(qx,qy)>80:return None
+    return distance,t,projected
+
+def expand_verified_projections(stations,evidence_points,hits,nodes,edges,lines,projection_edges):
+    """Insert an interior point only for a version-specific approved edge."""
+    insertions=defaultdict(dict);projected_hits=defaultdict(list)
+    for i,point in evidence_points.items():
+        if hits.get(i):continue # exact existing vertex always preferred
+        allowed=projection_edges.get(stations[i][0],())
+        candidates=[]
+        for eid in allowed:
+            if not isinstance(eid,int) or not 0<=eid<len(edges):continue
+            a,b,meters,tag,flags=edges[eid];line=lines[eid]
+            if flags&30 or a==b or meters<=0 or len(line)<2 or tuple(line[0])!=tuple(nodes[a]) or tuple(line[-1])!=tuple(nodes[b]):continue
+            best=None
+            for j,(u,v) in enumerate(zip(line,line[1:])):
+                projected=verified_interior_projection(point,u,v)
+                if projected:
+                    distance,t,coordinate=projected
+                    candidate=(distance,eid,j,t,coordinate)
+                    if best is None or candidate<best:best=candidate
+            if best:candidates.append(best)
+        for distance,eid,j,t,coordinate in sorted(candidates)[:8]:
+            token=(j,coordinate)
+            insertions[eid][token]=t
+            projected_hits[i].append((distance,eid,token))
+    if not insertions:return lines,{}
+    expanded=list(lines);original_indices={};projected_indices={}
+    for eid,inserted in insertions.items():
+        line=lines[eid];result=[];by_segment=defaultdict(list)
+        for token,t in inserted.items():by_segment[token[0]].append((t,token))
+        for j,point in enumerate(line):
+            original_indices[eid,j]=len(result);result.append(point)
+            for t,token in sorted(by_segment.get(j,())):
+                projected_indices[eid,token]=len(result)
+                result.append(token[1])
+        expanded[eid]=result
+    for i,options in hits.items():
+        hits[i]=[(distance,eid,original_indices.get((eid,j),j)) for distance,eid,j in options]
+    receipts={}
+    for i,options in projected_hits.items():
+        hits[i]=[(distance,eid,projected_indices[eid,token]) for distance,eid,token in options]
+        receipts[i]=[{"edge":eid,"segment":token[0],"point":list(token[1])} for distance,eid,token in options]
+    return expanded,receipts
+
+def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projection_edges=None,projection_report=None):
+    """Subdivide only original operating edges at verified existing vertices.
+
+    Keep separate nodes for different original edges, even when their
+    interior coordinates coincide. No new inter-edge links or interpolated
+    points. Original edge weight is distributed by physical subline length.
+    """
+    search=defaultdict(list); evidence_points={}
+    for i,(code,name,lon,lat) in enumerate(stations):
+        evidence=STATION_EVIDENCE.get(code)
+        if code not in VIRTUAL_ANCHOR_EVIDENCE or not evidence or evidence[0]!=name:
+            continue
+        point=evidence[1]
+        if physical_distance(point,(lon,lat))>400:continue
+        mapped=indexed.get(code)
+        if mapped and mapped.get("name")==name and physical_distance(mapped["coordinate"],point)<=150 and any(
+            physical_distance(nodes[n],mapped["coordinate"])<=1000 for n in mapped.get("candidates",[]) if 0<=n<len(nodes)):
+            continue
+        evidence_points[i]=point
+        cx,cy=math.floor(point[0]*100),math.floor(point[1]*100)
+        for x in range(cx-1,cx+2):
+            for y in range(cy-1,cy+2):search[(x,y)].append(i)
+    if not evidence_points:return nodes,edges,lines,{}
+    hits=defaultdict(list)
+    for eid,(a,b,meters,tag,flags) in enumerate(edges):
+        if flags&30 or a==b or meters<=0:continue
+        line=lines[eid]
+        if len(line)<2 or tuple(line[0])!=tuple(nodes[a]) or tuple(line[-1])!=tuple(nodes[b]):continue
+        best={}
+        for j,point in enumerate(line):
+            for i in search.get((math.floor(point[0]*100),math.floor(point[1]*100)),()):
+                distance=physical_distance(point,evidence_points[i])
+                if distance<=80 and (i not in best or (distance,j)<best[i]):
+                    best[i]=(distance,j)
+        for i,(distance,j) in best.items():hits[i].append((distance,eid,j))
+    lines,projection_receipts=expand_verified_projections(stations,evidence_points,hits,nodes,edges,lines,projection_edges or {})
+    # Bound per-station anchors; a nearby parallel railway remains a possible
+    # candidate only after exact operational edge and original vertex checks.
+    chosen=defaultdict(set)
+    for i,options in hits.items():
+        for distance,eid,j in sorted(options)[:8]:chosen[eid].add(j)
+    if not chosen:return nodes,edges,lines,{}
+    new_nodes=list(nodes);new_edges=list(edges);new_lines=list(lines)
+    vertex_nodes={}
+    for eid,indices in chosen.items():
+        a,b,meters,tag,flags=edges[eid];line=lines[eid]
+        last=len(line)-1
+        vertex_nodes[eid,0]=a;vertex_nodes[eid,last]=b
+        cuts=sorted({j for j in indices if 0<j<last})
+        if not cuts:continue
+        boundaries=[0,*cuts,last]
+        lengths=[sum(physical_distance(u,v) for u,v in zip(line[left:right],line[left+1:right+1]))
+                 for left,right in zip(boundaries,boundaries[1:])]
+        total=sum(lengths)
+        if total<=0 or any(length<=0 for length in lengths):continue
+        weights=[meters*length/total for length in lengths]
+        weights[-1]=meters-sum(weights[:-1])
+        if any(weight<=0 for weight in weights):continue
+        for j in cuts:
+            vertex_nodes[eid,j]=len(new_nodes)
+            new_nodes.append(tuple(line[j]))
+        for piece,(left,right,weight) in enumerate(zip(boundaries,boundaries[1:],weights)):
+            edge=(vertex_nodes[eid,left],vertex_nodes[eid,right],weight,tag,flags)
+            geom=line[left:right+1]
+            if piece==0:new_edges[eid]=edge;new_lines[eid]=geom
+            else:new_edges.append(edge);new_lines.append(geom)
+    anchors={}
+    for i,options in hits.items():
+        ns=[]
+        for distance,eid,j in sorted(options)[:8]:
+            node=vertex_nodes.get((eid,j))
+            if node is not None and node not in ns:ns.append(node)
+        if ns:
+            anchors[i]=ns
+            if projection_report is not None and i in projection_receipts:
+                projection_report[i]=projection_receipts[i]
+    return new_nodes,new_edges,new_lines,anchors
+
+def station_anchors(stations,indexed,nodes,edges,hints,geometry=None,virtual_anchors=None):
     """Exact graph anchors; repair only with station identity + native evidence."""
     matches=[];low=set();search=defaultdict(list)
     verified_candidates=defaultdict(set)
@@ -397,9 +608,22 @@ def station_anchors(stations,indexed,nodes,edges,hints,geometry=None):
             alias=indexed.get("UUH")
             if alias and alias["name"]==name and physical_distance(alias["coordinate"],(lon,lat))<=100:
                 station=alias
+        evidence=STATION_EVIDENCE.get(code)
+        if station and code in VIRTUAL_ANCHOR_EVIDENCE and evidence and evidence[0]==name and physical_distance(evidence[1],(lon,lat))<=400:
+            # Independently identified station entity outranks a same-code
+            # map index that has drifted to another nearby facility.
+            if station.get("name")!=name or physical_distance(station["coordinate"],evidence[1])>150:
+                station=None
         if station and station.get("name")==name and physical_distance(station["coordinate"],(lon,lat))<=1500:
             anchors=[n for n in station["candidates"] if physical_distance(nodes[n],station["coordinate"])<=1000]
             if anchors:matches.append((station,anchors));continue
+        if virtual_anchors and virtual_anchors.get(i):
+            evidence=STATION_EVIDENCE.get(code)
+            if code in VIRTUAL_ANCHOR_EVIDENCE and evidence and evidence[0]==name and physical_distance(evidence[1],(lon,lat))<=400:
+                anchors=[n for n in virtual_anchors[i] if n in usable and physical_distance(nodes[n],evidence[1])<=80]
+                if anchors:
+                    matches.append(({"name":name,"coordinate":list(evidence[1])},anchors))
+                    low.add(i);continue
         # Only multiple native path endpoints from exact unchanged whole-trip
         # identities may establish an anchor near the current scheduled station.
         nearby=[p for p in hints.get(i,[]) if physical_distance(p,(lon,lat))<=400]
