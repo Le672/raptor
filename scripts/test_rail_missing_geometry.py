@@ -174,6 +174,20 @@ class TestMissing(unittest.TestCase):
         self.assertEqual(matched[1:],[None,None,None])
         self.assertEqual(stations[0][0],"JUQ")
         self.assertNotIn(0,low)
+    def test_known_station_never_trusts_a_new_wrong_feed_and_wrong_map_agreement(self):
+        # A newer graph/GTFS may agree with each other but disagree with the
+        # independently verified same station, so an unknown wrong point
+        # cannot silently become a direct authoritative rail anchor.
+        wrong=(104.5,35.8); good=(104.32464,35.66082)
+        nodes=[wrong,(104.51,35.8),good,(104.33,35.66)]
+        edges=[(0,1,1000,160,0),(2,3,1000,0,2)]
+        index={"LIJ":{"name":"李家坪","coordinate":list(wrong),"candidates":[0]}}
+        matched,_=station_anchors([["LIJ","李家坪",*wrong]],index,nodes,edges,{})
+        self.assertEqual(matched,[None])
+        # Even a correct station point cannot anchor to a forbidden edge.
+        index["LIJ"]={"name":"李家坪","coordinate":list(good),"candidates":[2]}
+        matched,_=station_anchors([["LIJ","李家坪",*good]],index,nodes,edges,{})
+        self.assertEqual(matched,[None])
     def test_original_vertex_station_split_preserves_graph_identity(self):
         from rail_missing_geometry import split_verified_station_vertices
         point=(104.63066,28.73087)

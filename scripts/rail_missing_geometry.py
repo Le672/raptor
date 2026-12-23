@@ -706,13 +706,16 @@ def station_anchors(stations,indexed,nodes,edges,hints,geometry=None,virtual_anc
             if alias and alias["name"]==name and physical_distance(alias["coordinate"],(lon,lat))<=100:
                 station=alias
         evidence=STATION_EVIDENCE.get(code)
-        if station and code in VIRTUAL_ANCHOR_EVIDENCE and evidence and evidence[0]==name and physical_distance(evidence[1],(lon,lat))<=400:
-            # Independently identified station entity outranks a same-code
-            # map index that has drifted to another nearby facility.
-            if station.get("name")!=name or physical_distance(station["coordinate"],evidence[1])>150:
+        if evidence and evidence[0]==name:
+            # A changed feed and graph can agree with one another while both
+            # describe the wrong facility. The independent station entity is
+            # the guard, not merely the distance between the two new inputs.
+            if physical_distance(evidence[1],(lon,lat))>400:
+                matches.append(None);continue
+            if station and (station.get("name")!=name or physical_distance(station["coordinate"],evidence[1])>150):
                 station=None
         if station and station.get("name")==name and physical_distance(station["coordinate"],(lon,lat))<=1500:
-            anchors=[n for n in station["candidates"] if physical_distance(nodes[n],station["coordinate"])<=1000]
+            anchors=[n for n in station["candidates"] if 0<=n<len(nodes) and (not (evidence or alias_entry) or n in usable) and physical_distance(nodes[n],station["coordinate"])<=1000]
             if anchors:matches.append((station,anchors));continue
         if virtual_anchors and virtual_anchors.get(i):
             evidence=STATION_EVIDENCE.get(code)
