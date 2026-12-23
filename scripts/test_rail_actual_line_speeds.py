@@ -21,6 +21,15 @@ class ActualLineSpeedTests(unittest.TestCase):
               'ref:3':{'names':['丁线'],'speed':350,'kind':'published_reference'}}
         self.assertEqual(classify_records(rows,refs,'2026-12-22')[0],[band(310),0,band(160)])
         self.assertEqual(classify_records(rows,refs,'2026-12-28')[0],[band(350),0,band(160)])
+    def test_published_beijing_and_huangdu_identity(self):
+        import json
+        from pathlib import Path
+        refs=json.loads((Path(__file__).resolve().parents[1]/'src/data/rail-line-speed-references.json').read_text(encoding='utf-8'))['lines']
+        rows=[('ref:2344',1,16575,0,0,('北京直通线',)),('ref:2648',2,7766,0,0,('黄渡联络线',)),('ref:2344',3,16575,0,0,('无关线路',)),('ref:2648',4,7766,0,0,('不同线路',))]
+        cls,audit=classify_records(rows[:2],refs,'2026-12-23')
+        self.assertEqual(cls,[band(100),band(160)])
+        self.assertEqual(audit['match']['published_reference']['trackKm'],24.341)
+        self.assertEqual(classify_records(rows[2:],refs,'2026-12-23')[0],[0,0])
     def test_band(self):
         self.assertEqual([band(s) for s in (0,80,100,120,140,160,200,250,300,310,350,400)],list(range(12)))
 if __name__=='__main__':unittest.main()

@@ -2924,6 +2924,29 @@
       "names": [
         "沂沭线"
       ]
+    },
+    "ref:2344": {
+      "name": "北京直通线",
+      "speed": 100,
+      "sourceUrl": "https://china-emu.cn/RailRoads/Line/?LineName=%E5%8C%97%E4%BA%AC%E5%9C%B0%E4%B8%8B%E7%9B%B4%E5%BE%84%E7%BA%BF",
+      "kind": "published_reference",
+      "asOf": "2026-12-23",
+      "note": "专业铁路资料列北京地下直径线（北京—北京西）最高运行速度100；不是普通列车80或实测值。",
+      "names": [
+        "北京直通线",
+        "北京地下直径线"
+      ]
+    },
+    "ref:2648": {
+      "name": "黄渡联络线",
+      "speed": 160,
+      "sourceUrl": "https://china-emu.cn/RailRoads/Line/?LineName=%E9%BB%84%E6%B8%A1%E8%81%94%E7%BB%9C%E7%BA%BF",
+      "kind": "published_reference",
+      "asOf": "2026-12-23",
+      "note": "专业铁路资料列黄渡线路所—南翔北线路所已开通联络线最高运行速度160；不是实测值。",
+      "names": [
+        "黄渡联络线"
+      ]
     }
   }
 }
