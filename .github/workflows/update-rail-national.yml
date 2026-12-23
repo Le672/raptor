@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/update-rail-national.yml'
       - 'scripts/build-rail-national.py'
+      - 'scripts/publish-rail-national.py'
+      - 'scripts/test_publish_rail_national.py'
       - 'scripts/rail_national_path_backfill.py'
       - 'scripts/rail_national_corridor.py'
       - 'scripts/rail_missing_geometry.py'
@@ -35,6 +37,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test dated timetable discovery and transition safety
         run: |
+          python -m unittest discover -s scripts -p test_publish_rail_national.py
           python -m unittest discover -s scripts -p test_build_rail_national.py
           python -m unittest discover -s scripts -p test_rail_national_corridor.py
           python -m unittest discover -s scripts -p test_rail_missing_geometry.py
@@ -84,20 +87,10 @@ jobs:
             echo "::warning::Independent native-geometry corridor evidence unavailable; use current graph only."
           fi
           python scripts/build-rail-national.py --feed .rail-national/feed.zip --feed-url "$feed_url" --rosters .rail-national/rosters --today "$today" --official-limit 60 --previous .rail-national/previous.json --geometry-prior .rail-national/geometry-prior.json --out .rail-national/schedule.json
-      - name: Publish the validated snapshot
+      - name: Publish the validated snapshot and immutable manifest
+        env:
+          TZ: Asia/Shanghai
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          export GIT_INDEX_FILE="$RUNNER_TEMP/rail-national.index"
-          blob=$(git hash-object -w .rail-national/schedule.json)
-          git update-index --add --cacheinfo "100644,$blob,schedule.json"
-          tree=$(git write-tree)
-          parent=$(git ls-remote origin refs/heads/rail-national-data | cut -f1)
-          parents=()
-          if [[ -n "$parent" ]]; then
-            git fetch --depth=1 origin "$parent"
-            if [[ "$(git rev-parse "$parent^{tree}")" == "$tree" ]]; then exit 0; fi
-            parents=(-p "$parent")
-          fi
-          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Refresh nationwide rail timetable")
-          git push origin "$commit:refs/heads/rail-national-data"
+          python scripts/publish-rail-national.py --snapshot .rail-national/schedule.json --today "$(date +%F)"
