@@ -29,6 +29,10 @@ test('actual workerd validates/cache stores only authentic current body and chan
  }
  response=await mf.dispatchFetch(url);assert.equal(response.status,200);assert.equal(response.headers.get('x-rail-cache'),'HIT');assert.deepEqual(Buffer.from(await response.arrayBuffer()),a);
  assert.equal(requests.filter(x=>x===root+v1.commit+'/schedule.json').length,1);
+ response=await mf.dispatchFetch(url,{headers:{"If-None-Match":'W/"'+v1.sha256+'"'}});assert.equal(response.status,304);
+ response=await mf.dispatchFetch(url,{headers:{"If-None-Match":'"old", W/"'+v1.sha256+'"'}});assert.equal(response.status,304);
+ response=await mf.dispatchFetch(url,{headers:{"If-None-Match":"*"}});assert.equal(response.status,304);
+
  selected=v2;previous=v1;response=await mf.dispatchFetch(url);assert.equal(response.status,200);assert.deepEqual(Buffer.from(await response.arrayBuffer()),b);
  // New digest, but wrong transport bytes: fail, never give previous.
  const bogus={...bad,sha256:'f'.repeat(64)};selected=bogus;previous=v2;response=await mf.dispatchFetch(url);assert.equal(response.status,503);

@@ -23,6 +23,12 @@ test('new version replaces current, 304 only for exact current ETag',async t=>{
  const f=fixture(t);f.setManifest(m(d1));f.routes.set(u1,b1);assert.equal(await(await onRequestGet(f.ctx)).text(),b1);await f.settle();
  f.setManifest(m(d2,d1));f.routes.set(u2,b2);const r=await onRequestGet(f.ctx);assert.equal(await r.text(),b2);await f.settle();assert.equal(f.saved.size,2);
  assert.equal(r.headers.get('etag'),'"'+d2.sha256+'"');const q=await onRequestGet({...f.ctx,request:new Request(req,{headers:{'If-None-Match':'"'+d2.sha256+'"'}})});assert.equal(q.status,304);
+ const weak=await onRequestGet({...f.ctx,request:new Request(req,{headers:{'If-None-Match':'W/"'+d2.sha256+'"'}})});assert.equal(weak.status,304);
+ const list=await onRequestGet({...f.ctx,request:new Request(req,{headers:{'If-None-Match':'W/"'+d1.sha256+'", W/"'+d2.sha256+'"'}})});assert.equal(list.status,304);
+ const wildcard=await onRequestGet({...f.ctx,request:new Request(req,{headers:{'If-None-Match':'*'}})});assert.equal(wildcard.status,304);
+ const malformed=await onRequestGet({...f.ctx,request:new Request(req,{headers:{'If-None-Match':'garbage, "'+d2.sha256+'"'}})});assert.equal(malformed.status,200);assert.equal(await malformed.text(),b2);
+
+ const stale=await onRequestGet({...f.ctx,request:new Request(req,{headers:{'If-None-Match':'W/"'+d1.sha256+'"'}})});assert.equal(stale.status,200);assert.equal(await stale.text(),b2);
 });
 test('corrupt body never success or inserted into immutable cache',async t=>{
  const f=fixture(t);f.setManifest(m(d1));f.routes.set(u1,b2);f.routes.set(mutable,b2);assert.equal((await onRequestGet(f.ctx)).status,503);await f.settle();assert.equal(f.saved.size,0);

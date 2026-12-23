@@ -79,6 +79,15 @@ function headers(v:Version,checked:string,mode:string,timing:string):Headers{
     "X-Content-Type-Options":"nosniff","X-Rail-Snapshot-Status":"verified-current","X-Rail-Snapshot-Sha256":v.sha256,
     "X-Rail-Snapshot-Checked-At":checked,"X-Rail-Cache":mode,"ETag":'"'+v.sha256+'"',"Server-Timing":timing});
 }
+// GET If-None-Match uses weak comparison. Cloudflare may weaken a strong
+// origin ETag when compressing the identical representation.
+function matchesETag(header:string|null,etag:string):boolean{
+  if(!header)return false;
+  const value=header.trim();
+  if(value==="*")return true;
+  if(!/^(?:W\/)?"[\x21\x23-\x7e\x80-\xff]*"(?:[ \t]*,[ \t]*(?:W\/)?"[\x21\x23-\x7e\x80-\xff]*")*$/.test(value))return false;
+  return (value.match(/(?:W\/)?"[\x21\x23-\x7e\x80-\xff]*"/g)||[]).some(tag=>tag.replace(/^W\//,"")===etag);
+}
 export async function onRequestGet(context:Context){
   const signal=AbortSignal.timeout(28000),started=performance.now();
   try{
@@ -91,7 +100,7 @@ export async function onRequestGet(context:Context){
     }
     const m=parseManifest(JSON.parse(new TextDecoder().decode(await readBody(index,4096))));
     const timing="manifest;dur="+(performance.now()-started).toFixed(1),v=m.current,etag='"'+v.sha256+'"';
-    if(context.request.headers.get("if-none-match")?.split(",").some(x=>x.trim()===etag))
+    if(matchesETag(context.request.headers.get("if-none-match"),etag))
       return new Response(null,{status:304,headers:headers(v,m.checkedAt,"NOT-MODIFIED",timing)});
     const cache=(globalThis as unknown as {caches?:{default?:Cache}}).caches?.default;
     const key=new Request(new URL("/api/.rail-national-immutable/"+v.sha256,context.request.url).href);
