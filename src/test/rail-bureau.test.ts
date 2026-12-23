@@ -1,5 +1,5 @@
 import {expect,it} from "vitest";
-import {bureauFromOperator, buildBureauIndex, buildBureauReferences, bureauKey, isGuangdongIntercity, resolveNationalRailOperator, OFFICIAL_BUREAU_ENDPOINT} from "../lib/rail-bureau";
+import {bureauFromOperator, buildBureauIndex, buildBureauReferences, bureauKey, matchesRailwayPublicationDate, isGuangdongIntercity, resolveNationalRailOperator, OFFICIAL_BUREAU_ENDPOINT} from "../lib/rail-bureau";
 const now=Date.parse("2026-12-23T08:00:00Z");
 const trip={date:"2026-12-23",code:"S4776",trainNo:"6t000S477602",guangdongIntercity:true};
 function evidence(overrides: Record<string, unknown> = {}) {
@@ -74,7 +74,8 @@ it("separates exact route-mapped railway publication from dated 12306 observatio
  const candidate={date:"2026-12-23",code:"G2693",trainNo:"38000G269305",fromCode:"EGF",from:"新乡东",toCode:"CBQ",to:"潮汕"};
  const r=resolveNationalRailOperator(candidate,new Map(),new Map());
  expect(r).toMatchObject({operator:"郑州局",operatorEvidence:"railway-operator-publication",official:undefined,publication:{source:"railway-operator-publication"}});
- for(const mismatch of [{date:"2026-12-28"},{trainNo:"38000G269399"},{fromCode:"ABC"},{from:"新乡"},{toCode:"ABC"},{to:"潮汕东"}]) expect(resolveNationalRailOperator({...candidate,...mismatch},new Map(),new Map()).operator).toBeUndefined();
+ expect(resolveNationalRailOperator({...candidate,date:"2026-12-28"},new Map(),new Map()).operator).toBe("郑州局");
+ for(const mismatch of [{date:"2026-02-30"},{date:"2026-12-18"},{trainNo:"38000G269399"},{fromCode:"ABC"},{from:"新乡"},{toCode:"ABC"},{to:"潮汕东"}]) expect(resolveNationalRailOperator({...candidate,...mismatch},new Map(),new Map()).operator).toBeUndefined();
  expect(resolveNationalRailOperator({...candidate,guangdongIntercity:true},new Map(),new Map()).operator).toBe("广州地铁");
  expect(resolveNationalRailOperator(candidate,new Map(),new Map(),true).operator).toBe("港铁");
  const proof=buildBureauIndex([evidence({...candidate,queryDate:candidate.date,bureau:"上海局",rawBureau:"上海"})],now);
@@ -83,4 +84,41 @@ it("separates exact route-mapped railway publication from dated 12306 observatio
  expect(resolveNationalRailOperator(g2092,new Map(),new Map())).toMatchObject({operator:"郑州局",operatorEvidence:"railway-operator-publication",official:undefined});
  const d1082={date:"2026-12-23",code:"D1082",trainNo:"88000D108201",fromCode:"XNO",from:"西宁",toCode:"VAP",to:"北京北"};
  expect(resolveNationalRailOperator(d1082,new Map(),new Map())).toMatchObject({operator:"青藏局",operatorEvidence:"railway-operator-publication",official:undefined});
+});
+
+it("adds only exact dated railway-publication identities, including explicitly renumbered services",()=>{
+ const date="2026-12-23";
+ const records=[
+  ["G1991","38000G19910F","ZAF","郑州东","VRH","温州南","郑州局"],
+  ["G1992","5j000G199280","VRH","温州南","ZAF","郑州东","郑州局"],
+  ["G1481","5l000G148109","NKH","南京南","KQW","贵阳北","上海局"],
+  ["G2748","6i000G274806","IOQ","深圳北","NUG","南昌东","郑州局"],
+  ["G2344","71000G23440Q","NFZ","南宁东","NGH","宁波","南宁局"],
+  ["V7007","41000V700600","BJY","宝鸡","PIJ","平凉","西安局"],
+  ["V42","4300000V4200","HOY","汉中","FTP","北京丰台","西安局"],
+ ];
+ for(const [code,trainNo,fromCode,from,toCode,to,bureau] of records){
+  const candidate={date,code,trainNo,fromCode,from,toCode,to};
+  expect(resolveNationalRailOperator(candidate,new Map(),new Map())).toMatchObject({operator:bureau,official:undefined,operatorEvidence:"railway-operator-publication"});
+  expect(resolveNationalRailOperator({...candidate,date:"2027-01-03"},new Map(),new Map())).toMatchObject({operator:bureau,official:undefined});
+  for(const mismatch of [{date:"2026-02-30"},{date:"2026-12-18"},{trainNo:trainNo+"0"},{code:code+"0"},{fromCode:"BAD"},{from:"错误"},{toCode:"BAD"},{to:"错误"}]) expect(resolveNationalRailOperator({...candidate,...mismatch},new Map(),new Map()).operator).toBeUndefined();
+  const old=buildBureauReferences([[code,trainNo,"北京局",now-86400000]]);
+  expect(resolveNationalRailOperator(candidate,new Map(),old)).toMatchObject({operator:"北京局",operatorEvidence:"cached-reference",official:undefined});
+  const proof=buildBureauIndex([evidence({...candidate,queryDate:date,bureau:"上海局",rawBureau:"上海"})],now);
+  expect(resolveNationalRailOperator(candidate,proof,old)).toMatchObject({operator:"上海局",operatorEvidence:"official-dated",official:"上海局"});
+  if(code.startsWith("V")) expect(resolveNationalRailOperator({...candidate,date:"2026-12-22"},new Map(),new Map()).operator).toBeUndefined();
+ }
+ const alias={date,code:"V7006",trainNo:"41000V700600",fromCode:"BJY",from:"宝鸡",toCode:"PIJ",to:"平凉"};
+ expect(resolveNationalRailOperator(alias,new Map(),new Map()).operator).toBeUndefined();
+ expect(resolveNationalRailOperator(alias,new Map(),buildBureauReferences([[alias.code,alias.trainNo,"西安局",now-86400000]]))).toMatchObject({operator:"西安局",operatorEvidence:"cached-reference"});
+});
+
+it("date-limited publication evidence does not extend to any unobserved date",()=>{
+ const row={dates:["2026-12-20","2026-12-22"]};
+ expect(matchesRailwayPublicationDate(row,"2026-12-22")).toBe(true);
+ expect(matchesRailwayPublicationDate(row,"2026-12-23")).toBe(false);
+ expect(matchesRailwayPublicationDate({...row,stableIdentity:false},"2026-12-23")).toBe(false);
+ expect(matchesRailwayPublicationDate({...row,stableIdentity:true},"2026-12-21")).toBe(false);
+ expect(matchesRailwayPublicationDate({...row,stableIdentity:true},"2026-12-23")).toBe(true);
+ expect(matchesRailwayPublicationDate({...row,stableIdentity:true},"2027-02-29")).toBe(false);
 });

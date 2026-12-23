@@ -36,7 +36,8 @@
           "publisher": "郑州客运段（新浪河南转载）",
           "claim": "明确高铁四队担当G2693次等列车。"
         }
-      ]
+      ],
+      "stableIdentity": true
     },
     {
       "code": "G2092",
@@ -67,7 +68,8 @@
           "publisher": "郑州客运段（新浪河南转载）",
           "claim": "明确高铁四队担当G2092次等列车。"
         }
-      ]
+      ],
+      "stableIdentity": true
     },
     {
       "code": "D1082",
@@ -100,7 +102,247 @@
           "publisher": "西藏自治区文化和旅游厅转述青藏集团公司",
           "claim": "青藏集团公司新增西宁至北京北D1082/79等车次。"
         }
-      ]
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "G1991",
+      "trainNo": "38000G19910F",
+      "fromCode": "ZAF",
+      "from": "郑州东",
+      "toCode": "VRH",
+      "to": "温州南",
+      "bureau": "郑州局",
+      "dates": [
+        "2026-12-20",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://henan.sina.cn/city/csgz/2026-08-12/detail-inimzumm6875112.d.html",
+          "publicationDate": "2026-08-12",
+          "publisher": "郑州客运段（新浪河南转载）",
+          "claim": "明确高铁四队担当G1991次。"
+        },
+        {
+          "url": "https://hn.cnr.cn/hngbxwzx/20171212/t20171212_524058501.shtml",
+          "publicationDate": "2017-12-12",
+          "publisher": "新华网/央广网直接引中国铁路郑州局集团有限公司",
+          "claim": "明确G1991/4/1郑州东至温州南。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "G1992",
+      "trainNo": "5j000G199280",
+      "fromCode": "VRH",
+      "from": "温州南",
+      "toCode": "ZAF",
+      "to": "郑州东",
+      "bureau": "郑州局",
+      "dates": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://4g.dahe.cn/news/202507271968993",
+          "publicationDate": "2025-07-27",
+          "publisher": "大河网署名孙悦现场报道",
+          "claim": "明确郑州客运段高铁四队南昌6组担当G1992，列车行经九江、武汉且列车长陈鸿莺。"
+        },
+        {
+          "url": "https://hn.cnr.cn/hngbxwzx/20171212/t20171212_524058501.shtml",
+          "publicationDate": "2017-12-12",
+          "publisher": "新华网/央广网直接引中国铁路郑州局集团有限公司",
+          "claim": "明确郑州东与温州南往返G1991/4/1、G1992/3/2。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "G1481",
+      "trainNo": "5l000G148109",
+      "fromCode": "NKH",
+      "from": "南京南",
+      "toCode": "KQW",
+      "to": "贵阳北",
+      "bureau": "上海局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.xhby.net/content/s66fea544e4b00cab55aae1cd.html",
+          "publicationDate": "2024-10-03",
+          "publisher": "新华日报·交汇点",
+          "claim": "明确南京客运段值乘G1481次。"
+        },
+        {
+          "url": "https://app.xinhuanet.com/news/article.html?articleId=abfe9dbccc87e1e01ce8f9a2dea74501",
+          "publicationDate": "2026-02-07",
+          "publisher": "新华社现场新闻",
+          "claim": "明确南京南开往贵阳北G1481次、南京客运段乘务。"
+        },
+        {
+          "url": "https://m.fx361.com/news/2023/0111/14612569.html",
+          "publicationDate": "2023-01-11",
+          "publisher": "中国铁路上海局集团有限公司南京客运段刘艳明（铁路职工署名论文）",
+          "claim": "明确G1481/G1484等固定交路乘务党支部。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "G2748",
+      "trainNo": "6i000G274806",
+      "fromCode": "IOQ",
+      "from": "深圳北",
+      "toCode": "NUG",
+      "to": "南昌东",
+      "bureau": "郑州局",
+      "dates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.sina.cn/news/detail/5319431651592049.html",
+          "publicationDate": "2026-07-11",
+          "publisher": "中国铁路郑州局集团有限公司认证官方微博",
+          "claim": "明确深圳北至南昌东G2748及郑州客运段高铁四队深南5组列车长实际值乘。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "G2344",
+      "trainNo": "71000G23440Q",
+      "fromCode": "NFZ",
+      "from": "南宁东",
+      "toCode": "NGH",
+      "to": "宁波",
+      "bureau": "南宁局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://weibo.com/2/detail/5338078668397280",
+          "publicationDate": "2026-08-31",
+          "publisher": "南宁客运段认证微博",
+          "claim": "明确8月25日G2344乘务人员重点旅客服务及实名供稿。"
+        },
+        {
+          "url": "https://www.12306.cn/mormhweb/zxdtzz/201808/t20180815_389250.html",
+          "publicationDate": "2018-08-15",
+          "publisher": "铁路12306中国铁路南宁局集团有限公司公告",
+          "claim": "明确南宁东至宁波G2344/1。公告仅用于交路匹配。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "V7007",
+      "trainNo": "41000V700600",
+      "fromCode": "BJY",
+      "from": "宝鸡",
+      "toCode": "PIJ",
+      "to": "平凉",
+      "bureau": "西安局",
+      "dates": [
+        "2026-12-23"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://k.sina.com.cn/article_3757167087_dff1d1ef02001jxu8.html",
+          "publicationDate": "2026-11-26",
+          "publisher": "西安发布官方账号",
+          "claim": "西安铁路局运输部技术设备科工程师确认调整后开行区段、运行时刻不变；表列宝鸡至平凉6072/6073次改为V7006/V7007次。"
+        },
+        {
+          "url": "https://www.cdrx.net/cdrx/news/2023/2/4/136034_1.shtml",
+          "publicationDate": "2023-02-04",
+          "publisher": "中新网，成都热线转载",
+          "claim": "明确旧车次宝鸡至平凉的乘务担当，非仅车辆配属。"
+        },
+        {
+          "url": "https://www.xinhuanet.com/politics/2019-03/08/c_1124211203.htm",
+          "publicationDate": "2019-03-08",
+          "publisher": "新华社",
+          "claim": "记者现场明确6072宝鸡至平凉由中国铁路西安局集团有限公司西安客运段担当，列车长谷雨欣；交叉核对2026同名人员仍在同单位，未证明当日实际值乘。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "V42",
+      "trainNo": "4300000V4200",
+      "fromCode": "HOY",
+      "from": "汉中",
+      "toCode": "FTP",
+      "to": "北京丰台",
+      "bureau": "西安局",
+      "dates": [
+        "2026-12-23"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://weibo.com/2/detail/5369093784076978",
+          "publicationDate": "2026-11-25",
+          "publisher": "邯郸火车站官方微博",
+          "claim": "明确同向车次改号，11月25日实施。日期由同时发布的邯郸新闻传媒报道交叉核对。"
+        },
+        {
+          "url": "https://feng.ifeng.com/c/8yEWblP8nrI",
+          "publicationDate": "2026-11-21",
+          "publisher": "邯郸新闻传媒中心",
+          "claim": "同日发布车站新旧车次对照，含该方向K262→V42。"
+        },
+        {
+          "url": "https://sx.bidcenter.com.cn/diqucontent-456784059-1.html",
+          "publicationDate": "2026-12-01",
+          "publisher": "西安客运段招商文本，陕西招标网转载（并非国铁原发布平台）",
+          "claim": "2027年安康地区普速列车餐车经营项目明确同方向及担当；合同期限2027全年。原招商页未查到，转载为原文证据。"
+        },
+        {
+          "url": "https://m.thepaper.cn/newsDetail_forward_30779423",
+          "publicationDate": "2025-05-07",
+          "publisher": "西安铁路局官方澎湃号西铁资讯，西安客运段供稿",
+          "claim": "西安客运段撰稿直接列K262/261汉中至北京西（当时端点），为同列车历史担当辅助证据，不将旧端点等同当前。"
+        }
+      ],
+      "stableIdentity": true
     }
   ]
 }

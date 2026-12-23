@@ -102,6 +102,12 @@ export function buildBureauReferences(input: unknown): Map<string,HistoricalBure
   }
   return index;
 }
+// Stable scheduled services retain the exact-identity reference after the observed roster window.
+// Keep temporary/date-limited publications tied to their original observed operating dates.
+export function matchesRailwayPublicationDate(row: { dates: readonly string[]; stableIdentity?: boolean }, date: string): boolean {
+  if (!validDate(date)) return false;
+  return row.dates.includes(date) || (row.stableIdentity===true && row.dates.length>0 && row.dates.every(day=>validDate(day) && day<date));
+}
 export function resolveNationalRailOperator(
   train: BureauIdentity & { guangdongIntercity?: boolean; from?: string; to?: string; fromCode?: string; toCode?: string },
   daily: ReadonlyMap<string, OfficialBureauObservation | string>,
@@ -114,10 +120,10 @@ export function resolveNationalRailOperator(
   const record=references.get(bureauReferenceKey(train));
   const reference=typeof record==="string"?{bureau:record,evidence:"legacy" as const}:record;
   const independent=mtrScheduled ? MTR_OPERATOR : train.guangdongIntercity ? GUANGZHOU_METRO : undefined;
-  // Publication evidence is a separate, date- and complete-route-bound reference.
-  // Do not use it for a different identity or carry it across a timetable change.
+  // Publication evidence preserves its original dates and is never an official dated query.
+  // A stable reference can survive a roster rollover only on the same exact train and complete route.
   const matched = railwayPublications.rows.filter(row => row.source === "railway-operator-publication"
-    && row.code===train.code && row.trainNo===train.trainNo && row.dates.includes(train.date)
+    && row.code===train.code && row.trainNo===train.trainNo && matchesRailwayPublicationDate(row,train.date)
     && row.fromCode===train.fromCode && row.toCode===train.toCode && row.from===train.from && row.to===train.to);
   const publication=matched.length===1?matched[0]:undefined;
   return {
