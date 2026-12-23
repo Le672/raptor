@@ -1,14 +1,14 @@
-import { parseRailwayMap, TRAIN_CODE, isJourneyDate } from "./train-position";
+import { distanceKm, TRAIN_CODE, isJourneyDate } from "./train-position";
 import type { DelayReport, TrainJourney, RailwayMapData } from "./train-position";
 import { parseOfficialJourney } from "./rail-official";
 import type { OfficialTimetable } from "./rail-official";
 import { railApiUrl, readRailResponse, requestRailData } from "./rail-api";
 import { loadTrainEquipment } from "./rail-equipment";
 import { mtrLiveryModel } from "./mtr-vibrant";
-import { supplementStationCoordinates } from "./rail-station-coordinates";
+import { verifiedStationCoordinates } from "./rail-station-coordinates";
 import { loadCachedRailway } from "./rail-network";
 
-const BASE = "https://rg-api.zenglingkun.cn/api/v2/";
+import { loadNationalPositionData, nationalJourneyRailway, nationalJourneyStations } from "./rail-national-position";
 type FetchedPayload = { payload: unknown; checkedAt: number };
 const cache = new Map<string, { until: number; value: unknown }>();
 const pending = new Map<string, Promise<FetchedPayload>>();
@@ -50,35 +50,14 @@ export async function loadJourneyEquipment(journey: TrainJourney) {
     modelScope: equipment.model ? equipment.scope : "reference" as const, modelDate: equipment.date, modelNumber: equipment.number,
     modelCheckedAt: equipment.checkedAt, modelHistory: equipment.history };
 }
-export async function loadRailway(journey: TrainJourney): Promise<RailwayMapData> {
-  // The national, versioned network is persisted on our server/CDN. A cache
-  // lookup never sends the train or station selection to a third-party API.
-  try {
-    const cached = await loadCachedRailway(journey);
-    if (cached?.route) return cached;
-  } catch { /* A source/network failure must not block the official timetable. */ }
-  const url = new URL("mapLine", BASE);
-  url.searchParams.set("train", journey.train);
-  let map: RailwayMapData;
-  let payload: unknown;
-  try {
-    const fetched = await request(url.href, 12 * 60 * 60000);
-    payload = fetched.payload;
-    map = parseRailwayMap(fetched.payload, journey);
-  } catch {
-    map = { route: null, stations: journey.stops.map(() => null), warning: "铁路线路暂不可用，按官方时刻表与可核实的车站坐标显示站间模拟位置；GPS 实时位置仍可显示。" };
-  }
-  if (!map.route) {
-    const stations = await supplementStationCoordinates(journey, map.stations);
-    // An otherwise usable track may only be missing a newly added station coordinate.
-    // Re-run all connection, station-distance and station-order checks after supplementing it.
-    if (payload && stations.every(Boolean)) {
-      const raw = payload as { data: Record<string, unknown> };
-      const repaired = parseRailwayMap({ ...raw, data: { ...raw.data, stations: journey.stops.map((stop, index) => ({ [stop.station]: stations[index] })) } }, journey);
-      if (repaired.route) return repaired;
-    }
-    return { ...map, stations,
-      warning: "完整铁路线路暂缺，已保留可核实的停靠站，并按时刻表与加减速过程显示站间模拟位置；该位置未沿铁路径路，GPS 实时位置仍可显示。" };
-  }
-  return map;
+export async function loadRailway(journey:TrainJourney):Promise<RailwayMapData>{
+ let stations:RailwayMapData["stations"]|null=null;
+ try {const data=await loadNationalPositionData(),matched=nationalJourneyRailway(data,journey);if(matched)return matched;stations=nationalJourneyStations(data,journey);}catch{}
+ if(!stations)stations=await verifiedStationCoordinates(journey);
+ if(stations.every(Boolean)&&journey.stops.every(stop=>Boolean(stop.telecode))){
+  try{const cached=await loadCachedRailway(journey);
+   if(cached?.route&&cached.coordinateSystem==="WGS84"&&cached.stations.length===stations.length&&cached.stations.every((point,i)=>point&&distanceKm(point,stations![i]!)<=.35)&&cached.route.stops.length===stations.length&&cached.route.stops.every((point,i)=>distanceKm(point,stations![i]!)<=1.0))return {...cached,stations,warning:"未匹配此始发日的完整全国时刻表；线路由独立核对车站锚点与当前真实铁路网推定，非实时定位。"};
+  }catch{}
+ }
+ return {route:null,stations,coordinateSystem:"WGS84",warning:"此始发日车次与全国停站时刻表未能精确匹配，完整铁路线路暂不可用。仅显示已核实站码的车站；运行区间无可信径路时不显示列车位置，GPS 设备定位仍可用。"};
 }

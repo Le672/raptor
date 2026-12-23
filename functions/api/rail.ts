@@ -292,10 +292,10 @@ async function getTimetable(date: string, train: string, stations: Station[]) {
     if (!response.ok) throw new Error(`12306 停站表接口返回 ${response.status}`);
     const payload = await response.json() as OfficialTimetable;
     const names = stationNames(stations);
-    if (Array.isArray(payload.data?.data)) payload.data!.data = payload.data!.data!.map(row => ({ ...row, station_telecode: names.get(row.station_name || "") || "" }));
+    if (Array.isArray(payload.data?.data)) payload.data!.data = payload.data!.data!.map(row => ({ ...row, station_telecode: typeof row.station_telecode === "string" && row.station_telecode ? (/^[A-Z]{3}$/.test(row.station_telecode) ? row.station_telecode : "") : names.get(row.station_name || "") || "" }));
     const at = Date.now(), journey = parseOfficialJourney(payload, train, date, at);
     if (journey.stops[0].station !== route.from || journey.stops.at(-1)?.station !== route.to) throw new Error("12306 搜索与停站表的始发终到不一致，请稍后重试");
-    const value = { at, payload: { ...payload, source: "12306", train, date, checkedAt: at }, journey, trainNo: route.trainNo };
+    const value = { at, payload: { ...payload, source: "12306", train, date, trainNo:route.trainNo, checkedAt: at }, journey:{...journey,trainNo:route.trainNo}, trainNo: route.trainNo };
     if (timetableCache.size >= 200) timetableCache.delete(timetableCache.keys().next().value!);
     timetableCache.set(key, value);
     return value;

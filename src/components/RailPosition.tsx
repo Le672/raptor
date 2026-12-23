@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { loadDelays, loadJourney, loadJourneyEquipment, loadRailway } from "../lib/rail-position-data";
 import { chinaDateTime, locateJourney, observationTime } from "../lib/train-position";
 import type { DelayReport, RailwayMapData, TrainJourney } from "../lib/train-position";
-import { gcjToWgs84, matchGpsJourney, railwayToWgs84 } from "../lib/rail-gps";
+import { gcjToWgs84, matchGpsJourney, matchGpsJourneyLeg, railwayToWgs84 } from "../lib/rail-gps";
 import { useRailLocation } from "../hooks/useRailLocation";
 import { useRailTrainDetection } from "../hooks/useRailTrainDetection";
 import type { DetectedTrain } from "../lib/rail-train-detection";
@@ -12,6 +12,7 @@ import { RailSpeed } from "./RailSpeed";
 import { readRailSpeed } from "../lib/rail-speed";
 import { estimateRailMotion } from "../lib/rail-motion";
 import { TrainIllustration } from "./TrainIllustration";
+import { loadJourneyBureau,positionBureauLabel, type PositionBureau } from "../lib/rail-position-bureau";
 import { equipmentLabel, equipmentTitle } from "../lib/rail-equipment";
 import { useJourneyStopBoard } from "../hooks/useJourneyStopBoard";
 import { visibleStopDetail } from "../lib/rail-stop-info";
@@ -35,6 +36,7 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
   const [customTime, setCustomTime] = useState(chinaDateTime());
   const [now, setNow] = useState(Date.now());
   const [journey, setJourney] = useState<TrainJourney | null>(null);
+  const [bureau,setBureau]=useState<PositionBureau|null>(null);
   const [mapData, setMapData] = useState<RailwayMapData | null>(null);
   const route = mapData?.route ?? null;
   const [delays, setDelays] = useState<DelayReport | null>(null);
@@ -51,10 +53,11 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
   const identifiedKey = useRef("");
   const detection = useRailTrainDetection(gps.enabled && live && autoIdentify, gps.fix, gps.samples, now);
   const stopBoard = useJourneyStopBoard(journey, live);
-  const gpsHistory = useRef<{ distanceKm: number; timestamp: number } | null>(null);
+  const gpsHistory = useRef<{ distanceKm: number; timestamp: number; leg?:number } | null>(null);
   const wgsRoute = useMemo(() => route ? railwayToWgs84(route) : null, [route]);
+  const wgsLegs=useMemo(()=>mapData?.legs?.map(leg=>leg?railwayToWgs84(leg):null),[mapData]);
   const wgsStations = useMemo(() => mapData?.stations.map(point => point ? mapData.coordinateSystem === "WGS84" ? point : gcjToWgs84(point) : null) ?? [], [mapData]);
-  useEffect(() => { gpsHistory.current = null; }, [route, train, date, gps.enabled]);
+  useEffect(() => { gpsHistory.current = null; }, [route,wgsLegs, train, date, gps.enabled]);
 
   useEffect(() => {
     if (!live) return;
@@ -151,19 +154,22 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
     return () => { active = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
   }, [journey, live, detailsLoading]);
 
+  useEffect(()=>{setBureau(null);if(!journey)return;let active=true;void loadJourneyBureau(journey).then(result=>{if(active)setBureau(result);});return()=>{active=false;};},[journey?.train,journey?.date,journey?.trainNo,journey?.checkedAt]);
   const observation = live ? now : observationTime(customTime);
   const stale = live && journey && now - journey.checkedAt > 20 * 60000;
   const plannedPosition = journey && Number.isFinite(observation) && !stale ? locateJourney(journey, observation, live ? delays : null) : null;
-  const gpsMatch = gps.enabled && live && journey && wgsRoute && plannedPosition && gps.fix ?
-    matchGpsJourney(journey, wgsRoute, plannedPosition, gps.fix, now, gpsHistory.current) : null;
+  const legIndex=plannedPosition?.previousIndex??-1, activeLeg=wgsLegs?.[legIndex];
+  const gpsMatch=gps.enabled&&live&&journey&&plannedPosition&&gps.fix?
+    wgsRoute?matchGpsJourney(journey,wgsRoute,plannedPosition,gps.fix,now,gpsHistory.current):
+    activeLeg?matchGpsJourneyLeg(journey,activeLeg,plannedPosition,gps.fix,now,gpsHistory.current?.leg===legIndex?gpsHistory.current:null):null:null;
   const gpsPosition = gpsMatch?.position;
   const freshFix = gps.enabled && gps.fix && now - gps.fix.timestamp >= -5000 && now - gps.fix.timestamp <= 30000 ? gps.fix : null;
   const speed = useMemo(() => readRailSpeed(gps.samples, now), [gps.samples, now]);
-  const motion = useMemo(() => journey && plannedPosition ? estimateRailMotion(journey, wgsRoute, observation, live ? delays : null, wgsStations) : null,
-    [journey, plannedPosition, wgsRoute, observation, live, delays, wgsStations]);
+  const motion = useMemo(() => journey && plannedPosition ? estimateRailMotion(journey, wgsRoute, observation, live ? delays : null, undefined,wgsLegs) : null,
+    [journey, plannedPosition, wgsRoute, observation, live, delays,wgsLegs]);
   const position = gpsPosition || motion?.position || plannedPosition;
   useEffect(() => {
-    if (gpsMatch?.position && gps.fix) gpsHistory.current = { distanceKm: gpsMatch.distanceKm, timestamp: gps.fix.timestamp };
+    if (gpsMatch?.position && gps.fix) gpsHistory.current = { distanceKm: gpsMatch.distanceKm, timestamp: gps.fix.timestamp,leg:legIndex };
   }, [gps.fix, gpsMatch?.position, gpsMatch?.distanceKm]);
   const current = journey && position?.currentIndex !== null && position?.currentIndex !== undefined ? journey.stops[position.currentIndex] : null;
   const previous = journey && position?.previousIndex !== null && position?.previousIndex !== undefined ? journey.stops[position.previousIndex] : null;
@@ -217,7 +223,8 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
     <div className={`rail-position-result${journey && position ? "" : " is-unselected"}`}>
       {journey && position ? <section className="rail-position-summary rail-card" aria-label="行程概览">
         <div className="rail-position-identity"><div><span className="rail-overline">{journey.date} 始发</span><h3>{journey.codes.join(" / ")}</h3></div><TrainIllustration model={journey.model} /></div>
-        <p className="rail-small" title={equipmentTitle({ trainsetModel: journey.model, trainsetSource: journey.modelSource, trainsetScope: journey.modelScope, trainsetDate: journey.modelDate, trainsetNumber: journey.modelNumber, trainsetHistory: journey.modelHistory })}>{equipmentLabel({ trainsetModel: journey.model, trainsetOwner: journey.owner, trainOperator: journey.operator, trainsetScope: journey.modelScope, trainsetHistory: journey.modelHistory })}</p>
+        <p className="rail-small" title={equipmentTitle({ trainsetModel: journey.model, trainsetSource: journey.modelSource, trainsetScope: journey.modelScope, trainsetDate: journey.modelDate, trainsetNumber: journey.modelNumber, trainsetHistory: journey.modelHistory })}>{equipmentLabel({ trainsetModel: journey.model, trainsetOwner: journey.owner, trainsetScope: journey.modelScope, trainsetHistory: journey.modelHistory })}</p>
+        <p className="rail-small">{positionBureauLabel(bureau)}</p>
         {gpsIdentified && <p className="rail-small">车次来自 GPS 轨迹推断{!detection.automatic && " · 当前信号尚不足以唯一确认"}</p>}
         <span className="rail-position-status"><MapPin size={14} />{status} · {gpsPosition ? gpsMatch?.approximate ? "GPS 近似匹配" : "GPS 实时匹配" : position.delayUsed ? "结合正晚点估算" : "按时刻表估算"}</span>
         <p className="rail-position-current">{position.phase === "running" ? `${previous!.station} → ${next!.station}` : `${current!.station}${position.phase === "before" ? " · 等待始发" : position.phase === "arrived" ? " · 行程结束" : " · 停站中"}`}</p>
@@ -236,7 +243,7 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
           <div><span className="rail-overline">02 / MAP</span><h2 id="rail-position-map-title">{journey ? "线路地图" : "铁路地图"}</h2></div>
           {!journey && <span className="rail-small"><TrainFront size={15} aria-hidden="true" /> 查询后在地图查看运行位置</span>}
         </div>
-        <RailMap journey={journey} route={wgsRoute} stations={wgsStations} position={position} fix={gps.fix} match={gpsMatch} gpsEnabled={gps.enabled} />
+        <RailMap journey={journey} route={wgsRoute} stations={wgsStations} legs={wgsLegs} position={position} fix={gps.fix} match={gpsMatch} gpsEnabled={gps.enabled} />
         {journey && (!route || detailsLoading) && <p className="rail-position-explanation">{detailsLoading ? "正在读取铁路线路点…" : routeError || mapData?.warning}</p>}
       </section>
       {journey && position && <div className="rail-card rail-position-timetable">

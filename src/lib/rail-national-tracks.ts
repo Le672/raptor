@@ -1,12 +1,13 @@
 import mapVersion from "../data/rail-map-version.json";
 import { wgs84togcj02 } from "coordtransform";
-import { loadClassifiedRailGeometry, loadRailDisplayTiles } from "./rail-network";
+import { HIDDEN_TRACK_CLASS, loadClassifiedRailGeometry, loadRailDisplayTiles } from "./rail-network";
 import type { RailDisplayTile, RailwayNetworkManifest } from "./rail-network";
 import type { Coordinate } from "./train-position";
 
 const root = `/rail-network/${mapVersion.version}`;
 const classifiedRoot = root + "/" + ((mapVersion as { lineSpeedFolder?: string }).lineSpeedFolder ?? "national-source-speed-v2");
 const legacyRoot = root + "/national-overview-v1";
+const displayScope = (mapVersion as { displayScope?: string }).displayScope;
 export type MapBounds = [west: number, south: number, east: number, north: number];
 type OverviewIndex = { root: string; version: string; tiles: string[] } & (
   { geometry: RailwayNetworkManifest["geometry"]; trackTypes: string } |
@@ -14,12 +15,13 @@ type OverviewIndex = { root: string; version: string; tiles: string[] } & (
 );
 type RasterIndex = { root: string; version: string; tiles: string[]; classified: boolean };
 let rasterRequest: Promise<RasterIndex> | undefined;
+let legacyRasterRequest: Promise<RasterIndex> | undefined;
 
 async function fetchRasterIndex(path: string, classified: boolean): Promise<RasterIndex> {
   const response = await fetch(path + "/raster.json", { signal: AbortSignal.timeout(5000) });
   if (!response.ok) throw new Error("铁路总览索引暂不可用");
   const index = await response.json();
-  if (index.version !== mapVersion.version || (classified && index.basis !== "whole-line-source-speed-v2") ||
+  if (index.version !== mapVersion.version || (classified && (index.basis !== "whole-line-source-speed-v2" || displayScope && index.displayScope !== displayScope)) ||
       !Array.isArray(index.tiles) || !index.tiles.length ||
       !index.tiles.every((key: unknown) => typeof key === "string" && /^\d+-\d+-\d+$/.test(key))) {
     throw new Error("铁路总览索引格式异常");
@@ -28,10 +30,14 @@ async function fetchRasterIndex(path: string, classified: boolean): Promise<Rast
 }
 
 // Do not make the first overview wait for the detailed geometry/track types.
-export function loadNationalRasterIndex() {
-  rasterRequest ??= fetchRasterIndex(classifiedRoot, true).catch(() => fetchRasterIndex(legacyRoot, false))
-    .catch(error => { rasterRequest = undefined; throw error; });
-  return rasterRequest;
+export function loadNationalRasterIndex(operationalOnly = false) {
+  rasterRequest ??= fetchRasterIndex(classifiedRoot, true).catch(error => { rasterRequest = undefined; throw error; });
+  // Both public railway-only views forbid unfiltered legacy fallback.
+  if (operationalOnly || displayScope) return rasterRequest;
+  return rasterRequest.catch(() => {
+    legacyRasterRequest ??= fetchRasterIndex(legacyRoot, false).catch(error => { legacyRasterRequest = undefined; throw error; });
+    return legacyRasterRequest;
+  });
 }
 
 let classifiedIndexRequest: Promise<OverviewIndex> | undefined;
@@ -44,7 +50,7 @@ async function fetchOverviewIndex(path: string, classified: boolean): Promise<Ov
   const index = await response.json();
   if (index.version !== mapVersion.version || !Array.isArray(index.tiles)) throw new Error("铁路瓦片索引格式异常");
   if (classified) {
-    if (index.basis !== "whole-line-source-speed-v2" || !Array.isArray(index.geometry) || typeof index.trackTypes !== "string" || !/^[0-9a-b]+$/.test(index.trackTypes) ||
+    if (index.basis !== "whole-line-source-speed-v2" || displayScope && index.displayScope !== displayScope || !Array.isArray(index.geometry) || typeof index.trackTypes !== "string" || !/^[0-9a-bf]+$/.test(index.trackTypes) ||
         index.geometry.reduce((size: number, part: { first: number; count: number; bounds: number[] }) =>
           part.first === size && Number.isSafeInteger(part.count) && part.count > 0 && part.bounds?.length === 4
             ? size + part.count : NaN, 0) !== index.trackTypes.length) {
@@ -60,7 +66,7 @@ export function loadNationalOverviewIndex(classifiedOnly = false) {
     classifiedIndexRequest = undefined;
     throw error;
   });
-  if (classifiedOnly) return classifiedIndexRequest;
+  if (classifiedOnly || displayScope) return classifiedIndexRequest;
 
   // Do not cache a legacy fallback as the classified index. A failed fetch
   // during an active deployment shouldn't downgrade the rest of the session.
@@ -102,7 +108,7 @@ export function clipRegionalTracks(lines: Coordinate[][], bounds: MapBounds, tra
   };
   for (const [index, line] of lines.entries()) {
     const type = trackTypes[index] ?? 0;
-    if (line.length < 2 || !overlaps(lineExtent(line), bounds)) continue;
+    if (type === HIDDEN_TRACK_CLASS || line.length < 2 || !overlaps(lineExtent(line), bounds)) continue;
     let connected = false;
     for (let i = 1; i < line.length; i++) {
       const a = line[i - 1], b = line[i];

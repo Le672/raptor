@@ -11,7 +11,7 @@ class ActualLineSpeedTests(unittest.TestCase):
     def test_no_grade_from_train_or_design_and_no_short_junction_upgrade(self):
         rows=[('ref:1234',7,10000,160,0,('某线',)),('ref:1234',8,100,350,0,('某线',)),('ref:1234',9,1000,0,0,('某线',)),(None,10,1000,0,0,()),('ref:5678',11,10000,0,0,('另一线',)),('ref:1234',12,1000,350,2,('某线',))]
         cls,audit=classify_records(rows,{})
-        self.assertEqual(cls,[band(160),band(160),band(160),0,0,0])
+        self.assertEqual(cls,[band(160),band(160),band(160),0,0,15])
         self.assertEqual(audit['lines']['ref:1234']['kind'],'mapped_speed')
         self.assertEqual(audit['lines']['ref:1234']['sourceUrl'],'https://www.openstreetmap.org/way/7')
     def test_effective_date_pending_and_reused_ref(self):
@@ -41,6 +41,16 @@ class ActualLineSpeedTests(unittest.TestCase):
         self.assertEqual(classify_records(rows[2:],refs,'2026-12-23')[0],[0,0])
         self.assertEqual(refs['ref:1841']['kind'],'published_reference')
         self.assertEqual(refs['ref:7456']['kind'],'published_reference')
+    def test_display_filter_distinguishes_unknown_from_non_operating_tracks(self):
+        # Main, unknown passenger/freight/branch track, and narrow gauge stay.
+        # All service tracks, industrial/test and preserved are omitted only from display.
+        rows=[(None,1,1000,0,0,()),(None,2,1000,120,0,()),(None,3,1000,0,8,()),
+              (None,4,300,0,2,()),(None,5,300,0,4,()),(None,6,300,0,16,()),
+              (None,7,300,350,3,()),(None,8,300,0,6,())]
+        classes,audit=classify_records(rows,{})
+        self.assertEqual(classes,[0,band(120),0,15,15,15,15,15])
+        self.assertEqual(audit['match']['excluded']['edges'],5)
+        self.assertEqual(audit['match']['unidentified_no_speed']['edges'],2)
     def test_band(self):
         self.assertEqual([band(s) for s in (0,80,100,120,140,160,200,250,300,310,350,400)],list(range(12)))
 if __name__=='__main__':unittest.main()

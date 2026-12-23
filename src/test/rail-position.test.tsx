@@ -9,6 +9,7 @@ import { wgs84togcj02 } from "coordtransform";
 
 const loaders = vi.hoisted(() => ({ loadJourney: vi.fn(), loadDelays: vi.fn(), loadRailway: vi.fn(), loadJourneyEquipment: vi.fn() }));
 vi.mock("../lib/rail-position-data", () => loaders);
+vi.mock("../lib/rail-position-bureau",()=>({loadJourneyBureau:async()=>({}),positionBureauLabel:()=>"担当局：当日未确认"}));
 vi.mock("../components/RailMap", () => ({ RailMap: () => <div>完整交互地图</div> }));
 const payload = { success: true, data: { numberFull: ["G6003"], rundays: ["20260929"], car: "CR400AF-A", timetable: [
   { station: "长沙南", stationTelecode: "CWQ", day: 0, arrive: "10:00", depart: "10:00" },

@@ -100,6 +100,21 @@ describe("official data gateway", () => {
     expect(query.searchParams.get("leftTicketDTO.train_date")).toBe(date);
     expect(query.searchParams.get("leftTicketDTO.train_no")).toBe("TEST6003");
   });
+  it("preserves provided official station codes and rejects ambiguous fallback names", async () => {
+    vi.resetModules();
+    const normal=officialFetch();
+    vi.stubGlobal("fetch",vi.fn(async(input:URL|string)=>{
+      const url=new URL(String(input));
+      if(url.pathname.endsWith("station_name.js"))return new Response(`var station_names='${stations}@x|广州南|ZZQ|duplicate|x|0@x|深圳北|ZYQ|duplicate|x|0';`);
+      if(url.pathname.endsWith("queryTrainInfo/query"))return Response.json({status:true,data:{data:[rows[0],rows[1],{...rows[2],station_telecode:""}]}});
+      return normal(input);
+    }));
+    const {onRequestGet}=await import("../../functions/api/rail");
+    const response=await onRequestGet({request:new Request(`https://cr.yukino.bond/api/rail?mode=journey&train=${train}&date=${date}`)});
+    expect(response.status).toBe(200);const body=await response.json();
+    expect(body.trainNo).toBe("TEST6003");
+    expect(body.data.data.map((row:{station_telecode:string})=>row.station_telecode)).toEqual(["CWQ","IZQ",""]);
+  });
   it("queries at most two stations per independent request and caches the completed report timestamp", async () => {
     vi.resetModules(); vi.useFakeTimers(); vi.setSystemTime(at("10:01"));
     const fetchMock = officialFetch(); vi.stubGlobal("fetch", fetchMock);

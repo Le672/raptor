@@ -33,7 +33,7 @@ describe("coordinate fallback without invented railway geometry", () => {
     expect(cruise.basis).toBe("stations"); expect(cruise.detail).toContain("未含线路绕行");
     expect(cruise.position.nextIndex).toBe(1); expect(cruise.position.progress).toBeGreaterThan(0);
     const point = stationSimulationPoint(stations, cruise.position)!;
-    expect(point[1]).toBeLessThan(stations[0]![1]); expect(point[1]).toBeGreaterThan(stations[1]![1]);
+    expect(point).toBeNull();
     expect(stationSimulationPoint(stations, locateJourney(journey, at("22:01")))).toEqual(stations[1]);
     expect(stationSimulationPoint([null, stations[1], null], cruise.position)).toBeNull();
     expect(estimateRailMotion(journey, null, at("21:50"), null, [null, stations[1], null]).kmh).toBeNull();

@@ -12,6 +12,8 @@ from rail_line_operating_speeds import OUT_OF_SCOPE, OperatingSpeedRegistry, nor
 from rail_service_grades import LineGroups, read_asset
 
 BASIS = 'whole-line-source-speed-v2'
+DISPLAY_SCOPE = 'operating-network-v1'
+HIDDEN_TRACK_CLASS = 15  # Hex f: not drawn. 0 remains a visible operating line of unknown speed.
 BANDS = (80,100,120,140,160,200,250,300,310,350,400)
 
 
@@ -61,7 +63,7 @@ def classify_records(records, sources, today=None):
             kind,value='unidentified_mapped_speed',speed
         else:
             kind,value='unidentified_no_speed',0
-        classes.append(band(value));counts[kind]['edges']+=1;counts[kind]['meters']+=length
+        classes.append(HIDDEN_TRACK_CLASS if kind=='excluded' else band(value));counts[kind]['edges']+=1;counts[kind]['meters']+=length
     return classes,{'basis':BASIS,'asOf':today,'lines':lines,'lineCount':len(lines),'match':{k:{'edges':v['edges'],'trackKm':round(v['meters']/1000,3)} for k,v in counts.items()}}
 
 

@@ -1,5 +1,6 @@
 import { test, expect, vi } from "vitest";
 import { act, fireEvent, render, within } from "@testing-library/react";
+import { OFFICIAL_BUREAU_ENDPOINT } from "../lib/rail-bureau";
 import NationalRail from "../components/NationalRail";
 import metroEmblem from "../assets/rail-operators/guangzhou-metro.svg";
 
@@ -22,7 +23,7 @@ test("loads confirmed bureau choices once without per-train requests", async () 
   const fetcher = vi.fn(async (url: string) => {
     if (url === "/api/rail-national") return Response.json(schedule);
     if (url === "/api/rail-bureaus") return Response.json({
-      source: "12306", snapshot: { date, eligible: 1, confirmed: 1, references: [["G1", trainNo, "上海局"]] }, rows: [],
+      source: "12306", snapshot: { date, eligible: 1, confirmed: 1, references: [["G1", trainNo, "上海局"]] }, rows: [{date,queryDate:date,code:"G1",trainNo,bureau:"上海局",rawBureau:"上海",observedAt:Date.now()-1000,source:"12306",endpoint:OFFICIAL_BUREAU_ENDPOINT}],
     });
     throw new Error("Unexpected network request: " + url);
   });
@@ -36,7 +37,7 @@ test("loads confirmed bureau choices once without per-train requests", async () 
     expect(notice.textContent).toContain("不可用于导航");
     expect(fetcher.mock.calls.map(([url]) => url).sort()).toEqual(["/api/rail-bureaus", "/api/rail-national"]);
     expect(equipment).not.toHaveBeenCalled();
-    expect(view.getByText(/当前运行车次已标注 2 \/ 2 趟/)).toBeTruthy();
+    expect(view.getByText(/当前车次已确认当日担当 1 · 独立运营 1 \/ 2 趟/)).toBeTruthy();
     const types = within(view.getByRole("group", { name: "列车类别" }));
     expect(types.getAllByRole("button")).toHaveLength(16);
     for (const label of ["高速 G · 350", "高速 X · >350", "高速 T · 300", "高速 K · 200–250", "普速 Z · 160", "普速 N · 140", "普速 V · 120", "纯数字车次", "其他"]) {
@@ -53,7 +54,7 @@ test("loads confirmed bureau choices once without per-train requests", async () 
     fireEvent.click(types.getByRole("button", { name: "全部" }));
 
     const filters = within(view.getByRole("group", { name: "担当局／运营方" }));
-    expect(filters.getAllByRole("button")).toHaveLength(22);
+    expect(filters.getAllByRole("button")).toHaveLength(23);
     const shanghai = filters.getByRole("button", { name: /上海局.*1/ });
     const harbin = filters.getByRole("button", { name: /哈尔滨局.*0/ });
     expect(filters.getByRole("button", { name: /广州地铁.*0/ }).querySelector("img")?.getAttribute("src")).toBe(metroEmblem);

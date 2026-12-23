@@ -106,17 +106,18 @@ export function sampleMotionProfile(profile: MotionProfile, elapsedSeconds: numb
 }
 
 export function estimateRailMotion(journey: TrainJourney, route: RailwayRoute | null, now: number, report?: DelayReport | null,
-  stations?: (Coordinate | null)[]): RailMotionEstimate {
+  stations?: (Coordinate | null)[], legs?: (RailwayRoute|null)[]): RailMotionEstimate {
   const position = locateJourney(journey, now, report);
   const unavailable = (reason: string): RailMotionEstimate => ({ position, kmh: null, peakKmh: null, stage: "等待预估资料", detail: "", reason });
   if (!Number.isFinite(now)) return unavailable("请填写有效的观察时间。");
   if (position.phase !== "running") return { position, kmh: 0, peakKmh: 0, reason: null, detail: "依据本车次停站时刻推算。",
     stage: position.phase === "before" ? "尚未发车" : position.phase === "arrived" ? "已到终点" : "停站中" };
   const previous = position.previousIndex!, next = position.nextIndex!;
-  const railway = route?.stopDistances.length === journey.stops.length;
+  const leg=legs?.[previous];
+  const railway = Boolean(leg || route?.stopDistances.length === journey.stops.length);
   const a = stations?.[previous], b = stations?.[next];
   if (!railway && (!a || !b)) return unavailable("当前区间的线路和车站坐标均未提供，暂不能预估地图位置与速度。");
-  const kilometers = railway ? route!.stopDistances[next] - route!.stopDistances[previous] : distanceKm(a!, b!);
+  const kilometers = leg?.lengthKm ?? (railway ? route!.stopDistances[next] - route!.stopDistances[previous] : distanceKm(a!, b!));
   const { stops } = adjustedStops(journey, now, report);
   const seconds = (stops[next].arrivalAt - stops[previous].departureAt) / 1000;
   const performance = motionPerformance(journey.model, journey.train);

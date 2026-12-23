@@ -311,21 +311,21 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       id: number; points?: Float64Array; ends?: Uint32Array; types?: Uint8Array; classified?: boolean;
     }) => {
       if (!active || requested?.id !== id) return;
-      const { bounds, classifiedOnly } = requested;
+      const { bounds } = requested;
       requested = undefined;
       if (instance.getZoom() < DETAIL_ZOOM.tracks) return;
-      if (!points || !ends?.length || classified !== true && !rasterFailed && !neutralOverview) {
+      if (!points || !ends || classified !== true) {
         raster?.setOpacity(1);
-        networkFailed = !points || !ends || classified !== true && !rasterFailed && !neutralOverview;
+        networkFailed = !points || !ends || classified !== true;
         notifyMap.current();
-        if (classifiedOnly && (rasterFailed || neutralOverview)) scheduleRefresh();
+        // Keep the filtered raster if detailed geometry fails; the next viewport change retries.
         return;
       }
       const lines = railTrackColors.map(() => [] as L.LatLngTuple[][]);
       for (let from = 0, index = 0; index < ends.length; index++) {
         const path: L.LatLngTuple[] = [];
         for (; from < ends[index]; from += 2) path.push([points[from], points[from + 1]]);
-        (lines[types?.[index] ?? 0] || lines[0]).push(path);
+        lines[types?.[index] ?? 0]?.push(path);
       }
       regional?.remove();
       regional = L.featureGroup(lines.map((paths, index) => paths.length ? L.polyline(paths, {
@@ -371,7 +371,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       }
       raster?.setOpacity(1);
       if (requested && containsBounds(requested.bounds, view)) return;
-      const job = { id: ++refreshId, bounds: padded, classifiedOnly: !rasterFailed && !neutralOverview };
+      const job = { id: ++refreshId, bounds: padded, classifiedOnly: true };
       requested = job;
       ensureTrackWorker();
       if (trackWorker) trackWorker.postMessage(job);
@@ -434,7 +434,7 @@ export function NationalRailMap({ trains, stations, selected, onSelect, reset, f
       if (stop) instance.setView(stationLatLng(stop.station), Math.max(instance.getZoom(), DETAIL_ZOOM.station + 1));
     });
     instance.fitBounds(nationalBounds, { padding: [14, 14] });
-    void loadNationalRasterIndex().then(index => {
+    void loadNationalRasterIndex(true).then(index => {
       if (!active) return;
       neutralOverview = !index.classified;
       if (index.classified && !cachedClassified) {

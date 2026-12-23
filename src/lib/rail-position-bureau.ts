@@ -1,0 +1,26 @@
+import {buildBureauIndex,buildBureauReferences,bureauKey,GUANGZHOU_METRO,isGuangdongIntercity,resolveNationalRailOperator} from "./rail-bureau";
+import {isScheduledMtrService} from "./nonbureau-operator";
+import {positionEndpoint} from "./rail-national-position";
+import type {TrainJourney} from "./train-position";
+type Payload={rows?:unknown;snapshot?:{references?:unknown}};
+export type PositionBureau=ReturnType<typeof resolveNationalRailOperator>;
+const name=(v:string)=>v.normalize("NFKC").replace(/\s+/g,"");
+export function journeyBureauFromPayload(journey:TrainJourney,payload?:Payload|null,now=Date.now()):PositionBureau{
+ const identity={code:journey.train,date:journey.date,trainNo:journey.trainNo,guangdongIntercity:Boolean(journey.trainNo&&isGuangdongIntercity(journey.train,journey.stops.map(stop=>name(stop.station)),journey.stops.map(stop=>stop.telecode)))};
+ const daily=buildBureauIndex(payload?.rows,now),references=buildBureauReferences(payload?.snapshot?.references);
+ return resolveNationalRailOperator(identity,daily,references,isScheduledMtrService({...identity,from:name(journey.stops[0].station),to:name(journey.stops.at(-1)!.station)}));
+}
+let cached:{until:number;payload:Payload}|null=null,pending:Promise<Payload>|null=null;
+async function loadPayload():Promise<Payload>{
+ if(cached&&cached.until>Date.now())return cached.payload;if(pending)return pending;
+ pending=(async()=>{const response=await fetch(positionEndpoint("rail-bureaus"),{signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error("担当资料暂不可用");const payload=await response.json() as Payload;cached={until:Date.now()+60000,payload};return payload;})();
+ try{return await pending;}finally{pending=null;}
+}
+export async function loadJourneyBureau(journey:TrainJourney):Promise<PositionBureau>{try{return journeyBureauFromPayload(journey,await loadPayload());}catch{return journeyBureauFromPayload(journey);}}
+export function positionBureauLabel(value:PositionBureau|null):string{
+ if(!value)return "担当局：正在核对";
+ const parts=[value.official?"担当局："+(value.officialRawBureau||value.official)+"（12306 始发日确认）":"担当局：当日未确认"];
+ if(value.operatorEvidence==="independent-schedule")parts.push("运营方："+(value.operator===GUANGZHOU_METRO?"广东城际（广州地铁）":value.operator)+"（独立运营资料）");
+ else if(!value.official&&value.historical)parts.push(value.historicalEvidence==="dated"?"历史12306参考："+value.historical+(value.historicalQueryDate?"（"+value.historicalQueryDate+"）":""):"历史缓存参考："+value.historical+"（来源未记录）");
+ return parts.join(" · ");
+}

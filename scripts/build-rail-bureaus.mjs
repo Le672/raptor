@@ -3,6 +3,8 @@ import {pathToFileURL} from "node:url";
 const validCode=/^(?:[A-Z]\d{1,4}[A-Z]?|\d{4})$/;
 const validTrainNo=/^[A-Z0-9]{6,24}$/i;
 const bureauNames=new Set("哈尔滨 沈阳 北京 太原 呼和浩特 郑州 武汉 西安 济南 上海 南昌 广州 南宁 成都 昆明 兰州 乌鲁木齐 青藏".split(" ").map(n=>n+"局"));
+const independentNames=new Set(["广州地铁","港铁","金温铁道","桃威铁路"]);
+const permittedName=name=>bureauNames.has(name)||independentNames.has(name);
 const endpoint="https://kyfw.12306.cn/wxxcx/wechat/bigScreen/queryTrainBureau";
 function rosterIdentities(timetable){
   if(timetable?.schema!==1 || !Array.isArray(timetable.trains)||timetable.trains.length>25000)throw new Error("Invalid nationwide timetable");
@@ -43,6 +45,10 @@ export function datedBureauName(payload){
 function normalizeBureau(input){
   if(typeof input!=="string"||input.length>50)return null;
   let name=input.trim().replace(/^中国铁路/,"").replace(/集团(?:有限)?公司$/,"").replace(/铁路局$/,"局");
+  if(["广州地铁","广州地铁集团","广东城际","广东城际运营公司","广东城际铁路运营公司","广东城际铁路运营有限公司"].includes(name))return "广州地铁";
+  if(["港铁","港铁公司","港鐵","香港铁路","香港铁路有限公司","香港鐵路有限公司","MTR"].includes(name))return "港铁";
+  if(["金温铁道","浙江金温铁道开发有限公司"].includes(name))return "金温铁道";
+  if(["桃威铁路","威海桃威铁路有限公司"].includes(name))return "桃威铁路";
   if(["广铁集团","广铁","广州铁路"].includes(name))name="广州局";
   if(["青藏","青藏铁路","青藏集团","青藏公司"].includes(name))name="青藏局";
   return bureauNames.has(name) ? name : bureauNames.has(name+"局") ? name+"局" : null;
@@ -62,8 +68,26 @@ export function mergeRecordedBureaus(timetable,previous,evidence,{now=Date.now()
   const {eligible,coverage}=rosterIdentities(timetable);
   const valid=new Map(),conflicts=new Set(),maxAge=21*86400000;
   const previousRows=[...(Array.isArray(previous?.rows)?previous.rows:[]),...(Array.isArray(previous?.archivedRows)?previous.archivedRows:[])];
+  const priorDated=Array.isArray(previous?.datedRows)?previous.datedRows:[];
+  const priorLegacy=Array.isArray(previous?.legacyAuditRows)?previous.legacyAuditRows:[];
+  const legacyAudit=new Map();
+  for(const row of [...priorLegacy,...previousRows]) if(Array.isArray(row)&&row.length===4) legacyAudit.set(JSON.stringify(row),row);
+  const dated=new Map(),dateConflicts=new Set(Array.isArray(previous?.datedConflicts)?previous.datedConflicts:[]),conflictingRows=new Map((Array.isArray(previous?.conflictingDatedRows)?previous.conflictingDatedRows:[]).map(row=>[JSON.stringify(row),row]));
+  const priorConflictCount=dateConflicts.size;
+  function retainDated(row) {
+    const meta=row?.[4];
+    if(!Array.isArray(row)||!validCode.test(row[0]||"")||!validTrainNo.test(row[1]||"")||!permittedName(row[2])||
+       !Number.isSafeInteger(row[3])||row[3]>now||now-row[3]>maxAge||meta?.source!=="12306"||meta.endpoint!==endpoint||
+       typeof meta.queryDate!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(meta.queryDate)||normalizeBureau(meta.rawBureau)!==row[2])return false;
+    const key=`${meta.queryDate}/${row[0]}/${row[1]}`,saved=dated.get(key);
+    if(dateConflicts.has(key)){conflictingRows.set(JSON.stringify(row),row);return false;}
+    if(saved&&saved[2]!==row[2]){dated.delete(key);dateConflicts.add(key);conflictingRows.set(JSON.stringify(saved),saved);conflictingRows.set(JSON.stringify(row),row);return false;}
+    if(saved&&saved[3]>=row[3])return false;
+    dated.set(key,row);return true;
+  }
+  for(const row of [...previousRows,...priorDated])retainDated(row);
   for(const row of previousRows){
-    if(!Array.isArray(row)||!validCode.test(row[0]||"")||!validTrainNo.test(row[1]||"")||!bureauNames.has(row[2])||!Number.isSafeInteger(row[3])||row[3]>now||now-row[3]>maxAge)continue;
+    if(!Array.isArray(row)||!validCode.test(row[0]||"")||!validTrainNo.test(row[1]||"")||!permittedName(row[2])||!Number.isSafeInteger(row[3])||row[3]>now||now-row[3]>maxAge)continue;
     const key=`${row[0]}/${row[1]}`,saved=valid.get(key);
     if(conflicts.has(key))continue;
     if(saved&&saved[3]===row[3]&&saved[2]!==row[2]){valid.delete(key);conflicts.add(key);continue;}
@@ -74,10 +98,11 @@ export function mergeRecordedBureaus(timetable,previous,evidence,{now=Date.now()
     const key=`${proof?.code}/${proof?.trainNo}`,item=eligible.get(key);
     const name=datedBureauName(proof?.response);
     if(!item||!item.dates.includes(proof.queryDate)||proof.endpoint!==endpoint||!Number.isSafeInteger(proof.checkedAt)||proof.checkedAt>now||now-proof.checkedAt>maxAge||!name){rejectedEvidence++;continue;}
-    const saved=valid.get(key);if(saved&&saved[3]>=proof.checkedAt)continue;
-    const rawBureau=proof.response.data.bureau_code_name;
-    const code=proof.response.data.bureau_code;
-    valid.set(key,[item.code,item.id,name,proof.checkedAt,{queryDate:proof.queryDate,rawBureau,bureauCode:typeof code==="string"&&/^[A-Z0-9]{1,8}$/i.test(code)?code:null,source:"12306",endpoint}]);
+    const rawBureau=proof.response.data.bureau_code_name,code=proof.response.data.bureau_code;
+    const row=[item.code,item.id,name,proof.checkedAt,{queryDate:proof.queryDate,rawBureau,bureauCode:typeof code==="string"&&/^[A-Z0-9]{1,8}$/i.test(code)?code:null,source:"12306",endpoint}];
+    if(!retainDated(row))continue;
+    const saved=valid.get(key);
+    if(!saved||saved[3]<row[3]||saved.length===4)valid.set(key,row);
     checked.add(key);
   }
   const compare=(a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1]);
@@ -86,18 +111,26 @@ export function mergeRecordedBureaus(timetable,previous,evidence,{now=Date.now()
   // never counts them as coverage of this roster. Reappearing trains can reuse
   // their original evidence, without changing the observation time.
   const archivedRows=[...valid].filter(([key])=>!eligible.has(key)).map(([,row])=>row).sort(compare);
-  return {schema:1,generatedAt:checked.size?now:previous?.generatedAt??now,eligible:eligible.size,attempted:checked.size,updated:checked.size,retained:rows.length-checked.size,unknown:eligible.size-rows.length,rejectedEvidence,coverage,stopped:"offline-evidence-only",rows,archivedRows};
+  const datedRows=[...dated.values()].sort((a,b)=>compare(a,b)||a[4].queryDate.localeCompare(b[4].queryDate));
+  const datedByDay={}, confirmedIdentities=new Set();
+  for(const row of datedRows){
+    const key=`${row[0]}/${row[1]}`,date=row[4].queryDate;
+    if(!eligible.get(key)?.dates.includes(date))continue;
+    datedByDay[date]=(datedByDay[date]??0)+1;
+    confirmedIdentities.add(key);
+  }
+  return {schema:1,provenanceSchema:2,generatedAt:checked.size||dateConflicts.size>priorConflictCount?now:previous?.generatedAt??now,eligible:eligible.size,attempted:checked.size,updated:checked.size,retained:rows.length-checked.size,unknown:eligible.size-confirmedIdentities.size,legacyUnknown:eligible.size-rows.length,verifiedDatedIdentities:confirmedIdentities.size,unknownDatedIdentities:eligible.size-confirmedIdentities.size,datedByDay,rejectedEvidence,coverage,stopped:"offline-evidence-only",rows,archivedRows,datedRows,datedConflicts:[...dateConflicts],conflictingDatedRows:[...conflictingRows.values()],legacyAuditRows:[...legacyAudit.values()]};
 }
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export async function collect(roster,previous,{lookup,pause=sleep,now=Date.now,budget=16500000,gap=1300,missingOnly=false}){
   const started=now(), maxAge=21*86400000;
   const previousRows=Array.isArray(previous?.rows)?previous.rows:[];
-  const valid=new Map(previousRows.filter(row=>Array.isArray(row)&&validCode.test(row[0])&&validTrainNo.test(row[1])&&bureauNames.has(row[2])&&Number.isSafeInteger(row[3])&&row[3]<=started&&started-row[3]<=maxAge).map(row=>[`${row[0]}/${row[1]}`,row]));
+  const valid=new Map(previousRows.filter(row=>Array.isArray(row)&&validCode.test(row[0])&&validTrainNo.test(row[1])&&permittedName(row[2])&&Number.isSafeInteger(row[3])&&row[3]<=started&&started-row[3]<=maxAge).map(row=>[`${row[0]}/${row[1]}`,row]));
   const ordered=roster.map(([code,id])=>({code,id,key:`${code}/${id}`})).sort((a,b)=>(valid.get(a.key)?.[3]??0)-(valid.get(b.key)?.[3]??0));
   const result=new Map(ordered.filter(x=>valid.has(x.key)).map(x=>[x.key,valid.get(x.key)]));
   let attempted=0,updated=0,failures=0,stopped=null;
   for(const item of ordered){
-    if(missingOnly&&valid.has(item.key))continue;
+    // Historical observations do not establish a current service date; never skip solely because legacy exists.
     if(now()-started>=budget){stopped="time-budget";break;}
     if(attempted)await pause(gap);
     if(now()-started>=budget){stopped="time-budget";break;}
@@ -126,7 +159,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const evidence=JSON.parse(await readFile(evidencePath,"utf8"));
   if(!Array.isArray(evidence))throw new Error("Invalid recorded evidence list");
   const batch=mergeRecordedBureaus(timetable,previous,evidence);
-  console.log(JSON.stringify({...batch,rows:batch.rows.length,archivedRows:batch.archivedRows.length}));
-  if(!batch.updated||!batch.rows.length)console.log("No new validated evidence. The published data will not be overwritten or given a new timestamp.");
+  console.log(JSON.stringify({...batch,rows:batch.rows.length,archivedRows:batch.archivedRows.length,datedRows:batch.datedRows.length,datedConflicts:batch.datedConflicts.length,conflictingDatedRows:batch.conflictingDatedRows.length,legacyAuditRows:batch.legacyAuditRows.length}));
+  const migrated=previous?.provenanceSchema!==2;
+  if(!batch.updated&&!migrated&&(previous?.datedConflicts?.length??0)===batch.datedConflicts.length)console.log("No new validated evidence. The published data will not be overwritten or given a new timestamp.");
   else await writeFile(output,JSON.stringify(batch));
 }

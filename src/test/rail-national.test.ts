@@ -89,18 +89,21 @@ describe("nationwide timetable positions", () => {
       [[109, 30.04], [111, 30.04]],
     ], [109.95, 29.95, 110.1, 30.1], [2, 1, 1]);
     expect(Array.from(result.types)).toEqual([2, 1, 0]);
+    const filtered = clipRegionalTracks([[[109, 30], [111, 30]], [[109, 30.01], [111, 30.01]]],
+      [109.95, 29.95, 110.1, 30.1], [15, 0]);
+    expect(Array.from(filtered.types)).toEqual([0]);
   });
 
   it("matches each viewport line to its class in the same versioned graph", async () => {
     const version = mapVersion.version;
     const file = `${version}/geometry-fixture.json`;
     const payload = JSON.stringify({ schema: 1, version, first: 0,
-      lines: [[[110, 30], [110.02, 30]], [[110, 30.01], [110.02, 30.01]]] });
+      lines: [[[110, 30], [110.02, 30]], [[110, 30.01], [110.02, 30.01]], [[110, 30.02], [110.02, 30.02]]] });
     const fetchMock = vi.fn(async (url: string) => {
       if (url === `/rail-network/${file}`) return new Response(payload);
       if (url === `/rail-network/${version}/${(mapVersion as { lineSpeedFolder?: string }).lineSpeedFolder ?? "national-source-speed-v2"}/index.json`) return Response.json({
-        version, tiles: [], trackTypes: "80", basis: "whole-line-source-speed-v2",
-        geometry: [{ file, first: 0, count: 2, bytes: new TextEncoder().encode(payload).length,
+        version, tiles: [], trackTypes: "80f", basis: "whole-line-source-speed-v2",
+        geometry: [{ file, first: 0, count: 3, bytes: new TextEncoder().encode(payload).length,
           sha256: "", bounds: [109, 29, 111, 31] }],
       });
       throw new Error(`Unexpected URL ${url}`);

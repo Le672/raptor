@@ -17,17 +17,17 @@ test('stops on an upstream refusal and retains only matched verified observation
   assert.equal(batch.updated,1);assert.equal(batch.rows.length,2);assert.ok(!batch.rows.some(row=>row[0]==='G2'));assert.equal(batch.stopped,'upstream-refused-or-throttled');
 });
 
-test('a catch-up pass queries only missing exact IDs and retains the verified cache', async () => {
+test('a catch-up pass never skips an undated legacy reference', async () => {
   const roster=[['G1','24000000G10A'],['G2','24000000G20B'],['G3','24000000G30A']];
   const now=1_798_000_000_000, requested=[];
   const previous={rows:[['G1','24000000G10A','北京局',now-1000],['G2','24000000G20A','北京局',now-1000]]};
   const batch=await collect(roster,previous,{missingOnly:true,now:()=>now,pause:async()=>{},lookup:async code=>{
     requested.push(code);return {name:code==='G2'?'上海局':null};
   }});
-  assert.deepEqual(requested,['G2','G3']);
+  assert.deepEqual(requested,['G2','G3','G1']);
   assert.equal(batch.eligible,3);
   assert.equal(batch.rows.length,2);
-  assert.equal(batch.attempted,2);
+  assert.equal(batch.attempted,3);
   assert.equal(batch.updated,1);
   assert.equal(batch.rows[0][3],now-1000);
 });
@@ -79,7 +79,7 @@ test('retains verified history but records only exact official dated evidence, n
    evidence('G3','24000000300A','2026-12-22','上海'), // ambiguous same date
    evidence('G2','24000000200A','2026-12-21','未知'), // unrecognized official value
  ],{now});
- assert.equal(result.eligible,4); assert.equal(result.updated,1); assert.equal(result.retained,1); assert.equal(result.unknown,2);
+ assert.equal(result.eligible,4); assert.equal(result.updated,1); assert.equal(result.retained,1); assert.equal(result.unknown,3);assert.equal(result.legacyUnknown,2);
  assert.equal(result.rejectedEvidence,3); assert.equal(result.rows.length,2);
  assert.deepEqual(result.archivedRows,[prior.rows[1]]);
  assert.equal(result.rows.find(r=>r[0]==='Z21')[2],'青藏局');
@@ -90,4 +90,23 @@ test('retains verified history but records only exact official dated evidence, n
  const reappeared={...timetable,trains:[...timetable.trains,['G9',2,[],[],'24000000900A']]};
  const third=mergeRecordedBureaus(reappeared,result,[],{now:now+100});
  assert.deepEqual(third.rows.find(r=>r[0]==='G9'),prior.rows[1]); assert.equal(third.updated,0);
+});
+
+test("retains same exact identity on distinct queried days and quarantines old legacy rows even after replacement",()=>{
+ const now=Date.parse("2026-12-23T08:00:00Z"),id="6t000S477602",code="S4776";
+ const timetable={schema:1,days:[["2026-12-22"],["2026-12-23"]],trains:[[code,3,[],[],id]]};
+ const legacy=[code,id,"广州局",now-86400000];
+ const endpoint="https://kyfw.12306.cn/wxxcx/wechat/bigScreen/queryTrainBureau";
+ const evidence=(queryDate,raw)=>({code,trainNo:id,queryDate,checkedAt:now-1000,endpoint,response:{status:true,data:{bureau_code_name:raw}}});
+ const batch=mergeRecordedBureaus(timetable,{rows:[legacy]},[evidence("2026-12-22","广州"),evidence("2026-12-23","广东城际铁路运营有限公司")],{now});
+ assert.equal(batch.verifiedDatedIdentities,1);
+ assert.deepEqual(batch.datedByDay,{"2026-12-22":1,"2026-12-23":1});
+ assert.deepEqual(batch.legacyAuditRows,[legacy]);
+ assert.deepEqual(batch.datedRows.map(row=>row[2]),["广州局","广州地铁"]);
+ assert.equal(datedBureauName({status:true,data:{bureau_code_name:"香港铁路有限公司"}}),"港铁");
+ assert.equal(datedBureauName({status:true,data:{bureau_code_name:"浙江金温铁道开发有限公司"}}),"金温铁道");
+ assert.equal(datedBureauName({status:true,data:{bureau_code_name:"威海桃威铁路有限公司"}}),"桃威铁路");
+ const next=mergeRecordedBureaus(timetable,batch,[],{now:now+1});
+ assert.deepEqual(next.datedRows,batch.datedRows);
+ assert.deepEqual(next.legacyAuditRows,[legacy]);
 });

@@ -18,67 +18,105 @@ export const RAIL_OPERATOR_FILTERS: readonly string[] = Object.freeze([...bureau
 // a single shared station or the originating railway bureau.
 // https://gzw.gz.gov.cn/qy/qydt/content/post_10911971.html
 // https://www.gzmtr.com/ygwm/xwzx/gsxw/202610/t20261008_87270.html
-const guangdongIntercityStations = new Set((
-  "三水北 东城南 东环 东莞港 东莞西 中堂 乐同 九佛 云东海 云山 佛塱 佛山西 化龙南 北滘西 厚街 四会 大旺 大朗镇 大源 大石东 官桥北 寮步 小金口 岑村 常平东 常平南 帽峰山 广州大学城 广州白云 广州莲花山 广州长隆 张槎 惠州北 惠环 新塘南 新龙 望牛墩 松山湖北 樟木头东 永宁北 永宁南 江高 沙井西 沥林北 洪梅 洲心 深井 深圳机场 深圳机场北 清城 燕湖 狮山 狮山北 狮岭 琶洲 番禺 白云机场东 白云机场北 白云湖 神山 福海西 科韵路 端州 竹料 肇庆 花城街 花山镇 花都 虎门东 虎门北 西平西 西湖东 道滘 钟落潭东 银瓶 银盏 镇龙 长安 长安西 陈村 陈江南 顺德北 飞霞 麻涌 鼎湖东 鼎湖山 龙丰 龙塘镇 龙洞"
-).split(" "));
+const guangdongStationCodes = new Map("AHQ:四会 ARQ:三水北 BBA:白云机场北 BDA:白云机场东 BHA:白云湖 BJA:北滘西 CAA:长安 CPQ:岑村 CVA:陈村 CXA:长安西 DFQ:大源 DGA:东莞港 DHA:东环 EGQ:西平西 FEA:飞霞 FHA:福海西 FLA:佛塱 FPQ:常平南 FQQ:常平东 FXA:佛山西 GCA:广州长隆 GCQ:广州大学城 GLA:广州莲花山 GQA:官桥北 GZA:广州白云 HAA:花都 HBA:虎门北 HCA:花城街 HDA:虎门东 HDQ:化龙南 HJA:厚街 HMA:洪梅 HZA:花山镇 IYQ:东城南 JFA:九佛 JGA:江高 KBA:惠州北 KBQ:沥林北 KEA:科韵路 KFQ:龙丰 KHQ:惠环 KKQ:陈江南 KOQ:大朗镇 KPQ:银瓶 KSQ:狮山 KUQ:松山湖北 KZQ:云山 LEA:乐同 LTQ:寮步 LVB:龙塘镇 MIA:麻涌 MTQ:帽峰山 NAQ:云东海 NKQ:小金口 NSQ:狮山北 NUQ:新塘南 NVQ:鼎湖山 PTQ:琶洲 PYA:番禺 QCA:清城 RHQ:大石东 RRQ:道滘 SBA:深圳机场北 SCA:深圳机场 SHQ:深井 SJA:沙井西 SLA:狮岭 SRA:神山 SVA:顺德北 UGQ:龙洞 UWQ:鼎湖东 WDQ:西湖东 WGQ:东莞西 WNA:望牛墩 WWQ:大旺 WZQ:端州 XLA:新龙 YGA:永宁南 YHA:燕湖 YVA:永宁北 YZA:银盏 ZAA:张槎 ZDA:钟落潭东 ZEA:镇龙 ZIA:洲心 ZQA:肇庆 ZRQ:樟木头东 ZTA:中堂 ZUA:竹料".split(" ").map(value => value.split(":") as [string,string]));
+const guangdongIntercityStations = new Set(guangdongStationCodes.values());
 const recognizedIntercityNumber = /^(?:[CS]4[789]\d{2}|C75(?:13|14|15|62))$/;
-export function isGuangdongIntercity(code: string, stops: readonly (string | undefined)[]): boolean {
+export function isGuangdongIntercity(code: string, stops: readonly (string | undefined)[], codes?: readonly (string | undefined)[]): boolean {
   return recognizedIntercityNumber.test(code) && stops.length >= 2 &&
-    stops.every(stop => stop !== undefined && guangdongIntercityStations.has(stop)) &&
+    (!codes || codes.length === stops.length) &&
+    stops.every((stop, i) => stop !== undefined && guangdongIntercityStations.has(stop) && (!codes || guangdongStationCodes.get(codes[i] || "") === stop)) &&
     new Set(stops).size >= 2;
 }
-
 export function displayRailOperator(official: string | undefined, guangdongIntercity: boolean): string | undefined {
-  return guangdongIntercity && (!official || official === "广州局") ? GUANGZHOU_METRO : official;
+  return guangdongIntercity ? GUANGZHOU_METRO : official;
 }
-
 export function bureauFromOperator(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 100) return null;
   const match = value.split("·", 1)[0].trim().replace(/^中国铁路/, "").replace(/集团(?:有限)?公司$/, "").replace(/铁路局$/, "局");
   if (["广州地铁", "广州地铁集团", "广东城际", "广东城际运营公司", "广东城际铁路运营公司", "广东城际铁路运营有限公司"].includes(match)) return GUANGZHOU_METRO;
+  if (["港铁", "香港铁路", "香港铁路有限公司", "香港鐵路有限公司", "港鐵", "港铁公司", "MTR"].includes(match)) return MTR_OPERATOR;
+  if (["浙江金温铁道开发有限公司","金温铁道"].includes(match)) return "金温铁道";
+  if (["威海桃威铁路有限公司","桃威铁路"].includes(match)) return "桃威铁路";
   if (["广铁集团", "广铁", "广州铁路"].includes(match)) return "广州局";
   if (["青藏铁路", "青藏集团", "青藏公司"].includes(match)) return "青藏局";
+  if (bureaus.includes(match)) return match + "局";
   return match.endsWith("局") && bureaus.includes(match.slice(0, -1)) ? match : null;
 }
 export type BureauIdentity = { date: string; code: string; trainNo?: string };
+export const OFFICIAL_BUREAU_ENDPOINT = "https://kyfw.12306.cn/wxxcx/wechat/bigScreen/queryTrainBureau";
 export const bureauKey = (value: BureauIdentity) => `${value.date}/${value.code}/${value.trainNo ?? ""}`;
-export function buildBureauIndex(input: unknown): Map<string, string> {
-  const index = new Map<string, string>(), ambiguous = new Set<string>();
-  if (!Array.isArray(input) || input.length > 30000) return index;
-  for (const row of input) {
-    if (!row || typeof row.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)
-      || typeof row.code !== "string" || !/^(?:[A-Z]?\d{1,5}|[A-Z]\d{1,4}[A-Z])$/.test(row.code)
-      || typeof row.trainNo !== "string" || !/^[A-Z0-9]{6,24}$/i.test(row.trainNo)) continue;
-    const bureau = bureauFromOperator(row.bureau), key = bureauKey(row);
-    if (!bureau || ambiguous.has(key)) continue;
-    if (index.has(key) && index.get(key) !== bureau) { index.delete(key); ambiguous.add(key); }
-    else index.set(key, bureau);
-  }
-  return index;
-}
-
-export type BureauSnapshot = { date: string; eligible: number; confirmed: number; references: [string, string, string][] };
 export function bureauReferenceKey(value: BureauIdentity) { return `${value.code}/${value.trainNo || ""}`; }
-export function buildBureauReferences(input: unknown) {
-  const index = new Map<string, string>(), conflicts = new Set<string>();
-  if (!Array.isArray(input) || input.length > 25000) return index;
-  for (const row of input) {
-    if (!Array.isArray(row) || typeof row[0] !== "string" || typeof row[1] !== "string" ||
-        !/^(?:[A-Z]\d{1,4}[A-Z]?|\d{4})$/.test(row[0]) || !/^[A-Z0-9]{6,24}$/i.test(row[1])) continue;
-    const key = `${row[0]}/${row[1]}`, bureau = bureauFromOperator(row[2]);
-    if (!bureau || conflicts.has(key)) continue;
-    if (index.has(key) && index.get(key) !== bureau) { index.delete(key); conflicts.add(key); }
-    else index.set(key, bureau);
+const validCode = /^(?:[A-Z]\d{1,4}[A-Z]?|\d{4})$/;
+const validTrainNo = /^[A-Z0-9]{6,24}$/i;
+function validDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const millis = Date.parse(value+"T00:00:00Z");
+  return Number.isFinite(millis) && new Date(millis).toISOString().slice(0,10) === value;
+}
+function validObservationTime(value: unknown, now: number): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 && value <= now && now-value <= 21*86400000;
+}
+export type OfficialBureauObservation = {
+  date: string; queryDate: string; code: string; trainNo: string; bureau: string;
+  observedAt: number; rawBureau: string; source:"12306"; endpoint: typeof OFFICIAL_BUREAU_ENDPOINT; bureauCode?: string | null;
+};
+export type HistoricalBureauReference = { bureau: string; observedAt?: number; evidence: "legacy" | "dated"; queryDate?: string };
+export type BureauReferenceRow = [string,string,string,number?,("legacy"|"dated")?,string?];
+export type BureauSnapshot = {date:string;eligible:number;confirmed:number;references:BureauReferenceRow[];confirmedByDate?:Record<string,number>;legacy?:number;historical?:number};
+export function validateBureauObservation(row: unknown, now=Date.now()): OfficialBureauObservation | undefined {
+  if (!row || typeof row !== "object") return;
+  const r=row as Partial<OfficialBureauObservation>;
+  if (!validDate(r.date) || r.queryDate!==r.date || typeof r.code!=="string" || !validCode.test(r.code)
+      || typeof r.trainNo!=="string" || !validTrainNo.test(r.trainNo) || !validObservationTime(r.observedAt,now)
+      || r.source!=="12306" || r.endpoint!==OFFICIAL_BUREAU_ENDPOINT || typeof r.rawBureau!=="string") return;
+  const bureau = bureauFromOperator(r.bureau);
+  if (!bureau || bureauFromOperator(r.rawBureau)!==bureau) return;
+  return {...r, bureau} as OfficialBureauObservation;
+}
+export function buildBureauIndex(input: unknown, now=Date.now()): Map<string, OfficialBureauObservation> {
+  const index=new Map<string,OfficialBureauObservation>(), ambiguous=new Set<string>();
+  if (!Array.isArray(input) || input.length>150000) return index;
+  for (const raw of input) {
+    const row=validateBureauObservation(raw,now);
+    if (!row) continue;
+    const key=bureauKey(row), previous=index.get(key);
+    if (ambiguous.has(key)) continue;
+    if (previous && previous.bureau!==row.bureau) {index.delete(key); ambiguous.add(key);}
+    else if (!previous || previous.observedAt<row.observedAt) index.set(key,row);
   }
   return index;
 }
-
+export function buildBureauReferences(input: unknown): Map<string,HistoricalBureauReference> {
+  const index=new Map<string,HistoricalBureauReference>(), conflicts=new Set<string>();
+  if (!Array.isArray(input) || input.length>150000) return index;
+  for (const row of input) {
+    if (!Array.isArray(row) || typeof row[0]!=="string" || typeof row[1]!=="string" || !validCode.test(row[0]) || !validTrainNo.test(row[1])) continue;
+    const key=`${row[0]}/${row[1]}`,bureau=bureauFromOperator(row[2]),previous=index.get(key);
+    if (!bureau || conflicts.has(key)) continue;
+    const observedAt=Number.isSafeInteger(row[3]) && row[3]>0 ? row[3] as number:undefined;
+    const evidence=row[4]==="dated" && validDate(row[5])?"dated":"legacy";
+    const queryDate=evidence==="dated"?row[5] as string:undefined;
+    if(previous && previous.observedAt===observedAt && previous.bureau!==bureau) {index.delete(key);conflicts.add(key);}
+    else if(!previous || (previous.observedAt??0)<(observedAt??0)) index.set(key,{bureau,observedAt,evidence,queryDate});
+  }
+  return index;
+}
 export function resolveNationalRailOperator(
   train: BureauIdentity & { guangdongIntercity?: boolean },
-  daily: ReadonlyMap<string, string>,
-  references: ReadonlyMap<string, string>,
+  daily: ReadonlyMap<string, OfficialBureauObservation | string>,
+  references: ReadonlyMap<string, HistoricalBureauReference | string>,
   mtrScheduled = false,
 ) {
-  const official = daily.get(bureauKey(train)) ?? references.get(bureauReferenceKey(train));
-  return { official, operator: mtrScheduled ? MTR_OPERATOR : displayRailOperator(official, train.guangdongIntercity === true) };
+  const stored=daily.get(bureauKey(train));
+  const proof=typeof stored==="object" && bureauKey(stored)===bureauKey(train) ? validateBureauObservation(stored, stored.observedAt) : undefined;
+  const official=proof?.bureau;
+  const record=references.get(bureauReferenceKey(train));
+  const reference=typeof record==="string"?{bureau:record,evidence:"legacy" as const}:record;
+  const independent=mtrScheduled ? MTR_OPERATOR : train.guangdongIntercity ? GUANGZHOU_METRO : undefined;
+  return {
+    official, officialRawBureau:proof?.rawBureau, officialObservedAt:proof?.observedAt, officialQueryDate:proof?.queryDate,
+    historical:reference?.bureau, historicalObservedAt:reference?.observedAt, historicalEvidence:reference?.evidence, historicalQueryDate:reference?.queryDate,
+    operator:independent??official,
+    operatorEvidence:independent?"independent-schedule" as const:official?"official-dated" as const:undefined,
+  };
 }

@@ -6,6 +6,7 @@ import { locateJourney, parseJourney, parseRailwayMap } from "../lib/train-posit
 import { gcjToWgs84 } from "../lib/rail-gps";
 import { k123, k123Map } from "./fixtures/conventional-position";
 import * as networkLoader from "../lib/rail-network";
+import * as trackLoader from "../lib/rail-national-tracks";
 import type { RailwayNetworkManifest } from "../lib/rail-network";
 describe("full map layer controls", () => {
   it("zooms at the wheel pointer on the map without trapping wheel events outside it", async () => {
@@ -69,7 +70,7 @@ describe("full map layer controls", () => {
   });
 
 
-  it("draws the cached railway network even without a train route and lets the user hide it", async () => {
+  it("preserves the existing geographic-map railway overlay and its hide toggle", async () => {
     const original = { canvas: L.Browser.canvas, svg: L.Browser.svg };
     Object.assign(L.Browser, { canvas: false, svg: true });
     const cached = vi.spyOn(networkLoader, "loadRailNetworkOverview").mockResolvedValue({
@@ -79,6 +80,7 @@ describe("full map layer controls", () => {
     const factory = vi.spyOn(L, "polyline");
     const view = render(<RailMap journey={null} route={null} position={null} fix={null} match={null} gpsEnabled={false} />);
     try {
+      fireEvent.click(screen.getByRole("button", { name: "2D 地图" }));
       await screen.findByText("铁路网（本站缓存）");
       // The cache label can render before Leaflet's scheduled drawing effect.
       await waitFor(() => expect(factory).toHaveBeenCalled());
@@ -94,6 +96,30 @@ describe("full map layer controls", () => {
       const satellite = factory.mock.results.at(-1)!.value as L.Polyline;
       expect((satellite.getLatLngs()[0] as L.LatLng[])[0]).toMatchObject({ lng: 113, lat: 23 });
     } finally { view.unmount(); cached.mockRestore(); factory.mockRestore(); Object.assign(L.Browser, original); }
+  });
+  it("uses the filtered shared raster and detailed geometry in railway-only mode, never the legacy overlay", async () => {
+    const original = { canvas: L.Browser.canvas, svg: L.Browser.svg };
+    Object.assign(L.Browser, { canvas: false, svg: true });
+    const raster = vi.spyOn(trackLoader, "loadNationalRasterIndex").mockResolvedValue({
+      root: "/rail-network/fixture/operating", version: "fixture", tiles: ["5-25-13"], classified: true,
+    });
+    const detail = vi.spyOn(trackLoader, "regionalTracks").mockResolvedValue({
+      points: new Float64Array([30,110,30.01,110.01]), ends: new Uint32Array([4]), types: new Uint8Array([0]), classified: true,
+    });
+    const legacy = vi.spyOn(networkLoader, "loadRailNetworkOverview");
+    const factory = vi.spyOn(L, "map");
+    const view = render(<RailMap journey={null} route={null} position={null} fix={null} match={null} gpsEnabled={false} />);
+    try {
+      await screen.findByText("运营铁路网（本站缓存）");
+      expect(raster).toHaveBeenCalledWith(true);
+      expect(legacy).not.toHaveBeenCalled();
+      expect(detail).not.toHaveBeenCalled();
+      act(() => factory.mock.results.at(-1)!.value.setZoom(12));
+      await waitFor(() => expect(detail).toHaveBeenCalledWith(expect.any(Array), true));
+      expect(legacy).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("checkbox", { name: "铁路网" }));
+      expect(screen.queryByText("运营铁路网（本站缓存）")).toBeNull();
+    } finally { view.unmount(); raster.mockRestore(); detail.mockRestore(); legacy.mockRestore(); factory.mockRestore(); Object.assign(L.Browser, original); }
   });
   it("uses only the cached rail layer by default and optional maps on demand", () => {
     const tiles = vi.spyOn(L,"tileLayer");
@@ -134,8 +160,8 @@ describe("full map layer controls", () => {
       const tooltips = circleMarker.mock.results.map(result => (result.value as L.CircleMarker).getTooltip()?.getContent()).filter(Boolean) as HTMLElement[];
       expect(tooltips.some(element => element.textContent === "下一停靠站：十堰（时刻表）")).toBe(true);
       expect(tooltips.some(element => element.textContent?.includes("设备实时位置"))).toBe(true);
-      expect(tooltips.some(element => element.textContent?.includes("K123") && element.textContent.includes("站间模拟位置"))).toBe(true);
-      expect(screen.getByRole("button", { name: "列车位置" })).toBeEnabled();
+      expect(tooltips.some(element => element.textContent?.includes("K123") && element.textContent.includes("站间模拟位置"))).toBe(false);
+      expect(screen.getByRole("button", { name: "列车位置" })).toBeDisabled();
       // Changing the basemap redraws the very same GPS fix, rather than moving the device or double-converting it.
       fireEvent.click(screen.getByRole("button", { name: "卫星图" }));
       const satelliteGps = circleMarker.mock.results.map(result => result.value as L.CircleMarker).filter(marker =>
@@ -151,11 +177,11 @@ describe("full map layer controls", () => {
       view.rerender(<RailMap {...props} fix={{ ...fix, latitude: 32.261, timestamp: now + 1000 }} />);
       expect(setView).not.toHaveBeenCalled();
       view.rerender(<RailMap {...props} fix={{ ...fix, timestamp: now - 31000 }} />);
-      expect(screen.getByRole("button", { name: "当前位置" })).toBeEnabled();
-      expect(screen.getByText("站间模拟位置（粗估）")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "当前位置" })).toBeDisabled();
+      expect(screen.getByText("本车次停靠站")).toBeInTheDocument();
       const simulated = circleMarker.mock.results.map(result => result.value as L.CircleMarker).find(marker =>
         (marker.getTooltip()?.getContent() as HTMLElement)?.textContent?.includes("站间模拟位置 · 未沿铁路径路"));
-      expect(simulated).toBeDefined(); expect(polyline).not.toHaveBeenCalled();
+      expect(simulated).toBeUndefined(); expect(polyline).not.toHaveBeenCalled();
       view.unmount();
     } finally {
       Object.assign(L.Browser, original);

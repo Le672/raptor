@@ -2,21 +2,23 @@ import {cleanup,fireEvent,render,screen,within} from "@testing-library/react";
 import {afterEach,expect,it,vi} from "vitest";
 import NationalRail from "../components/NationalRail";
 import {beijingDay} from "../lib/rail-national";
+import {OFFICIAL_BUREAU_ENDPOINT} from "../lib/rail-bureau";
 import type {NationalTrain} from "../lib/rail-national";
 vi.mock("../components/NationalRailMap",()=>({NationalRailMap:({trains}:{trains:NationalTrain[]})=><output data-testid="map-trains">{trains.map(t=>t.code).join(" ")}</output>}));
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+const proof=(date:string,code:string,trainNo:string,bureau:string,now:number)=>({date,queryDate:date,code,trainNo,bureau,rawBureau:bureau,source:"12306",endpoint:OFFICIAL_BUREAU_ENDPOINT,observedAt:now-1000});
 it("filters the plotted trains and list together, including a separate unknown option",async()=>{
  const now=Date.now(), date=beijingDay(now), sec=Math.floor((now-Date.parse(date+"T00:00:00+08:00"))/1000);
  const make=(code:string,id:string)=>[code,1,[[0,sec-60,sec-60],[1,sec+3600,sec+3600]],[],id];
  vi.stubGlobal("fetch",vi.fn(async(path:string)=>Response.json(path==="/api/rail-bureaus"?{source:"12306",snapshot:{date,eligible:3,confirmed:2,references:[["G1","24000000G10A","上海局"],["G3","24000000G30A","北京局"]]},rows:[
-   {date,code:"G3",trainNo:"24000000G30A",bureau:"北京局"},
+   proof(date,"G1","24000000G10A","上海局",now),proof(date,"G3","24000000G30A","北京局",now),
  ]}:{schema:1,feedDate:date,feedUrl:"https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261211-010000",
  days:[[date,3,3]],stations:[["AAA","始发",110,30],["BBB","终到",112,31]],paths:[],
  trains:[make("G1","24000000G10A"),make("G3","24000000G30A"),make("K5","24000000K50A")]})));
  render(<NationalRail onPosition={()=>{}}/>);
  await screen.findByRole("button",{name:"上海局（1）"});
  expect(screen.queryByRole("button",{name:/自动核对/})).not.toBeInTheDocument();
- expect(screen.getByText(/非当日全量复核/)).toBeInTheDocument();
+ expect(screen.getByText(/不计当日担当/)).toBeInTheDocument();
  const selector=within(screen.getByRole("group",{name:"担当局／运营方"}));
  fireEvent.click(selector.getByRole("button",{name:/^上海局（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G1$/);
@@ -35,10 +37,10 @@ it("groups documented intercity by operator and shows the 12306 bureau separatel
  const now=Date.now(), date=beijingDay(now), sec=Math.floor((now-Date.parse(date+"T00:00:00+08:00"))/1000);
  const make=(code:string,id:string)=>[code,1,[[0,sec-60,sec-60],[1,sec+3600,sec+3600]],[],id];
  vi.stubGlobal("fetch",vi.fn(async(path:string)=>Response.json(path==="/api/rail-bureaus"?{source:"12306",rows:[
-   {date,code:"C7515",trainNo:"62000C751501",bureau:"广州局"},
-   {date,code:"G6502",trainNo:"62000G650201",bureau:"广州局"},
+   proof(date,"C7515","62000C751501","广州局",now),
+   proof(date,"G6502","62000G650201","广州局",now),
  ]}:{schema:1,feedDate:date,feedUrl:"https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-20261211-010000",
- days:[[date,3,3]],stations:[["PYA","番禺",113.3,23],["HBA","惠州北",114.4,23.1]],paths:[],
+ days:[[date,3,3]],stations:[["PYA","番禺",113.3,23],["KBA","惠州北",114.4,23.1]],paths:[],
  trains:[make("C7515","62000C751501"),make("G6502","62000G650201"),make("S4762","62000S476201")]})));
  render(<NationalRail onPosition={()=>{}}/>);
  await screen.findByRole("button",{name:"广州地铁（2）"});
@@ -46,7 +48,7 @@ it("groups documented intercity by operator and shows the 12306 bureau separatel
  fireEvent.click(selector.getByRole("button",{name:/^广州地铁（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/C7515 S4762/);
  fireEvent.click(screen.getByRole("button",{name:/C7515/}));
- expect(screen.getByText("12306 担当局：广州局")).toBeVisible();
+ expect(screen.getByText(new RegExp("12306 "+date+" 担当／运营：广州局"))).toBeVisible();
  expect(screen.getByText("运营公司：广东城际铁路运营有限公司",{selector:".rail-national-detail p"})).toBeVisible();
  fireEvent.click(selector.getByRole("button",{name:/^广州局（/}));
  expect(screen.getByText("运营公司：中国铁路广州局集团有限公司")).toBeVisible();
@@ -59,7 +61,7 @@ it("uses an exact dated 12306 observation over the snapshot, and never promotes 
  const now=Date.now(), date=beijingDay(now), sec=Math.floor((now-Date.parse(date+"T00:00:00+08:00"))/1000);
  const train=(code:string,id:string,from:number,to:number)=>[code,1,[[from,sec-60,sec-60],[to,sec+3600,sec+3600]],[],id];
  vi.stubGlobal("fetch",vi.fn(async(path:string)=>Response.json(path==="/api/rail-bureaus"?{
-   source:"12306", rows:[{date,code:"V1396",trainNo:"5a000V139600",bureau:"上海局"}],
+   source:"12306", rows:[proof(date,"V1396","5a000V139600","上海局",now)],
    snapshot:{date,eligible:4,confirmed:3,references:[
      ["V1396","5a000V139600","北京局"],["V398","490000V39800","济南局"],["V1066","999999999999","济南局"]
    ]}
@@ -74,7 +76,8 @@ it("uses an exact dated 12306 observation over the snapshot, and never promotes 
  const selector=within(screen.getByRole("group",{name:"担当局／运营方"}));
  fireEvent.click(selector.getByRole("button",{name:/^上海局（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^V1396$/);
- fireEvent.click(selector.getByRole("button",{name:/^济南局（/}));
+ expect(selector.getByRole("button",{name:"济南局（0）"})).toBeVisible();
+ fireEvent.click(selector.getByRole("button",{name:"仅历史参考（1）"}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^V398$/);
  fireEvent.click(selector.getByRole("button",{name:/^未确认（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/V1066 V1258/);

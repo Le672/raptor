@@ -343,7 +343,7 @@ export function nationalTrainsAt(data: NationalTimetable, now: number): National
   data.trains.forEach(([code, mask, stops, paths, trainNo], index) => {
     // Limit the stop lookup to candidate intercity services.
     const guangdongIntercity = /^[CS](?:4[789]|75)/.test(code) &&
-      isGuangdongIntercity(code, stops.map(stop => data.stations[stop[0]]?.[1]));
+      isGuangdongIntercity(code, stops.map(stop => data.stations[stop[0]]?.[1]), stops.map(stop => data.stations[stop[0]]?.[0]));
     for (const day of days) {
       const time = day.seconds;
       if (!(mask & day.mask) || time < stops[0][2] || time >= stops.at(-1)![1]) continue;
@@ -369,3 +369,5 @@ export function nationalTrainsAt(data: NationalTimetable, now: number): National
   });
   return result;
 }
+
+export function nationalPathPoints(data: NationalTimetable, id: number): Coordinate[] | null { return getPath(data,id)?.points ?? null; }

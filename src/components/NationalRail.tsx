@@ -7,7 +7,7 @@ import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
-import { buildBureauIndex, buildBureauReferences, RAIL_OPERATOR_FILTERS, resolveNationalRailOperator, type BureauSnapshot } from "../lib/rail-bureau";
+import { buildBureauIndex, buildBureauReferences, RAIL_OPERATOR_FILTERS, resolveNationalRailOperator, type BureauSnapshot, type OfficialBureauObservation } from "../lib/rail-bureau";
 import { isScheduledMtrService, passengerOperatorCompany } from "../lib/nonbureau-operator";
 import { railwayGradeLabels, railwayStationGrade, railwayStationGradeStatus, stationGradeStatusLabels, stationDisplayModel } from "../lib/rail-national-stations";
 import type { StationDisplay, StationGradeStatus } from "../lib/rail-national-stations";
@@ -31,7 +31,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const [query, setQuery] = useState("");
   const [prefix, setPrefix] = useState("all");
   const [bureau, setBureau] = useState("all");
-  const [bureauIndex, setBureauIndex] = useState<Map<string, string>>(() => new Map());
+  const [bureauIndex, setBureauIndex] = useState<Map<string, OfficialBureauObservation>>(() => new Map());
   const [bureauError, setBureauError] = useState(false);
   const [snapshot, setSnapshot] = useState<BureauSnapshot | null>(null);
   const [bureauLoaded, setBureauLoaded] = useState(false);
@@ -121,10 +121,13 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
     return counts;
   }, [baseMatches, bureauFor]);
   const known = [...bureauCounts.values()].reduce((a,b)=>a+b,0);
+  const historicalOnly = baseMatches.filter(train=>{const info=operatorFor(train);return !info.operator&&Boolean(info.historical);}).length;
+  const datedCount = baseMatches.filter(train=>Boolean(operatorFor(train).official)).length;
+  const independentCount=baseMatches.filter(train=>operatorFor(train).operatorEvidence==="independent-schedule").length;
   const filtered = useMemo(() => baseMatches.filter(train => {
-    const value = bureauFor(train);
-    return bureau === "all" || (bureau === "unknown" ? !value : value === bureau);
-  }), [baseMatches, bureauFor, bureau]);
+    const info=operatorFor(train),value=info.operator;
+    return bureau === "all" || (bureau === "unknown" ? !value&&!info.historical : bureau==="historical" ? !value&&Boolean(info.historical) : value === bureau);
+  }), [baseMatches, operatorFor, bureau]);
   const selected = filtered.find(train => train.id === selectedId);
   const selectedAssignmentInfo = selected ? operatorFor(selected) : undefined;
   const selectedOperator = selectedAssignmentInfo?.operator;
@@ -132,11 +135,12 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const filterCompany = passengerOperatorCompany(bureau);
   const operatorChoices = [
     { id: "all", name: "全部", count: null, emblem: null },
-    ...RAIL_OPERATOR_FILTERS.map(name => ({
+    ...[...RAIL_OPERATOR_FILTERS,...[...bureauCounts.keys()].filter(name=>!RAIL_OPERATOR_FILTERS.includes(name))].map(name => ({
       id: name, name, count: bureauCounts.get(name) ?? 0,
       emblem: railOperatorEmblems.get(name) ?? null,
     })),
-    { id: "unknown", name: "未确认", count: baseMatches.length - known, emblem: null },
+    { id: "historical", name: "仅历史参考", count:historicalOnly,emblem:null },
+    { id: "unknown", name: "未确认", count: baseMatches.length - known - historicalOnly, emblem: null },
   ];
   const { geometry, arrivals, equipment } = useNationalRailDetail(view, filtered, selected);
   const display = useMemo(() => data && stationDisplayModel(data, today), [data, today]);
@@ -222,10 +226,10 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               </button>
             ))}
           </div>
-          <div className="rail-national-bureau-meta" title="担当局采用 12306 数据；港铁按官方时刻表的动感号车次及始终到核对，单列运营方，不覆盖 12306 担当局。">
+          <div className="rail-national-bureau-meta" title="仅同一开行日及精确车次编号的12306原始证据计为当日担当；广东城际及港铁按官方运营资料单列。旧记录不参与正式担当局筛选。">
             {filterCompany && <strong>运营公司：{filterCompany}</strong>}
-            <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前运行车次已标注 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
-            <small>{snapshot ? `12306 历史参考快照 ${snapshot.date} · 非当日全量复核` : "暂无已验证快照 · 未标注不推断"}</small>
+            <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前车次已确认当日担当 ${datedCount} · 独立运营 ${independentCount} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
+            <small>{snapshot ? `快照 ${snapshot.date} · 仅历史参考 ${historicalOnly} 趟 · 不计当日担当` : "暂无已验证快照 · 未标注不推断"}</small>
           </div>
         </div>
         <div className="rail-national-view-actions">
@@ -273,7 +277,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           <div className="rail-national-map-caption">
             <span>{detailZoom >= DETAIL_ZOOM.station ? "琥珀色轮廓为站台。虚线车身沿站台示意，具体股道未确认。"
               : detailZoom >= DETAIL_ZOOM.lengths ? "车身沿估算路径按地图比例显示，继续放大可查看附近车站的站台。"
-              : "滚轮可缩放。圆点代表车次，数字为聚合车次数。放大后显示轨道、车身和站台。线路配色优先采用公开运营或技术资料，其余使用已记录的线路速度，统一显示全线最高等级；不代表各区段即时限速。"}</span>
+              : "滚轮可缩放。圆点代表车次，数字为聚合车次数。放大后显示轨道、车身和站台。线路配色优先采用公开运营或技术资料，其余使用已记录的线路速度，统一显示全线最高等级；不代表各区段即时限速。已隐藏车辆段、动车所及其他非运营场内轨道。"}</span>
             <span id="rail-station-filter-help">{stationDisplay.startsWith("grade-")
               ? stationDisplay === "grade-unknown" ? "没有可靠来源的车站不猜等级。" : stationDisplay.startsWith("grade-status-") ? "等级未确定或未公开的独立状态，不计入已确认等级。" : "站等来自预载资料。部分为公开资料参考，并非完整官方名录。"
               : stationDisplay === "hidden" ? "车次照常显示，定位或选中的停站仍可见。"
@@ -296,7 +300,9 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             <p>{selected.from} → {selected.to}</p>
             <p>{selected.stopped ? `停靠 ${selected.previous}` : `${selected.previous} → ${selected.next}`}</p>
             <p>担当局／运营方：{selectedOperator || "未确认"}</p>
-            {selectedAssignmentInfo?.official && selectedAssignmentInfo.official !== selectedOperator && <p>12306 担当局：{selectedAssignmentInfo.official}</p>}
+            {selectedAssignmentInfo?.official && <p>12306 {selectedAssignmentInfo.officialQueryDate} 担当／运营：{selectedAssignmentInfo.officialRawBureau||selectedAssignmentInfo.official}{selectedAssignmentInfo.official !== selectedOperator ? "（与独立运营安排不同）" : ""}</p>}
+            {!selectedAssignmentInfo?.official && selectedAssignmentInfo?.operatorEvidence!=="independent-schedule" && selectedAssignmentInfo?.historical && <p>历史参考（{selectedAssignmentInfo.historicalEvidence==="dated" ? selectedAssignmentInfo.historicalQueryDate : "— 来源未记录"}）：{selectedAssignmentInfo.historical} · 非当日确认</p>}
+            {selectedAssignmentInfo?.operatorEvidence==="independent-schedule" && !selectedAssignmentInfo.official && <p>运营方依据公开官方运营资料；当日12306担当待核验。</p>}
             {selectedCompany && <p>运营公司：{selectedCompany}</p>}
             <p>下一站 {selected.next} · 计划 {stopClock.format(selected.nextAt)}</p>
             {selectedAssignment?.platform && <p>12306 站台 {selectedAssignment.platform}{selectedAssignment.wicket ? ` · 检票口 ${selectedAssignment.wicket}` : ""}</p>}

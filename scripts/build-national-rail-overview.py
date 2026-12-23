@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageColor, ImageDraw
 
 from rail_line_operating_speeds import OperatingSpeedRegistry, speed_class
-from rail_actual_line_speeds import classify_network
+from rail_actual_line_speeds import classify_network, DISPLAY_SCOPE, HIDDEN_TRACK_CLASS
 
 ROOT = Path("public/rail-network")
 TILE = 256
@@ -74,9 +74,10 @@ def build():
     write_raster_index(destination, manifest["version"], coverage)
 
 
-def write_raster_index(destination, version, coverage, basis=None):
+def write_raster_index(destination, version, coverage, basis=None, display_scope=None):
     (destination / "raster.json").write_text(json.dumps({
         "version": version, "tiles": coverage, **({"basis": basis} if basis else {}),
+        **({"displayScope": display_scope} if display_scope else {}),
     }, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
@@ -155,7 +156,7 @@ def build_classified():
     raw_sources = Path("src/data/rail-line-speed-references.json").read_bytes()
     raw_registry = Path("src/data/rail-line-operating-speeds.json").read_bytes()
     classes, audit = classify_network(ROOT, manifest, json.loads(raw_sources), json.loads(raw_registry))
-    if audit["lineCount"] < 1000 or sum(c != 0 for c in classes) < 100000:
+    if audit["lineCount"] < 1000 or sum(0 < c < HIDDEN_TRACK_CLASS for c in classes) < 100000:
         raise ValueError("Source speed data insufficient; keep previous map")
     geometry = manifest["geometry"]
     palette = json.loads(Path("src/data/rail-track-colors.json").read_text(encoding="utf-8"))
@@ -166,7 +167,10 @@ def build_classified():
         if data["version"] != version or data["first"] != seen or len(data["lines"]) != part["count"]:
             raise ValueError("Incomplete classified railway geometry")
         for index, line in enumerate(data["lines"], seen):
-            groups[classes[index]].append([projected(*point) for point in line])
+            track_class = classes[index]
+            if track_class == HIDDEN_TRACK_CLASS:
+                continue  # OSM service/depot/industrial/test/preserved: display only.
+            groups[track_class].append([projected(*point) for point in line])
         seen += part["count"]
     if seen != len(classes):
         raise ValueError("Railway class / geometry count mismatch")
@@ -217,17 +221,17 @@ def build_classified():
         raise ValueError("Classified railway overview is incomplete")
     (destination / "index.json").write_text(json.dumps({
         "version": version, "tiles": coverage, "geometry": geometry, "basis": audit["basis"],
-        "trackTypes": "".join(format(value, "x") for value in classes),
+        "trackTypes": "".join(format(value, "x") for value in classes), "displayScope": DISPLAY_SCOPE,
     }, separators=(",", ":")) + "\n", encoding="utf-8")
-    write_raster_index(destination, version, coverage, audit["basis"])
+    write_raster_index(destination, version, coverage, audit["basis"], DISPLAY_SCOPE)
     (destination / "line-speed-audit.json").write_text(json.dumps(audit, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     version_path = Path("src/data/rail-map-version.json")
     version_data = json.loads(version_path.read_text(encoding="utf-8"))
     if version_data["version"] != version:
         raise ValueError("Asset and frontend graph versions differ")
-    version_path.write_text(json.dumps(dict(version_data, lineSpeedFolder=folder), separators=(",", ":")) + "\n", encoding="utf-8")
+    version_path.write_text(json.dumps(dict(version_data, lineSpeedFolder=folder, displayScope=DISPLAY_SCOPE), separators=(",", ":")) + "\n", encoding="utf-8")
     print("Line speed source evidence:", json.dumps(audit["match"]), flush=True)
-    print("Classified railway edges by speed group:", [len(group) for group in groups], flush=True)
+    print("Classified railway edges by speed group:", [len(group) for group in groups], "hidden:", classes.count(HIDDEN_TRACK_CLASS), flush=True)
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ type OfficialStop = {
   arrive_day_diff?: string; arrive_time?: string; start_time?: string;
 };
 export type OfficialTimetable = {
-  status?: boolean; source?: string; train?: string; date?: string; checkedAt?: number;
+  status?: boolean; source?: string; train?: string; trainNo?: string; date?: string; checkedAt?: number;
   data?: { data?: OfficialStop[] }; messages?: string[];
 };
 
@@ -55,7 +55,8 @@ export function parseOfficialJourney(payload: OfficialTimetable, train: string, 
       arrive: row.arrive_time, depart: row.start_time,
     })),
   } }, train, date, checkedAt);
-  return { ...journey, source: "12306" };
+  if (payload.trainNo !== undefined && !/^[A-Za-z0-9]{1,32}$/.test(payload.trainNo)) throw new Error("12306 车次身份无效");
+  return { ...journey, trainNo: payload.trainNo, source: "12306" };
 }
 
 /** The official service only publishes the next three hours. Query at most two nearby stops. */

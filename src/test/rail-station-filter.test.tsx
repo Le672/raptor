@@ -120,3 +120,25 @@ it("retains Gaoping rank while preferring its government source", async () => {
   expect(new Set(identities).size).toBe(identities.length);
   expect(references.some(row=>row[0]==="GGN" || row[0]==="KOM")).toBe(false);
 });
+
+it("loads the second nationwide station grade evidence batch without conflating identities or sources", async () => {
+  const lib=await import("../lib/rail-national-stations");
+  const official=(await import("../data/rail-station-grades.json")).default;
+  const references=(await import("../data/rail-station-grade-references.json")).default;
+  const statuses=(await import("../data/rail-station-grade-status.json")).default;
+  const identities=[...official,...references,...statuses].map(row=>row[0]+"/"+row[1]);
+  expect(new Set(identities).size).toBe(identities.length);
+  expect(official.length).toBeGreaterThanOrEqual(172); expect(official.length + references.length).toBeGreaterThanOrEqual(1907); expect(statuses.length).toBeGreaterThanOrEqual(152);
+  expect(lib.railwayStationGrade(["NDC","呼和浩特东",111,40])).toMatchObject({grade:1,reference:false});
+  expect(lib.railwayStationGrade(["IAC","乌海",106,39])).toMatchObject({grade:2,reference:false});
+  expect(lib.railwayStationGrade(["IAC","乌海东",106,39])).toBeUndefined();
+  expect(lib.railwayStationGrade(["BEC","白云鄂博",110,41])).toMatchObject({grade:2,reference:false});
+  expect(lib.railwayStationGrade(["QNZ","全州南",111,26])).toMatchObject({grade:2,reference:false});
+  expect(lib.railwayStationGrade(["BDC","包头东",110,40])).toMatchObject({grade:1,reference:false});
+  expect(lib.railwayStationGrade(["NZQ","福田",114,22])).toMatchObject({grade:1,reference:true,source:"https://gz.people.com.cn/n2/2020/1018/c194849-34356718.html"});
+  expect(lib.railwayStationGrade(["DMV","大同南",113,40])).toMatchObject({grade:1,reference:true});
+  expect(lib.railwayStationGrade(["OHH","苏州北",120,31])).toMatchObject({grade:1,reference:true});
+  expect(lib.railwayStationGrade(["EGY","西安西",108,34])).toMatchObject({grade:4,reference:false});
+  expect(lib.railwayStationGrade(["EGY","莲湖",108,34])).toBeUndefined();
+  expect(lib.railwayStationGrade(["ZXC","正镶白旗",115,42])?.source).toMatch(/^https:\/\/www\.xlgl\.gov\.cn/);
+});

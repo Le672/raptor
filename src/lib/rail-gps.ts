@@ -108,3 +108,15 @@ export function matchGpsJourney(journey: TrainJourney, route: Wgs84RailwayRoute,
   return { position, reason: null, coordinate: coordinateAt(route, along), distanceKm: along,
     errorMeters: best.error, remainingKm: nextIndex === null ? 0 : Math.max(0, route.stopDistances[nextIndex] - along), approximate };
 }
+
+/** A partial national route matches GPS only to the current independently verified leg. */
+export function matchGpsJourneyLeg(journey:TrainJourney,route:Wgs84RailwayRoute,planned:JourneyPosition,fix:LocationFix,now:number,previous?:{distanceKm:number;timestamp:number}|null):GpsMatch|null{
+ if(planned.phase!=="running"||planned.previousIndex===null||planned.nextIndex!==planned.previousIndex+1)return null;
+ const offset=planned.previousIndex;
+ const local={...planned,previousIndex:0,nextIndex:1};
+ const trip={...journey,stops:journey.stops.slice(offset,offset+2)};
+ const result=matchGpsJourney(trip,route,local,fix,now,previous);
+ if(!result.position)return result;
+ const position={...result.position,currentIndex:result.position.currentIndex===null?null:result.position.currentIndex+offset,previousIndex:result.position.previousIndex===null?null:result.position.previousIndex+offset,nextIndex:result.position.nextIndex===null?null:result.position.nextIndex+offset};
+ return {...result,position};
+}

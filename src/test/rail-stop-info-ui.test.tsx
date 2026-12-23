@@ -7,6 +7,7 @@ import { parseJourney } from "../lib/train-position";
 const mocks = vi.hoisted(() => ({ loadJourney: vi.fn(), loadDelays: vi.fn(), loadRailway: vi.fn(), loadJourneyEquipment: vi.fn(), loadJourneyBoardStops: vi.fn() }));
 vi.mock("../lib/rail-position-data", () => mocks);
 vi.mock("../lib/rail-stop-info", async original => ({ ...await original<typeof import("../lib/rail-stop-info")>(), loadJourneyBoardStops: mocks.loadJourneyBoardStops }));
+vi.mock("../lib/rail-position-bureau",()=>({loadJourneyBureau:async()=>({}),positionBureauLabel:()=>"担当局：当日未确认"}));
 vi.mock("../components/RailMap", () => ({ RailMap: () => <div>地图</div> }));
 beforeEach(() => { vi.resetAllMocks(); });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });

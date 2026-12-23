@@ -104,6 +104,8 @@ export async function loadRailDisplayTiles(tiles: RailDisplayTile[], version: st
   return lines;
 }
 
+export const HIDDEN_TRACK_CLASS = 15; // Keep class 0 (operating track, speed unknown).
+
 export async function loadClassifiedRailGeometry(
   parts: RailwayNetworkManifest["geometry"], version: string, trackTypes: string,
 ) {
@@ -120,8 +122,10 @@ export async function loadClassifiedRailGeometry(
     loaded.forEach((rows, index) => {
       const { first } = chunks[index];
       rows.forEach((line, offset) => {
+        const type = Number.parseInt(trackTypes[first + offset], 16);
+        if (type === HIDDEN_TRACK_CLASS) return; // Do not discard from the routing graph.
         lines.push(line);
-        types.push(Number.parseInt(trackTypes[first + offset], 16) || 0);
+        types.push(Number.isFinite(type) ? type : 0);
       });
     });
   }

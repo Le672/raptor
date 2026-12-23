@@ -54,7 +54,7 @@ jobs:
           test "$(find dist -type f | wc -l)" -le 20000
           version=$(jq -er .version dist/rail-network/manifest.json)
           folder="dist/rail-network/$version/$(jq -er .lineSpeedFolder src/data/rail-map-version.json)"
-          jq -e --arg version "$version" '.version == $version and .basis == "whole-line-source-speed-v2" and (.tiles | length > 100)' "$folder/raster.json" >/dev/null
+          jq -e --arg version "$version" '.version == $version and .basis == "whole-line-source-speed-v2" and .displayScope == "operating-network-v1" and (.tiles | length > 100)' "$folder/raster.json" >/dev/null
           test "$(wc -c < "$folder/raster.json")" -lt 65000
       - name: Publish only the validated railway snapshot
         if: steps.rail-map.outputs.generated == 'true'

@@ -4,11 +4,7 @@ import type { Coordinate, JourneyPosition, TrainJourney } from "./train-position
 /** Geographic simulation only. This never becomes a railway route or a GPS matching input. */
 export function stationSimulationPoint(stations: (Coordinate | null)[], position: JourneyPosition): Coordinate | null {
   if (position.currentIndex !== null) return stations[position.currentIndex] ?? null;
-  if (position.previousIndex === null || position.nextIndex === null) return null;
-  const a = stations[position.previousIndex], b = stations[position.nextIndex];
-  if (!a || !b) return null;
-  const progress = Math.max(0, Math.min(1, position.progress));
-  return [a[0] + (b[0] - a[0]) * progress, a[1] + (b[1] - a[1]) * progress];
+  return null; // No geographic chord for an unverified running segment.
 }
 
 /** A local OSM snapshot fills only missing coordinates, with exact official name + telecode matching. */
@@ -23,4 +19,15 @@ export async function supplementStationCoordinates(journey: TrainJourney, statio
         Math.abs(entry.coordinate[0]) > 180 || Math.abs(entry.coordinate[1]) > 90) return null;
     return wgs84togcj02(entry.coordinate[0], entry.coordinate[1]);
   });
+}
+
+/** Independent station catalogue, exact code and normalized name, WGS84 only. */
+export async function verifiedStationCoordinates(journey:TrainJourney):Promise<(Coordinate|null)[]> {
+ const snapshot=(await import("../data/rail-station-coordinates.json")).default;
+ const entries=snapshot.stations as Record<string,{name:string;coordinate:number[]}>;
+ const norm=(x:string)=>x.normalize("NFKC").replace(/\s+/g,"");
+ return journey.stops.map(stop=>{
+  const found=entries[stop.telecode];
+  return found && stop.telecode && norm(found.name)===norm(stop.station) && found.coordinate.length===2 && found.coordinate.every(Number.isFinite) && found.coordinate[0]>=65&&found.coordinate[0]<=145&&found.coordinate[1]>=10&&found.coordinate[1]<=58 ? found.coordinate as Coordinate:null;
+ });
 }

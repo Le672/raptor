@@ -129,9 +129,9 @@ jobs:
         run: |
           version=$(jq -er .version dist/rail-network/manifest.json)
           folder="dist/rail-network/$version/$(jq -er .lineSpeedFolder src/data/rail-map-version.json)"
-          jq -e --arg version "$version" '.version == $version and (.tiles | length > 100) and (.geometry | length > 0) and .basis == "whole-line-source-speed-v2" and (.trackTypes | length > 0)' "$folder/index.json" >/dev/null
+          jq -e --arg version "$version" '.version == $version and (.tiles | length > 100) and (.geometry | length > 0) and .basis == "whole-line-source-speed-v2" and .displayScope == "operating-network-v1" and (.trackTypes | length > 0) and (.trackTypes | test("^[0-9a-bf]+$"))' "$folder/index.json" >/dev/null
           jq -en --arg version "$version" --slurpfile index "$folder/index.json" --slurpfile raster "$folder/raster.json" '
-            ($raster[0].version == $version) and ($raster[0].tiles == $index[0].tiles) and ($raster[0].basis == $index[0].basis)
+            ($raster[0].version == $version) and ($raster[0].tiles == $index[0].tiles) and ($raster[0].basis == $index[0].basis) and ($raster[0].displayScope == $index[0].displayScope)
           ' >/dev/null
           test "$(wc -c < "$folder/raster.json")" -lt 65000
           while IFS= read -r tile; do
@@ -231,10 +231,15 @@ jobs:
           import { readFileSync, writeFileSync } from "node:fs";
           const body = readFileSync(process.env.RUNNER_TEMP + "/rail-bureaus.json", "utf8");
           const data = JSON.parse(body);
-          if (body.length > 2500000 || data.schema !== 1 || !Array.isArray(data.rows) ||
+          if (body.length > 25000000 || data.schema !== 1 || !Array.isArray(data.rows) ||
               !data.rows.length || data.rows.length > data.eligible) throw Error("Invalid railway bureau snapshot");
+          // The raw audit is retained on the data branch; the origin fallback only
+          // needs displayable legacy references, exact dated proof, and conflict keys.
+          const fallback = JSON.stringify({schema:data.schema,generatedAt:data.generatedAt,eligible:data.eligible,rows:data.rows,
+            archivedRows:data.archivedRows,datedRows:data.datedRows,datedConflicts:data.datedConflicts});
+          if (fallback.length > 25000000) throw Error("Railway bureau fallback exceeds validated data budget");
           writeFileSync("functions/_utils/rail-bureau-snapshot.ts",
-            "export const bundledBureauSnapshot: string | null = " + JSON.stringify(body) + ";\n");
+            "export const bundledBureauSnapshot: string | null = " + JSON.stringify(fallback) + ";\n");
           NODE
           fi
 

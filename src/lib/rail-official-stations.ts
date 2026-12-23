@@ -21,5 +21,9 @@ export function officialStationCatalog(stations: Station[]): Station[] {
   return [...result.values()];
 }
 export function stationNames(stations: Station[]): Map<string, string> {
-  return new Map(stations.flatMap(station => [[station.name, station.code], ...(station.officialName ? [[station.officialName, station.code]] : [])] as [string, string][]));
+  const found = new Map<string, Set<string>>();
+  for(const station of stations) for(const name of [station.name,station.officialName]) if(name){
+    if(!found.has(name))found.set(name,new Set());found.get(name)!.add(station.code);
+  }
+  return new Map([...found].flatMap(([name,codes])=>codes.size===1?[[name,[...codes][0]] as [string,string]]:[]));
 }

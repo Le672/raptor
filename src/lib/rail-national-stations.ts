@@ -17,9 +17,15 @@ type LocatedGrade = { name: string; grade: number; source: string; reference: bo
 const identity = (code: string, name: string) => code + "/" + name;
 const grades = new Map<string, LocatedGrade>();
 const conflicts = new Set<string>();
+// In addition to immutable Wikipedia revisions, explicitly sourced historical media reports remain references, not certified grades.
+const publicGradeReferenceUrls = new Set([
+  "https://gz.people.com.cn/n2/2020/1018/c194849-34356718.html",
+  "https://news.sina.cn/2019-12-30/detail-iihnzhfz9169389.d.html?wm=3049_0015",
+  "https://news.2500sz.com/doc/2020/05/27/588976.shtml",
+]);
 for (const [code, name, grade, source] of referenceGrades as [string, string, number, string][]) {
   if (!/^[A-Z]{3}$/.test(code) || !name || !Number.isInteger(grade) || !railwayGradeLabels[grade] ||
-      !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) || conflicts.has(identity(code, name))) continue;
+      (!/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) && !publicGradeReferenceUrls.has(source)) || conflicts.has(identity(code, name))) continue;
   const previous = grades.get(identity(code, name));
   if (previous && (previous.grade !== grade || previous.name !== name)) {
     grades.delete(identity(code, name)); conflicts.add(identity(code, name));

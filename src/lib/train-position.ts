@@ -4,7 +4,7 @@ export type TimetableStop = {
   arrival: string; departure: string; arrivalAt: number; departureAt: number; day: number;
 };
 export type TrainJourney = {
-  train: string; date: string; codes: string[]; model: string | null; owner: string | null;
+  train: string; trainNo?: string; date: string; codes: string[]; model: string | null; owner: string | null;
   operator?: string | null; modelSource?: "12306" | "RailGo" | "rail.re" | null; modelScope?: "dated" | "reference" | "inferred";
   modelDate?: string; modelNumber?: string | null; modelCheckedAt?: number;
   modelHistory?: import("./rail-equipment-history").EquipmentHistory;
@@ -16,11 +16,11 @@ export type DelayReport = { rows: TrainDelay[]; checkedAt: number; source?: "123
 export type Coordinate = [number, number]; // longitude, latitude; RailGo routes are GCJ-02 until explicitly converted.
 export type RailwayRoute = {
   points: Coordinate[]; distances: number[]; stopDistances: number[]; stops: Coordinate[]; lengthKm: number;
-  coordinateSystem?: "WGS84" | "GCJ02"; source?: "server-cache" | "RailGo";
-  inferred?: boolean; snapshotAt?: string; networkVersion?: string;
+  coordinateSystem?: "WGS84" | "GCJ02"; source?: "server-cache" | "RailGo" | "national-cache";
+  inferred?: boolean; lowConfidence?: boolean; snapshotAt?: string; networkVersion?: string;
 };
 export type RailwayMapData = {
-  route: RailwayRoute | null; stations: (Coordinate | null)[]; warning: string | null;
+  route: RailwayRoute | null; legs?: (RailwayRoute | null)[]; stations: (Coordinate | null)[]; warning: string | null;
   coordinateSystem?: "WGS84" | "GCJ02";
 };
 export type JourneyPosition = {
