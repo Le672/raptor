@@ -359,3 +359,18 @@ it('matches only dated exact Jinshan line service routes; never labels a line op
   expect(resolveNationalRailOperator({...identity,guangdongIntercity:true},official,new Map())).toMatchObject({operator:'广州地铁',operatorEvidence:'independent-schedule'});
  }
 });
+
+it('matches the seven newly evidenced operating identities only on documented dates and exact complete timed routes', async()=>{
+ const {default:publications}=await import('../data/rail-operator-publications.json');
+ const recent=publications.rows.filter(row=>['Z49','Z50','G3220','N29','N30','G1156','D7615'].includes(row.code));
+ expect(recent).toHaveLength(7);
+ for(const row of recent){
+  const route=(row as unknown as {route:(string|number)[][]}).route.map((stop):import('../lib/rail-bureau').BureauRouteStop=>[String(stop[0]),String(stop[1]),Number(stop[2]),Number(stop[3])]);
+  for(const date of row.dates){
+   const identity={date,code:row.code,trainNo:row.trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:route};
+   expect(resolveNationalRailOperator(identity,new Map(),new Map())).toMatchObject({operator:row.bureau,operatorEvidence:'railway-operator-publication',official:undefined});
+   for(const changed of [{date:'2026-12-23'},{date:'2026-12-28'},{code:row.code+'0'},{trainNo:row.trainNo+'0'},{bureauRoute:undefined},{bureauRoute:route.slice(1)},{bureauRoute:route.map((s,i)=>i===0?[s[0],s[1],s[2]+60,s[3]] as const:s)}])expect(resolveNationalRailOperator({...identity,...changed},new Map(),new Map()).operator).toBeUndefined();
+   expect(resolveNationalRailOperator(identity,new Map(),buildBureauReferences([[row.code,row.trainNo,'北京局',now-1000]]))).toMatchObject({operator:'北京局',operatorEvidence:'cached-reference'});
+  }
+ }
+});

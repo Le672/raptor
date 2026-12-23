@@ -77,3 +77,7 @@ Nine additional unknown station identities receive directly sourced ranks (inclu
 ## 2026-12-23: ring terminal identities and source review
 
 Eleven exact technical ring-terminal records inherit the canonical station grade only when the current timetable preserves same station name and coordinates and every occurrence matches the documented final-stop route. The canonical record and source layer remain authoritative. No separate physical station is created. Six older references have been verified from railway/government yearbook or operator-authored articles; ZNK 枣庄东 corrected to class 3, and QOL 青沟子 recorded as passenger halt. See `rail-station-grade-aliases.json` for source-linked identity and timetable evidence.
+
+## 2026-12-23: checks 26–31
+
+Seven documented passenger halts (DHB, KBB, QIB, ULB, YMB, BJJ, HMW) have no invented numeric grade; TQX and PGX have stronger primary sources. Two new direct grades (DJW and HBV), seven same-grade upgrades, and AEW/VZW corrections are supported by railway operator published reports or government sources. Existing technical grades remain independent of the passenger service designation: AKW 迤那 (5), WPB 乌伊岭 (3 reference), JHX 金河 (4) retain the grade. WPB passenger status change: https://m.thepaper.cn/newsDetail_forward_34008099; JHX source: https://zh.wikipedia.org/wiki/%E9%87%91%E6%B2%B3%E7%AB%99; AKW source: https://www.sohu.com/a/1019215144_121123869. These status observations do not imply formal grade rescission. Round 26 technical aliases remain audited only, not new classifications.

@@ -148,7 +148,7 @@
   ["ZTA","中堂","guangdong-intercity-grade-unpublished","https://gzw.gz.gov.cn/qy/qydt/content/post_10911971.html"],
   ["ZUA","竹料","guangdong-intercity-grade-unpublished","https://gzw.gz.gov.cn/qy/qydt/content/post_10911971.html"],
   ["XJA","香港西九龙","mtr-grade-unpublished","https://www.td.gov.hk/sc/transport_in_hong_kong/public_transport/railways/index.html"],
-  ["TQX", "图强", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95598789"],
+  ["TQX","图强","passenger-halt-reference","https://k.sina.com.cn/article_1893892941_70e2834d020025boz.html"],
   ["LNB", "兰岗", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95598789"],
   ["YNB", "永安乡", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95598789"],
   ["YDM", "尹地", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95551286"],
@@ -156,8 +156,15 @@
   ["YHM", "羊臼河", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95144278"],
   ["XEM", "小村", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95144289"],
   ["LGM", "龙骨甸", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95365977"],
-  ["PGX", "盘古", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95511517"],
+  ["PGX","盘古","passenger-halt-reference","https://m.thepaper.cn/newsDetail_forward_10342742"],
   ["YSO", "雁石坪", "passenger-halt-reference", "https://m.thepaper.cn/newsDetail_forward_32178425"],
   ["BDO", "不冻泉", "passenger-halt-reference", "https://m.thepaper.cn/newsDetail_forward_32178425"],
-  ["QOL","青沟子","passenger-halt-reference","https://jl.cri.cn/2026-01-12/dcf241ac-7d88-4227-80f6-e94f302266ac.html"]
+  ["QOL","青沟子","passenger-halt-reference","https://jl.cri.cn/2026-01-12/dcf241ac-7d88-4227-80f6-e94f302266ac.html"],
+  ["DHB","东海","passenger-halt-reference","https://www.thepaper.cn/newsDetail_forward_9112763"],
+  ["KBB","凯北","passenger-halt-reference","https://www.thepaper.cn/newsDetail_forward_9112763"],
+  ["QIB","青龙","passenger-halt-reference","https://www.thepaper.cn/newsDetail_forward_9112763"],
+  ["ULB","兰岭","passenger-halt-reference","https://www.thepaper.cn/newsDetail_forward_9112763"],
+  ["YMB","杨木","passenger-halt-reference","https://www.thepaper.cn/newsDetail_forward_9112763"],
+  ["BJJ","白芨沟","passenger-halt-reference","https://www.thepaper.cn/newsDetail_forward_9112763"],
+  ["HMW","花土坡","passenger-halt-reference","https://www.sohu.com/a/1019215144_121123869"]
 ]

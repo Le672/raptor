@@ -972,3 +972,17 @@ it('inherits grade only for verified same-physical ring terminal aliases used as
  }
  expect(lib.railwayStationGradeStatus(['QOL','青沟子',0,0])?.status).toBe('passenger-halt-reference');
 });
+
+it('preserves technical station grades while confirming evidenced passenger halts and source upgrades', async()=>{
+ const lib=await import('../lib/rail-national-stations');
+ for(const [code,name] of [['DHB','东海'],['KBB','凯北'],['QIB','青龙'],['ULB','兰岭'],['YMB','杨木'],['BJJ','白芨沟'],['HMW','花土坡']]){
+  expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
+  expect(lib.railwayStationGradeStatus([code,name,0,0])?.status).toBe('passenger-halt-reference');
+  expect(lib.railwayStationGradeStatus([code,'错误',0,0])).toBeUndefined();
+ }
+ for(const [code,name,grade] of [['AKW','迤那',5],['JEQ','靖州',4],['DJW','豆沙关',5],['AEW','盐津',4],['VZW','高炉子',5],['HBV','河边',4],['XZB','兴隆镇',3],['NIR','尼勒克',3],['HDX','赫尔洪得',4],['DYX','大雁',4],['SQB','山市',4]] as const) expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference:false});
+ expect(lib.railwayStationGrade(['WPB','乌伊岭',0,0])).toBeDefined();
+ expect(lib.railwayStationGrade(['JHX','金河',0,0])).toBeDefined();
+ expect(lib.railwayStationGradeStatus(['TQX','图强',0,0])?.source).toBe('https://k.sina.com.cn/article_1893892941_70e2834d020025boz.html');
+ expect(lib.railwayStationGradeStatus(['PGX','盘古',0,0])?.source).toBe('https://m.thepaper.cn/newsDetail_forward_10342742');
+});

@@ -1170,6 +1170,591 @@
       ],
       "stableIdentity": true,
       "from": "西宁"
+    },
+    {
+      "code": "Z49",
+      "trainNo": "2400000Z490P",
+      "fromCode": "BXP",
+      "toCode": "CCT",
+      "from": "北京西",
+      "to": "长春",
+      "bureau": "沈阳局",
+      "dates": [
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://mobile.12306.cn/otsmobile/h5/otsbussiness/trainPrefix/trainPrefix.html?tab=t2",
+          "publicationDate": "2026-12-23",
+          "publisher": "铁路12306（人工公开网页查询）",
+          "claim": "同一方向新旧号由12306公开查询明确；非担当字段。"
+        },
+        {
+          "url": "https://news.cnjiwang.com/jlxwdt/sn/202409/3886138.html",
+          "publicationDate": "2024-09-25",
+          "publisher": "中国吉林网（吉林省总工会供稿）",
+          "claim": "双向同车次对明确长春客运段列车长连续值乘12年；内文2020年Z61北京开向长春并明确其值乘。"
+        },
+        {
+          "url": "https://news.sina.com.cn/zx/gj/2026-09-04/doc-iniqrpra6318836.shtml",
+          "publicationDate": "2026-09-04",
+          "publisher": "中国吉林网（记者王涛直接采访长春客运段）",
+          "claim": "长春客运段公布施工原因和12月恢复计划；Z62的旧运行时刻22:30长春、次日07:33北京西与Z50完全相同。Z61反向现完整运行区间一致。"
+        }
+      ],
+      "stableIdentity": false,
+      "route": [
+        [
+          "BXP",
+          "北京西",
+          77100,
+          77100
+        ],
+        [
+          "BJP",
+          "北京",
+          78000,
+          78900
+        ],
+        [
+          "CCT",
+          "长春",
+          109920,
+          109920
+        ]
+      ]
+    },
+    {
+      "code": "Z50",
+      "trainNo": "1100000Z5000",
+      "fromCode": "CCT",
+      "toCode": "BXP",
+      "from": "长春",
+      "to": "北京西",
+      "bureau": "沈阳局",
+      "dates": [
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://mobile.12306.cn/otsmobile/h5/otsbussiness/trainPrefix/trainPrefix.html?tab=t2",
+          "publicationDate": "2026-12-23",
+          "publisher": "铁路12306（人工公开网页查询）",
+          "claim": "同一方向新旧号由12306公开查询明确；非担当字段。"
+        },
+        {
+          "url": "https://news.cnjiwang.com/jlxwdt/sn/202409/3886138.html",
+          "publicationDate": "2024-09-25",
+          "publisher": "中国吉林网（吉林省总工会供稿）",
+          "claim": "双向同车次对明确长春客运段列车长连续值乘12年；内文2020年Z61北京开向长春并明确其值乘。"
+        },
+        {
+          "url": "https://news.sina.com.cn/zx/gj/2026-09-04/doc-iniqrpra6318836.shtml",
+          "publicationDate": "2026-09-04",
+          "publisher": "中国吉林网（记者王涛直接采访长春客运段）",
+          "claim": "长春客运段公布施工原因和12月恢复计划；Z62的旧运行时刻22:30长春、次日07:33北京西与Z50完全相同。Z61反向现完整运行区间一致。"
+        },
+        {
+          "url": "https://www.sina.cn/news/detail/5331840337446780.html",
+          "publicationDate": "2026-08-14",
+          "publisher": "中国铁路沈阳局集团有限公司官方微博（沈阳铁路）",
+          "claim": "铁路官方认证原发，明确该实际车次担当。"
+        }
+      ],
+      "stableIdentity": false,
+      "route": [
+        [
+          "CCT",
+          "长春",
+          81000,
+          81000
+        ],
+        [
+          "BJP",
+          "北京",
+          112200,
+          112680
+        ],
+        [
+          "BXP",
+          "北京西",
+          113580,
+          113580
+        ]
+      ]
+    },
+    {
+      "code": "G3220",
+      "trainNo": "4e000G322002",
+      "fromCode": "WHN",
+      "toCode": "ZAF",
+      "from": "武汉",
+      "to": "郑州东",
+      "bureau": "武汉局",
+      "dates": [
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://jtj.wuhan.gov.cn/jtzx/zwdt/202401/t20240131_2354488.shtml",
+          "publicationDate": "2024-01-26",
+          "publisher": "武汉市交通运输局转载长江日报记者现场报道",
+          "claim": "该班明确G3220，武汉06:20始发、郑州东08:40终到，直接现场乘务；与现同码同方向同两端且仅调整三分钟。"
+        },
+        {
+          "url": "https://www.wuhan.gov.cn/sy/whyw/202401/t20240127_2350947.shtml",
+          "publicationDate": "2024-01-27",
+          "publisher": "武汉市人民政府门户网站，长江日报",
+          "claim": "政府另一原始转载，明确同车全交路。"
+        },
+        {
+          "url": "https://shike.gaotie.cn/checi.asp?checi=G3220",
+          "publicationDate": "2026-02-19",
+          "publisher": "高铁网公开时刻表（仅交路旁证）",
+          "claim": "2026公开同号同两端同当前到发时刻。非担当来源。"
+        }
+      ],
+      "stableIdentity": false,
+      "route": [
+        [
+          "WHN",
+          "武汉",
+          22620,
+          22620
+        ],
+        [
+          "OYN",
+          "信阳东",
+          25200,
+          25320
+        ],
+        [
+          "MDN",
+          "明港东",
+          26100,
+          26220
+        ],
+        [
+          "ZLN",
+          "驻马店西",
+          27240,
+          27360
+        ],
+        [
+          "LBN",
+          "漯河西",
+          28440,
+          28560
+        ],
+        [
+          "XVF",
+          "许昌东",
+          29520,
+          29700
+        ],
+        [
+          "ZAF",
+          "郑州东",
+          31020,
+          31020
+        ]
+      ]
+    },
+    {
+      "code": "N29",
+      "trainNo": "2400000N2900",
+      "fromCode": "BJP",
+      "toCode": "HFH",
+      "from": "北京",
+      "to": "合肥",
+      "bureau": "上海局",
+      "dates": [
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://mobile.12306.cn/otsmobile/h5/otsbussiness/trainPrefix/trainPrefix.html?tab=t2",
+          "publicationDate": "2026-12-23",
+          "publisher": "铁路12306（人工公开网页查询）",
+          "claim": "官方正向旧新号码完全相同交路；非担当字段。"
+        },
+        {
+          "url": "https://city.cri.cn/20251226/ee6dba03-9f68-44c1-bc89-157cd5efdae2.html",
+          "publicationDate": "2025-12-26",
+          "publisher": "国际在线（记者向合肥客运段了解）",
+          "claim": "2025年底复开，两方向完整端点：T36合肥18:12→北京06:04与N30完全吻合；T35北京19:56→合肥07:47与N29始发仅微调4分钟、终到一致。"
+        },
+        {
+          "url": "https://www.thepaper.cn/newsDetail_forward_22642388",
+          "publicationDate": "2023-04-10",
+          "publisher": "澎湃号政务（原文铁路相关官方报道）",
+          "claim": "2023明确旧T35值乘及全线路；2025同车复开和2026年该对合肥客运段北京一队实际连续服务进一步佐证，非从反向推定。"
+        },
+        {
+          "url": "https://ah.anhuinews.com/gdxw/202602/t20260213_9096419.html",
+          "publicationDate": "2026-02-13",
+          "publisher": "合肥日报（记者王书浒实际登乘，中安在线发布）",
+          "claim": "2026-02-11记者登乘T36，明确合肥客运段北京一队实际组织 T36 乘务服务；N30继承同方向，N29通过其独立T35来源另证。"
+        }
+      ],
+      "stableIdentity": false,
+      "route": [
+        [
+          "BJP",
+          "北京",
+          71520,
+          71520
+        ],
+        [
+          "COP",
+          "沧州",
+          80340,
+          80460
+        ],
+        [
+          "XCH",
+          "徐州",
+          98640,
+          99240
+        ],
+        [
+          "OXH",
+          "宿州",
+          101880,
+          102060
+        ],
+        [
+          "BBH",
+          "蚌埠",
+          106500,
+          107760
+        ],
+        [
+          "HFH",
+          "合肥",
+          114420,
+          114420
+        ]
+      ]
+    },
+    {
+      "code": "N30",
+      "trainNo": "5300000N3000",
+      "fromCode": "HFH",
+      "toCode": "BJP",
+      "from": "合肥",
+      "to": "北京",
+      "bureau": "上海局",
+      "dates": [
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://mobile.12306.cn/otsmobile/h5/otsbussiness/trainPrefix/trainPrefix.html?tab=t2",
+          "publicationDate": "2026-12-23",
+          "publisher": "铁路12306（人工公开网页查询）",
+          "claim": "官方正向旧新号码完全相同交路；非担当字段。"
+        },
+        {
+          "url": "https://city.cri.cn/20251226/ee6dba03-9f68-44c1-bc89-157cd5efdae2.html",
+          "publicationDate": "2025-12-26",
+          "publisher": "国际在线（记者向合肥客运段了解）",
+          "claim": "2025年底复开，两方向完整端点：T36合肥18:12→北京06:04与N30完全吻合；T35北京19:56→合肥07:47与N29始发仅微调4分钟、终到一致。"
+        },
+        {
+          "url": "https://ah.anhuinews.com/gdxw/202602/t20260213_9096419.html",
+          "publicationDate": "2026-02-13",
+          "publisher": "合肥日报（记者王书浒实际登乘，中安在线发布）",
+          "claim": "2026-02-11记者登乘T36，明确合肥客运段北京一队实际组织 T36 乘务服务；N30继承同方向，N29通过其独立T35来源另证。"
+        }
+      ],
+      "stableIdentity": false,
+      "route": [
+        [
+          "HFH",
+          "合肥",
+          65520,
+          65520
+        ],
+        [
+          "BBH",
+          "蚌埠",
+          72120,
+          73800
+        ],
+        [
+          "OXH",
+          "宿州",
+          76680,
+          76860
+        ],
+        [
+          "XCH",
+          "徐州",
+          79560,
+          79920
+        ],
+        [
+          "COP",
+          "沧州",
+          97980,
+          98160
+        ],
+        [
+          "TXP",
+          "天津西",
+          102840,
+          103380
+        ],
+        [
+          "BJP",
+          "北京",
+          108240,
+          108240
+        ]
+      ]
+    },
+    {
+      "code": "G1156",
+      "trainNo": "63000G115601",
+      "fromCode": "GZQ",
+      "toCode": "BBN",
+      "from": "广州",
+      "to": "巴东",
+      "bureau": "武汉局",
+      "dates": [
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://news.china.com/socialgd/10000169/20261004/49777271.html",
+          "publicationDate": "2026-10-04",
+          "publisher": "长江云新闻（中华网转载，有明确来源署名）",
+          "claim": "2026国庆实际车上乘务组活动，沿线多站和巴东终向吻合，明确该车实际乘务组织。"
+        },
+        {
+          "url": "https://economy.neamco.com/2026-03/04/content_38627786.htm",
+          "publicationDate": "2026-03-04",
+          "publisher": "光明网（记者张诗奇、摄影田芳现场）",
+          "claim": "2026直接同号全文明确完整起止广州站→巴东，且记载乘务员方晴实际服务。"
+        },
+        {
+          "url": "https://www.chinanews.com/sh/2025/08-24/10470264.shtml",
+          "publicationDate": "2025-08-24",
+          "publisher": "中国新闻网（同通讯员田芳）",
+          "claim": "方晴在其它车次服务的同通讯员来源仅为辅助独立证据，不由她姓名推归属。"
+        }
+      ],
+      "stableIdentity": false,
+      "route": [
+        [
+          "GZQ",
+          "广州",
+          48600,
+          48600
+        ],
+        [
+          "SNQ",
+          "韶关",
+          52020,
+          52140
+        ],
+        [
+          "ICQ",
+          "郴州西",
+          54000,
+          54120
+        ],
+        [
+          "HVQ",
+          "衡阳东",
+          56100,
+          56220
+        ],
+        [
+          "HEQ",
+          "衡山西",
+          57000,
+          57480
+        ],
+        [
+          "CWQ",
+          "长沙南",
+          59160,
+          59340
+        ],
+        [
+          "YIQ",
+          "岳阳东",
+          61260,
+          61380
+        ],
+        [
+          "XRN",
+          "咸宁北",
+          63240,
+          63420
+        ],
+        [
+          "WHN",
+          "武汉",
+          64920,
+          65220
+        ],
+        [
+          "HKN",
+          "汉口",
+          66420,
+          67620
+        ],
+        [
+          "GDN",
+          "孝感东",
+          69180,
+          69300
+        ],
+        [
+          "YRN",
+          "云梦东",
+          69960,
+          70380
+        ],
+        [
+          "ONN",
+          "随州南",
+          71640,
+          71820
+        ],
+        [
+          "ZYN",
+          "枣阳",
+          73080,
+          73800
+        ],
+        [
+          "EKN",
+          "襄阳东",
+          74700,
+          74940
+        ],
+        [
+          "NZN",
+          "南漳",
+          75900,
+          76020
+        ],
+        [
+          "BKN",
+          "保康县",
+          77160,
+          77280
+        ],
+        [
+          "SMN",
+          "神农架",
+          78120,
+          78240
+        ],
+        [
+          "EMN",
+          "兴山",
+          79020,
+          79140
+        ],
+        [
+          "BBN",
+          "巴东",
+          80040,
+          80040
+        ]
+      ]
+    },
+    {
+      "code": "D7615",
+      "trainNo": "12000D76150H",
+      "fromCode": "SYT",
+      "toCode": "DUT",
+      "from": "沈阳",
+      "to": "丹东",
+      "bureau": "沈阳局",
+      "dates": [
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.chinanews.com/tp/2026/02-04/10565313.shtml",
+          "publicationDate": "2026-02-04",
+          "publisher": "中国新闻网（中新社记者实车采访摄影）",
+          "claim": "原文明确实际沈阳开往丹东D7615、该班列车长及乘务执乘，完整车次、两端同当前身份。"
+        },
+        {
+          "url": "https://train.qunar.com/train/timetable/D7615",
+          "publicationDate": "2026-12-22",
+          "publisher": "去哪儿公开时刻表（仅交路旁证）",
+          "claim": "现行同码完整站名、到发时刻及8站与真实快照一致；此第三方不作为担当来源。"
+        }
+      ],
+      "stableIdentity": false,
+      "route": [
+        [
+          "SYT",
+          "沈阳",
+          38220,
+          38220
+        ],
+        [
+          "SOT",
+          "沈阳南",
+          38880,
+          39000
+        ],
+        [
+          "BVT",
+          "本溪新城",
+          39900,
+          40020
+        ],
+        [
+          "BXT",
+          "本溪",
+          40800,
+          40920
+        ],
+        [
+          "TST",
+          "通远堡西",
+          42120,
+          42240
+        ],
+        [
+          "FDT",
+          "凤城东",
+          43080,
+          43200
+        ],
+        [
+          "WMT",
+          "五龙背东",
+          43860,
+          43980
+        ],
+        [
+          "DUT",
+          "丹东",
+          44580,
+          44580
+        ]
+      ]
     }
   ]
 }

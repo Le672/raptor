@@ -135,7 +135,7 @@ for (const [code, name, status, source] of stationStatuses) {
   const key = identity(code, name);
   if (statusConflicts.has(key)) continue;
   const value = status as StationGradeStatus;
-  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) && !(value === "passenger-halt-reference" && ["https://m.thepaper.cn/newsDetail_forward_32178425", "https://jl.cri.cn/2026-01-12/dcf241ac-7d88-4227-80f6-e94f302266ac.html"].includes(source))) continue;
+  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) && !(value === "passenger-halt-reference" && ["https://m.thepaper.cn/newsDetail_forward_32178425", "https://jl.cri.cn/2026-01-12/dcf241ac-7d88-4227-80f6-e94f302266ac.html", "https://www.thepaper.cn/newsDetail_forward_9112763", "https://www.sohu.com/a/1019215144_121123869", "https://k.sina.com.cn/article_1893892941_70e2834d020025boz.html", "https://m.thepaper.cn/newsDetail_forward_10342742"].includes(source))) continue;
   const previous = statusByIdentity.get(key);
   if (previous && previous.status !== value) {
     statusByIdentity.delete(key); statusConflicts.add(key);
