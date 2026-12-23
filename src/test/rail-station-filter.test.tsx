@@ -169,7 +169,7 @@ it("loads reviewed station grades and separate passenger-halt statuses without c
     expect(lib.railwayStationGradeStatus([code,name,0,0])).toMatchObject({status:"passenger-halt-reference"});
     expect(lib.railwayStationGradeStatus([code,`非${name}`,0,0])).toBeUndefined();
   }
-  for (const [code,name] of [["CJX","成吉思汗"],["HIM","黑井"],["LBM","龙塘坝"]] as const) {
+  for (const [code,name] of [["CJX","成吉思汗"],["HIM","黑井"]] as const) {
     expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
     expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
   }
@@ -361,4 +361,172 @@ it("adds explicitly published ranks while leaving conflicting and redeveloped st
     expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
   }
   for (const [code,name] of [["CZE","崇州"],["PJE","蒲江"],["YQA","杨桥"]] as const) expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
+});
+
+it("recognizes the source-backed northern passenger station grades without copying other stations' ranks", async () => {
+ const lib=await import("../lib/rail-national-stations");
+ for(const [code,name,grade,source,reference] of [
+  [
+    "PDV",
+    "平遥古城",
+    3,
+    "https://m.thepaper.cn/newsDetail_forward_33565391",
+    false
+  ],
+  [
+    "PXT",
+    "铁岭西",
+    1,
+    "https://mjt.dushiquan.net/train/station/2656/",
+    true
+  ],
+  [
+    "HXT",
+    "海城西",
+    2,
+    "https://tool.huiruisoft.com/train/station/53502.html",
+    true
+  ],
+  [
+    "TIP",
+    "天津南",
+    2,
+    "https://www.gaotie.com.cn/chezhan/tianjinnan.html",
+    true
+  ],
+  [
+    "CPT",
+    "昌图西",
+    2,
+    "https://mjt.dushiquan.net/train/station/310/",
+    true
+  ],
+  [
+    "KXT",
+    "开原西",
+    2,
+    "https://jt.dushiquan.net/train/station/1415/",
+    true
+  ],
+  [
+    "GBT",
+    "公主岭南",
+    2,
+    "https://www.gaotie.com.cn/chezhan/gongzhulingnan.html",
+    true
+  ],
+  [
+    "WXT",
+    "瓦房店西",
+    2,
+    "https://www.gaotie.com.cn/chezhan/wafangdianxizhan.html",
+    true
+  ],
+  [
+    "TST",
+    "通远堡西",
+    3,
+    "https://jt.dushiquan.net/train/station/2691/",
+    true
+  ],
+  [
+    "JDV",
+    "介休东",
+    3,
+    "https://tool.huiruisoft.com/train/station/26481.html",
+    true
+  ],
+  [
+    "IXV",
+    "忻州西",
+    1,
+    "https://jt.dushiquan.net/train/station/3097/",
+    true
+  ]
+] as const){
+  expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference,source});
+  expect(lib.railwayStationGrade([code,`非${name}`,0,0])).toBeUndefined();
+  expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
+ }
+ for(const [code,name] of [["YGT","营口东"],["IQP","雄安"],["IPV","原平西"],["GAT","盖州西"],["VYT","松原"],["IQC","乌拉特前旗"]] as const) expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
+});
+
+it("adds the independent public station evidence and promotes matching prior references",async()=>{
+ const lib=await import("../lib/rail-national-stations");
+ for(const [code,name,grade,source,reference] of [
+  [
+    "JYH",
+    "缙云",
+    2,
+    "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3658/site/attach/0/da1e7f826177478fa15a6ee80352d5c0.pdf#page=22",
+    false
+  ],
+  [
+    "WOX",
+    "完工",
+    4,
+    "https://cbrhq.gov.cn/OpennessContent/show/304703.html",
+    false
+  ],
+  [
+    "THB",
+    "汤旺河",
+    4,
+    "https://www.yctwx.gov.cn/twxrmzf/c101248/202404/348069.shtml",
+    false
+  ],
+  [
+    "LBM",
+    "龙塘坝",
+    4,
+    "https://www.thepaper.cn/newsDetail_forward_26346524",
+    false
+  ],
+  [
+    "HTY",
+    "合阳北",
+    4,
+    "https://m.thepaper.cn/baijiahao_30622249",
+    false
+  ],
+  [
+    "SNW",
+    "三江",
+    4,
+    "https://m.thepaper.cn/newsDetail_forward_31068036",
+    false
+  ],
+  [
+    "JLS",
+    "将乐",
+    4,
+    "https://www.jiangle.gov.cn/zfxxgkzl/zfxxgkml/shgysyjsqk/202304/P020230421434664303449.pdf#page=23",
+    false
+  ],
+  [
+    "AGM",
+    "野象谷",
+    4,
+    "https://m.thepaper.cn/newsDetail_forward_32168065",
+    false
+  ],
+  [
+    "XBW",
+    "夏坝",
+    4,
+    "https://m.thepaper.cn/newsDetail_forward_30923659",
+    false
+  ],
+  [
+    "JRN",
+    "建始",
+    3,
+    "https://www.shplanning.com.cn/archive/download/id/1283.html#page=3",
+    true
+  ]
+] as const){
+  expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference,source});
+  expect(lib.railwayStationGrade([code,`非${name}`,0,0])).toBeUndefined();
+  expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
+ }
 });

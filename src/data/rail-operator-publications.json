@@ -960,6 +960,188 @@
       ],
       "stableIdentity": true,
       "from": "大连北"
+    },
+    {
+      "code": "Z22",
+      "trainNo": "8800000Z220B",
+      "fromCode": "LSO",
+      "toCode": "BXP",
+      "to": "北京西",
+      "bureau": "青藏局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.qhnews.com/newscenter/system/2026/06/30/030576206.shtml",
+          "publicationDate": "2026-06-30",
+          "publisher": "青海日报（青海新闻网）",
+          "claim": "京藏线列车长王海梅所在车队担当拉萨至北京西Z21/22次旅客列车运输任务 原文明确为西宁客运段运行里程最远的列车，完整两端及双向车次直接担当，非分段司机。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "拉萨"
+    },
+    {
+      "code": "Z266",
+      "trainNo": "880000Z2660Q",
+      "fromCode": "LSO",
+      "toCode": "GBA",
+      "to": "广州白云",
+      "bureau": "青藏局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.jwview.cn/sh/2026/12-03/10741999.shtml",
+          "publicationDate": "2026-12-03",
+          "publisher": "中新网（中新经纬转载）",
+          "claim": "近日，Z266次列车列车长周海红向中新网记者介绍 当前同号实际列车长，采访于2026年12月。"
+        },
+        {
+          "url": "https://www.rmzxw.com.cn/c/2026-02-10/3868709.shtml",
+          "publicationDate": "2026-02-10",
+          "publisher": "人民政协网（记者李律杉）",
+          "claim": "她叫周海红，是西宁客运段广藏车队的列车长 确认同一人所属西宁客运段，文章说明广州白云—拉萨线路与服务。"
+        },
+        {
+          "url": "https://qh.people.com.cn/n2/2020/0203/c378418-33759547.html",
+          "publicationDate": "2020-02-03",
+          "publisher": "人民网青海（现场铁路战疫专题）",
+          "claim": "添乘西宁至广州Z266次列车到重点疫区。 同文明确西宁客运段广藏车队；1月26日Z266进西宁站由广藏二组值乘；1月30日西宁至广州为广州六组值乘，两个区段均是广藏车队。"
+        },
+        {
+          "url": "https://static.nfnews.com/content/202506/23/c11430076.html",
+          "publicationDate": "2025-06-23",
+          "publisher": "南方+（据铁路调图）",
+          "claim": "广州～拉萨Z264/5 Z266/3次 2025-07-01起原广州站始发终到改广州白云站，正式端点沿革。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "拉萨"
+    },
+    {
+      "code": "D2735",
+      "trainNo": "4f000D27350C",
+      "fromCode": "EAY",
+      "toCode": "XNO",
+      "to": "西宁",
+      "bureau": "青藏局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.qh.chinanews.com.cn/sh/news/2026/0513/144187.html",
+          "publicationDate": "2026-05-13",
+          "publisher": "中新网青海（西宁客运段供图）",
+          "claim": "此次失物找回，是西宁客运段乘务人员履职尽责的日常缩影。 同篇明确游客搭乘D2735抵达青海，西宁客运段乘务人员现场办理；属真实本车实际客运乘务证据。"
+        },
+        {
+          "url": "https://m.thepaper.cn/newsDetail_forward_9551613",
+          "publicationDate": "2020-10-13",
+          "publisher": "新天水客户端（天水车站调图，澎湃政务转载）",
+          "claim": "西安北—西宁D2735次 明确同一车次同一方向的始发终到，当前生产快照精确匹配。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "西安北"
+    },
+    {
+      "code": "V788",
+      "trainNo": "880000V78800",
+      "fromCode": "XNO",
+      "toCode": "SHH",
+      "to": "上海",
+      "bureau": "青藏局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://mobile.12306.cn/otsmobile/h5/otsbussiness/trainPrefix/trainPrefix.html?tab=t2",
+          "publicationDate": "2026-12-23",
+          "publisher": "铁路12306（人工网页查询，2026-12-23核验）",
+          "claim": "旧车次 K2188 西宁 → 上海 调整为 新车次 V788 西宁 → 上海 原新号同方向同始末正式查询结果；不含担当局字段。"
+        },
+        {
+          "url": "https://www.cnr.cn/qhfw/qhgd/20211113/t20211113_525659998.shtml",
+          "publicationDate": "2021-11-13",
+          "publisher": "央广网（记者与青藏铁路通讯员）",
+          "claim": "这发生在K2188次列车上的暖心一幕，是西宁客运段一如既往坚持优质服务的一个缩影。 原文直接明确中国铁路青藏集团西宁客运段K2188实际乘务，连续两年同班组。"
+        },
+        {
+          "url": "https://news.neamco.com/2025-01/29/content_37826423.htm",
+          "publicationDate": "2025-01-29",
+          "publisher": "光明日报（记者实乘，同一铁路通讯员袁昌玲）",
+          "claim": "从列车员到列车长，自2013年从事客运工作以来，35岁的周清慧没有换过别的线路 2025记者实际登乘K2188，西宁19:45始发、上海终到，与当前V788同交路同开点，并记录列车长职业交路持续。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "西宁"
+    },
+    {
+      "code": "G6638",
+      "trainNo": "38000G663804",
+      "fromCode": "ZAF",
+      "toCode": "PUF",
+      "to": "濮阳东",
+      "bureau": "郑州局",
+      "dates": [
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://m.thepaper.cn/newsDetail_forward_34110183",
+          "publicationDate": "2026-09-20",
+          "publisher": "中国国家铁路集团有限公司官方政务号（郑州局集团公司融媒体中心供稿）",
+          "claim": "9月15日下午，G6638次列车一路向北行驶，郑州客运段乘务人员在车厢内开展互动宣讲 同文记载郑州东始发、抵达濮阳东，乘务明确为郑州客运段，近期实际开行。"
+        },
+        {
+          "url": "https://weibo.com/2/detail/5344117003649435",
+          "publicationDate": "2026-09-17",
+          "publisher": "郑州市精神文明建设办公室官方微博",
+          "claim": "郑州客运段高铁四队党总支依托济郑高铁交通区位优势，在G6638次列车创新开展 明确同号实际乘务班组，同次活动当事机构佐证。"
+        },
+        {
+          "url": "https://hn.cri.cn/20241223/760132bf-53f1-385b-352f-bbc37a03bf82.html",
+          "publicationDate": "2024-12-23",
+          "publisher": "国际在线河南（铁路调图公告）",
+          "claim": "郑州东—濮阳东G6638次 增开列车同号同始末方向，与2026现场报道及当前完整identity一致。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "郑州东"
     }
   ]
 }

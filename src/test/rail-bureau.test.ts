@@ -271,3 +271,65 @@ it("limits fifth and sixth publication batches to exact current train identities
   expect(resolveNationalRailOperator(candidate,proof,historical,true)).toMatchObject({operator:"港铁",operatorEvidence:"independent-schedule"});
  }
 });
+
+it("adds seventh through ninth verified public crew assignments without overriding priority evidence",()=>{
+ const date="2026-12-23";
+ const records=[
+  [
+    "Z22",
+    "8800000Z220B",
+    "LSO",
+    "拉萨",
+    "BXP",
+    "北京西",
+    "青藏局"
+  ],
+  [
+    "Z266",
+    "880000Z2660Q",
+    "LSO",
+    "拉萨",
+    "GBA",
+    "广州白云",
+    "青藏局"
+  ],
+  [
+    "D2735",
+    "4f000D27350C",
+    "EAY",
+    "西安北",
+    "XNO",
+    "西宁",
+    "青藏局"
+  ],
+  [
+    "V788",
+    "880000V78800",
+    "XNO",
+    "西宁",
+    "SHH",
+    "上海",
+    "青藏局"
+  ],
+  [
+    "G6638",
+    "38000G663804",
+    "ZAF",
+    "郑州东",
+    "PUF",
+    "濮阳东",
+    "郑州局"
+  ]
+];
+ for(const [code,trainNo,fromCode,from,toCode,to,bureau] of records){
+  const candidate={date,code,trainNo,fromCode,from,toCode,to};
+  expect(resolveNationalRailOperator(candidate,new Map(),new Map())).toMatchObject({operator:bureau,operatorEvidence:"railway-operator-publication",official:undefined});
+  expect(resolveNationalRailOperator({...candidate,date:"2027-01-03"},new Map(),new Map())).toMatchObject({operator:bureau,official:undefined});
+  for(const mismatch of [{date:"2026-12-18"},{date:"2027-02-29"},{code:code+"0"},{trainNo:trainNo+"0"},{fromCode:"BAD"},{from:"错误"},{toCode:"BAD"},{to:"错误"}])expect(resolveNationalRailOperator({...candidate,...mismatch},new Map(),new Map()).operator).toBeUndefined();
+  const historical=buildBureauReferences([[code,trainNo,"北京局",now-86400000]]);
+  expect(resolveNationalRailOperator(candidate,new Map(),historical)).toMatchObject({operator:"北京局",operatorEvidence:"cached-reference",official:undefined});
+  const proof=buildBureauIndex([evidence({...candidate,queryDate:date,bureau:"上海局",rawBureau:"上海"})],now);
+  expect(resolveNationalRailOperator(candidate,proof,historical)).toMatchObject({operator:"上海局",operatorEvidence:"official-dated",official:"上海局"});
+  expect(resolveNationalRailOperator(candidate,proof,historical,true)).toMatchObject({operator:"港铁",operatorEvidence:"independent-schedule"});
+ }
+});

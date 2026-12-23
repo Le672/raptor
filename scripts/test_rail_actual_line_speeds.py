@@ -1,5 +1,5 @@
 import unittest
-from rail_actual_line_speeds import classify_records, band
+from rail_actual_line_speeds import classify_records, band, scope_fingerprint, source_scopes
 
 class ActualLineSpeedTests(unittest.TestCase):
     def test_published_speed_overrides_mapped_and_whole_line(self):
@@ -51,6 +51,48 @@ class ActualLineSpeedTests(unittest.TestCase):
         self.assertEqual(classes,[0,band(120),0,15,15,15,15,15])
         self.assertEqual(audit['match']['excluded']['edges'],5)
         self.assertEqual(audit['match']['unidentified_no_speed']['edges'],2)
+    def test_scoped_geometry_topology_fails_closed(self):
+        rows=[('ref:0615',1,100,0,0,('沪春线',)),
+              ('ref:0615',2,100,0,0,('沪春线',)),
+              ('ref:0615',3,100,0,0,('沪春线',)),
+              ('ref:3132',4,100,0,0,('沪苏湖高速线',))]
+        edges=[[11,12,100,0,0],[12,13,100,0,0],[21,22,100,0,0],[13,14,100,0,0]]
+        geometry={0:[[1,1],[2,2]],1:[[2,2],[3,3]]}
+        digest,picked=scope_fingerprint(rows,edges,geometry,'ref:0615',{1,2},['沪春线'])
+        self.assertEqual(picked,[0,1])
+        self.assertEqual(len(digest),64)
+        # Node numbering and geometry order may change without impact.
+        reverse_edges=[[102,101,100,0,0],[103,102,100,0,0],[121,122,100,0,0],[104,103,100,0,0]]
+        reverse_geometry={0:list(reversed(geometry[0])),1:list(reversed(geometry[1]))}
+        self.assertEqual(scope_fingerprint(rows,reverse_edges,reverse_geometry,'ref:0615',{1,2},['沪春线'])[0],digest)
+        # Moved geometry, lost connection, different junction identities all invalidate.
+        self.assertNotEqual(scope_fingerprint(rows,edges,{0:[[1,1],[1.5,1.6],[2,2]],1:geometry[1]},'ref:0615',{1,2},['沪春线'])[0],digest)
+        split=[list(e) for e in edges];split[1][0]=100
+        self.assertNotEqual(scope_fingerprint(rows,split,geometry,'ref:0615',{1,2},['沪春线'])[0],digest)
+        different=list(rows);different[3]=('ref:0008',4,100,0,0,('沪昆线',))
+        self.assertNotEqual(scope_fingerprint(different,edges,geometry,'ref:0615',{1,2},['沪春线'])[0],digest)
+        self.assertEqual(scope_fingerprint(rows,edges,geometry,'ref:0615',{1,2,5},['沪春线']),(None,[]))
+        renamed=list(rows);renamed[0]=('ref:0615',1,100,0,0,('另一条线',))
+        self.assertEqual(scope_fingerprint(renamed,edges,geometry,'ref:0615',{1,2},['沪春线']),(None,[]))
+    def test_scope_validation_and_residual_unknown(self):
+        import json
+        from pathlib import Path
+        refs=json.loads((Path(__file__).resolve().parents[1]/'src/data/rail-line-speed-references.json').read_text(encoding='utf-8'))['lines']
+        scopes,_=source_scopes(refs)
+        parent,ways,digest,names=scopes['ref:0615#current']
+        self.assertEqual(parent,'ref:0615')
+        self.assertEqual(len(ways),42)
+        self.assertFalse(ways.intersection({454885879,454885885,1186822807,1186822808}))
+        rows=[('ref:0615#current',next(iter(ways)),22472,0,0,('沪春线',)),
+              ('ref:0615',454885879,3222,0,0,('沪春线',))]
+        classes,audit=classify_records(rows,refs,'2026-12-23')
+        self.assertEqual(classes,[band(120),0])
+        self.assertEqual(audit['lines']['ref:0615']['kind'],'no_public_speed')
+        self.assertEqual(audit['lines']['ref:0615#current']['kind'],'published_reference')
+        self.assertRaises(ValueError,source_scopes,{**refs,'ref:0615':refs['ref:0615#current']})
+        broken={**refs,'ref:0615#current':{**refs['ref:0615#current'],'scope':{**refs['ref:0615#current']['scope'],'geometryTopologySha256':'invalid'}}}
+        self.assertRaises(ValueError,source_scopes,broken)
+
     def test_band(self):
         self.assertEqual([band(s) for s in (0,80,100,120,140,160,200,250,300,310,350,400)],list(range(12)))
 if __name__=='__main__':unittest.main()

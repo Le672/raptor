@@ -20,6 +20,17 @@ const grades = new Map<string, LocatedGrade>();
 const conflicts = new Set<string>();
 // In addition to immutable Wikipedia revisions, explicitly sourced historical media reports remain references, not certified grades.
 const publicGradeReferenceUrls = new Set([
+  "https://www.shplanning.com.cn/archive/download/id/1283.html#page=3",
+  "https://mjt.dushiquan.net/train/station/2656/",
+  "https://tool.huiruisoft.com/train/station/53502.html",
+  "https://www.gaotie.com.cn/chezhan/tianjinnan.html",
+  "https://mjt.dushiquan.net/train/station/310/",
+  "https://jt.dushiquan.net/train/station/1415/",
+  "https://www.gaotie.com.cn/chezhan/gongzhulingnan.html",
+  "https://www.gaotie.com.cn/chezhan/wafangdianxizhan.html",
+  "https://jt.dushiquan.net/train/station/2691/",
+  "https://tool.huiruisoft.com/train/station/26481.html",
+  "https://jt.dushiquan.net/train/station/3097/",
   "https://www.jiemian.com/article/11730028.html",
   "https://mjt.dushiquan.net/train/station/503/",
   "https://jt.dushiquan.net/train/station/2456/",
