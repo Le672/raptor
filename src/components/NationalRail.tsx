@@ -9,8 +9,8 @@ import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
 import { buildBureauIndex, buildBureauReferences, RAIL_OPERATOR_FILTERS, resolveNationalRailOperator, type BureauSnapshot } from "../lib/rail-bureau";
 import { isScheduledMtrService, passengerOperatorCompany } from "../lib/nonbureau-operator";
-import { railwayGradeLabels, railwayStationGrade, stationDisplayModel } from "../lib/rail-national-stations";
-import type { StationDisplay } from "../lib/rail-national-stations";
+import { railwayGradeLabels, railwayStationGrade, railwayStationGradeStatus, stationGradeStatusLabels, stationDisplayModel } from "../lib/rail-national-stations";
+import type { StationDisplay, StationGradeStatus } from "../lib/rail-national-stations";
 import type { NationalStation } from "../lib/rail-national";
 import railTrackColors from "../data/rail-track-colors.json";
 import "./rail-national.css";
@@ -155,6 +155,10 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
     label, grade, count: display?.byMode.get(`grade-${grade}`)?.length ?? 0,
   }));
   const grade = station && railwayStationGrade(station);
+  const gradeStatus = station && railwayStationGradeStatus(station);
+  const statusOptions = (Object.keys(stationGradeStatusLabels) as StationGradeStatus[]).map(status => ({
+    status, label: stationGradeStatusLabels[status], count: display?.byMode.get(`grade-status-${status}`)?.length ?? 0,
+  }));
   const stationMatches = useMemo(() => {
     const term = query.trim().toUpperCase();
     if (!term || !data) return [];
@@ -248,6 +252,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
                   </optgroup>
                   <optgroup label="铁路站等 · 站内预载">
                     {gradeOptions.map(({ label, grade, count }) => <option key={grade} value={`grade-${grade}`} disabled={!count}>{label}（{count}）</option>)}
+                    {statusOptions.map(({ status, label, count }) => <option key={status} value={`grade-status-${status}`} disabled={!count}>{label}（{count}）</option>)}
                     <option value="grade-unknown" disabled={!display?.unknownGradeCount}>站等未确认（{display?.unknownGradeCount ?? 0}）</option>
                   </optgroup>
                   <option value="all">全部车站</option>
@@ -256,6 +261,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               </label>
               <span className="rail-national-station-count">{display ? `${modeStations.length.toLocaleString("zh-CN")} / ${display.byCode.size.toLocaleString("zh-CN")} 站` : "—"}</span>
               {display && <span className="rail-national-station-count" title="按当前运行图车站统计，引用公开资料，并非国铁完整名录。">站等覆盖 {display.knownGradeCount.toLocaleString("zh-CN")} / {display.byCode.size.toLocaleString("zh-CN")} 站</span>}
+              {Boolean(display?.identifiedStatusCount) && <span className="rail-national-station-count">已有明确状态 {display!.identifiedStatusCount.toLocaleString("zh-CN")} · 未确认 {display!.unknownGradeCount.toLocaleString("zh-CN")}</span>}
             </div>
             {classifiedTracks && <ul className="rail-national-track-legend" aria-label="线路最高速度等级（km/h）"><li className="rail-national-speed-key" title="优先采用公开运营或技术速度资料，其余仅使用线路已有速度记录；不按车次字头估算。同一线路按资料中最高速度统一着色，不代表各区段或列车的即时速度。">全线最高速度等级（km/h）</li>
               {railTrackColors.map(({ label, color }) => <li key={label}><span style={{ backgroundColor: color }} />{label}</li>)}
@@ -269,7 +275,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               : detailZoom >= DETAIL_ZOOM.lengths ? "车身沿估算路径按地图比例显示，继续放大可查看附近车站的站台。"
               : "滚轮可缩放。圆点代表车次，数字为聚合车次数。放大后显示轨道、车身和站台。线路配色优先采用公开运营或技术资料，其余使用已记录的线路速度，统一显示全线最高等级；不代表各区段即时限速。"}</span>
             <span id="rail-station-filter-help">{stationDisplay.startsWith("grade-")
-              ? stationDisplay === "grade-unknown" ? "没有可靠来源的车站不猜等级。" : "站等来自预载资料。部分为公开资料参考，并非完整官方名录。"
+              ? stationDisplay === "grade-unknown" ? "没有可靠来源的车站不猜等级。" : stationDisplay.startsWith("grade-status-") ? "等级未确定或未公开的独立状态，不计入已确认等级。" : "站等来自预载资料。部分为公开资料参考，并非完整官方名录。"
               : stationDisplay === "hidden" ? "车次照常显示，定位或选中的停站仍可见。"
               : "停靠次数来自当日时刻表，不是铁路站等。"}</span>
             {mapNotice && <span role="status">{mapNotice}</span>}
@@ -320,7 +326,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
       {station && <section className="rail-national-station-detail" aria-label={station[1] + "站台详情"}>
         <div className="rail-national-station-heading">
           <h3>{station[1]}站台详情</h3>
-          <span>铁路站等：{grade ? <a href={grade.source} target="_blank" rel="noreferrer">{railwayGradeLabels[grade.grade]} · {grade.reference ? "公开资料参考" : "来源"}</a> : "未确认"}</span>
+          <span>铁路站等：{grade ? <a href={grade.source} target="_blank" rel="noreferrer">{railwayGradeLabels[grade.grade]} · {grade.reference ? "公开资料参考" : "来源"}</a> : gradeStatus ? <a href={gradeStatus.source} target="_blank" rel="noreferrer">{stationGradeStatusLabels[gradeStatus.status]}</a> : "未确认"}</span>
           <span>{geometry?.data ? `地图收录 ${geometry.data.platforms.length} 处站台轮廓或边线`
             : geometry?.failed ? "站台地图暂不可用" : geometry ? "地图暂无本站站台轮廓" : "正在读取站台地图…"}</span>
         </div>

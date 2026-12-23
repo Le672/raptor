@@ -62,3 +62,61 @@ it("filters only map station markers; searched hidden stations still appear when
   fireEvent.click(screen.getByRole("button", { name: "全国视图" }));
   expect(screen.getByTestId("map-stations")).toBeEmptyDOMElement();
 });
+
+ it("classifies exact preloaded station grades and documented statuses independently", async () => {
+  const lib = await import("../lib/rail-national-stations");
+  const stations: NationalStation[] = [["CXW","重庆西",106,29],["ICW","成都东",104,30],["WZE","万州北",108,30],["FXA","佛山西",113,23],["FOQ","佛山西",113,23],["XJA","香港西九龙",114,22],["AAA","重庆西",106,29],["WZE","不是万州北",108,30]];
+  expect(lib.railwayStationGrade(stations[0])).toMatchObject({grade:0,reference:false});
+  expect(lib.railwayStationGrade(stations[1])).toMatchObject({grade:0,reference:true});
+  expect(lib.railwayStationGrade(stations[2])).toBeUndefined();
+  const model=lib.stationDisplayModel({...fixture,stations,trains:[]}, date);
+  expect(model.byMode.get("grade-status-undetermined-reference")?.map(s=>s[0])).toEqual(["WZE"]);
+  expect(model.byMode.get("grade-status-guangdong-intercity-grade-unpublished")?.map(s=>s[0])).toEqual(["FXA"]);
+  expect(model.byMode.get("grade-status-mtr-grade-unpublished")?.map(s=>s[0])).toEqual(["XJA"]);
+  expect(model.byMode.get("grade-unknown")?.map(s=>s[1])).toEqual(["重庆西","不是万州北"]);
+  expect(model.knownGradeCount + model.identifiedStatusCount + model.unknownGradeCount).toBe(stations.length);
+  expect(model.knownGradeCount).toBe(3);
+  expect(model.identifiedStatusCount).toBe(3);
+  expect(model.unknownGradeCount).toBe(2);
+  expect(lib.railwayStationGradeStatus(["WZE","万州北",108,30])).toMatchObject({status:"undetermined-reference"});
+  expect(lib.railwayStationGradeStatus(["WZE","非万州北",108,30])).toBeUndefined();
+  expect(lib.railwayStationGradeStatus(["FOQ","佛山西",113,23])).toBeUndefined();
+ });
+
+
+it("keeps station status filters separate from railway rank and train filtering", async () => {
+  const stations: NationalStation[] = [...fixture.stations, ["WZE","万州北",108,30],["FXA","佛山西",113,23],["FOQ","佛山西",113,23],["XJA","香港西九龙",114,22]];
+  vi.spyOn(Date, "now").mockReturnValue(Date.parse(date + "T12:00:00+08:00"));
+  vi.stubGlobal("fetch", vi.fn(async (path: string) => Response.json(path === "/api/rail-bureaus"
+    ? { source: "12306", rows: [] } : {...fixture, stations})));
+  render(<NationalRail onPosition={() => {}} />);
+  const filter = await screen.findByRole("combobox", { name: "车站标记" });
+  expect(await screen.findByText("G100", { selector: "strong" })).toBeVisible();
+  expect(screen.getByText("站等覆盖 4 / 9 站")).toBeVisible();
+  expect(screen.getByText("已有明确状态 3 · 未确认 2")).toBeVisible();
+  for (const [mode, code] of [["grade-status-undetermined-reference","WZE"],["grade-status-guangdong-intercity-grade-unpublished","FXA"],["grade-status-mtr-grade-unpublished","XJA"]]) {
+    fireEvent.change(filter, { target: {value: mode} });
+    expect(screen.getByTestId("map-stations")).toHaveTextContent(new RegExp("^"+code+"$"));
+    expect(screen.getByTestId("map-trains")).toHaveTextContent(/G100/);
+  }
+  fireEvent.change(filter, {target:{value:"grade-unknown"}});
+  expect(screen.getByTestId("map-stations")).toHaveTextContent(/^AAA QJN$/);
+});
+
+it("supersedes old Kunming South rank with the 2026 national railway regulator report", async () => {
+  const { railwayStationGrade } = await import("../lib/rail-national-stations");
+  expect(railwayStationGrade(["KOM","昆明南",102.86,24.87])).toEqual({
+    name:"昆明南",grade:1,source:"https://www.nra.gov.cn/images/P020260703623743684752.pdf#page=7",reference:false
+  });
+  expect(railwayStationGrade(["KOM","其他",102.86,24.87])).toBeUndefined();
+});
+
+it("retains Gaoping rank while preferring its government source", async () => {
+  const { railwayStationGrade } = await import("../lib/rail-national-stations");
+  expect(railwayStationGrade(["GGN","高坪",109,30])).toMatchObject({grade:4,reference:false,source:"https://wlt.hubei.gov.cn/bmdt/xydt/202010/t20201002_2940010.shtml"});
+  const official=(await import("../data/rail-station-grades.json")).default;
+  const references=(await import("../data/rail-station-grade-references.json")).default;
+  const identities=[...official,...references].map(row=>row[0]+"/"+row[1]);
+  expect(new Set(identities).size).toBe(identities.length);
+  expect(references.some(row=>row[0]==="GGN" || row[0]==="KOM")).toBe(false);
+});

@@ -1,32 +1,62 @@
 import knownGrades from "../data/rail-station-grades.json";
 import referenceGrades from "../data/rail-station-grade-references.json";
+import stationStatuses from "../data/rail-station-grade-status.json";
 import type { NationalStation, NationalTimetable } from "./rail-national";
 
 export const railwayGradeLabels = ["特等站", "一等站", "二等站", "三等站", "四等站", "五等站"] as const;
-export type StationDisplay = "daily30" | "daily100" | "all" | "hidden" | "grade-unknown" | `grade-${number}`;
+export const stationGradeStatusLabels = {
+  "undetermined-reference": "明确未定等 · 公开资料参考",
+  "guangdong-intercity-grade-unpublished": "广东城际 · 站等未公开",
+  "mtr-grade-unpublished": "港铁 · 站等未公开",
+} as const;
+export type StationGradeStatus = keyof typeof stationGradeStatusLabels;
+export type StationDisplay = "daily30" | "daily100" | "all" | "hidden" | "grade-unknown" | `grade-${number}` | `grade-status-${StationGradeStatus}`;
 type LocatedGrade = { name: string; grade: number; source: string; reference: boolean };
 
 // A bundled, citation-bearing snapshot, not a client lookup or a traffic estimate.
+const identity = (code: string, name: string) => code + "/" + name;
 const grades = new Map<string, LocatedGrade>();
 const conflicts = new Set<string>();
 for (const [code, name, grade, source] of referenceGrades as [string, string, number, string][]) {
   if (!/^[A-Z]{3}$/.test(code) || !name || !Number.isInteger(grade) || !railwayGradeLabels[grade] ||
-      !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) || conflicts.has(code)) continue;
-  const previous = grades.get(code);
+      !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) || conflicts.has(identity(code, name))) continue;
+  const previous = grades.get(identity(code, name));
   if (previous && (previous.grade !== grade || previous.name !== name)) {
-    grades.delete(code); conflicts.add(code);
-  } else grades.set(code, { name, grade, source, reference: true });
+    grades.delete(identity(code, name)); conflicts.add(identity(code, name));
+  } else grades.set(identity(code, name), { name, grade, source, reference: true });
 }
 for (const [code, name, grade, source] of knownGrades) {
-  if (typeof code === "string" && typeof name === "string" && typeof source === "string" &&
+  if (typeof code === "string" && /^[A-Z]{3}$/.test(code) && typeof name === "string" && Boolean(name) && typeof source === "string" && /^https:\/\//.test(source) &&
       typeof grade === "number" && Number.isInteger(grade) && railwayGradeLabels[grade]) {
-    grades.set(code, { name, grade, source, reference: false });
+    grades.set(identity(code, name), { name, grade, source, reference: false });
   }
 }
 
 export function railwayStationGrade([code, name]: NationalStation) {
-  const entry = grades.get(code);
+  const entry = grades.get(identity(code, name));
   return entry?.name === name ? entry : undefined;
+}
+
+type LocatedGradeStatus = { status: StationGradeStatus; source: string };
+const statusByIdentity = new Map<string, LocatedGradeStatus>();
+const statusConflicts = new Set<string>();
+for (const [code, name, status, source] of stationStatuses) {
+  if (!/^[A-Z]{3}$/.test(code) || !name ||
+      !Object.prototype.hasOwnProperty.call(stationGradeStatusLabels, status) ||
+      !/^https:\/\//.test(source)) continue;
+  const key = identity(code, name);
+  if (statusConflicts.has(key)) continue;
+  const value = status as StationGradeStatus;
+  if (value === "undetermined-reference" && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source)) continue;
+  const previous = statusByIdentity.get(key);
+  if (previous && previous.status !== value) {
+    statusByIdentity.delete(key); statusConflicts.add(key);
+  } else statusByIdentity.set(key, { status: value, source });
+}
+
+export function railwayStationGradeStatus(station: NationalStation) {
+  if (railwayStationGrade(station)) return undefined;
+  return statusByIdentity.get(identity(station[0], station[1]));
 }
 
 // Daily counts are scheduled train visits, not real passenger traffic and not station grades.
@@ -62,18 +92,28 @@ export function stationDisplayModel(data: NationalTimetable, today: string) {
   const byMode = new Map<StationDisplay, NationalStation[]>([
     ["all", data.stations], ["hidden", []], ["daily30", []], ["daily100", []], ["grade-unknown", []],
   ]);
+  for (const status of Object.keys(stationGradeStatusLabels) as StationGradeStatus[]) {
+    byMode.set(`grade-status-${status}`, []);
+  }
+  let knownGradeCount = 0, identifiedStatusCount = 0;
   data.stations.forEach((station, index) => {
     byCode.set(station[0], station);
     if (thresholds[index] >= 30) byMode.get("daily30")!.push(station);
     if (thresholds[index] >= 100) byMode.get("daily100")!.push(station);
     const record = railwayStationGrade(station);
-    if (!record) byMode.get("grade-unknown")!.push(station);
-    else {
+    if (!record) {
+      const status = railwayStationGradeStatus(station);
+      if (status) {
+        byMode.get(`grade-status-${status.status}`)!.push(station);
+        identifiedStatusCount++;
+      } else byMode.get("grade-unknown")!.push(station);
+    } else {
+      knownGradeCount++;
       const key = `grade-${record.grade}` as const;
       if (!byMode.has(key)) byMode.set(key, []);
       byMode.get(key)!.push(station);
     }
   });
   const unknownGradeCount = byMode.get("grade-unknown")!.length;
-  return { byCode, byMode, unknownGradeCount, knownGradeCount: byCode.size - unknownGradeCount };
+  return { byCode, byMode, unknownGradeCount, knownGradeCount, identifiedStatusCount };
 }

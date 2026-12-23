@@ -2947,6 +2947,28 @@
       "names": [
         "黄渡联络线"
       ]
+    },
+    "ref:1841": {
+      "name": "三农联络线",
+      "speed": 80,
+      "sourceUrl": "https://china-emu.cn/RailRoads/Line/?LineName=%E4%B8%89%E5%86%9C%E8%81%94%E7%BB%9C%E7%BA%BF",
+      "kind": "published_reference",
+      "asOf": "2026-12-23",
+      "note": "专业铁路资料列农乐线路所—三汇镇已开通的三农联络线最高运行速度80；并非实测速度。",
+      "names": [
+        "三农联络线"
+      ]
+    },
+    "ref:7456": {
+      "name": "子陵联络线",
+      "speed": 80,
+      "sourceUrl": "https://www.rails.cn/download/2025/20250423_%E6%96%B0%E5%BB%BA%E6%B5%A9%E5%90%89%E9%93%81%E8%B7%AF%E8%8D%86%E9%97%A8%E5%8C%97%E8%87%B3%E5%AD%90%E9%99%B5%E8%81%94%E7%BB%9C%E7%BA%BF%E7%AB%A3%E5%B7%A5%E7%8E%AF%E5%A2%83%E4%BF%9D%E6%8A%A4%E9%AA%8C%E6%94%B6%E8%B0%83%E6%9F%A5%E6%8A%A5%E5%91%8A.pdf#page=22",
+      "kind": "published_reference",
+      "asOf": "2026-12-23",
+      "note": "浩吉铁路荆门北至子陵联络线验收报告表列实际情况最高运行速度80；验收期间尚无列车，这是线路技术最高运行速度而非实测。国资委2025-10-21正式开通报道：https://wap.sasac.gov.cn/n2588025/n13790238/n16406218/c34700363/content.html",
+      "names": [
+        "子陵联络线"
+      ]
     }
   }
 }

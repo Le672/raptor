@@ -9,3 +9,11 @@ The national timetable contained 3,286 station identities. One non-standard code
 - The JSON contains factual codes, names, ranks, and links only, not article text. Chinese Wikipedia community sources are offered as references only. See https://creativecommons.org/licenses/by-sa/4.0/ for the terms on linked articles.
 
 Both sets are bundled into the nationwide railway view. No visitor-side station-grade requests.
+
+## 2026-12-23 follow-up
+
+A separate pass over 1,585 unmatched identities in the 3,320-station timetable seeded 130 further rank records: 6 government/public records (including the upgraded Huaihua and Gaoping sources) and 124 fixed Wikipedia references. 62 explicitly undetermined grades are separately indexed as public references, 89 Guangdong intercity-only station identities are labeled grade unpublished, and Hong Kong West Kowloon has a separate MTR grade-unpublished status. These 152 statuses do not count as numeric ranks. Remaining unknowns: 1,303; actual rank coverage: 1,865 on the audited roster. All matching is exact code and name. Guangdong intercity source: https://gzw.gz.gov.cn/qy/qydt/content/post_10911971.html and https://www.gzmtr.com/ygwm/xwzx/gsxw/202610/t20261008_87270.html (operator and line information), roster blob f2b46ed9321fc02c1ce4bbf9c0e55b2cfdb6a079. Counts vary with future timetable snapshots; no rank inferred from service frequency.
+
+The 2026 National Railway Administration report (https://www.nra.gov.cn/images/P020260703623743684752.pdf#page=7) explicitly identifies Kunming South as first class. This replaces the older community special-class reference (KOM, 昆明南), with no change to total grade coverage.
+
+Hubei provincial government public materials confirm Gaoping (GGN, 高坪) as fourth class; its fixed community reference was removed to avoid a duplicate identity.
