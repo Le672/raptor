@@ -69,3 +69,18 @@ it("stable legacy exact identities distribute across 18 regular bureau filters a
  const dates=buildBureauIndex([evidence({date,queryDate:date,code:regular[0].code,trainNo:regular[0].trainNo,bureau:"北京局",rawBureau:"北京"})],now);
  expect(resolveNationalRailOperator(regular[0],dates,refs)).toMatchObject({official:"北京局",operator:"北京局",operatorEvidence:"official-dated"});
 });
+
+it("separates exact route-mapped railway publication from dated 12306 observations and rejects stale/ambiguous routes",()=>{
+ const candidate={date:"2026-12-23",code:"G2693",trainNo:"38000G269305",fromCode:"EGF",from:"新乡东",toCode:"CBQ",to:"潮汕"};
+ const r=resolveNationalRailOperator(candidate,new Map(),new Map());
+ expect(r).toMatchObject({operator:"郑州局",operatorEvidence:"railway-operator-publication",official:undefined,publication:{source:"railway-operator-publication"}});
+ for(const mismatch of [{date:"2026-12-28"},{trainNo:"38000G269399"},{fromCode:"ABC"},{from:"新乡"},{toCode:"ABC"},{to:"潮汕东"}]) expect(resolveNationalRailOperator({...candidate,...mismatch},new Map(),new Map()).operator).toBeUndefined();
+ expect(resolveNationalRailOperator({...candidate,guangdongIntercity:true},new Map(),new Map()).operator).toBe("广州地铁");
+ expect(resolveNationalRailOperator(candidate,new Map(),new Map(),true).operator).toBe("港铁");
+ const proof=buildBureauIndex([evidence({...candidate,queryDate:candidate.date,bureau:"上海局",rawBureau:"上海"})],now);
+ expect(resolveNationalRailOperator(candidate,proof,new Map())).toMatchObject({official:"上海局",operator:"上海局",operatorEvidence:"official-dated"});
+ const g2092={date:"2026-12-23",code:"G2092",trainNo:"7b000G209201",fromCode:"ABN",from:"宜昌北",toCode:"ZAF",to:"郑州东"};
+ expect(resolveNationalRailOperator(g2092,new Map(),new Map())).toMatchObject({operator:"郑州局",operatorEvidence:"railway-operator-publication",official:undefined});
+ const d1082={date:"2026-12-23",code:"D1082",trainNo:"88000D108201",fromCode:"XNO",from:"西宁",toCode:"VAP",to:"北京北"};
+ expect(resolveNationalRailOperator(d1082,new Map(),new Map())).toMatchObject({operator:"青藏局",operatorEvidence:"railway-operator-publication",official:undefined});
+});

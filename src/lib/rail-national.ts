@@ -37,6 +37,8 @@ export type NationalTrain = {
   category: NationalCategory;
   from: string;
   to: string;
+  fromCode?: string;
+  toCode?: string;
   previous: string;
   next: string;
   nextAt: number;
@@ -361,7 +363,7 @@ export function nationalTrainsAt(data: NationalTimetable, now: number): National
       const highSpeedMtr = code.startsWith("T") && referencedPassengerOperator({ code, date: day.date, from: firstStation, to: lastStation, trainNo }) === "港铁";
       result.push({
         id: `${day.date}/${index}`, code, date: day.date, category: highSpeedMtr ? "high" : categoryOf(code, day.date), guangdongIntercity, stopped, point, path: path?.points ?? null,
-        from: firstStation, to: lastStation,
+        from: firstStation, to: lastStation, fromCode: data.stations[stops[0][0]]?.[0], toCode: data.stations[stops.at(-1)![0]]?.[0],
         previous: from?.[1] || "—", next: to?.[1] || "—", nextAt: day.midnight + stops[nextStop][1] * 1000,
         progress: fraction, pathInferred, pathLowConfidence: pathInferred && provenance?.confidence === "low", trainNo, stationCode: stopped ? from?.[0] : undefined,
       });

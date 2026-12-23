@@ -30,28 +30,74 @@ async function json(path) {
   assert(result.ok && !data.error, `Pixiv verification failed for ${path.split('?')[0]}: ${data.error || result.status}`);
   return data;
 }
-const home = await response('/');
-assert(home.ok && (await home.text()).includes('Pixiv 画廊'), 'Pixiv document is missing');
-if(process.env.PIXIV_VERIFY_UI_ONLY==='1'){
-  const document=await response('/');
-  const html=await document.text();
-  const assets=[...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css))["']/g)].map(match=>match[1]);
-  assert(assets.length>0,'Built application assets missing');
-  for(const asset of assets){
-    const url=new URL(asset,base);
-    assert(url.origin===new URL(base).origin,'Unexpected external application asset');
-    const result=await response(url.pathname);
-    assert(result.ok&&/javascript|text\/css/.test(result.headers.get('content-type')||''),'Application asset unavailable');
+// Verify a coherent document/asset generation. A new Pages/Worker release can be
+// visible on the document before its hashed assets reach the same edge. Retry
+// the whole snapshot once, not individual assets in a tight loop.
+class AssetSmokeFailure extends Error {
+  constructor(message, retryable = false) { super(message); this.retryable = retryable; }
+}
+async function verifyApplicationAssets() {
+  const deadline = Date.now() + 45000;
+  const origin = new URL(base).origin;
+  async function fetchAsset(url, kind, accept) {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw new AssetSmokeFailure(`${kind} unavailable: ${url} (HTTP unavailable; MIME unavailable; deadline exceeded)`);
+    let result;
+    try {
+      result = await fetch(url, { signal: AbortSignal.timeout(Math.min(10000, remaining)), redirect: 'manual' });
+    } catch (error) {
+      throw new AssetSmokeFailure(`${kind} unavailable: ${url} (HTTP unavailable; MIME unavailable; ${error.name})`, true);
+    }
+    const mime = result.headers.get('content-type') || '(missing)';
+    const challenge = result.headers.get('cf-mitigated') === 'challenge';
+    const retryable = !challenge && !result.headers.has('retry-after') &&
+      (result.status === 404 || result.status >= 500 || result.ok);
+    const detail = `${url} (HTTP ${result.status}; MIME ${mime})`;
+    if (!result.ok || challenge || !accept.test(mime)) {
+      await result.body?.cancel().catch(() => {});
+      throw new AssetSmokeFailure(`${kind} unavailable: ${detail}`, retryable);
+    }
+    return { result, detail, retryable };
   }
+  async function pass() {
+    const documentURL = new URL('/', base).href;
+    const { result: document, detail, retryable } = await fetchAsset(documentURL, 'Pixiv document', /^text\/html(?:;|$)/i);
+    let html;
+    try { html = await document.text(); }
+    catch { throw new AssetSmokeFailure(`Pixiv document unavailable: ${detail} (body unreadable)`, retryable); }
+    if (!html.includes('Pixiv 画廊')) throw new AssetSmokeFailure(`Pixiv document missing: ${detail}`, retryable);
+    const assets = [...new Set([...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|css)(?:\?[^"']*)?)["']/gi)].map(match => match[1]))];
+    if (!assets.length) throw new AssetSmokeFailure(`Built application assets missing: ${detail}`, retryable);
+    for (const asset of assets) {
+      const url = new URL(asset, documentURL);
+      if (url.origin !== origin) throw new AssetSmokeFailure(`Unexpected external application asset: ${url.href}`);
+      const mime = url.pathname.endsWith('.css') ? /^text\/css(?:;|$)/i : /^(?:text|application)\/(?:javascript|ecmascript)(?:;|$)/i;
+      const { result } = await fetchAsset(url.href, 'Application asset', mime);
+      await result.body?.cancel().catch(() => {});
+    }
+    return assets.length;
+  }
+  try { return await pass(); }
+  catch (error) {
+    if (!(error instanceof AssetSmokeFailure) || !error.retryable || Date.now() + 3000 >= deadline) throw error;
+    console.warn(`Deployment assets not yet coherent; rechecking once in 3 seconds. ${error.message}`);
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    return await pass();
+  }
+}
+if(process.env.PIXIV_VERIFY_UI_ONLY==='1'){
+  const assets=await verifyApplicationAssets();
   for(const path of ['/search?q=風景','/favorites','/settings','/cn/','/en/','/jp/']){
     const result=await response(path);
     assert(result.ok&&(await result.text()).includes('Pixiv 画廊'),'Direct navigation failed for '+path);
   }
   const rejected=await response('/api/image?url=https%3A%2F%2F127.0.0.1%2Fprivate.jpg');
   assert(rejected.status===400,'Image boundary failed');
-  console.log(JSON.stringify({verified:base,assets:assets.length,deepLinks:true,invalidImageRejected:true,liveProviders:'not queried in deployment smoke check'}));
+  console.log(JSON.stringify({verified:base,assets,deepLinks:true,invalidImageRejected:true,liveProviders:'not queried in deployment smoke check'}));
   process.exit(0);
 }
+const home = await response('/');
+assert(home.ok && (await home.text()).includes('Pixiv 画廊'), 'Pixiv document is missing');
 const ranking = await json('/api/ranking?mode=daily&page=1');
 assert(ranking.items?.length > 0 && /^\d{8}$/.test(ranking.date), 'Live ranking/date missing');
 const search = await json('/api/search?' + new URLSearchParams({ q: '風景', page: '1', type: 'illustrations', scope: 's_tag', order: 'date_d' }));

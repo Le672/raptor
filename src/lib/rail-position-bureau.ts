@@ -6,7 +6,7 @@ type Payload={rows?:unknown;snapshot?:{references?:unknown}};
 export type PositionBureau=ReturnType<typeof resolveNationalRailOperator>;
 const name=(v:string)=>v.normalize("NFKC").replace(/\s+/g,"");
 export function journeyBureauFromPayload(journey:TrainJourney,payload?:Payload|null,now=Date.now()):PositionBureau{
- const identity={code:journey.train,date:journey.date,trainNo:journey.trainNo,guangdongIntercity:Boolean(journey.trainNo&&isGuangdongIntercity(journey.train,journey.stops.map(stop=>name(stop.station)),journey.stops.map(stop=>stop.telecode)))};
+ const identity={code:journey.train,date:journey.date,trainNo:journey.trainNo,from:name(journey.stops[0]?.station??""),to:name(journey.stops.at(-1)?.station??""),fromCode:journey.stops[0]?.telecode,toCode:journey.stops.at(-1)?.telecode,guangdongIntercity:Boolean(journey.trainNo&&isGuangdongIntercity(journey.train,journey.stops.map(stop=>name(stop.station)),journey.stops.map(stop=>stop.telecode)))};
  const daily=buildBureauIndex(payload?.rows,now),references=buildBureauReferences(payload?.snapshot?.references);
  return resolveNationalRailOperator(identity,daily,references,isScheduledMtrService({...identity,from:name(journey.stops[0].station),to:name(journey.stops.at(-1)!.station)}));
 }
@@ -24,6 +24,7 @@ export function positionBureauLabel(value:PositionBureau|null):string{
   return value.official?label+" · 12306 始发日确认："+(value.officialRawBureau||value.official):label;
  }
  if(value.official)return "担当局："+(value.officialRawBureau||value.official)+"（12306 始发日确认）";
+ if(value.operatorEvidence==="railway-operator-publication")return "担当局："+value.operator;
  if(value.operatorEvidence==="cached-reference")return "担当局："+value.operator;
  return "担当局：未确认";
 }

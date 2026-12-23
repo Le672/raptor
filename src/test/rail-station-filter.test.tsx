@@ -179,3 +179,30 @@ it("loads reviewed station grades and separate passenger-halt statuses without c
   expect(model.byMode.get("grade-5")?.map(s=>s[0])).toEqual(["WIM"]);
   expect(model.knownGradeCount + model.identifiedStatusCount + model.unknownGradeCount).toBe(stations.length);
 });
+
+it("recognizes new station grade evidence, references and official-source passenger halts without conflating similar stations", async () => {
+ const lib = await import("../lib/rail-national-stations");
+ for (const [code,name,grade,reference] of [
+  ["LFN","武汉东",3,false], ["NQO","那曲",3,false], ["XDY","西安东",0,true],
+  ["HPP","邯郸东",1,true],
+  ["ERP","新杖子",4,false],
+ ] as const) expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});
+ for (const [code,name] of [["BDO","不冻泉"],["YSO","雁石坪"]] as const) {
+  expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
+  expect(lib.railwayStationGradeStatus([code,name,0,0])).toMatchObject({status:"passenger-halt-reference"});
+ }
+
+  for (const [code,name,grade,source] of [
+    ["FCQ", "肇庆东", 2, "https://mjt.dushiquan.net/train/station/3495/"],
+    ["FBQ", "广宁", 3, "https://bkso.baidu.com/item/%E5%B9%BF%E5%AE%81%E7%AB%99/13236014?fromModule=lemma_inlink"],
+    ["WRQ", "阳江", 2, "https://jt.dushiquan.net/train/station/3186/"],
+  ] as const) {
+    expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference:true,source});
+    expect(lib.railwayStationGrade([code,`非${name}`,0,0])).toBeUndefined();
+  }
+ expect(lib.railwayStationGrade(["NDI","武汉东",0,0])).toBeUndefined();
+ expect(lib.railwayStationGrade(["XDY","浐灞",0,0])).toBeUndefined();
+ expect(lib.railwayStationGrade(["NCG","南昌",0,0])).toBeUndefined();
+ expect(lib.railwayStationGrade(["HVQ","衡阳东",0,0])).toBeUndefined();
+ expect(lib.railwayStationGrade(["WHN","武汉",0,0])).toBeUndefined();
+});

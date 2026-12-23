@@ -1,3 +1,4 @@
+import railwayPublications from "../data/rail-operator-publications.json";
 const bureaus = ["哈尔滨","沈阳","北京","太原","呼和浩特","郑州","武汉","西安","济南","上海","南昌","广州","南宁","成都","昆明","兰州","乌鲁木齐","青藏"];
 // Registered names in the national railway group's list of subsidiaries:
 // https://rczp.china-railway.com.cn/
@@ -102,7 +103,7 @@ export function buildBureauReferences(input: unknown): Map<string,HistoricalBure
   return index;
 }
 export function resolveNationalRailOperator(
-  train: BureauIdentity & { guangdongIntercity?: boolean },
+  train: BureauIdentity & { guangdongIntercity?: boolean; from?: string; to?: string; fromCode?: string; toCode?: string },
   daily: ReadonlyMap<string, OfficialBureauObservation | string>,
   references: ReadonlyMap<string, HistoricalBureauReference | string>,
   mtrScheduled = false,
@@ -113,11 +114,18 @@ export function resolveNationalRailOperator(
   const record=references.get(bureauReferenceKey(train));
   const reference=typeof record==="string"?{bureau:record,evidence:"legacy" as const}:record;
   const independent=mtrScheduled ? MTR_OPERATOR : train.guangdongIntercity ? GUANGZHOU_METRO : undefined;
+  // Publication evidence is a separate, date- and complete-route-bound reference.
+  // Do not use it for a different identity or carry it across a timetable change.
+  const matched = railwayPublications.rows.filter(row => row.source === "railway-operator-publication"
+    && row.code===train.code && row.trainNo===train.trainNo && row.dates.includes(train.date)
+    && row.fromCode===train.fromCode && row.toCode===train.toCode && row.from===train.from && row.to===train.to);
+  const publication=matched.length===1?matched[0]:undefined;
   return {
+    publication,
     official, officialRawBureau:proof?.rawBureau, officialObservedAt:proof?.observedAt, officialQueryDate:proof?.queryDate,
     historical:reference?.bureau, historicalObservedAt:reference?.observedAt, historicalEvidence:reference?.evidence, historicalQueryDate:reference?.queryDate,
-    operator:independent??official??reference?.bureau,
-    operatorEvidence:independent?"independent-schedule" as const:official?"official-dated" as const:reference?"cached-reference" as const:undefined,
+    operator:independent??official??reference?.bureau??publication?.bureau,
+    operatorEvidence:independent?"independent-schedule" as const:official?"official-dated" as const:reference?"cached-reference" as const:publication?"railway-operator-publication" as const:undefined,
   };
 }
 

@@ -20,6 +20,12 @@ const grades = new Map<string, LocatedGrade>();
 const conflicts = new Set<string>();
 // In addition to immutable Wikipedia revisions, explicitly sourced historical media reports remain references, not certified grades.
 const publicGradeReferenceUrls = new Set([
+  "https://mjt.dushiquan.net/train/station/3495/",
+  "https://bkso.baidu.com/item/%E5%B9%BF%E5%AE%81%E7%AB%99/13236014?fromModule=lemma_inlink",
+  "https://jt.dushiquan.net/train/station/3186/",
+  "https://www.sxdaily.com.cn/2026-05/12/content_20022681.html",
+  "https://jt.dushiquan.net/train/station/959/",
+
   "https://gz.people.com.cn/n2/2020/1018/c194849-34356718.html",
   "https://news.sina.cn/2019-12-30/detail-iihnzhfz9169389.d.html?wm=3049_0015",
   "https://news.2500sz.com/doc/2020/05/27/588976.shtml",
@@ -68,7 +74,7 @@ for (const [code, name, status, source] of stationStatuses) {
   const key = identity(code, name);
   if (statusConflicts.has(key)) continue;
   const value = status as StationGradeStatus;
-  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source)) continue;
+  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) && !(value === "passenger-halt-reference" && source === "https://m.thepaper.cn/newsDetail_forward_32178425")) continue;
   const previous = statusByIdentity.get(key);
   if (previous && previous.status !== value) {
     statusByIdentity.delete(key); statusConflicts.add(key);

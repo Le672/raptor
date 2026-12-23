@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "kind": "railway-operator-publication",
+  "notOfficialDuty": true,
+  "matchedSchedule": {
+    "commit": "1fa7948ea601829d1447dd80ef6fe2a346d6d850",
+    "sha256": "a4a46bdd8f1d1d10cb1a21d32b354769520bca4002eb87805203e9fd15b87a45"
+  },
+  "rows": [
+    {
+      "code": "G2693",
+      "trainNo": "38000G269305",
+      "fromCode": "EGF",
+      "from": "新乡东",
+      "toCode": "CBQ",
+      "to": "潮汕",
+      "bureau": "郑州局",
+      "dates": [
+        "2026-12-20",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.sina.cn/news/detail/5254674896651358.html",
+          "publicationDate": "2026-01-13",
+          "publisher": "中国铁路郑州局集团有限公司官方微博",
+          "claim": "明确新乡东至潮汕G2693次及郑州客运段高铁四队乘务组。"
+        },
+        {
+          "url": "https://henan.sina.cn/city/csgz/2026-08-12/detail-inimzumm6875112.d.html",
+          "publicationDate": "2026-08-12",
+          "publisher": "郑州客运段（新浪河南转载）",
+          "claim": "明确高铁四队担当G2693次等列车。"
+        }
+      ]
+    },
+    {
+      "code": "G2092",
+      "trainNo": "7b000G209201",
+      "fromCode": "ABN",
+      "from": "宜昌北",
+      "toCode": "ZAF",
+      "to": "郑州东",
+      "bureau": "郑州局",
+      "dates": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://m.thepaper.cn/newsDetail_forward_32436162",
+          "publicationDate": "2026-01-21",
+          "publisher": "中共当阳市委宣传部官方账号",
+          "claim": "明确调图后G2092为宜昌北至郑州东。"
+        },
+        {
+          "url": "https://henan.sina.cn/city/csgz/2026-08-12/detail-inimzumm6875112.d.html",
+          "publicationDate": "2026-08-12",
+          "publisher": "郑州客运段（新浪河南转载）",
+          "claim": "明确高铁四队担当G2092次等列车。"
+        }
+      ]
+    },
+    {
+      "code": "D1082",
+      "trainNo": "88000D108201",
+      "fromCode": "XNO",
+      "from": "西宁",
+      "toCode": "VAP",
+      "to": "北京北",
+      "bureau": "青藏局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.tibet.cn/cn/travel/202602/t20260204_7927980.html",
+          "publicationDate": "2026-02-04",
+          "publisher": "中国新闻网列车长直接采访（中国西藏网转载）",
+          "claim": "明确青藏集团公司西宁客运段D1082西宁至北京北列车长。"
+        },
+        {
+          "url": "https://wlt.xizang.gov.cn/xwzx_69/xydt/202601/t20260120_519953.html",
+          "publicationDate": "2026-01-20",
+          "publisher": "西藏自治区文化和旅游厅转述青藏集团公司",
+          "claim": "青藏集团公司新增西宁至北京北D1082/79等车次。"
+        }
+      ]
+    }
+  ]
+}
