@@ -1,3 +1,4 @@
+import dualHaltEvidence from "../data/rail-station-passenger-halt-evidence.json";
 import stationGradeAliases from "../data/rail-station-grade-aliases.json";
 import knownGrades from "../data/rail-station-grades.json";
 import referenceGrades from "../data/rail-station-grade-references.json";
@@ -128,6 +129,10 @@ export function railwayStationGrade(station: NationalStation, data?:NationalTime
 type LocatedGradeStatus = { status: StationGradeStatus; source: string };
 const statusByIdentity = new Map<string, LocatedGradeStatus>();
 const statusConflicts = new Set<string>();
+// Historical official 12306 passenger-halt directory plus a current same-code
+// fare-mile report and actual service in the verified roster. The evidence
+// concerns passenger station status only, never numeric technical grade.
+const dualHaltSources = new Map(dualHaltEvidence.rows.filter(row=>/^https:\/\/www\.12306\.cn\/mormhweb\/kyyyz\/[a-z_]+\/201001\/t20100124_\d+\.html$/.test(row.officialSource)&&/^https:\/\/(?:www\.)?jprailfan\.com\//.test(row.currentCrossReference)&&row.trains.length>0).map(row=>[identity(row.code,row.name),row.officialSource]));
 for (const [code, name, status, source] of stationStatuses) {
   if (!/^[A-Z]{3}$/.test(code) || !name ||
       !Object.prototype.hasOwnProperty.call(stationGradeStatusLabels, status) ||
@@ -135,7 +140,7 @@ for (const [code, name, status, source] of stationStatuses) {
   const key = identity(code, name);
   if (statusConflicts.has(key)) continue;
   const value = status as StationGradeStatus;
-  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) && !(value === "passenger-halt-reference" && ["https://m.thepaper.cn/newsDetail_forward_32178425", "https://jl.cri.cn/2026-01-12/dcf241ac-7d88-4227-80f6-e94f302266ac.html", "https://www.thepaper.cn/newsDetail_forward_9112763", "https://www.sohu.com/a/1019215144_121123869", "https://k.sina.com.cn/article_1893892941_70e2834d020025boz.html", "https://m.thepaper.cn/newsDetail_forward_10342742"].includes(source))) continue;
+  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) && !(value === "passenger-halt-reference" && ["https://m.thepaper.cn/newsDetail_forward_32178425", "https://jl.cri.cn/2026-01-12/dcf241ac-7d88-4227-80f6-e94f302266ac.html", "https://www.thepaper.cn/newsDetail_forward_9112763", "https://www.sohu.com/a/1019215144_121123869", "https://k.sina.com.cn/article_1893892941_70e2834d020025boz.html", "https://m.thepaper.cn/newsDetail_forward_10342742"].includes(source) || value === "passenger-halt-reference" && dualHaltSources.get(key) === source)) continue;
   const previous = statusByIdentity.get(key);
   if (previous && previous.status !== value) {
     statusByIdentity.delete(key); statusConflicts.add(key);

@@ -986,3 +986,15 @@ it('preserves technical station grades while confirming evidenced passenger halt
  expect(lib.railwayStationGradeStatus(['TQX','图强',0,0])?.source).toBe('https://k.sina.com.cn/article_1893892941_70e2834d020025boz.html');
  expect(lib.railwayStationGradeStatus(['PGX','盘古',0,0])?.source).toBe('https://m.thepaper.cn/newsDetail_forward_10342742');
 });
+
+it('classifies all 126 dual-source exact passenger halt identities without assigning a numeric grade or overriding technical grades',async()=>{
+ const lib=await import('../lib/rail-national-stations');
+ const {default:evidence}=await import('../data/rail-station-passenger-halt-evidence.json');
+ expect(evidence.rows).toHaveLength(126);
+ for(const row of evidence.rows){const station:NationalStation=[row.code,row.name,row.coordinates[0],row.coordinates[1]];
+  expect(lib.railwayStationGrade(station)).toBeUndefined();
+  expect(lib.railwayStationGradeStatus(station)).toEqual({status:'passenger-halt-reference',source:row.officialSource});
+  expect(lib.railwayStationGradeStatus([row.code,'不正确',0,0])).toBeUndefined();
+ }
+ for(const row of evidence.advisoryOnly){expect(lib.railwayStationGrade([row.code,row.name,0,0])).toBeUndefined();const verified=evidence.rows.find(known=>known.code===row.code&&known.name===row.name);expect(lib.railwayStationGradeStatus([row.code,row.name,0,0])).toEqual(verified?{status:"passenger-halt-reference",source:verified.officialSource}:undefined);}
+});

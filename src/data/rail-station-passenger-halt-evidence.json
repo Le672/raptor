@@ -1,0 +1,2030 @@
+{
+  "schema": 1,
+  "kind": "passenger-halt-dual-source-evidence",
+  "snapshotSHA": "a4a46bdd8f1d1d10cb1a21d32b354769520bca4002eb87805203e9fd15b87a45",
+  "rows": [
+    {
+      "code": "AYW",
+      "name": "鱼泉",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        108.84844,
+        29.1952
+      ],
+      "trains": [
+        "V6527",
+        "V6528"
+      ],
+      "claim": "旧官方乘降所整表注明黔江区金洞乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35202，营业性质仍为乘降。当前快照经停V6527/V6528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "BIW",
+      "name": "白果",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        102.60235,
+        28.81418
+      ],
+      "trains": [
+        "V6531",
+        "V6532"
+      ],
+      "claim": "旧官方乘降所整表注明越西县白果村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 47828，营业性质仍为乘降。当前快照经停V6531/V6532；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "BJW",
+      "name": "保家楼",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        108.30319,
+        29.42773
+      ],
+      "trains": [
+        "V6527",
+        "V6528"
+      ],
+      "claim": "旧官方乘降所整表注明彭水县保家楼镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35186，营业性质仍为乘降。当前快照经停V6527/V6528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "BLW",
+      "name": "柏林",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        105.94391,
+        29.16784
+      ],
+      "trains": [
+        "V6537",
+        "V6538"
+      ],
+      "claim": "旧官方乘降所整表注明永川区何埂镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46745，营业性质仍为乘降。当前快照经停V6537/V6538；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "BNW",
+      "name": "白涛",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        107.4655,
+        29.57474
+      ],
+      "trains": [
+        "V6527",
+        "V6528"
+      ],
+      "claim": "旧官方乘降所整表注明涪陵区白涛镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35168，营业性质仍为乘降。当前快照经停V6527/V6528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "CEW",
+      "name": "苍坪",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.97925,
+        27.69293
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明大关县天星镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46985，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "CKW",
+      "name": "岔河",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.91652,
+        27.88539
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明大关县天星镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46925，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "EKW",
+      "name": "二道桥",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.86637,
+        27.48411
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明彝良县笋叶村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46987，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "FDW",
+      "name": "峰洞",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        107.52261,
+        25.54169
+      ],
+      "trains": [
+        "V4463"
+      ],
+      "claim": "旧官方乘降所整表注明独山县甲里镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 37472，营业性质仍为乘降。当前快照经停V4463；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "FSW",
+      "name": "凉水井",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.50366,
+        26.79166
+      ],
+      "trains": [
+        "V6595",
+        "V6597"
+      ],
+      "claim": "旧官方乘降所整表注明威宁县炉山镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46939，营业性质仍为乘降。当前快照经停V6595/V6597；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "JAW",
+      "name": "加劳",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        108.00538,
+        26.73481
+      ],
+      "trains": [
+        "V6589",
+        "V6590"
+      ],
+      "claim": "旧官方乘降所整表注明凯里市湾水镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35651，营业性质仍为乘降。当前快照经停V6589/V6590；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "KSW",
+      "name": "郁山",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        108.35852,
+        29.50062
+      ],
+      "trains": [
+        "V6527",
+        "V6528"
+      ],
+      "claim": "旧官方乘降所整表注明彭水县保家镇/郁山镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35188，营业性质仍为乘降。当前快照经停V6527/V6528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "LVW",
+      "name": "临江溪",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.22712,
+        28.1744
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明盐津县落雁乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46982，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "OGW",
+      "name": "沙沙坡",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.04681,
+        28.01659
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明盐津县豆沙镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46924，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "REW",
+      "name": "邓家湾",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.00611,
+        27.60732
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明彝良县角奎镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46928，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "RJW",
+      "name": "横江",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.34167,
+        28.55535
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明宜宾县横江镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46918，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "RNW",
+      "name": "打羊",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        107.55044,
+        25.62105
+      ],
+      "trains": [
+        "V4463"
+      ],
+      "claim": "旧官方乘降所整表注明独山县打羊乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 37478，营业性质仍为乘降。当前快照经停V4463；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "SVW",
+      "name": "沙湾",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.53568,
+        29.41521
+      ],
+      "trains": [
+        "V6531",
+        "V6532"
+      ],
+      "claim": "旧官方乘降所整表注明乐山市沙湾区；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 47768，营业性质仍为乘降。当前快照经停V6531/V6532；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "UPW",
+      "name": "龙池",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        108.99255,
+        28.60187
+      ],
+      "trains": [
+        "V6527",
+        "V6528"
+      ],
+      "claim": "旧官方乘降所整表注明秀山县妙泉镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35212，营业性质仍为乘降。当前快照经停V6527/V6528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "WCW",
+      "name": "王场",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.67476,
+        29.07189
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明宜宾县王场乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46895，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "YUW",
+      "name": "俞冲",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.69696,
+        29.22051
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明自贡市自流井区漆树镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46889，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "CFB",
+      "name": "长发屯",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "coordinates": [
+        130.47439,
+        46.73401
+      ],
+      "trains": [
+        "V6741",
+        "V7506"
+      ],
+      "claim": "旧官方乘降所整表注明黑龙江省佳木斯市长发屯镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 61400，营业性质仍为乘降。当前快照经停V6741/V7506；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "CUX",
+      "name": "朝阳村",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "coordinates": [
+        124.32169,
+        50.02425
+      ],
+      "trains": [
+        "V3104"
+      ],
+      "claim": "旧官方乘降所整表注明内蒙古自治区呼伦贝尔盟鄂伦春自治旗乌鲁布铁镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 58889，营业性质仍为乘降。当前快照经停V3104；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "GCB",
+      "name": "古城",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "coordinates": [
+        125.67362,
+        47.95923
+      ],
+      "trains": [
+        "V6782"
+      ],
+      "claim": "旧官方乘降所整表注明黑龙江省齐齐哈尔市克山县古城镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 59624，营业性质仍为乘降。当前快照经停V6782；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "HVB",
+      "name": "虎山",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "coordinates": [
+        130.61577,
+        45.56717
+      ],
+      "trains": [
+        "V6741",
+        "V6742",
+        "V6744"
+      ],
+      "claim": "旧官方乘降所整表注明黑龙江省林口县青山虎山村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 61328，营业性质仍为乘降。当前快照经停V6741/V6742/V6744；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "LIB",
+      "name": "连珠山",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "coordinates": [
+        131.75837,
+        45.48302
+      ],
+      "trains": [
+        "V6752",
+        "V7503",
+        "V7504"
+      ],
+      "claim": "旧官方乘降所整表注明黑龙江省密山市连珠山乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 61613，营业性质仍为乘降。当前快照经停V6752/V7503/V7504；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "MXB",
+      "name": "密山西",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "coordinates": [
+        131.8157,
+        45.51279
+      ],
+      "trains": [
+        "V7503"
+      ],
+      "claim": "旧官方乘降所整表注明黑龙江省密山市密山镇新治村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 61619，营业性质仍为乘降。当前快照经停V7503；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "ODB",
+      "name": "申家店",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "coordinates": [
+        130.64978,
+        46.59566
+      ],
+      "trains": [
+        "V5219",
+        "V6741",
+        "V6742",
+        "V6744",
+        "V7505",
+        "V7506"
+      ],
+      "claim": "旧官方乘降所整表注明黑龙江省佳木斯市桦川县横头山镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 61388，营业性质仍为乘降。当前快照经停V5219/V6741/V6742/V6744/V7505/V7506；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "SZX",
+      "name": "石门子",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "coordinates": [
+        121.57842,
+        48.53841
+      ],
+      "trains": [
+        "V7507",
+        "V7508",
+        "V7509",
+        "V7510"
+      ],
+      "claim": "旧官方乘降所整表注明内蒙古自治区呼伦贝尔市新绰源镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 57926，营业性质仍为乘降。当前快照经停V7507/V7508/V7509/V7510；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "YHB",
+      "name": "亚河",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "coordinates": [
+        130.42293,
+        45.39511
+      ],
+      "trains": [
+        "V6741",
+        "V6742",
+        "V6744"
+      ],
+      "claim": "旧官方乘降所整表注明黑龙江省牡丹江市林口县青山乡亚河村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 61316，营业性质仍为乘降。当前快照经停V6741/V6742/V6744；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "BKT",
+      "name": "边沟",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        124.37287,
+        40.72379
+      ],
+      "trains": [
+        "V6517",
+        "V6518",
+        "V6519",
+        "V6520"
+      ],
+      "claim": "旧官方乘降所整表注明辽宁省凤城市石城镇孟家村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 55238，营业性质仍为乘降。当前快照经停V6517/V6518/V6519/V6520；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "DDT",
+      "name": "大雅河",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        125.13686,
+        41.18284
+      ],
+      "trains": [
+        "V3507",
+        "V3508",
+        "V6517",
+        "V6518",
+        "V6519",
+        "V6520"
+      ],
+      "claim": "旧官方乘降所整表注明辽宁省本溪市桓仁县普乐堡镇梨树村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64430，营业性质仍为乘降。当前快照经停V3507/V3508/V6517/V6518/V6519/V6520；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "DOL",
+      "name": "氡泉",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        127.18752,
+        42.14838
+      ],
+      "trains": [
+        "V6565",
+        "V6566"
+      ],
+      "claim": "旧官方乘降所整表注明吉林省抚松县仙人桥镇温泉村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64723，营业性质仍为乘降。当前快照经停V6565/V6566；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "GFT",
+      "name": "古城子",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        125.4622,
+        41.483
+      ],
+      "trains": [
+        "V6517",
+        "V6518",
+        "V6519",
+        "V6520"
+      ],
+      "claim": "旧官方乘降所整表注明辽宁省本溪市桓仁县古城子镇拐磨子村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64424，营业性质仍为乘降。当前快照经停V6517/V6518/V6519/V6520；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "HKT",
+      "name": "桓龙湖",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        125.36326,
+        41.35535
+      ],
+      "trains": [
+        "V6517",
+        "V6518",
+        "V6519",
+        "V6520"
+      ],
+      "claim": "旧官方乘降所整表注明辽宁省本溪市桓仁县黑沟乡六道沟村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64426，营业性质仍为乘降。当前快照经停V6517/V6518/V6519/V6520；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "HQL",
+      "name": "黄泥崴子",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        127.26108,
+        42.20237
+      ],
+      "trains": [
+        "V6565",
+        "V6566"
+      ],
+      "claim": "旧官方乘降所整表注明吉林省抚松县黄泥崴子仙人桥镇黄泥崴子村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64733，营业性质仍为乘降。当前快照经停V6565/V6566；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "LIL",
+      "name": "林子头",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        126.59375,
+        41.94868
+      ],
+      "trains": [
+        "V6511",
+        "V6512"
+      ],
+      "claim": "旧官方乘降所整表注明吉林省江源区石人镇林子头村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64580，营业性质仍为乘降。当前快照经停V6511/V6512；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "LRL",
+      "name": "老岭",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        126.29442,
+        41.40787
+      ],
+      "trains": [
+        "V6521",
+        "V6522"
+      ],
+      "claim": "旧官方乘降所整表注明吉林省通化县石湖镇老岭村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64466，营业性质仍为乘降。当前快照经停V6521/V6522；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "LVL",
+      "name": "砬子河",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        127.69378,
+        42.51135
+      ],
+      "trains": [
+        "V6565",
+        "V6566"
+      ],
+      "claim": "旧官方乘降所整表注明吉林省抚松县露水河镇砬子河村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64778，营业性质仍为乘降。当前快照经停V6565/V6566；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "MYT",
+      "name": "庙阳",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        124.45056,
+        40.79713
+      ],
+      "trains": [
+        "V6517",
+        "V6518",
+        "V6519",
+        "V6520"
+      ],
+      "claim": "旧官方乘降所整表注明辽宁省凤城市石城镇荣家村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 55244，营业性质仍为乘降。当前快照经停V6517/V6518/V6519/V6520；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "OBD",
+      "name": "舍伯吐",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        121.957,
+        44.02084
+      ],
+      "trains": [
+        "V3533",
+        "V3534"
+      ],
+      "claim": "旧官方乘降所整表注明内蒙古自治区科左中旗舍伯吐镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 57053，营业性质仍为乘降。当前快照经停V3533/V3534；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "OID",
+      "name": "三家子",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        121.93569,
+        42.80355
+      ],
+      "trains": [
+        "V6513",
+        "V6514",
+        "V6515",
+        "V6516"
+      ],
+      "claim": "旧官方乘降所整表注明内蒙古自治区通辽市库伦旗三家子镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 53373，营业性质仍为乘降。当前快照经停V6513/V6514/V6515/V6516；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "SPL",
+      "name": "石湖",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        126.28406,
+        41.50948
+      ],
+      "trains": [
+        "V6521",
+        "V6522"
+      ],
+      "claim": "旧官方乘降所整表注明吉林省通化市通化县石湖乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64463，营业性质仍为乘降。当前快照经停V6521/V6522；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "SWL",
+      "name": "松岭",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        126.71981,
+        41.89496
+      ],
+      "trains": [
+        "V6511",
+        "V6512"
+      ],
+      "claim": "旧官方乘降所整表注明吉林省临江市珍珠门村松岭大队；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64586，营业性质仍为乘降。当前快照经停V6511/V6512；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "TBT",
+      "name": "铁佛寺",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        124.33739,
+        40.68462
+      ],
+      "trains": [
+        "V6517",
+        "V6518",
+        "V6519",
+        "V6520"
+      ],
+      "claim": "旧官方乘降所整表注明辽宁省凤城市石城镇铁佛寺村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 55235，营业性质仍为乘降。当前快照经停V6517/V6518/V6519/V6520；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "VJT",
+      "name": "佟家",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        124.41265,
+        40.75223
+      ],
+      "trains": [
+        "V6517",
+        "V6518",
+        "V6519",
+        "V6520"
+      ],
+      "claim": "旧官方乘降所整表注明辽宁省凤城市石城镇西隈村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 55241，营业性质仍为乘降。当前快照经停V6517/V6518/V6519/V6520；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "VQT",
+      "name": "天桥",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        124.5017222,
+        40.8122222
+      ],
+      "trains": [
+        "V6517",
+        "V6518",
+        "V6519",
+        "V6520"
+      ],
+      "claim": "旧官方乘降所整表注明辽宁省凤城市石城镇天桥村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 55247，营业性质仍为乘降。当前快照经停V6517/V6518/V6519/V6520；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "XIL",
+      "name": "西阳岔",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        126.28501,
+        41.26636
+      ],
+      "trains": [
+        "V6521",
+        "V6522"
+      ],
+      "claim": "旧官方乘降所整表注明吉林省集安市阳岔镇西阳岔村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64475，营业性质仍为乘降。当前快照经停V6521/V6522；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "YLT",
+      "name": "雅河",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1163.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B2%88%E9%98%B3",
+      "coordinates": [
+        124.91335,
+        41.1095
+      ],
+      "trains": [
+        "V6517",
+        "V6518",
+        "V6519",
+        "V6520"
+      ],
+      "claim": "旧官方乘降所整表注明辽宁省宽甸满族自治县八河川镇雅河村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 64431，营业性质仍为乘降。当前快照经停V6517/V6518/V6519/V6520；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "ACP",
+      "name": "云彩岭",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        114.35693,
+        39.4476
+      ],
+      "trains": [
+        "V7527",
+        "V7528"
+      ],
+      "claim": "旧官方乘降所整表注明山西省灵丘县落水河乡孤山村云彩岭火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 14309，营业性质仍为乘降。当前快照经停V7527/V7528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "AHP",
+      "name": "艾河",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        114.54133,
+        39.39232
+      ],
+      "trains": [
+        "V7527",
+        "V7528"
+      ],
+      "claim": "旧官方乘降所整表注明河北省涞源县北石佛乡艾河村艾河火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 14300，营业性质仍为乘降。当前快照经停V7527/V7528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "BUP",
+      "name": "板城",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        115.24921,
+        39.61257
+      ],
+      "trains": [
+        "V7527",
+        "V7528"
+      ],
+      "claim": "旧官方乘降所整表注明河北省保定市涞水县赵各庄镇板城火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 14264，营业性质仍为乘降。当前快照经停V7527/V7528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "BVP",
+      "name": "北宅",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        116.56676,
+        40.33984
+      ],
+      "trains": [
+        "V6523",
+        "V6524",
+        "V6525",
+        "V6526"
+      ],
+      "claim": "旧官方乘降所整表注明北京市怀柔区桥梓镇北宅火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 11624，营业性质仍为乘降。当前快照经停V6523/V6524/V6525/V6526；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "BYP",
+      "name": "北屯",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        114.76402,
+        39.35689
+      ],
+      "trains": [
+        "V7527",
+        "V7528"
+      ],
+      "claim": "旧官方乘降所整表注明河北省保定市涞源县北屯火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 14291，营业性质仍为乘降。当前快照经停V7527/V7528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "CFP",
+      "name": "曹子里",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        117.132,
+        39.40953
+      ],
+      "trains": [
+        "S902"
+      ],
+      "claim": "旧官方乘降所整表注明天津市武清区曹子里乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 10493，营业性质仍为乘降。当前快照经停S902；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "CHP",
+      "name": "崔黄口",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        117.19461,
+        39.51978
+      ],
+      "trains": [
+        "S902",
+        "S911"
+      ],
+      "claim": "旧官方乘降所整表注明天津市武清区崔黄口乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 10499，营业性质仍为乘降。当前快照经停S902/S911；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "ECP",
+      "name": "下仓",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        117.42737,
+        39.7944
+      ],
+      "trains": [
+        "S901",
+        "S902",
+        "S911"
+      ],
+      "claim": "旧官方乘降所整表注明天津市蓟县下仓乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 10514，营业性质仍为乘降。当前快照经停S901/S902/S911；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "FKP",
+      "name": "福山口",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        115.33459,
+        39.6732
+      ],
+      "trains": [
+        "V7527",
+        "V7528"
+      ],
+      "claim": "旧官方乘降所整表注明河北省涞水县赵各庄镇福山口火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 14240，营业性质仍为乘降。当前快照经停V7527/V7528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "HNP",
+      "name": "和村",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        114.12325,
+        36.55655
+      ],
+      "trains": [
+        "V7623",
+        "V7624",
+        "V7625",
+        "V7626"
+      ],
+      "claim": "旧官方乘降所整表注明河北省邯郸市峰峰矿区和村镇柏泗村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 21473，营业性质仍为乘降。当前快照经停V7623/V7624/V7625/V7626；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "LIP",
+      "name": "临水",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        114.2361016,
+        36.4334409
+      ],
+      "trains": [
+        "V7623",
+        "V7624",
+        "V7625",
+        "V7626"
+      ],
+      "claim": "旧官方乘降所整表注明河北省邯郸市峰峰矿区临水镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 21461，营业性质仍为乘降。当前快照经停V7623/V7624/V7625/V7626；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "NSP",
+      "name": "南城司",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        115.25612,
+        39.54809
+      ],
+      "trains": [
+        "V7527",
+        "V7528"
+      ],
+      "claim": "旧官方乘降所整表注明河北省易县南城司乡南城司火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 14267，营业性质仍为乘降。当前快照经停V7527/V7528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "PCP",
+      "name": "彭城",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        114.17388,
+        36.43277
+      ],
+      "trains": [
+        "V7623",
+        "V7624",
+        "V7625",
+        "V7626"
+      ],
+      "claim": "旧官方乘降所整表注明河北省邯郸市峰峰矿区彭城镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 21467，营业性质仍为乘降。当前快照经停V7623/V7624/V7625/V7626；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "RPP",
+      "name": "大盘石",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        115.08034,
+        39.42545
+      ],
+      "trains": [
+        "V7527",
+        "V7528"
+      ],
+      "claim": "旧官方乘降所整表注明河北省易县紫荆关镇大盘石村大盘石火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 14276，营业性质仍为乘降。当前快照经停V7527/V7528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "SKP",
+      "name": "上仓",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        117.40428,
+        39.90946
+      ],
+      "trains": [
+        "S902"
+      ],
+      "claim": "旧官方乘降所整表注明天津市蓟县上仓乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 10520，营业性质仍为乘降。当前快照经停S902；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "TYP",
+      "name": "塔崖驿",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        115.00052,
+        39.42818
+      ],
+      "trains": [
+        "V7527",
+        "V7528"
+      ],
+      "claim": "旧官方乘降所整表注明河北省涞源县塔崖驿乡塔崖驿村塔崖驿火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 14279，营业性质仍为乘降。当前快照经停V7527/V7528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "XNP",
+      "name": "新市区",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        114.2103401,
+        36.425491
+      ],
+      "trains": [
+        "V7623",
+        "V7624",
+        "V7625",
+        "V7626"
+      ],
+      "claim": "旧官方乘降所整表注明河北省邯郸市峰峰矿区临水镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 21464，营业性质仍为乘降。当前快照经停V7623/V7624/V7625/V7626；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "XPP",
+      "name": "新坡",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        114.29728,
+        36.47113
+      ],
+      "trains": [
+        "V7623",
+        "V7624",
+        "V7625",
+        "V7626"
+      ],
+      "claim": "旧官方乘降所整表注明河北省邯郸市峰峰矿区新坡镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 21458，营业性质仍为乘降。当前快照经停V7623/V7624/V7625/V7626；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "YEP",
+      "name": "永和",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        118.34393,
+        40.77618
+      ],
+      "trains": [
+        "V7525",
+        "V7526",
+        "V7615",
+        "V7616"
+      ],
+      "claim": "旧官方乘降所整表注明河北省承德市承德县甲山镇松挠沟门村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 52451，营业性质仍为乘降。当前快照经停V7525/V7526/V7615/V7616；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "YOP",
+      "name": "义井",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1165.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%8C%97%E4%BA%AC",
+      "coordinates": [
+        114.14619,
+        36.50165
+      ],
+      "trains": [
+        "V7623",
+        "V7624",
+        "V7625",
+        "V7626"
+      ],
+      "claim": "旧官方乘降所整表注明河北省邯郸市峰峰矿区义井镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 21470，营业性质仍为乘降。当前快照经停V7623/V7624/V7625/V7626；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "JCV",
+      "name": "蒋村",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/taiyuan/201001/t20100124_1167.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%A4%AA%E5%8E%9F",
+      "coordinates": [
+        113.02792,
+        38.53286
+      ],
+      "trains": [
+        "V7531",
+        "V7532"
+      ],
+      "claim": "旧官方乘降所整表注明山西省忻州市定襄县蒋村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 27686，营业性质仍为乘降。当前快照经停V7531/V7532；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "JEY",
+      "name": "锦界",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/xian/201001/t20100124_1175.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E8%A5%BF%E5%AE%89",
+      "coordinates": [
+        110.14929,
+        38.72163
+      ],
+      "trains": [
+        "C199",
+        "C200",
+        "C202",
+        "V4169",
+        "V4203",
+        "V4204",
+        "V5475"
+      ],
+      "claim": "旧官方乘降所整表注明陕西省神木县锦界镇神府经济开发区；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 40516，营业性质仍为乘降。当前快照经停C199/C200/C202/V4169/V4203/V4204/V5475；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "AZK",
+      "name": "燕家庄",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/jinan/201001/t20100124_1177.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B5%8E%E5%8D%97",
+      "coordinates": [
+        117.2702,
+        36.19418
+      ],
+      "trains": [
+        "V7553",
+        "V7554"
+      ],
+      "claim": "旧官方乘降所整表注明山东省泰安市泰山区邱家店镇前燕家庄村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 18341，营业性质仍为乘降。当前快照经停V7553/V7554；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "KTK",
+      "name": "口头",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/jinan/201001/t20100124_1177.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%B5%8E%E5%8D%97",
+      "coordinates": [
+        118.07059,
+        36.47691
+      ],
+      "trains": [
+        "V7553",
+        "V7554"
+      ],
+      "claim": "旧官方乘降所整表注明山东省淄博市淄川区太河镇西石门村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 18374，营业性质仍为乘降。当前快照经停V7553/V7554；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "JHQ",
+      "name": "锦和",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/guangtie/201001/t20100124_1183.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%B9%BF%E5%B7%9E",
+      "coordinates": [
+        109.59386,
+        27.71794
+      ],
+      "trains": [
+        "V3223",
+        "V3224",
+        "V7571",
+        "V7572"
+      ],
+      "claim": "旧官方乘降所整表注明湖南省麻阳县锦和镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35236，营业性质仍为乘降。当前快照经停V3223/V3224/V7571/V7572；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "TKQ",
+      "name": "桃映",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/guangtie/201001/t20100124_1183.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%B9%BF%E5%B7%9E",
+      "coordinates": [
+        109.01647,
+        27.86336
+      ],
+      "trains": [
+        "V7571",
+        "V7572"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省江口县桃映镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35224，营业性质仍为乘降。当前快照经停V7571/V7572；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "DDO",
+      "name": "大柴旦",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/qinzang/201001/t20100124_1195.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E9%9D%92%E8%97%8F",
+      "coordinates": [
+        95.33911,
+        37.88353
+      ],
+      "trains": [
+        "V7593",
+        "V7594"
+      ],
+      "claim": "旧官方乘降所整表注明青海省海西州大柴旦镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 44354，营业性质仍为乘降。当前快照经停V7593/V7594；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "MHO",
+      "name": "马海",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/qinzang/201001/t20100124_1195.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E9%9D%92%E8%97%8F",
+      "coordinates": [
+        94.35984,
+        38.39323
+      ],
+      "trains": [
+        "V7593",
+        "V7594"
+      ],
+      "claim": "旧官方乘降所整表注明青海省海西州大柴旦镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 44363，营业性质仍为乘降。当前快照经停V7593/V7594；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "YKO",
+      "name": "鱼卡",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/qinzang/201001/t20100124_1195.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E9%9D%92%E8%97%8F",
+      "coordinates": [
+        94.97146,
+        38.06761
+      ],
+      "trains": [
+        "V7593",
+        "V7594"
+      ],
+      "claim": "旧官方乘降所整表注明青海省海西州大柴旦镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 44357，营业性质仍为乘降。当前快照经停V7593/V7594；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "BBM",
+      "name": "白鸡坡",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/kunming/201001/t20100124_1189.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%98%86%E6%98%8E",
+      "coordinates": [
+        104.7469,
+        26.43044
+      ],
+      "trains": [
+        "V7011",
+        "V7013"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省六盘水市水城县白鸡坡火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 50170，营业性质仍为乘降。当前快照经停V7011/V7013；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "DMM",
+      "name": "都格",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/kunming/201001/t20100124_1189.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%98%86%E6%98%8E",
+      "coordinates": [
+        104.75167,
+        26.36871
+      ],
+      "trains": [
+        "V7011",
+        "V7013"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省六盘水市水城县都格镇垭口乡都格火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 50177，营业性质仍为乘降。当前快照经停V7011/V7013；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "EAM",
+      "name": "新安",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/kunming/201001/t20100124_1189.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%98%86%E6%98%8E",
+      "coordinates": [
+        104.10628,
+        24.76352
+      ],
+      "trains": [
+        "V7762",
+        "V7764"
+      ],
+      "claim": "旧官方乘降所整表注明云南省曲靖市师宗县新安火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 48950，营业性质仍为乘降。当前快照经停V7762/V7764；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "SXM",
+      "name": "上西铺",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/kunming/201001/t20100124_1189.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%98%86%E6%98%8E",
+      "coordinates": [
+        104.46876,
+        25.67285
+      ],
+      "trains": [
+        "V7762",
+        "V7764"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省盘州市红果镇上西铺火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 49567，营业性质仍为乘降。当前快照经停V7762/V7764；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "XPM",
+      "name": "新坪田",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/kunming/201001/t20100124_1189.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%98%86%E6%98%8E",
+      "coordinates": [
+        104.67113,
+        25.32371
+      ],
+      "trains": [
+        "V7762",
+        "V7764"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省兴义市威舍镇新坪田火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 49537，营业性质仍为乘降。当前快照经停V7762/V7764；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "YAM",
+      "name": "营街",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/kunming/201001/t20100124_1189.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%98%86%E6%98%8E",
+      "coordinates": [
+        104.73453,
+        26.26406
+      ],
+      "trains": [
+        "V7011",
+        "V7013"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省六盘水市水城县营街镇发耳乡营街火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 50180，营业性质仍为乘降。当前快照经停V7011/V7013；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "ZFM",
+      "name": "照福铺",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/kunming/201001/t20100124_1189.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%98%86%E6%98%8E",
+      "coordinates": [
+        103.36601,
+        25.41514
+      ],
+      "trains": [
+        "V6581",
+        "V6582"
+      ],
+      "claim": "旧官方乘降所整表注明云南省马龙县旧县镇照福铺火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 49927，营业性质仍为乘降。当前快照经停V6581/V6582；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "CEJ",
+      "name": "长城",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        104.10962,
+        37.28916
+      ],
+      "trains": [
+        "V7709",
+        "V7710"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省白银市景泰县草窝滩镇长城车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 15011，营业性质仍为乘降。当前快照经停V7709/V7710；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "DRJ",
+      "name": "东湾",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        104.7425,
+        36.65134
+      ],
+      "trains": [
+        "V7715",
+        "V7716"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省白银市靖远县东湾镇东湾车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 15644，营业性质仍为乘降。当前快照经停V7715/V7716；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "HCJ",
+      "name": "黑冲滩",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        103.33869,
+        37.6424
+      ],
+      "trains": [
+        "V7719",
+        "V7720"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省武威市古浪县大靖镇黑冲滩车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 15569，营业性质仍为乘降。当前快照经停V7719/V7720；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "JXJ",
+      "name": "靖远西",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        104.64993,
+        36.56057
+      ],
+      "trains": [
+        "V7715",
+        "V7716"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省白银市靖远县靖远西车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 15635，营业性质仍为乘降。当前快照经停V7715/V7716；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "LIJ",
+      "name": "李家坪",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        104.32464,
+        35.66082
+      ],
+      "trains": [
+        "V7701",
+        "V7702"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省兰州市榆中县龙泉乡李家坪车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 39833，营业性质仍为乘降。当前快照经停V7701/V7702；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "QVJ",
+      "name": "桥湾",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        96.64342,
+        40.56421
+      ],
+      "trains": [
+        "V7585",
+        "V7587"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省酒泉市瓜州县河东乡桥湾车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 42068，营业性质仍为乘降。当前快照经停V7585/V7587；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "SPJ",
+      "name": "上腰墩",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        102.83162,
+        37.77275
+      ],
+      "trains": [
+        "V7719",
+        "V7720"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省武威市凉州区河东乡上腰墩车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 15581，营业性质仍为乘降。当前快照经停V7719/V7720；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "TCJ",
+      "name": "土门子",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        103.07553,
+        37.65691
+      ],
+      "trains": [
+        "V7719",
+        "V7720"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省武威市古浪县土门镇土门子车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 15575，营业性质仍为乘降。当前快照经停V7719/V7720；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "WCJ",
+      "name": "吴家川",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        104.53165,
+        36.65689
+      ],
+      "trains": [
+        "V7715",
+        "V7716"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省白银市靖远县刘川乡吴家川车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 15629，营业性质仍为乘降。当前快照经停V7715/V7716；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "YAJ",
+      "name": "园墩",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        102.96645,
+        37.71435
+      ],
+      "trains": [
+        "V7719",
+        "V7720"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省武威市古浪县胡家边乡圆墩车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 15578，营业性质仍为乘降。当前快照经停V7719/V7720；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "YSJ",
+      "name": "玉石",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%85%B0%E5%B7%9E",
+      "coordinates": [
+        101.88944,
+        38.47094
+      ],
+      "trains": [
+        "V7578"
+      ],
+      "claim": "旧官方乘降所整表注明甘肃省金昌市永昌县河西堡镇玉石车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 41807，营业性质仍为乘降。当前快照经停V7578；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "ANW",
+      "name": "宜宾南",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.54165,
+        28.70752
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明四川省宜宾市宜宾县柏溪镇高犁村5组；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46910，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "APW",
+      "name": "羊坪",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        108.82094,
+        27.17589
+      ],
+      "trains": [
+        "V6589",
+        "V6590"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省镇远县羊坪镇下街；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35609，营业性质仍为乘降。当前快照经停V6589/V6590；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "ARW",
+      "name": "安德",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.81005,
+        30.87653
+      ],
+      "trains": [
+        "S5002",
+        "S5003",
+        "S5018",
+        "S5020",
+        "S5028",
+        "S5035",
+        "S5043",
+        "S5049",
+        "S5052",
+        "S5081",
+        "S5102",
+        "S5124",
+        "S5132",
+        "S5146"
+      ],
+      "claim": "旧官方乘降所整表注明四川省郫县安德镇泉水村6组；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46057，营业性质仍为乘降。当前快照经停S5002/S5003/S5018/S5020/S5028/S5035/S5043/S5049/S5052/S5081/S5102/S5124/S5132/S5146；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "BWW",
+      "name": "步行街",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.93813,
+        30.96136
+      ],
+      "trains": [
+        "S5218",
+        "S5219",
+        "S5222",
+        "S5229",
+        "S5231",
+        "S5234",
+        "S5236"
+      ],
+      "claim": "旧官方乘降所整表注明四川省成都市郫县步行街 ；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46023，营业性质仍为乘降。当前快照经停S5218/S5219/S5222/S5229/S5231/S5234/S5236；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "EGW",
+      "name": "小关溪",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.95448,
+        27.97456
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明云南省昭通市大关县吉利镇龙坪村大田社市阁闹；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46984，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "EUW",
+      "name": "中嘴",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        107.84435,
+        29.30597
+      ],
+      "trains": [
+        "V6527",
+        "V6528"
+      ],
+      "claim": "旧官方乘降所整表注明重庆市武隆县巷口镇中兴村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35178，营业性质仍为乘降。当前快照经停V6527/V6528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "EZW",
+      "name": "学庄",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        107.56328,
+        25.69842
+      ],
+      "trains": [
+        "V4463"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省独山县上司镇学庄村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 37481，营业性质仍为乘降。当前快照经停V4463；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "FGW",
+      "name": "高谷",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        108.06839,
+        29.39053
+      ],
+      "trains": [
+        "V6527"
+      ],
+      "claim": "旧官方乘降所整表注明重庆市彭水县高谷镇陈家村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35182，营业性质仍为乘降。当前快照经停V6527；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "GWW",
+      "name": "共和",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.31547,
+        29.30224
+      ],
+      "trains": [
+        "V6531",
+        "V6532"
+      ],
+      "claim": "旧官方乘降所整表注明四川省乐山市峨边县共和乡江峨村2组；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 47786，营业性质仍为乘降。当前快照经停V6531/V6532；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "JCW",
+      "name": "敬梓场",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.66079,
+        28.98167
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明四川省宜宾市翠屏区邱场镇新路村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46898，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "JTW",
+      "name": "九龙塘",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        106.84174,
+        28.36232
+      ],
+      "trains": [
+        "V6529",
+        "V6530"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省桐梓县新站镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 47300，营业性质仍为乘降。当前快照经停V6529/V6530；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "KCW",
+      "name": "盐津北",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.24039,
+        28.08169
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明云南省盐津县盐井镇文兴路；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46922，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "KTW",
+      "name": "孔滩",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.6755,
+        29.1411
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明四川省宜宾市宜宾县孔滩镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46892，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "PKW",
+      "name": "彭州南",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.93831,
+        30.94345
+      ],
+      "trains": [
+        "S5204",
+        "S5205",
+        "S5208",
+        "S5218",
+        "S5221",
+        "S5222",
+        "S5224",
+        "S5225",
+        "S5232",
+        "S5233",
+        "S5236",
+        "S5238"
+      ],
+      "claim": "旧官方乘降所整表注明四川省成都市郫县彭州南；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46021，营业性质仍为乘降。当前快照经停S5204/S5205/S5208/S5218/S5221/S5222/S5224/S5225/S5232/S5233/S5236/S5238；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "PUW",
+      "name": "普洱渡",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.20125,
+        28.25703
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明云南省昭通市盐津县普洱镇椅子村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46921，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "QIW",
+      "name": "青溪",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        108.73005,
+        27.12322
+      ],
+      "trains": [
+        "V6589",
+        "V6590"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省镇远县青溪镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35612，营业性质仍为乘降。当前快照经停V6589/V6590；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "SGW",
+      "name": "水花",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        108.27719,
+        26.99658
+      ],
+      "trains": [
+        "V6589",
+        "V6590"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省镇远县涌溪乡中屯村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35633，营业性质仍为乘降。当前快照经停V6589/V6590；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "TAW",
+      "name": "田梁子",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.96122,
+        27.55575
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明云南省昭通市彝良县洛河镇毛坪乡岭东村吴沟社；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46986，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "TIW",
+      "name": "太白",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        106.84955,
+        28.39692
+      ],
+      "trains": [
+        "V6529",
+        "V6530"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省桐梓县新站镇川黔街；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 47297，营业性质仍为乘降。当前快照经停V6529/V6530；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "TMW",
+      "name": "桐木寨",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        107.99409,
+        26.68877
+      ],
+      "trains": [
+        "V6589",
+        "V6590"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省凯里市湾水镇；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35654，营业性质仍为乘降。当前快照经停V6589/V6590；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "TPW",
+      "name": "铜鼓溪",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.25262,
+        28.41468
+      ],
+      "trains": [
+        "V6535"
+      ],
+      "claim": "旧官方乘降所整表注明云南省昭通市水富县两碗镇两碗村滴水社组；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46919，营业性质仍为乘降。当前快照经停V6535；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "TTW",
+      "name": "滩头",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.26975,
+        28.32132
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明云南省昭通市盐津县滩头乡玉屏社区永昌街；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46920，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "URW",
+      "name": "李子沟",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.04678,
+        26.97436
+      ],
+      "trains": [
+        "V6595",
+        "V6597"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省威宁县观风海镇境内；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46990，营业性质仍为乘降。当前快照经停V6595/V6597；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "VDW",
+      "name": "泔溪",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        108.9553,
+        28.98743
+      ],
+      "trains": [
+        "V6527",
+        "V6528"
+      ],
+      "claim": "旧官方乘降所整表注明重庆市酉阳县泔溪镇泔溪村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 35206，营业性质仍为乘降。当前快照经停V6527/V6528；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "XOW",
+      "name": "新场",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        106.83837,
+        28.29483
+      ],
+      "trains": [
+        "V6529",
+        "V6530"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省桐梓县七二村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 47306，营业性质仍为乘降。当前快照经停V6529/V6530；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "XUW",
+      "name": "小儿坪",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.26254,
+        28.50093
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明云南省昭通市水富县两碗镇花坛村青坪栈；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46981，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "YIW",
+      "name": "一步滩",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        104.68254,
+        28.8892
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明四川省宜宾市翠屏区金坪镇一步滩火车站；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46901，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "ZCW",
+      "name": "昭通北",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.7893,
+        27.44
+      ],
+      "trains": [
+        "V6535",
+        "V6536"
+      ],
+      "claim": "旧官方乘降所整表注明云南省昭通市北闸镇钻沟村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46931，营业性质仍为乘降。当前快照经停V6535/V6536；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "ZFW",
+      "name": "昭通南",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        103.81071,
+        27.33187
+      ],
+      "trains": [
+        "V6595",
+        "V6597"
+      ],
+      "claim": "旧官方乘降所整表注明云南省昭通市昭阳区小龙洞乡小龙洞村；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 46933，营业性质仍为乘降。当前快照经停V6595/V6597；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "ZVW",
+      "name": "朱石寨",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/chengdu/201001/t20100124_1187.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E6%88%90%E9%83%BD",
+      "coordinates": [
+        107.46943,
+        25.40424
+      ],
+      "trains": [
+        "V4463"
+      ],
+      "claim": "旧官方乘降所整表注明贵州省独山县尧棒乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 37466，营业性质仍为乘降。当前快照经停V4463；不据客运性质推定技术数字等级。"
+    }
+  ],
+  "advisoryOnly": [
+    {
+      "code": "BLW",
+      "name": "柏林",
+      "claim": "技术等级资料4/5存在冲突。2022铁路站长采访报道为五等，旧二手资料为四等；本批仅确定两份客运数据一致的乘降所性质，不填数字。",
+      "sourceUrl": "https://sichuan.scol.com.cn/ggxw/202207/58557628.html"
+    },
+    {
+      "code": "JOX",
+      "name": "劲松",
+      "claim": "旧官方地址黑龙江松岭区，2026运价转载标内蒙古；暂核地域行政沿革，不直接填。"
+    },
+    {
+      "code": "XXX",
+      "name": "新天",
+      "claim": "旧官方地址黑龙江松岭区，2026运价转载标内蒙古；暂核地域行政沿革，不直接填。"
+    },
+    {
+      "code": "PNK",
+      "name": "平度",
+      "claim": "旧版官方列乘降所，但2026客运整理不再确认性质或无法精确匹配，暂不填。"
+    },
+    {
+      "code": "NEQ",
+      "name": "南山北",
+      "claim": "旧版官方列乘降所，但2026客运整理不再确认性质或无法精确匹配，暂不填。"
+    },
+    {
+      "code": "AUM",
+      "name": "玉舍",
+      "claim": "旧版官方列乘降所，但2026客运整理不再确认性质或无法精确匹配，暂不填。"
+    },
+    {
+      "code": "LVM",
+      "name": "鲁番",
+      "claim": "旧版官方列乘降所，但2026客运整理不再确认性质或无法精确匹配，暂不填。"
+    },
+    {
+      "code": "PTM",
+      "name": "平田",
+      "claim": "旧版官方列乘降所，但2026客运整理不再确认性质或无法精确匹配，暂不填。"
+    },
+    {
+      "code": "SNS",
+      "name": "上杭",
+      "claim": "旧版官方列乘降所，但2026客运整理不再确认性质或无法精确匹配，暂不填。"
+    },
+    {
+      "code": "OLK",
+      "name": "司家岭",
+      "claim": "旧版官方列乘降所，但2026客运整理不再确认性质或无法精确匹配，暂不填。"
+    },
+    {
+      "code": "IRW",
+      "name": "新津",
+      "claim": "旧版官方列乘降所，但2026客运整理营业限制已改为不办理行李包裹，不再确认乘降性质，暂不填。"
+    },
+    {
+      "code": "KZW",
+      "name": "蓬溪",
+      "claim": "旧版官方列乘降所，但2026客运整理营业限制已改为不办理行李包裹，不再确认乘降性质，暂不填。"
+    }
+  ]
+}

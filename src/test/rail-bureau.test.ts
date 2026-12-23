@@ -374,3 +374,15 @@ it('matches the seven newly evidenced operating identities only on documented da
   }
  }
 });
+
+it('adds three separately documented services with exactly four eligible operating dates, never from renamed code alone',async()=>{
+ const {default:publications}=await import('../data/rail-operator-publications.json');
+ const recent=publications.rows.filter(row=>['G3998','V3657','V1235'].includes(row.code));expect(recent).toHaveLength(3);expect(recent.flatMap(r=>r.dates)).toHaveLength(4);
+ for(const row of recent){
+  const route=(row as unknown as {route:(string|number)[][]}).route.map((stop):import('../lib/rail-bureau').BureauRouteStop=>[String(stop[0]),String(stop[1]),Number(stop[2]),Number(stop[3])]);
+  for(const date of row.dates){const identity={date,code:row.code,trainNo:row.trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:route};
+   expect(resolveNationalRailOperator(identity,new Map(),new Map())).toMatchObject({operator:row.bureau,operatorEvidence:'railway-operator-publication',official:undefined});
+   for(const bad of [{date:'2026-12-23'},{date:'2026-12-28'},{trainNo:'123456789012'},{bureauRoute:undefined},{bureauRoute:route.slice(0,-1)},{bureauRoute:route.map((s,i)=>i===0?[s[0],s[1],s[2]+60,s[3]] as const:s)}])expect(resolveNationalRailOperator({...identity,...bad},new Map(),new Map()).operator).toBeUndefined();
+  }
+ }
+});
