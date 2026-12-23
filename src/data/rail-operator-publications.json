@@ -343,6 +343,206 @@
         }
       ],
       "stableIdentity": true
+    },
+    {
+      "code": "V4055",
+      "trainNo": "39000V405400",
+      "fromCode": "XUN",
+      "from": "信阳",
+      "toCode": "PEN",
+      "to": "平顶山",
+      "bureau": "武汉局",
+      "dates": [
+        "2026-12-23"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.sina.cn/news/detail/5356731854488773.html",
+          "publicationDate": "2026-10-22",
+          "publisher": "武铁武汉客运段认证官方微博",
+          "claim": "直接发布旧车次列车员乘务现场，非线路所属和车辆配属。"
+        },
+        {
+          "url": "https://weibo.com/2/detail/5366881141654925",
+          "publicationDate": "2026-11-19",
+          "publisher": "平顶山日报（平顶山晚报记者，铁路部门消息）",
+          "claim": "明确当前显示码对应旧码；同区段、同方向。"
+        },
+        {
+          "url": "https://www.sohu.com/a/692199071_121123712",
+          "publicationDate": "2023-06-28",
+          "publisher": "平顶山广播电视台，叶县融媒体消息转载",
+          "claim": "直接标明同向K8054/K8055为同一列车，核实此前同向开行；2026当前时刻表列车号一对别名共用同内部号，非逆方向。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "D3235",
+      "trainNo": "5l000D323508",
+      "fromCode": "NKH",
+      "from": "南京南",
+      "toCode": "FYS",
+      "to": "福州南",
+      "bureau": "南昌局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://weibo.com/2/detail/5361183436833457",
+          "publicationDate": "2026-11-03",
+          "publisher": "海峡情-南铁福州客运段（认证官方账号）",
+          "claim": "铁路客运段直接明确当前同码担当。"
+        },
+        {
+          "url": "https://www.cneb.gov.cn/2018/07/10/ARTI1531224305696480.shtml",
+          "publicationDate": "2018-07-10",
+          "publisher": "国家应急广播网（中新网据铁路消息）",
+          "claim": "历史官方消息明确同车次双端点，不当作当前担当证据。"
+        },
+        {
+          "url": "https://www.12306.cn/mormhweb/zxdtzz/201808/t20180812_389132.html",
+          "publicationDate": "2018-08-12",
+          "publisher": "铁路12306 中国铁路南昌局集团",
+          "claim": "历史同码南京南始发辅助，非发布方担当推定。"
+        },
+        {
+          "url": "https://www.sohu.com/a/911695733_121123720",
+          "publicationDate": "2025-07-08",
+          "publisher": "苍南发布，铁路苍南站提供资料",
+          "claim": "官方铁路来源名单仍包含D3235，经苍南，与当前运行路径一致。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "D3239",
+      "trainNo": "5l000D323905",
+      "fromCode": "NKH",
+      "from": "南京南",
+      "toCode": "XKS",
+      "to": "厦门北",
+      "bureau": "南昌局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://weibo.com/2/detail/5361153237845321",
+          "publicationDate": "2026-11-03",
+          "publisher": "海峡情-南铁福州客运段（认证官方账号）",
+          "claim": "直接原发正文明确同码列车担当，非推荐流。"
+        },
+        {
+          "url": "https://news.fznews.com.cn/dsxw/20230726/EzO112n96r.shtml",
+          "publicationDate": "2023-07-26",
+          "publisher": "福州新闻网，据中国铁路南昌局停运通知",
+          "claim": "历史铁路通知明确南京南至厦门北完整端点及同向车次别名，当前唯一本号同端点，无相反证据。非当日12306担当字段。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "D3204",
+      "trainNo": "5f000D320403",
+      "fromCode": "NUH",
+      "from": "南通",
+      "toCode": "XKS",
+      "to": "厦门北",
+      "bureau": "上海局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.sina.cn/news/detail/5323608723557581.html",
+          "publicationDate": "2026-07-22",
+          "publisher": "上铁南京客运段官微（认证上海铁路局南京客运段官方微博）",
+          "claim": "直接发布同车次实名乘务现场；下车站乐清与当前精确行程一致；正文不是推荐流。"
+        },
+        {
+          "url": "https://weibo.com/2/detail/5334668976588342",
+          "publicationDate": "2026-08-22",
+          "publisher": "上铁集团官方账号，引用南京客运段官微",
+          "claim": "同一方向D3201的另一份乘务报道，明确厦门北下车；仅佐证同方向D3204，不单独增补D3201。"
+        },
+        {
+          "url": "https://www.sohu.com/a/842536332_121123732",
+          "publicationDate": "2024-12-26",
+          "publisher": "江海晚报转述上海局新长车务段调图资料",
+          "claim": "官方车务段公布改号D3204/1D3202/3，第一方向南通→厦门北。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "D3211",
+      "trainNo": "56000D321102",
+      "fromCode": "VZH",
+      "from": "湖州",
+      "toCode": "XKS",
+      "to": "厦门北",
+      "bureau": "上海局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://weibo.com/2/detail/5335180443389530",
+          "publicationDate": "2026-08-23",
+          "publisher": "上铁南京客运段官微（认证账号）",
+          "claim": "同号列车长、同方向经停永康南、明确厦门北下车；主文非推荐流。"
+        },
+        {
+          "url": "https://k.sina.cn/article_1708763410_65d9a91202000dazl.html",
+          "publicationDate": "2018-05-30",
+          "publisher": "浙江日报官方账号，依据金华车务段调图资料",
+          "claim": "正式调图明确完整两端，改经沪昆和金温高铁，与现行线路一致。"
+        },
+        {
+          "url": "https://js.zjol.com.cn/ycxw_zxtf/201807/t20180710_7742865.shtml",
+          "publicationDate": "2018-07-10",
+          "publisher": "浙江在线，铁路停售公告",
+          "claim": "新闻明确同号同方向两端。"
+        },
+        {
+          "url": "https://www.12306.cn/mormhweb/zxdtzz/201808/t20180812_389132.html",
+          "publicationDate": "2018-08-12",
+          "publisher": "12306 中国铁路南昌局集团有限公司",
+          "claim": "只证明该车历史湖州始发，不将公告发布单位视为担当局。"
+        }
+      ],
+      "stableIdentity": true
     }
   ]
 }

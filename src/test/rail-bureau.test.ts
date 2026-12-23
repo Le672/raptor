@@ -122,3 +122,29 @@ it("date-limited publication evidence does not extend to any unobserved date",()
  expect(matchesRailwayPublicationDate({...row,stableIdentity:true},"2026-12-23")).toBe(true);
  expect(matchesRailwayPublicationDate({...row,stableIdentity:true},"2027-02-29")).toBe(false);
 });
+
+it("adds third-batch direct crew assignments only to complete matched stable train identities",()=>{
+ const date="2026-12-23";
+ const records=[
+  ["V4055", "39000V405400", "XUN", "信阳", "PEN", "平顶山", "武汉局"],
+  ["D3235", "5l000D323508", "NKH", "南京南", "FYS", "福州南", "南昌局"],
+  ["D3239", "5l000D323905", "NKH", "南京南", "XKS", "厦门北", "南昌局"],
+  ["D3204", "5f000D320403", "NUH", "南通", "XKS", "厦门北", "上海局"],
+  ["D3211", "56000D321102", "VZH", "湖州", "XKS", "厦门北", "上海局"],
+ ];
+ for(const [code,trainNo,fromCode,from,toCode,to,bureau] of records){
+  const candidate={date,code,trainNo,fromCode,from,toCode,to};
+  expect(resolveNationalRailOperator(candidate,new Map(),new Map())).toMatchObject({operator:bureau,operatorEvidence:"railway-operator-publication",official:undefined});
+  expect(resolveNationalRailOperator({...candidate,date:"2027-01-03"},new Map(),new Map())).toMatchObject({operator:bureau,official:undefined});
+  for(const mismatch of [{date:"2026-12-18"},{date:"2027-02-29"},{code:code+"0"},{trainNo:trainNo+"0"},{fromCode:"BAD"},{from:"错误"},{toCode:"BAD"},{to:"错误"}])expect(resolveNationalRailOperator({...candidate,...mismatch},new Map(),new Map()).operator).toBeUndefined();
+  const old=buildBureauReferences([[code,trainNo,"北京局",now-86400000]]);
+  expect(resolveNationalRailOperator(candidate,new Map(),old)).toMatchObject({operator:"北京局",operatorEvidence:"cached-reference",official:undefined});
+  const proof=buildBureauIndex([evidence({...candidate,queryDate:date,bureau:"上海局",rawBureau:"上海"})],now);
+  expect(resolveNationalRailOperator(candidate,proof,old)).toMatchObject({operator:"上海局",operatorEvidence:"official-dated",official:"上海局"});
+  expect(resolveNationalRailOperator(candidate,proof,old,true)).toMatchObject({operator:"港铁",operatorEvidence:"independent-schedule"});
+ }
+ const v4055={date,code:"V4055",trainNo:"39000V405400",fromCode:"XUN",from:"信阳",toCode:"PEN",to:"平顶山"};
+ expect(resolveNationalRailOperator({...v4055,date:"2026-12-22"},new Map(),new Map()).operator).toBeUndefined();
+ expect(resolveNationalRailOperator({...v4055,code:"V4054"},new Map(),new Map()).operator).toBeUndefined();
+ expect(resolveNationalRailOperator({...v4055,code:"K8055"},new Map(),new Map()).operator).toBeUndefined();
+});
