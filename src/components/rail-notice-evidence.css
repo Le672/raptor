@@ -1,0 +1,7 @@
+.rail-notice-evidence{margin:4px 0;line-height:1.45;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.rail-notice-evidence summary{cursor:pointer;list-style:revert;font-weight:500}
+.rail-notice-evidence[open]{padding:7px 0}
+.rail-notice-evidence p{margin:5px 0;font-size:inherit;color:inherit}
+.rail-notice-evidence-entry{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:3px;border-inline-start:2px solid currentColor;padding-inline-start:8px;margin-block:7px;max-width:100%}
+.rail-notice-evidence-entry strong{font-size:inherit!important}
+.rail-notice-evidence-entry a{text-decoration:underline;color:inherit}

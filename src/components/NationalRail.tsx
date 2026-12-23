@@ -1,3 +1,5 @@
+import { RailNoticeEvidence } from "./RailNoticeEvidence";
+import { noticeIdentityForNational } from "../lib/rail-notice-evidence";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, LocateFixed, Search, TrainFront, CircleHelp, TriangleAlert } from "lucide-react";
 import { NationalRailMap } from "./NationalRailMap";
@@ -304,6 +306,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             {!selectedAssignmentInfo?.official && selectedAssignmentInfo?.operatorEvidence!=="independent-schedule" && selectedAssignmentInfo?.historical && <p>历史参考（{selectedAssignmentInfo.historicalEvidence==="dated" ? selectedAssignmentInfo.historicalQueryDate : "— 来源未记录"}）：{selectedAssignmentInfo.historical} · 非当日确认</p>}
             {selectedAssignmentInfo?.operatorEvidence==="independent-schedule" && !selectedAssignmentInfo.official && <p>运营方依据公开官方运营资料；当日12306担当待核验。</p>}
             {selectedCompany && <p>运营公司：{selectedCompany}</p>}
+            {data && <RailNoticeEvidence identity={noticeIdentityForNational(data,selected)} />}
             <p>下一站 {selected.next} · 计划 {stopClock.format(selected.nextAt)}</p>
             {selectedAssignment?.platform && <p>12306 站台 {selectedAssignment.platform}{selectedAssignment.wicket ? ` · 检票口 ${selectedAssignment.wicket}` : ""}</p>}
             {selectedLength && <p>{selectedLength.source === "12306" ? "" : "约 "}{selectedLength.meters} 米

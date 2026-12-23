@@ -1,3 +1,5 @@
+import { RailNoticeEvidence } from "./RailNoticeEvidence";
+import { noticeIdentityForJourney } from "../lib/rail-notice-evidence";
 import { Clock3, LocateFixed, MapPin, RefreshCw, TrainFront } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadDelays, loadJourney, loadJourneyEquipment, loadRailway } from "../lib/rail-position-data";
@@ -225,6 +227,7 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
         <div className="rail-position-identity"><div><span className="rail-overline">{journey.date} 始发</span><h3>{journey.codes.join(" / ")}</h3></div><TrainIllustration model={journey.model} /></div>
         <p className="rail-small" title={equipmentTitle({ trainsetModel: journey.model, trainsetSource: journey.modelSource, trainsetScope: journey.modelScope, trainsetDate: journey.modelDate, trainsetNumber: journey.modelNumber, trainsetHistory: journey.modelHistory })}>{equipmentLabel({ trainsetModel: journey.model, trainsetOwner: journey.owner, trainsetScope: journey.modelScope, trainsetHistory: journey.modelHistory })}</p>
         <p className="rail-small">{positionBureauLabel(bureau)}</p>
+        <RailNoticeEvidence identity={noticeIdentityForJourney(journey)} />
         {gpsIdentified && <p className="rail-small">车次来自 GPS 轨迹推断{!detection.automatic && " · 当前信号尚不足以唯一确认"}</p>}
         <span className="rail-position-status"><MapPin size={14} />{status} · {gpsPosition ? gpsMatch?.approximate ? "GPS 近似匹配" : "GPS 实时匹配" : position.delayUsed ? "结合正晚点估算" : "按时刻表估算"}</span>
         <p className="rail-position-current">{position.phase === "running" ? `${previous!.station} → ${next!.station}` : `${current!.station}${position.phase === "before" ? " · 等待始发" : position.phase === "arrived" ? " · 行程结束" : " · 停站中"}`}</p>
