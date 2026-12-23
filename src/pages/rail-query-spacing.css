@@ -1,0 +1,69 @@
+/* The three web query cards share one spacing scale; result cards, other
+   tools and the independent desktop app retain their own layouts. */
+.rail-page :is(.rail-form, .rail-position-form, .rail-transfer-panel) {
+  --rail-query-section-gap: 18px;
+  --rail-query-row-gap: 14px;
+  --rail-query-label-gap: 8px;
+  --rail-query-divider-padding: 12px;
+}
+.rail-page .rail-form > .rail-search-modes {
+  margin-top: var(--rail-query-section-gap);
+}
+.rail-page .rail-form > .rail-fields {
+  margin-block: var(--rail-query-row-gap) 0;
+  row-gap: var(--rail-query-row-gap);
+}
+.rail-page .rail-form > .rail-fields > label,
+.rail-page .rail-position-form .rail-position-fields > label,
+.rail-page .rail-transfer-panel .rail-transfer-fields > label {
+  gap: var(--rail-query-label-gap);
+}
+.rail-page .rail-form > .rail-hint {
+  margin-top: var(--rail-query-row-gap);
+}
+.rail-page .rail-form > .rail-actions {
+  margin-top: var(--rail-query-section-gap);
+}
+.rail-page .rail-position-form > .rail-card-heading,
+.rail-page .rail-transfer-panel > .rail-card-heading {
+  margin-bottom: var(--rail-query-section-gap);
+}
+.rail-page .rail-position-form .rail-position-fields,
+.rail-page .rail-transfer-panel .rail-transfer-fields {
+  row-gap: var(--rail-query-row-gap);
+}
+.rail-page .rail-position-form .rail-position-options {
+  margin-top: var(--rail-query-section-gap);
+  padding-top: var(--rail-query-divider-padding);
+}
+.rail-page .rail-position-form .rail-position-form-hint {
+  margin-top: var(--rail-query-label-gap);
+}
+.rail-page .rail-transfer-panel > .rail-transfer-purpose {
+  margin-top: 0;
+  margin-bottom: var(--rail-query-row-gap);
+}
+.rail-page .rail-transfer-panel .rail-transfer-advanced,
+.rail-page .rail-transfer-panel .rail-transfer-options {
+  margin-top: var(--rail-query-section-gap);
+}
+.rail-page .rail-transfer-panel .rail-transfer-advanced > .rail-transfer-fields {
+  padding-block: var(--rail-query-label-gap) var(--rail-query-divider-padding);
+}
+.rail-page .rail-transfer-panel .rail-transfer-options {
+  row-gap: var(--rail-query-label-gap);
+}
+.rail-page .rail-transfer-panel .rail-transfer-options > label {
+  min-height: 38px;
+  padding-block: 8px;
+}
+.rail-page .rail-transfer-panel .rail-transfer-date-help {
+  margin-top: var(--rail-query-row-gap);
+}
+.rail-page .rail-transfer-panel .rail-transfer-form > .rail-transfer-actions {
+  margin-top: var(--rail-query-section-gap);
+  padding-top: var(--rail-query-divider-padding);
+}
+@media (max-width: 600px) {
+  .rail-page .rail-transfer-panel .rail-transfer-options > label { min-height: 44px; }
+}

@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 import { useRailPageNavigation } from "../hooks/useRailPageNavigation";
 import { railFeatureUrl } from "../lib/rail-navigation";
 import { lazy, Suspense } from "react";
+import "./rail-query-spacing.css";
 
 const NationalRail = lazy(() => import("../components/NationalRail"));
 
