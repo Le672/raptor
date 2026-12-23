@@ -82,7 +82,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
       if (loading) return;
       loading = true;
       try {
-        const response = await fetch("/api/rail-national", { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]) });
+        const response = await fetch("/api/rail-national", { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(35000)]) });
         if (!response.ok) throw new Error();
         const next = parseNationalTimetable(await response.json());
         if (!controller.signal.aborted) {
@@ -296,7 +296,8 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             {selectedAssignment?.platform && <p>12306 站台 {selectedAssignment.platform}{selectedAssignment.wicket ? ` · 检票口 ${selectedAssignment.wicket}` : ""}</p>}
             {selectedLength && <p>{selectedLength.source === "12306" ? "" : "约 "}{selectedLength.meters} 米
               {selectedLength.coaches ? ` · ${selectedLength.coaches} 辆` : ""} · {selectedLength.source}</p>}
-            <small>{selected.date} 始发 · {selected.stopped ? selected.point ? "按停站时刻推算" : "缺少停靠站坐标" : selected.path ? selected.pathInferred ? "按时刻表及铁路网推定径路，非官方径路" : "虚线为时刻表估算路线，未核实贴轨" : "缺少本区间轨道路径，暂不在地图显示"}</small>
+            {selected.pathLowConfidence && <p className="rail-national-low-confidence"><TriangleAlert size={14} aria-hidden="true" />铁路网推算（低置信）· 非实时定位</p>}
+            <small>{selected.date} 始发 · {selected.stopped ? selected.point ? "按停站时刻推算" : "缺少停靠站坐标" : selected.path ? selected.pathLowConfidence ? "当前列车径路存在不确定性，尚未核实" : selected.pathInferred ? "按时刻表及铁路网推定径路，非官方径路" : "虚线为时刻表估算路线，未核实贴轨" : "缺少本区间轨道路径，暂不在地图显示"}</small>
             <button type="button" onClick={() => onPosition(selected.code, selected.date)}>查看位置与停站表</button>
           </article>}
           <div className="rail-national-list-meta"><strong>车次总览</strong><span>{todayPlan ? `${filtered.length.toLocaleString("zh-CN")} 趟` : "—"}</span></div>
@@ -304,7 +305,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             {filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map(train => <li key={train.id}>
               <button type="button" aria-pressed={train.id === selectedId} onClick={() => select(train)}>
                 <i style={{ background: nationalTrainColor(train.code, train.date, train.category) }} /><strong>{train.code}</strong>
-                <span className="rail-national-train-summary"><b>{train.from} → {train.to}</b><span><small>{train.stopped ? "当前停站" : "当前区间"}</small>{train.stopped ? train.previous : `${train.previous} → ${train.next}`}</span></span>
+                <span className="rail-national-train-summary"><b>{train.from} → {train.to}</b><span><small>{train.stopped ? "当前停站" : "当前区间"}</small>{train.pathLowConfidence && <small className="rail-national-low-confidence-badge">低置信</small>}{train.stopped ? train.previous : `${train.previous} → ${train.next}`}</span></span>
               </button>
             </li>)}
             {!filtered.length && <li className="rail-national-empty">{!data && !error ? "正在加载全国时刻表…" : !todayPlan ? "当日时刻表暂不可用。" : "没有符合当前条件的列车。"}</li>}

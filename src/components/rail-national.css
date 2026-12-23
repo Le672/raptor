@@ -101,6 +101,8 @@
 .rail-national-detail > div span { font-size: 11px; color: #c8e6df; }
 .rail-national-detail p { margin: 5px 0; font-size: 12px; line-height: 1.5; }
 .rail-national-detail button { margin-top: 8px; width: 100%; }
+.rail-national-detail .rail-national-low-confidence { display: flex; align-items: center; gap: 5px; padding: 5px 6px; border-radius: 5px; background: #543e29; color: #ffe1a6; font-weight: 600; }
+.rail-national-train-summary .rail-national-low-confidence-badge { color: #ffce91; font-weight: 600; }
 .rail-national-station-detail { padding: 16px 20px; border-bottom: 1px solid var(--rail-border); }
 .rail-national-station-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
 .rail-national-station-heading h3 { color: #ffdaa8; margin: 0; font-size: 17px; }

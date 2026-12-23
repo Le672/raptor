@@ -14,8 +14,8 @@ export type NationalTimetable = {
   days: ServiceDay[];
   stations: NationalStation[];
   trains: Trip[];
-  paths: Coordinate[][];
-  pathProvenance?: Record<string, { source: "osm-inferred"; networkVersion: string; corridor: string }>;
+  paths: (Coordinate[] | string)[];
+  pathProvenance?: Record<string, { source: "osm-inferred"; networkVersion: string; corridor: string; confidence?: "low" }>;
   rosterCoverage?: { date: string; missingTimetableCount: number | null; missingTimetableSample: string[] }[];
   officialSupplement?: { attempted: number; added: number; failed: number };
   freshness?: { feedAgeDays: number; feedOlderThanTwoDays: boolean };
@@ -44,12 +44,14 @@ export type NationalTrain = {
   path: Coordinate[] | null;
   progress: number;
   pathInferred?: boolean;
+  pathLowConfidence?: boolean;
   // A null point keeps a service in the list without inventing its map position.
   trainNo?: string;
   stationCode?: string;
   guangdongIntercity?: boolean;
 };
-const pathsBySnapshot = new WeakMap<NationalTimetable, Map<number, { points: Coordinate[]; distances: number[] }>>();
+type MeasuredPath = { points: Coordinate[]; distances: number[] };
+const pathsBySnapshot = new WeakMap<NationalTimetable, Map<number, MeasuredPath | null>>();
 
 export function parseNationalTimetable(data: unknown): NationalTimetable {
   const value = data as NationalTimetable;
@@ -123,25 +125,93 @@ export function nationalCategoryOptions(date: string, codes: Iterable<string> = 
 
 const pointOf = (station?: NationalStation): Coordinate | null => station ? [station[2], station[3]] : null;
 
-function getPath(data: NationalTimetable, id: number) {
-  const row = data.paths[id];
-  if (!row || row.length < 2) return null;
-  let cache = pathsBySnapshot.get(data);
-  if (!cache) {
-    cache = new Map();
-    pathsBySnapshot.set(data, cache);
+// Limit each row before decoding; no bitwise accumulation because an E7
+// longitude's zigzag value can exceed signed 32-bit.
+const MAX_PATH_POINTS = 200_000;
+const MAX_ENCODED_PATH_LENGTH = 1_000_000;
+
+function decodeCanonicalPath(row: unknown): Coordinate[] | null {
+  if (Array.isArray(row)) {
+    if (row.length < 2 || row.length > MAX_PATH_POINTS) return null;
+    const points: Coordinate[] = [];
+    for (const pair of row) {
+      if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(value => typeof value === "number" && Number.isFinite(value))
+        || Math.abs(pair[0]) > 1_800_000 || Math.abs(pair[1]) > 900_000) return null;
+      points.push([pair[0] / 10000, pair[1] / 10000]);
+    }
+    return points;
   }
-  const saved = cache.get(id);
-  if (saved) return saved;
-  const points = row.map(([x, y]): Coordinate => [x / 10000, y / 10000]);
+  if (typeof row !== "string" || !row.startsWith("E7:") || row.length > MAX_ENCODED_PATH_LENGTH) return null;
+  const encoded = row;
+  let index = 3;
+  function readDelta(): number | null {
+    let value = 0, multiplier = 1;
+    for (let count = 0; count < 7 && index < encoded.length; count++) {
+      const chunk = encoded.charCodeAt(index++) - 63;
+      if (chunk < 0 || chunk > 63) return null;
+      value += (chunk % 32) * multiplier;
+      if (chunk < 32) {
+        if (count > 0 && chunk === 0) return null; // non-canonical overlong varint
+        return value % 2 ? -(value + 1) / 2 : value / 2;
+      }
+      multiplier *= 32;
+    }
+    return null;
+  }
+  let lon = 0, lat = 0;
+  const points: Coordinate[] = [];
+  while (index < row.length) {
+    if (points.length >= MAX_PATH_POINTS) return null;
+    const dx = readDelta(), dy = readDelta();
+    if (dx === null || dy === null) return null;
+    lon += dx;
+    lat += dy;
+    if (!Number.isSafeInteger(lon) || !Number.isSafeInteger(lat)
+      || lon < 650_000_000 || lon > 1_450_000_000 || lat < 100_000_000 || lat > 580_000_000) return null;
+    // Match the legacy packed-coordinate arithmetic exactly.
+    points.push([lon / 1000 / 10000, lat / 1000 / 10000]);
+  }
+  return points.length >= 2 ? points : null;
+}
+
+function measurePath(points: Coordinate[]): MeasuredPath | null {
   const distances = [0];
   for (let i = 1; i < points.length; i++) {
     const [x, y] = points[i], [ax, ay] = points[i - 1];
     distances.push(distances[i - 1] + Math.hypot((x - ax) * Math.cos((y + ay) * Math.PI / 360), y - ay));
   }
-  const path = { points, distances };
-  cache.set(id, path);
-  return path;
+  return distances.at(-1)! > 0 ? { points, distances } : null;
+}
+
+function getPath(data: NationalTimetable, id: number): MeasuredPath | null {
+  if (!Number.isSafeInteger(id) || id < 0 || id >= data.paths.length) return null;
+  let cache = pathsBySnapshot.get(data);
+  if (!cache) {
+    cache = new Map();
+    pathsBySnapshot.set(data, cache);
+  }
+  if (cache.has(id)) return cache.get(id)!;
+  const row = data.paths[id];
+  let result: MeasuredPath | null = null;
+  // Alias source must be a direct canonical row at a lower ID, never another
+  // alias. This also bounds recursion depth and prevents all cycles.
+  const alias = typeof row === "string" && row.length <= 20 ? /^(P|R):(0|[1-9][0-9]*)$/.exec(row) : null;
+  if (alias && alias[0] === row) {
+    const sourceId = Number(alias[2]);
+    if (Number.isSafeInteger(sourceId) && sourceId < id) {
+      const sourceRow = data.paths[sourceId];
+      if (Array.isArray(sourceRow) || (typeof sourceRow === "string" && sourceRow.startsWith("E7:"))) {
+        const source = getPath(data, sourceId);
+        if (source) result = alias[1] === "P" ? source
+          : measurePath(source.points.slice().reverse().map(([x, y]): Coordinate => [x, y]));
+      }
+    }
+  } else {
+    const points = decodeCanonicalPath(row);
+    if (points) result = measurePath(points);
+  }
+  cache.set(id, result);
+  return result;
 }
 
 function interpolate(a: Coordinate, b: Coordinate, progress: number): Coordinate {
@@ -189,13 +259,15 @@ export function nationalTrainsAt(data: NationalTimetable, now: number): National
       const path = stopped ? null : getPath(data, paths[fromStop]);
       const fraction = stopped ? 0 : (time - stops[fromStop][2]) / (stops[nextStop][1] - stops[fromStop][2]);
       const point = stopped ? a : path ? pointOnPath(path, fraction) : null;
+      const provenance = path ? data.pathProvenance?.[paths[fromStop]] : undefined;
+      const pathInferred = provenance?.source === "osm-inferred";
       const firstStation = data.stations[stops[0][0]]?.[1] || "—", lastStation = data.stations[stops.at(-1)![0]]?.[1] || "—";
       const highSpeedMtr = code.startsWith("T") && referencedPassengerOperator({ code, date: day.date, from: firstStation, to: lastStation, trainNo }) === "港铁";
       result.push({
         id: `${day.date}/${index}`, code, date: day.date, category: highSpeedMtr ? "high" : categoryOf(code, day.date), guangdongIntercity, stopped, point, path: path?.points ?? null,
         from: firstStation, to: lastStation,
         previous: from?.[1] || "—", next: to?.[1] || "—", nextAt: day.midnight + stops[nextStop][1] * 1000,
-        progress: fraction, pathInferred: !!path && data.pathProvenance?.[paths[fromStop]]?.source === "osm-inferred", trainNo, stationCode: stopped ? from?.[0] : undefined,
+        progress: fraction, pathInferred, pathLowConfidence: pathInferred && provenance?.confidence === "low", trainNo, stationCode: stopped ? from?.[0] : undefined,
       });
     }
   });
