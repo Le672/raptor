@@ -15,7 +15,105 @@ from pathlib import Path
 from datetime import date, timedelta
 
 from rail_national_corridor import BuildGraph, bounded_distances, samples
-from rail_service_grades import physical_distance, service_grade
+from rail_service_grades import physical_distance, service_grade, read_asset
+
+# In the integrity-checked 2026-12-21 OSM snapshot, these two standard-
+# gauge electrified crossover ways were verified directly against public OSM
+# way tags (service=crossover). Both connect actual passenger mainline tracks:
+# https://www.openstreetmap.org/way/1595537903
+# https://www.openstreetmap.org/way/1595537905
+# The Fujian DRC railway overview independently establishes that the
+# Yongpu passenger corridor connects the existing Fuxia line at Putian:
+# https://fgw.fujian.gov.cn/ztzl/tljsbgs/tlfg/201802/t20180202_808028.htm
+# Keep the original service bits in the published graph for the display layer.
+ROUTE_CROSSOVER_VERSION="202612212122-v1"
+ROUTE_CROSSOVER_MANIFEST_SHA256="4c8b92a4c7330b81f351420d37b25951a9fd115b048f539f8e5677839c976bdf"
+ROUTE_CROSSOVER_WAYS={504709:1595537903,504711:1595537905}
+
+
+def verified_current_route_crossovers(graph, geometry):
+    """Resolve only the two original public OSM ways in the pinned graph."""
+    if graph.version != ROUTE_CROSSOVER_VERSION:
+        return {}
+    if hashlib.sha256((graph.root/"manifest.json").read_bytes()).hexdigest()!=ROUTE_CROSSOVER_MANIFEST_SHA256:
+        return {}
+    found={}
+    for desc in graph.manifest["geometry"]:
+        requested=[i for i in ROUTE_CROSSOVER_WAYS if desc["first"]<=i<desc["first"]+desc["count"]]
+        if not requested:
+            continue
+        part=read_asset(graph.root,desc)
+        if part["version"]!=graph.version or part["first"]!=desc["first"]:
+            return {}
+        for i in requested:
+            off=i-part["first"]
+            if part["osmWays"][off]!=ROUTE_CROSSOVER_WAYS[i] or geometry[i]!=part["lines"][off]:
+                return {}
+            found[i]=part["osmWays"][off]
+    return found if found==ROUTE_CROSSOVER_WAYS else {}
+
+
+def apply_verified_route_crossovers(nodes, edges, geometry, ways, approved):
+    """Create a route-only edge view. Refuse the entire set on a mismatch.
+
+    Do not allow generic service yards, spurs, preserved, or industrial
+    railway edges, and do not alter geometry or station anchoring.
+    """
+    if not approved or any(ways.get(i) != way for i, way in approved.items()):
+        return edges
+    main_nodes={n for edge in edges if edge[4]&1 and not edge[4]&30 for n in edge[:2]}
+    for i in approved:
+        if type(i) is not int or not 0<=i<len(edges) or i>=len(geometry):
+            return edges
+        a,b,length,tag,flags=edges[i]
+        line=geometry[i]
+        if flags!=2 or a==b or not(0<length<=300) or a not in main_nodes or b not in main_nodes:
+            return edges
+        if len(line)<2 or tuple(line[0])!=tuple(nodes[a]) or tuple(line[-1])!=tuple(nodes[b]):
+            return edges
+        if any(len(pt)!=2 or not all(math.isfinite(v) for v in pt) for pt in line):
+            return edges
+        measured=sum(physical_distance(p,q) for p,q in zip(line,line[1:]))
+        if not math.isfinite(measured) or not .95*length<=measured<=1.05*length:
+            return edges
+    routed=list(edges)
+    for i in approved:
+        e=edges[i]
+        routed[i]=tuple(e[:4])+(e[4]&~2,)
+    return routed
+
+
+# The pinned current graph's three observed long freight reversals. The full
+# ordered original and replacement path fingerprints are independently audited
+# against both current passenger mainline tracks, not just a shared relation.
+# An unfamiliar route or station pair must follow ordinary conservative routing.
+ROUTE_CROSSOVER_CORRIDORS={
+    (("XWS","仙游"),("YTS","永泰"),1):("501fedb97a2f3c57d640e4e7c5496277e722b499bf5d97dd378bd588d5ce18f7","575b3049156082873ef1bfcd622a8ce60ee93e11567faff2602ca7bcd87b9097"),
+    (("YTS","永泰"),("HNS","惠安"),1):("30288e7e36c5385a1208c4fea668baa1bedc704d004373734fb349452e0b1f5f","ac45a63a5705d85da2f9da96c53db3976ef66cf45e73dee0bd6f7be74bf63d3a"),
+    (("YTS","永泰"),("XWS","仙游"),1):("b1f1ae44365c6fbfd897c284ffa63e11b6883402134cb70d9b61e13db7bbf8eb","1dd496edd167096cfb951f82875a1fd1814f9953f1ba05da18567e08133d5b1b"),
+}
+
+
+def route_fingerprint(path):
+    return hashlib.sha256(",".join(map(str,path)).encode("ascii")).hexdigest()
+
+
+def select_verified_crossover(route_key,baseline,replacement,original_edges,overlay_edges,nodes,geometry,starts,ends):
+    """Use only the three audited long freight loops; keep all other results."""
+    expected=ROUTE_CROSSOVER_CORRIDORS.get(route_key)
+    ids,alternatives=baseline; new_ids,new_alternatives=replacement
+    if not expected or (route_fingerprint(ids),route_fingerprint(new_ids))!=expected:
+        return baseline,original_edges
+    if not set(new_ids)&ROUTE_CROSSOVER_WAYS.keys() or not set(new_ids)<=set(new_alternatives):
+        return baseline,original_edges
+    if sum(original_edges[i][2] for i in ids)-sum(overlay_edges[i][2] for i in new_ids)<12000:
+        return baseline,original_edges
+    before=route_points(ids,original_edges,nodes,geometry,starts,ends)
+    after=route_points(new_ids,overlay_edges,nodes,geometry,starts,ends)
+    if not before or not after or (not distinct_alternate(before,alternatives,ids,geometry) and distinct_alternate(after,new_alternatives,new_ids,geometry)):
+        return baseline,original_edges
+    return replacement,overlay_edges
+
 
 def route_jobs(nodes, edges, jobs):
     source=Path(__file__).with_name("rail_missing_router.cpp")
@@ -120,11 +218,15 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
     all_lines=[]
     for ordinal in range(len(graph.manifest["geometry"])): all_lines.extend(graph.geometry(ordinal))
     if len(all_lines)!=len(graph.edges):raise ValueError("incomplete rail geometry")
+    crossover_ways=verified_current_route_crossovers(graph,all_lines)
     projection_receipts={}
     graph.nodes,graph.edges,all_lines,virtual_anchors=split_verified_station_vertices(
         stations,graph.stations,graph.nodes,graph.edges,all_lines,projection_edges_for_graph(graph),projection_receipts)
     geometry=all_lines.__getitem__
     matches,low_anchors=station_anchors(stations,graph.stations,graph.nodes,graph.edges,{i:list(v.values()) for i,v in anchor_hints.items()},geometry,virtual_anchors)
+    overlay_edges=apply_verified_route_crossovers(graph.nodes,graph.edges,all_lines,crossover_ways,ROUTE_CROSSOVER_WAYS)
+    original_edges=graph.edges
+    report["verifiedRouteCrossovers"]=sum(a[4]!=b[4] for a,b in zip(original_edges,overlay_edges))
     report["verifiedVertexAnchors"]=len(virtual_anchors)-len(projection_receipts)
     report["verifiedProjectedAnchors"]=len(projection_receipts)
     report["inferredAnchors"]=len(low_anchors)
@@ -161,11 +263,24 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
             groups[(p,q,profile)].append((tr,i,limit))
     ordered=sorted(groups.items(),key=lambda v:(-len(v[1]),v[0]))
     jobs=[(matches[p][1],matches[q][1],max(v[2] for v in members),profile) for (p,q,profile),members in ordered]
+    route_keys=[(tuple(stations[p][:2]),tuple(stations[q][:2]),profile) for (p,q,profile),members in ordered]
+    candidates={}
+    if overlay_edges is not original_edges:
+        positions=[i for i,key in enumerate(route_keys) if key in ROUTE_CROSSOVER_CORRIDORS]
+        if positions:
+            results=list(route_function(graph.nodes,overlay_edges,[jobs[i] for i in positions]))
+            if len(results)!=len(positions):raise ValueError("incomplete verified crossover response")
+            candidates=dict(zip(positions,results))
     used=0; total=0
-    for ((p,q,profile),members),(ids,alternatives) in zip(ordered,route_function(graph.nodes,graph.edges,jobs)):
+    for ((p,q,profile),members),baseline in zip(ordered,route_function(graph.nodes,original_edges,jobs)):
+        selected,edge_view=baseline,original_edges
+        if total in candidates:
+            selected,edge_view=select_verified_crossover(route_keys[total],baseline,candidates[total],original_edges,overlay_edges,graph.nodes,geometry,set(matches[p][1]),set(matches[q][1]))
+            if edge_view is overlay_edges:report["verifiedCrossoverJobs"]+=1
+        ids,alternatives=selected
         total+=1
         if not ids:report["disconnected_or_bounded"]+=len(members);continue
-        points=route_points(ids,graph.edges,graph.nodes,geometry,set(matches[p][1]),set(matches[q][1]))
+        points=route_points(ids,edge_view,graph.nodes,geometry,set(matches[p][1]),set(matches[q][1]))
         if not points or not set(ids)<=set(alternatives):
             report["invalid_geometry"]+=len(members);continue
         ambiguous=distinct_alternate(points,alternatives,ids,geometry)
@@ -187,7 +302,7 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
                 if matches_native_prior(points,prior):
                     path,coords=ids,points
                 else:
-                    path,coords=route_with_prior(alternatives,graph.edges,graph.nodes,geometry,
+                    path,coords=route_with_prior(alternatives,edge_view,graph.nodes,geometry,
                       set(matches[p][1]),set(matches[q][1]),prior,max(v[2] for v in eligible))
                 if not path:
                     uncertain.extend(eligible);continue
@@ -199,10 +314,10 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
             # confidence timetable estimate where no evidence resolves alternatives.
             if uncertain:choices.append((ids,points,uncertain,False,True))
         for path,coords,members,history_supported,confidence_low in choices:
-            length=sum(graph.edges[i][2] for i in path)
+            length=sum(edge_view[i][2] for i in path)
             timed=[(tr,i) for tr,i,limit in members if length<=limit]
             report["implausible_runtime"]+=len(members)-len(timed)
-            viable=[(tr,i) for tr,i in timed if follows_stop_order(tr,i,path,graph.edges,matches)]
+            viable=[(tr,i) for tr,i in timed if follows_stop_order(tr,i,path,edge_view,matches)]
             report["wrongStopOrder"]+=len(timed)-len(viable)
             if not viable:continue
             packed=[[round(x*10000,3),round(y*10000,3)] for x,y in coords]

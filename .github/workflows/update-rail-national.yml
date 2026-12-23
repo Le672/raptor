@@ -13,6 +13,7 @@ on:
       - 'scripts/rail_missing_geometry.py'
       - 'scripts/rail_missing_router.cpp'
       - 'scripts/test_rail_missing_geometry.py'
+      - 'scripts/test_rail_route_crossovers.py'
       - 'scripts/rail_service_grades.py'
       - 'scripts/refresh-rail-map.sh'
       - 'scripts/rail-map-release.py'
@@ -41,6 +42,7 @@ jobs:
           python -m unittest discover -s scripts -p test_build_rail_national.py
           python -m unittest discover -s scripts -p test_rail_national_corridor.py
           python -m unittest discover -s scripts -p test_rail_missing_geometry.py
+          python -m unittest discover -s scripts -p test_rail_route_crossovers.py
       # Existing pinned October corridor regression fixtures run against the
       # checkout baseline. Production must use exactly the same published graph
       # as the website deployment, never that historic test baseline.

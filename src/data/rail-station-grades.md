@@ -97,3 +97,7 @@ Seven additional precisely matched station identities: UBE 荔波 and QXE 黔西
 ## 2026-12-23: checks 47–51
 
 New stronger-source grades LZE 阆中3, DGY 丹凤3, HMY 神木3, OLY 商洛2, HUN 花园3; QAY 岐山 and TGY 潼关 remain grade 3, upgraded to directly published railway sources. Historical station-authored yearbook and modern identity cross-check support JUK 嘉祥3 as reference. MGH 明光3 is reference only: the 2020 modernized station report was located via search index but the article itself could not be directly opened, and consistent modern same-identity material is supplementary; the 2019 expected upgrade was not used. No historic/planning assertion is treated as today’s official rank.
+
+## 2026-12-23: checks 52–55
+
+New direct railway-published grades GPP 广平3 (2020 Beijing railway report), MAH 马鞍山2 (2026 Shanghai bureau report; not Maanshan East), LJX 龙江3 (2026 Qiqihar station division). VVX 恒地营 changes from a historical class 5 reference (https://zh.wikipedia.org/w/index.php?oldid=95561133) to class 4 according to the December 2026 responsible station division report; LHX 拉哈 remains class 3 with contemporary stronger railway source (previous reference https://zh.wikipedia.org/w/index.php?oldid=95653410). Identity and scheduled service checked, no inference from station traffic.
