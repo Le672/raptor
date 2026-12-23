@@ -19,9 +19,13 @@ export function mtrLiveryModel(train: { code: string; trainsetModel: string | nu
   }
   if (train.trainsetOwner && !isMtrOwner(train.trainsetOwner)) return model;
   if (model && !conventional380A(model)) return model;
+  // Invalid calendar dates and expired timetable editions cannot imply a livery.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(context.date)) return model;
+  const millis = Date.parse(context.date + "T00:00:00Z");
+  if (!Number.isFinite(millis) || new Date(millis).toISOString().slice(0, 10) !== context.date) return model;
   const edition = timetable.editions.find(item => context.date >= item.validFrom && (!item.validThrough || context.date <= item.validThrough));
-  if (!edition || !/^\d{4}-\d{2}-\d{2}$/.test(context.date)) return model;
-  const service = timetable.groups.find(group => group.trains.includes(train.code));
+  if (!edition) return model;
+  const service = edition.groups.find(group => group.trains.includes(train.code));
   if (!service || !context.fromCode || !context.toCode) return model;
   const from = service.corridor.indexOf(context.fromCode), to = service.corridor.indexOf(context.toCode);
   const towardsHongKong = Number(train.code.slice(1)) % 2 === 1;

@@ -1,126 +1,348 @@
 {
   "checkedAt": "2026-09-30",
-  "publicationCheckedAt": "2026-12-09",
-  "note": "Manually verified orange Vibrant Express dots on all three pages of both MTR editions. Both editions mark the same 77 services. G6585 and weekend-only G5679/G5680/G5865/G5866 are not marked. This list does not assert that a service runs on every date.",
+  "publicationCheckedAt": "2026-12-23",
+  "note": "Historic original edition is preserved, while the October 11–December 27 and December 28 onward editions use the orange Vibrant Express dots verified from the official MTR timetable. Pink flexible-trip stars alone do not indicate MTR trainset operation. A scheduled service does not guarantee the physical vehicle.",
   "editions": [
     {
       "validFrom": "2026-07-01",
       "validThrough": "2026-10-10",
       "source": null,
-      "historicalSourceNote": "The original operator URL now serves the October 11 edition."
+      "historicalSourceNote": "The original operator URL now serves the October 11 edition.",
+      "groups": [
+        {
+          "corridor": [
+            "IOQ",
+            "NZQ",
+            "XJA"
+          ],
+          "trains": [
+            "G5620",
+            "G5621",
+            "G5622",
+            "G5623",
+            "G5624",
+            "G5625",
+            "G5626",
+            "G5627",
+            "G5628",
+            "G5629",
+            "G5630",
+            "G5631",
+            "G5632",
+            "G5633",
+            "G5634",
+            "G5635",
+            "G5636",
+            "G5637",
+            "G5638",
+            "G5639",
+            "G5640",
+            "G5641",
+            "G5642",
+            "G5643",
+            "G5644",
+            "G5645",
+            "G5646",
+            "G5647",
+            "G5648",
+            "G5649",
+            "G5650",
+            "G5651",
+            "G5652",
+            "G5653",
+            "G5654",
+            "G5655"
+          ]
+        },
+        {
+          "corridor": [
+            "NZQ",
+            "XJA"
+          ],
+          "trains": [
+            "G5805",
+            "G5806",
+            "G5807",
+            "G5808",
+            "G5809",
+            "G5810",
+            "G5811",
+            "G5812",
+            "G5813",
+            "G5814",
+            "G5815",
+            "G5816",
+            "G5817",
+            "G5818",
+            "G5819",
+            "G5820",
+            "G5821",
+            "G5822",
+            "G5823",
+            "G5824",
+            "G5825",
+            "G5826",
+            "G5827",
+            "G5828",
+            "G5829",
+            "G5830",
+            "G5831",
+            "G5832",
+            "G5857",
+            "G5858",
+            "G5859",
+            "G5860",
+            "G5861",
+            "G5862"
+          ]
+        },
+        {
+          "corridor": [
+            "IZQ",
+            "QSQ",
+            "IUQ",
+            "IMQ",
+            "IOQ",
+            "NZQ",
+            "XJA"
+          ],
+          "trains": [
+            "G6581",
+            "G6582",
+            "G6583",
+            "G6584",
+            "G6586",
+            "G6587",
+            "G6588"
+          ]
+        }
+      ]
     },
     {
       "validFrom": "2026-10-11",
+      "validThrough": "2026-12-27",
+      "source": "https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable.pdf",
+      "historicalSourceNote": null,
+      "groups": [
+        {
+          "corridor": [
+            "IOQ",
+            "NZQ",
+            "XJA"
+          ],
+          "trains": [
+            "G5620",
+            "G5621",
+            "G5622",
+            "G5623",
+            "G5624",
+            "G5625",
+            "G5626",
+            "G5627",
+            "G5628",
+            "G5629",
+            "G5630",
+            "G5631",
+            "G5632",
+            "G5633",
+            "G5634",
+            "G5635",
+            "G5636",
+            "G5637",
+            "G5638",
+            "G5639",
+            "G5640",
+            "G5641",
+            "G5642",
+            "G5643",
+            "G5644",
+            "G5645",
+            "G5646",
+            "G5647",
+            "G5648",
+            "G5649",
+            "G5650",
+            "G5651",
+            "G5652",
+            "G5653",
+            "G5654",
+            "G5655"
+          ]
+        },
+        {
+          "corridor": [
+            "NZQ",
+            "XJA"
+          ],
+          "trains": [
+            "G5805",
+            "G5806",
+            "G5807",
+            "G5808",
+            "G5809",
+            "G5810",
+            "G5811",
+            "G5812",
+            "G5813",
+            "G5814",
+            "G5815",
+            "G5816",
+            "G5817",
+            "G5818",
+            "G5819",
+            "G5820",
+            "G5821",
+            "G5822",
+            "G5823",
+            "G5824",
+            "G5825",
+            "G5826",
+            "G5827",
+            "G5828",
+            "G5829",
+            "G5830",
+            "G5831",
+            "G5832",
+            "G5858",
+            "G5859",
+            "G5860",
+            "G5861",
+            "G5862"
+          ]
+        },
+        {
+          "corridor": [
+            "IZQ",
+            "QSQ",
+            "IUQ",
+            "IMQ",
+            "IOQ",
+            "NZQ",
+            "XJA"
+          ],
+          "trains": [
+            "G6581",
+            "G6584",
+            "G6586",
+            "G6587",
+            "G6588"
+          ]
+        }
+      ]
+    },
+    {
+      "validFrom": "2026-12-28",
       "validThrough": null,
-      "source": "https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable.pdf"
-    }
-  ],
-  "groups": [
-    {
-      "corridor": [
-        "IOQ",
-        "NZQ",
-        "XJA"
-      ],
-      "trains": [
-        "G5620",
-        "G5621",
-        "G5622",
-        "G5623",
-        "G5624",
-        "G5625",
-        "G5626",
-        "G5627",
-        "G5628",
-        "G5629",
-        "G5630",
-        "G5631",
-        "G5632",
-        "G5633",
-        "G5634",
-        "G5635",
-        "G5636",
-        "G5637",
-        "G5638",
-        "G5639",
-        "G5640",
-        "G5641",
-        "G5642",
-        "G5643",
-        "G5644",
-        "G5645",
-        "G5646",
-        "G5647",
-        "G5648",
-        "G5649",
-        "G5650",
-        "G5651",
-        "G5652",
-        "G5653",
-        "G5654",
-        "G5655"
-      ]
-    },
-    {
-      "corridor": [
-        "NZQ",
-        "XJA"
-      ],
-      "trains": [
-        "G5805",
-        "G5806",
-        "G5807",
-        "G5808",
-        "G5809",
-        "G5810",
-        "G5811",
-        "G5812",
-        "G5813",
-        "G5814",
-        "G5815",
-        "G5816",
-        "G5817",
-        "G5818",
-        "G5819",
-        "G5820",
-        "G5821",
-        "G5822",
-        "G5823",
-        "G5824",
-        "G5825",
-        "G5826",
-        "G5827",
-        "G5828",
-        "G5829",
-        "G5830",
-        "G5831",
-        "G5832",
-        "G5857",
-        "G5858",
-        "G5859",
-        "G5860",
-        "G5861",
-        "G5862"
-      ]
-    },
-    {
-      "corridor": [
-        "IZQ",
-        "QSQ",
-        "IUQ",
-        "IMQ",
-        "IOQ",
-        "NZQ",
-        "XJA"
-      ],
-      "trains": [
-        "G6581",
-        "G6582",
-        "G6583",
-        "G6584",
-        "G6586",
-        "G6587",
-        "G6588"
+      "source": "https://www.highspeed.mtr.com.hk/res/pdf/short-haul-train-timetable-new.pdf",
+      "historicalSourceNote": null,
+      "groups": [
+        {
+          "corridor": [
+            "IOQ",
+            "NZQ",
+            "XJA"
+          ],
+          "trains": [
+            "T5776",
+            "T5777",
+            "T5778",
+            "T5779",
+            "T5780",
+            "T5781",
+            "T5782",
+            "T5783",
+            "T5784",
+            "T5785",
+            "T5786",
+            "T5787",
+            "T5788",
+            "T5789",
+            "T5790",
+            "T5791",
+            "T5792",
+            "T5793",
+            "T5794",
+            "T5795",
+            "T5796",
+            "T5797",
+            "T5798",
+            "T5799",
+            "T5800",
+            "T5801",
+            "T5802",
+            "T5803",
+            "T5804",
+            "T5805",
+            "T5806",
+            "T5807",
+            "T5808",
+            "T5809",
+            "T5810",
+            "T5811"
+          ]
+        },
+        {
+          "corridor": [
+            "NZQ",
+            "XJA"
+          ],
+          "trains": [
+            "T5703",
+            "T5704",
+            "T5705",
+            "T5706",
+            "T5707",
+            "T5708",
+            "T5709",
+            "T5710",
+            "T5711",
+            "T5712",
+            "T5713",
+            "T5714",
+            "T5715",
+            "T5716",
+            "T5717",
+            "T5718",
+            "T5719",
+            "T5720",
+            "T5721",
+            "T5722",
+            "T5723",
+            "T5724",
+            "T5725",
+            "T5726",
+            "T5727",
+            "T5728",
+            "T5729",
+            "T5730",
+            "T5755",
+            "T5756",
+            "T5757",
+            "T5758",
+            "T5759",
+            "T5760"
+          ]
+        },
+        {
+          "corridor": [
+            "IZQ",
+            "QSQ",
+            "IUQ",
+            "IMQ",
+            "IOQ",
+            "NZQ",
+            "XJA"
+          ],
+          "trains": [
+            "T5681",
+            "T5682",
+            "T5683",
+            "T5684",
+            "T5686",
+            "T5687",
+            "T5688"
+          ]
+        }
       ]
     }
   ]

@@ -6,6 +6,7 @@ import type { NationalStation, NationalTimetable } from "./rail-national";
 export const railwayGradeLabels = ["特等站", "一等站", "二等站", "三等站", "四等站", "五等站"] as const;
 export const stationGradeStatusLabels = {
   "undetermined-reference": "明确未定等 · 公开资料参考",
+  "passenger-halt-reference": "旅客乘降所 · 公开资料参考",
   "guangdong-intercity-grade-unpublished": "广东城际 · 站等未公开",
   "mtr-grade-unpublished": "港铁 · 站等未公开",
 } as const;
@@ -22,6 +23,20 @@ const publicGradeReferenceUrls = new Set([
   "https://gz.people.com.cn/n2/2020/1018/c194849-34356718.html",
   "https://news.sina.cn/2019-12-30/detail-iihnzhfz9169389.d.html?wm=3049_0015",
   "https://news.2500sz.com/doc/2020/05/27/588976.shtml",
+  "https://bkso.baidu.com/item/%E6%98%86%E9%98%B3%E7%AB%99/66749834?fromModule=lemma_inlink",
+  "https://jt.dushiquan.net/train/station/2792/",
+  "https://jt.dushiquan.net/train/station/3361/",
+  "https://m.thepaper.cn/newsDetail_forward_25499347",
+  "https://mjt.dushiquan.net/train/station/3587/",
+  "https://tool.huiruisoft.com/train/station/23475.html",
+  "https://tool.huiruisoft.com/train/station/65824.html",
+  "https://tool.huiruisoft.com/train/station/65830.html",
+  "https://tool.huiruisoft.com/train/station/65839.html",
+  "https://tool.huiruisoft.com/train/station/65842.html",
+  "https://tool.huiruisoft.com/train/station/65845.html",
+  "https://www.gaotie.com.cn/chezhan/changchunxi.html",
+  "https://www.gaotie.com.cn/chezhan/daqingzhan.html",
+  "https://www.maigoo.com/citiao/355308.html",
 ]);
 for (const [code, name, grade, source] of referenceGrades as [string, string, number, string][]) {
   if (!/^[A-Z]{3}$/.test(code) || !name || !Number.isInteger(grade) || !railwayGradeLabels[grade] ||
@@ -53,7 +68,7 @@ for (const [code, name, status, source] of stationStatuses) {
   const key = identity(code, name);
   if (statusConflicts.has(key)) continue;
   const value = status as StationGradeStatus;
-  if (value === "undetermined-reference" && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source)) continue;
+  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source)) continue;
   const previous = statusByIdentity.get(key);
   if (previous && previous.status !== value) {
     statusByIdentity.delete(key); statusConflicts.add(key);

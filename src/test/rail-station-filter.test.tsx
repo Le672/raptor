@@ -30,7 +30,7 @@ it("uses formal grades only for exact documented identities, not traffic or stat
   expect(railwayStationGrade(fixture.stations[0])?.grade).toBe(0);
   expect(railwayStationGrade(fixture.stations[3])).toBeUndefined();
   expect(railwayStationGrade(["AAA", "北京南", 116, 39])).toBeUndefined();
-  expect(railwayStationGrade(["FYX", "富裕", 124.45, 47.80])).toMatchObject({ grade: 3, reference: true });
+  expect(railwayStationGrade(["FYX", "富裕", 124.45, 47.80])).toMatchObject({ grade: 3, reference: false });
   expect(railwayStationGrade(["FYX", "非富裕", 124.45, 47.80])).toBeUndefined();
   expect(railwayStationGrade(fixture.stations[1])).toMatchObject({ grade: 1, reference: false });
   expect(scheduledStationServiceCounts(fixture, date)).toEqual([30, 1, 0, 0, 30]);
@@ -141,4 +141,41 @@ it("loads the second nationwide station grade evidence batch without conflating 
   expect(lib.railwayStationGrade(["EGY","西安西",108,34])).toMatchObject({grade:4,reference:false});
   expect(lib.railwayStationGrade(["EGY","莲湖",108,34])).toBeUndefined();
   expect(lib.railwayStationGrade(["ZXC","正镶白旗",115,42])?.source).toMatch(/^https:\/\/www\.xlgl\.gov\.cn/);
+});
+
+it("loads reviewed station grades and separate passenger-halt statuses without conflating identities", async () => {
+  const lib = await import("../lib/rail-national-stations");
+  const official = (await import("../data/rail-station-grades.json")).default;
+  const references = (await import("../data/rail-station-grade-references.json")).default;
+  const statuses = (await import("../data/rail-station-grade-status.json")).default;
+  const keys = [...official, ...references, ...statuses].map(([code, name]) => code + "/" + name);
+  expect(new Set(keys).size).toBe(keys.length);
+  expect(official.length).toBeGreaterThanOrEqual(252);
+  expect(official.length + references.length).toBeGreaterThanOrEqual(1939);
+  expect(statuses.length).toBeGreaterThanOrEqual(161);
+  for (const [code, name, grade, reference] of [
+    ["SYM","石林西",4,false], ["WIM","瓦窑田",5,false], ["ART","阿尔山",3,false],
+    ["TQT","太阳升",3,false], ["HYW","红花园",5,false], ["NTR","南屯",5,false],
+    ["UQW","梁平",3,false], ["YYX","雅鲁",4,false], ["KOB","克东",4,false],
+    ["YJW","迎祥街",5,false], ["JAB","鸡西西",2,false], ["JTB","金山屯",4,false],
+    ["NXG","南昌西",1,true], ["HEQ","衡山西",2,true],
+  ] as const) {
+    expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});
+    expect(lib.railwayStationGrade([code,`非${name}`,0,0])).toBeUndefined();
+  }
+  for (const [code,name] of [["TQX","图强"],["LNB","兰岗"],["YNB","永安乡"],["YDM","尹地"],
+    ["XFM","小月旧"],["YHM","羊臼河"],["XEM","小村"],["LGM","龙骨甸"],["PGX","盘古"]] as const) {
+    expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
+    expect(lib.railwayStationGradeStatus([code,name,0,0])).toMatchObject({status:"passenger-halt-reference"});
+    expect(lib.railwayStationGradeStatus([code,`非${name}`,0,0])).toBeUndefined();
+  }
+  for (const [code,name] of [["CJX","成吉思汗"],["HIM","黑井"],["LBM","龙塘坝"]] as const) {
+    expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
+    expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
+  }
+  const stations: NationalStation[] = [["PGX","盘古",123,52],["WIM","瓦窑田",104,25],["AAA","无记录",0,0]];
+  const model=lib.stationDisplayModel({...fixture,stations,trains:[]},date);
+  expect(model.byMode.get("grade-status-passenger-halt-reference")?.map(s=>s[0])).toEqual(["PGX"]);
+  expect(model.byMode.get("grade-5")?.map(s=>s[0])).toEqual(["WIM"]);
+  expect(model.knownGradeCount + model.identifiedStatusCount + model.unknownGradeCount).toBe(stations.length);
 });

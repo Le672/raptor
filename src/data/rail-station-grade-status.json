@@ -150,5 +150,14 @@
   ["ZRQ","樟木头东","guangdong-intercity-grade-unpublished","https://gzw.gz.gov.cn/qy/qydt/content/post_10911971.html"],
   ["ZTA","中堂","guangdong-intercity-grade-unpublished","https://gzw.gz.gov.cn/qy/qydt/content/post_10911971.html"],
   ["ZUA","竹料","guangdong-intercity-grade-unpublished","https://gzw.gz.gov.cn/qy/qydt/content/post_10911971.html"],
-  ["XJA","香港西九龙","mtr-grade-unpublished","https://www.td.gov.hk/sc/transport_in_hong_kong/public_transport/railways/index.html"]
+  ["XJA","香港西九龙","mtr-grade-unpublished","https://www.td.gov.hk/sc/transport_in_hong_kong/public_transport/railways/index.html"],
+  ["TQX", "图强", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95598789"],
+  ["LNB", "兰岗", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95598789"],
+  ["YNB", "永安乡", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95598789"],
+  ["YDM", "尹地", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95551286"],
+  ["XFM", "小月旧", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95144275"],
+  ["YHM", "羊臼河", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95144278"],
+  ["XEM", "小村", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95144289"],
+  ["LGM", "龙骨甸", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95365977"],
+  ["PGX", "盘古", "passenger-halt-reference", "https://zh.wikipedia.org/w/index.php?oldid=95511517"]
 ]
