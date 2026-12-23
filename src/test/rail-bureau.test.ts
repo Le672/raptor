@@ -182,3 +182,92 @@ it("same-service alias is date-bound, needs every stop and second and a non-conf
  expect(resolveNationalRailOperator(candidate,new Map(),buildBureauReferences([["V6520",candidate.trainNo,"沈阳局",1797719142803],[candidate.code,candidate.trainNo,"北京局",now-1000]]))).toMatchObject({operator:"北京局",operatorEvidence:"cached-reference"});
  expect(resolveNationalRailOperator({...candidate,guangdongIntercity:true},new Map(),donorRef).operator).toBe("广州地铁");
 });
+
+it("limits fifth and sixth publication batches to exact current train identities, retaining source priorities",()=>{
+ const date="2026-12-23";
+ const records=[
+  [
+    "G1191",
+    "38000G119107",
+    "JOF",
+    "焦作",
+    "IOQ",
+    "深圳北",
+    "郑州局"
+  ],
+  [
+    "G3419",
+    "38000G341901",
+    "KFF",
+    "开封",
+    "YKE",
+    "宜宾",
+    "郑州局"
+  ],
+  [
+    "G3420",
+    "77000G342000",
+    "YKE",
+    "宜宾",
+    "ZAF",
+    "郑州东",
+    "郑州局"
+  ],
+  [
+    "G2031",
+    "38000G203108",
+    "ZAF",
+    "郑州东",
+    "HAN",
+    "宜昌东",
+    "郑州局"
+  ],
+  [
+    "D2822",
+    "88000D282210",
+    "XNO",
+    "西宁",
+    "TNV",
+    "太原南",
+    "青藏局"
+  ],
+  [
+    "C537",
+    "1g0000C53702",
+    "DFT",
+    "大连北",
+    "DUT",
+    "丹东",
+    "沈阳局"
+  ],
+  [
+    "C539",
+    "1g0000C53903",
+    "DFT",
+    "大连北",
+    "DUT",
+    "丹东",
+    "沈阳局"
+  ],
+  [
+    "C541",
+    "1g0000C54106",
+    "DFT",
+    "大连北",
+    "DUT",
+    "丹东",
+    "沈阳局"
+  ]
+];
+ for(const [code,trainNo,fromCode,from,toCode,to,bureau] of records){
+  const candidate={date,code,trainNo,fromCode,from,toCode,to};
+  expect(resolveNationalRailOperator(candidate,new Map(),new Map())).toMatchObject({operator:bureau,operatorEvidence:"railway-operator-publication",official:undefined});
+  expect(resolveNationalRailOperator({...candidate,date:"2027-01-03"},new Map(),new Map())).toMatchObject({operator:bureau,official:undefined});
+  for(const mismatch of [{date:"2026-12-18"},{date:"2027-02-29"},{code:code+"0"},{trainNo:trainNo+"0"},{fromCode:"BAD"},{from:"错误"},{toCode:"BAD"},{to:"错误"}])expect(resolveNationalRailOperator({...candidate,...mismatch},new Map(),new Map()).operator).toBeUndefined();
+  const historical=buildBureauReferences([[code,trainNo,"北京局",now-86400000]]);
+  expect(resolveNationalRailOperator(candidate,new Map(),historical)).toMatchObject({operator:"北京局",operatorEvidence:"cached-reference",official:undefined});
+  const proof=buildBureauIndex([evidence({...candidate,queryDate:date,bureau:"上海局",rawBureau:"上海"})],now);
+  expect(resolveNationalRailOperator(candidate,proof,historical)).toMatchObject({operator:"上海局",operatorEvidence:"official-dated",official:"上海局"});
+  expect(resolveNationalRailOperator(candidate,proof,historical,true)).toMatchObject({operator:"港铁",operatorEvidence:"independent-schedule"});
+ }
+});

@@ -20,6 +20,22 @@ const grades = new Map<string, LocatedGrade>();
 const conflicts = new Set<string>();
 // In addition to immutable Wikipedia revisions, explicitly sourced historical media reports remain references, not certified grades.
 const publicGradeReferenceUrls = new Set([
+  "https://www.jiemian.com/article/11730028.html",
+  "https://mjt.dushiquan.net/train/station/503/",
+  "https://jt.dushiquan.net/train/station/2456/",
+  "https://mjt.dushiquan.net/train/station/2336/",
+  "https://jt.dushiquan.net/train/station/585/",
+  "https://tool.huiruisoft.com/train/station/22516.html",
+  "https://jt.dushiquan.net/train/station/2663/",
+  "https://www.laoyancheng.com/point/400.html",
+  "https://www.gaotie.com.cn/chezhan/sipingdong.html",
+  "https://jt.dushiquan.net/train/station/3150/",
+  "https://news.iqilu.com/shandong/shandonggedi/20260519/5915326.shtml",
+  "https://www.gaotie.com.cn/chezhan/chengdenanzhan.html",
+  "https://train.hao86.com/%E5%AE%89%E9%A1%BA%E8%A5%BF/",
+  "https://www.gaotie.com.cn/chezhan/puningzhan.html",
+  "https://bkso.baidu.com/item/%E9%AB%98%E7%A2%91%E5%BA%97%E7%AB%99/6863810?fromModule=lemma_inlink",
+  "https://mjt.dushiquan.net/train/station/1025/",
   "https://mjt.dushiquan.net/train/station/3495/",
   "https://bkso.baidu.com/item/%E5%B9%BF%E5%AE%81%E7%AB%99/13236014?fromModule=lemma_inlink",
   "https://jt.dushiquan.net/train/station/3186/",

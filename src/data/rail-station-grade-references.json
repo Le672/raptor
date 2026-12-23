@@ -1674,5 +1674,21 @@
   ["HPP", "邯郸东", 1, "https://jt.dushiquan.net/train/station/959/"],
   ["FCQ", "肇庆东", 2, "https://mjt.dushiquan.net/train/station/3495/"],
   ["FBQ", "广宁", 3, "https://bkso.baidu.com/item/%E5%B9%BF%E5%AE%81%E7%AB%99/13236014?fromModule=lemma_inlink"],
-  ["WRQ", "阳江", 2, "https://jt.dushiquan.net/train/station/3186/"]
+  ["WRQ", "阳江", 2, "https://jt.dushiquan.net/train/station/3186/"],
+  ["DIP","德州东",1,"https://news.iqilu.com/shandong/shandonggedi/20260519/5915326.shtml"],
+  ["IVP","承德南",1,"https://www.gaotie.com.cn/chezhan/chengdenanzhan.html"],
+  ["ASE","安顺西",1,"https://train.hao86.com/%E5%AE%89%E9%A1%BA%E8%A5%BF/"],
+  ["PEQ","普宁",2,"https://www.gaotie.com.cn/chezhan/puningzhan.html"],
+  ["GBP","高碑店",2,"https://bkso.baidu.com/item/%E9%AB%98%E7%A2%91%E5%BA%97%E7%AB%99/6863810?fromModule=lemma_inlink"],
+  ["HVZ","合浦",3,"https://mjt.dushiquan.net/train/station/1025/"],
+  ["DOP","定州东",2,"https://tool.huiruisoft.com/train/station/22516.html"],
+  ["TOU","桐城东",2,"https://jt.dushiquan.net/train/station/2663/"],
+  ["FNU","阜宁南",2,"https://www.laoyancheng.com/point/400.html"],
+  ["PPT","四平东",1,"https://www.gaotie.com.cn/chezhan/sipingdong.html"],
+  ["YAE","雅安",2,"https://jt.dushiquan.net/train/station/3150/"],
+  ["CYE","朝阳湖",4,"https://www.jiemian.com/article/11730028.html"],
+  ["DEE","大邑",3,"https://mjt.dushiquan.net/train/station/503/"],
+  ["SDU","舒城东",3,"https://jt.dushiquan.net/train/station/2456/"],
+  ["SXA","邵阳西",3,"https://mjt.dushiquan.net/train/station/2336/"],
+  ["DKA","洞口",3,"https://jt.dushiquan.net/train/station/585/"]
 ]

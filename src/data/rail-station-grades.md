@@ -35,3 +35,21 @@ The audited schedule SHA256 is `6d18cd8db8005b2b2e900533f072d3b798fd285e1e823965
 ## 2026-12-23 thirteenth evidence pass
 
 Added cross-checked reference-only numeric grades for Zhaoqing East (FCQ, grade 2), Yangjiang (WRQ, grade 2), and Guangning (FBQ, grade 3); all exact timetable identities. Discordant sources for Xiaolan, Xinhui, Guzhen, Zhongshan North, Longchuan, Sanshui South, and code-swapped Qidong/Qiyang are excluded. The same audited schedule now records 1,946 numeric grades (270 direct-source, 1,676 reference), 163 independent statuses, and 1,212 unknown.
+
+## 2026-12-23 fourteenth evidence pass
+
+Added seven exact timetable identities: Deqing (DRH, third class, the existing station expressly differentiated from Deqing West in the Huzhou government-hosted 2022 forest park document); six reference-only grades (Dezhou East DIP first, Chengde South IVP first, Anshun West ASE first, Puning PEQ second, Gaobeidian GBP second, Hepu HVZ third). Dezhou East is explicitly described as first class in a dated 2026 Shandong Broadcasting retrospective of 2016; the other five are cross-checked station-specific references, not certified current station registers. Ninghai, disputed Wuhan/Nanchang/Hengyang East, and ambiguous alternative station identities remain unresolved. No grade inferred from traffic, location, or nearby station rank.
+
+For the same audited roster, 1,953 numeric grades (271 direct-source, 1,682 references), 163 separately documented statuses, and 1,205 unknown.
+
+## 2026-12-23 fifteenth evidence pass
+
+Funing East (FDU) explicitly described as second class in the 2023 county government-hosted environmental impact report for its freight connection road. Five additional rank entries are reference-only: Dingzhou East DOP second, Tongcheng East TOU second, Funing South FNU second, Siping East PPT first, Ya'an YAE second. Each is matched to the exact current operating station and cross-checked against multiple station-specific references rather than the grade of a parent station or nearby station. In particular the former Siyang station (now Zhuangwei) is not the modern Siyang and its fourth-class grade has not been copied. No ranking inferred from design scale alone.
+
+Combined with the fourteenth evidence pass the same timetable has 1,959 numeric grades (272 direct-source, 1,687 references), 163 separate documented statuses, 1,199 unknown.
+
+## 2026-12-23 sixteenth evidence pass
+
+Added five reference-only grades: Chaoyanghu CYE fourth, Dayi DEE third, Shucheng East SDU third, Shaoyang West SXA third, Dongkou DKA third. Chaoyanghu is explicitly reported as an existing fourth-class passenger station in the September 2024 Chengdu government account republished by Jiemian; the later/current source outweighs construction-era references. Shucheng East has the same explicit grade in the 2019 county planning document and current published timetable reference. The remaining three are cross-checked station-specific references. Chongzhou has incompatible reports and remains unresolved; the rebuilt Pujiang is not given a pre-expansion rank, and Yangqiao under the Huaiheng line cannot receive the closed older Jingguang station's grade.
+
+Combined with passes fourteen and fifteen the same 3321 identities have 1964 numeric ranks (272 direct-source, 1692 references), 163 documented statuses and 1194 unknown.

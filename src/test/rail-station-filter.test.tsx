@@ -206,3 +206,159 @@ it("recognizes new station grade evidence, references and official-source passen
  expect(lib.railwayStationGrade(["HVQ","衡阳东",0,0])).toBeUndefined();
  expect(lib.railwayStationGrade(["WHN","武汉",0,0])).toBeUndefined();
 });
+
+
+it("adds independently sourced station ranks with exact code and name", async () => {
+  const lib = await import("../lib/rail-national-stations");
+  for (const [code,name,grade,source,reference] of [
+  [
+    "DRH",
+    "德清",
+    3,
+    "https://custom.huzhou.gov.cn/DFS/file/2022/12/02/2022120215210472896fja4.pdf#page=10",
+    false
+  ],
+  [
+    "DIP",
+    "德州东",
+    1,
+    "https://news.iqilu.com/shandong/shandonggedi/20260519/5915326.shtml",
+    true
+  ],
+  [
+    "IVP",
+    "承德南",
+    1,
+    "https://www.gaotie.com.cn/chezhan/chengdenanzhan.html",
+    true
+  ],
+  [
+    "ASE",
+    "安顺西",
+    1,
+    "https://train.hao86.com/%E5%AE%89%E9%A1%BA%E8%A5%BF/",
+    true
+  ],
+  [
+    "PEQ",
+    "普宁",
+    2,
+    "https://www.gaotie.com.cn/chezhan/puningzhan.html",
+    true
+  ],
+  [
+    "GBP",
+    "高碑店",
+    2,
+    "https://bkso.baidu.com/item/%E9%AB%98%E7%A2%91%E5%BA%97%E7%AB%99/6863810?fromModule=lemma_inlink",
+    true
+  ],
+  [
+    "HVZ",
+    "合浦",
+    3,
+    "https://mjt.dushiquan.net/train/station/1025/",
+    true
+  ]
+] as const) {
+    expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,source,reference});
+    expect(lib.railwayStationGrade([code,`非${name}`,0,0])).toBeUndefined();
+    expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
+  }
+});
+
+
+it("strictly matches further public rank references and Funing East government record", async () => {
+  const lib = await import("../lib/rail-national-stations");
+  for (const [code,name,grade,source,reference] of [
+  [
+    "FDU",
+    "阜宁东",
+    2,
+    "https://www.funing.gov.cn/attach/0/0124ab7764e74c499f47b53a3e71eb02.pdf#page=15",
+    false
+  ],
+  [
+    "DOP",
+    "定州东",
+    2,
+    "https://tool.huiruisoft.com/train/station/22516.html",
+    true
+  ],
+  [
+    "TOU",
+    "桐城东",
+    2,
+    "https://jt.dushiquan.net/train/station/2663/",
+    true
+  ],
+  [
+    "FNU",
+    "阜宁南",
+    2,
+    "https://www.laoyancheng.com/point/400.html",
+    true
+  ],
+  [
+    "PPT",
+    "四平东",
+    1,
+    "https://www.gaotie.com.cn/chezhan/sipingdong.html",
+    true
+  ],
+  [
+    "YAE",
+    "雅安",
+    2,
+    "https://jt.dushiquan.net/train/station/3150/",
+    true
+  ]
+] as const) {
+    expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,source,reference});
+    expect(lib.railwayStationGrade([code,`非${name}`,0,0])).toBeUndefined();
+    expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
+  }
+  expect(lib.railwayStationGrade(["MPH","泗阳",0,0])).toBeUndefined();
+});
+
+
+it("adds explicitly published ranks while leaving conflicting and redeveloped stations unresolved", async () => {
+  const lib = await import("../lib/rail-national-stations");
+  for (const [code,name,grade,source] of [
+  [
+    "CYE",
+    "朝阳湖",
+    4,
+    "https://www.jiemian.com/article/11730028.html"
+  ],
+  [
+    "DEE",
+    "大邑",
+    3,
+    "https://mjt.dushiquan.net/train/station/503/"
+  ],
+  [
+    "SDU",
+    "舒城东",
+    3,
+    "https://jt.dushiquan.net/train/station/2456/"
+  ],
+  [
+    "SXA",
+    "邵阳西",
+    3,
+    "https://mjt.dushiquan.net/train/station/2336/"
+  ],
+  [
+    "DKA",
+    "洞口",
+    3,
+    "https://jt.dushiquan.net/train/station/585/"
+  ]
+] as const) {
+    expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,source,reference:true});
+    expect(lib.railwayStationGrade([code,`非${name}`,0,0])).toBeUndefined();
+    expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
+  }
+  for (const [code,name] of [["CZE","崇州"],["PJE","蒲江"],["YQA","杨桥"]] as const) expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
+});

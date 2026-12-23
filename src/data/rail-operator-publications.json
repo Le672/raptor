@@ -685,6 +685,281 @@
         }
       ],
       "stableIdentity": true
+    },
+    {
+      "code": "G1191",
+      "trainNo": "38000G119107",
+      "fromCode": "JOF",
+      "toCode": "IOQ",
+      "to": "深圳北",
+      "bureau": "郑州局",
+      "dates": [
+        "2026-12-20",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://henan.sina.cn/city/csgz/2026-03-04/detail-inhpvpqk3863400.d.html",
+          "publicationDate": "2026-03-04",
+          "publisher": "政府网站（新浪河南转载）",
+          "claim": "国铁集团郑州局郑州客运段在焦作开往深圳北的G1191次列车上 元宵主题活动由郑州客运段及列车工作人员执行；同方向两端。"
+        },
+        {
+          "url": "https://www.sohu.com/a/973194828_121123750",
+          "publicationDate": "2026-01-05",
+          "publisher": "郑州铁路企业资讯（搜狐转载，来源综合）",
+          "claim": "郑州客运段高铁四队党总支在G1191次列车上举办了 同编号多次列车客运工作，辅助印证。"
+        },
+        {
+          "url": "https://swj.zhengzhou.gov.cn/swdt/8338862.jhtml",
+          "publicationDate": "2024-04-15",
+          "publisher": "郑州市商务局（河南日报报道）",
+          "claim": "郑州客运段团委在G1191次列车上开展国家安全教育宣传活动 官方政府页面保存同段该车客运活动。"
+        },
+        {
+          "url": "https://static.nfnews.com/content/202611/21/c13009408.html",
+          "publicationDate": "2026-11-21",
+          "publisher": "南方+（铁路部门）",
+          "claim": "焦作—深圳北G1191次 同编号、同方向最新官方铁路公告端点；施工公告的提供方不是担当证据。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "焦作"
+    },
+    {
+      "code": "G3419",
+      "trainNo": "38000G341901",
+      "fromCode": "KFF",
+      "toCode": "YKE",
+      "to": "宜宾",
+      "bureau": "郑州局",
+      "dates": [
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://m.weibo.cn/2/detail/5364437410385980",
+          "publicationDate": "2026-11-12",
+          "publisher": "郑州客运段认证官微",
+          "claim": "高铁三队宜宾4组值乘的G3419次列车开封站始发。 2026-10-03实际客运值乘、开封站始发。"
+        },
+        {
+          "url": "https://weibo.com/2/detail/5364437917632097",
+          "publicationDate": "2026-11-12",
+          "publisher": "郑州客运段认证官微",
+          "claim": "高铁三队宜宾6组值乘G3419次列车，乘务员刘睿筱终到宜宾站巡视 2026-10-05实际客运值乘、宜宾终到。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "开封"
+    },
+    {
+      "code": "G3420",
+      "trainNo": "77000G342000",
+      "fromCode": "YKE",
+      "toCode": "ZAF",
+      "to": "郑州东",
+      "bureau": "郑州局",
+      "dates": [
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://m.weibo.cn/2/detail/5364441484099713",
+          "publicationDate": "2026-11-12",
+          "publisher": "郑州客运段认证官微",
+          "claim": "高铁三队宜宾1组担当值乘G3420次列车 2026-10-12明确客运担当，经过泸州站且与现行站序吻合。"
+        },
+        {
+          "url": "https://m.thepaper.cn/newsDetail_forward_29859613",
+          "publicationDate": "2025-01-06",
+          "publisher": "宜宾市翠屏区妇联官方澎湃号（据中国铁路成都局宜宾车务段）",
+          "claim": "宜宾－郑州东G3420（15:38始发） 官方车务段公布同车号、同完整端点和相同发车时间，非担当来源。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "宜宾"
+    },
+    {
+      "code": "G2031",
+      "trainNo": "38000G203108",
+      "fromCode": "ZAF",
+      "toCode": "HAN",
+      "to": "宜昌东",
+      "bureau": "郑州局",
+      "dates": [
+        "2026-12-20",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://finance.sina.com.cn/jjxw/2025-10-09/doc-inftfvku2513502.shtml",
+          "publicationDate": "2025-10-09",
+          "publisher": "署名张静照片，媒体铁路假期专题报道",
+          "claim": "郑州客运段高铁四队在国庆中秋“双节”假期运输中 其下图片明确为G2031乘务员服务旅客，实际乘务，与官方担当公告互证。"
+        },
+        {
+          "url": "https://gaj.zhoukou.gov.cn/sitesources/gaj/page_pc/xwdt/jfts/articleB668E60FD1C14529A15213C6121F9DA8.html",
+          "publicationDate": "2021-09-09",
+          "publisher": "周口市公安局官网（铁路郑州局恢复开行公告）",
+          "claim": "中国铁路郑州局集团有限公司将恢复开行多趟担当的动车组列车 清单明确G2031郑州东—宜昌东；现行同编号同始末，2025铁路客运报道佐证。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "郑州东"
+    },
+    {
+      "code": "D2822",
+      "trainNo": "88000D282210",
+      "fromCode": "XNO",
+      "toCode": "TNV",
+      "to": "太原南",
+      "bureau": "青藏局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.qhnews.com/newscenter/system/2025/01/15/030335961.shtml",
+          "publicationDate": "2025-01-15",
+          "publisher": "青海新闻网（现场采访西宁客运段列车长）",
+          "claim": "34岁的张维旺，是西宁至呼和浩特D2822次动车组列车长。 西宁客运段乘务班组、列车长直接确认该车客运。"
+        },
+        {
+          "url": "https://wlt.xizang.gov.cn/xwzx_69/xydt/202601/t20260120_519953.html",
+          "publicationDate": "2026-01-20",
+          "publisher": "西藏自治区文化和旅游厅官网（西藏商报据青藏集团）",
+          "claim": "西宁至呼和浩特东D2822/3、D2824/1次动车组运行区段调整为西宁至太原南，车次变更为D2822/1次 铁路集团明确现行交路与原车次沿革，直接旧新桥。"
+        },
+        {
+          "url": "https://weibo.com/2/detail/5345615858631071",
+          "publicationDate": "2026-09-21",
+          "publisher": "中国铁路认证官微（中国铁路青藏集团）",
+          "claim": "西宁至太原南间D2822/1次动车组列车重联运行 当年后续铁路集团公告，持续同号同端点，重联公告不独立作为担当证据。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "西宁"
+    },
+    {
+      "code": "C537",
+      "trainNo": "1g0000C53702",
+      "fromCode": "DFT",
+      "toCode": "DUT",
+      "to": "丹东",
+      "bureau": "沈阳局",
+      "dates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://m.thepaper.cn/newsDetail_forward_25159766",
+          "publicationDate": "2023-11-02",
+          "publisher": "大连发布（中共大连市委宣传部，引用大连客运段负责人）",
+          "claim": "由大连客运段客运六队值乘。 原文分别列出C537/40；明示客运担当。同一篇下面单独列出C537大连北始发、丹东终到，现行唯一同号同方向；2023历史来源，非当日12306。"
+        },
+        {
+          "url": "https://city.sina.cn/finance/2023-11-02/detail-imztftcn4580196.d.html?from=qudao",
+          "publicationDate": "2023-11-02",
+          "publisher": "大连发布认证号（同文新浪转载）",
+          "claim": "C537次：大连北始发时间 原文同一正式开行文章及各车独立时刻，核验起终点。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "大连北"
+    },
+    {
+      "code": "C539",
+      "trainNo": "1g0000C53903",
+      "fromCode": "DFT",
+      "toCode": "DUT",
+      "to": "丹东",
+      "bureau": "沈阳局",
+      "dates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://m.thepaper.cn/newsDetail_forward_25159766",
+          "publicationDate": "2023-11-02",
+          "publisher": "大连发布（中共大连市委宣传部，引用大连客运段负责人）",
+          "claim": "由大连客运段客运六队值乘。 原文分别列出C539/42；明示客运担当。同一篇下面单独列出C539大连北始发、丹东终到，现行唯一同号同方向；2023历史来源，非当日12306。"
+        },
+        {
+          "url": "https://city.sina.cn/finance/2023-11-02/detail-imztftcn4580196.d.html?from=qudao",
+          "publicationDate": "2023-11-02",
+          "publisher": "大连发布认证号（同文新浪转载）",
+          "claim": "C539次：大连北始发时间 原文同一正式开行文章及各车独立时刻，核验起终点。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "大连北"
+    },
+    {
+      "code": "C541",
+      "trainNo": "1g0000C54106",
+      "fromCode": "DFT",
+      "toCode": "DUT",
+      "to": "丹东",
+      "bureau": "沈阳局",
+      "dates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://m.thepaper.cn/newsDetail_forward_25159766",
+          "publicationDate": "2023-11-02",
+          "publisher": "大连发布（中共大连市委宣传部，引用大连客运段负责人）",
+          "claim": "由大连客运段客运六队值乘。 原文分别列出C541/38；明示客运担当。同一篇下面单独列出C541大连北始发、丹东终到，现行唯一同号同方向；2023历史来源，非当日12306。"
+        },
+        {
+          "url": "https://city.sina.cn/finance/2023-11-02/detail-imztftcn4580196.d.html?from=qudao",
+          "publicationDate": "2023-11-02",
+          "publisher": "大连发布认证号（同文新浪转载）",
+          "claim": "C541次：大连北始发时间 原文同一正式开行文章及各车独立时刻，核验起终点。"
+        }
+      ],
+      "stableIdentity": true,
+      "from": "大连北"
     }
   ]
 }
