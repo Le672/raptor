@@ -1962,6 +1962,38 @@
         "V4463"
       ],
       "claim": "旧官方乘降所整表注明贵州省独山县尧棒乡；2026-10-22[2026-03专刊]客运运价里程表整理同名同码、TMIS 37466，营业性质仍为乘降。当前快照经停V4463；不据客运性质推定技术数字等级。"
+    },
+    {
+      "code": "JOX",
+      "name": "劲松",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "identityCrossReference": "https://dxal.gov.cn/dxal/c100012/tydp.shtml",
+      "coordinates": [
+        124.18098,
+        51.06568
+      ],
+      "trains": [
+        "V7501",
+        "V7502"
+      ],
+      "claim": "旧官方乘降所整表注明大兴安岭地区松岭区；2026-10-22[2026-03专刊]客运运价里程表整理同名同码TMIS58961明确乘降；松岭区归黑龙江大兴安岭管理，但原属内蒙古鄂伦春自治旗地权不变，故地区标签差异属同实体，不是另一站。当前快照经停V7501/V7502。不推定技术数字等级。"
+    },
+    {
+      "code": "XXX",
+      "name": "新天",
+      "officialSource": "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1162.html",
+      "currentCrossReference": "https://www.jprailfan.com/toolst/stat/index.php?burename=%E5%93%88%E5%B0%94%E6%BB%A8",
+      "identityCrossReference": "https://dxal.gov.cn/dxal/c100012/tydp.shtml",
+      "coordinates": [
+        124.20671,
+        51.2106
+      ],
+      "trains": [
+        "V7501",
+        "V7502"
+      ],
+      "claim": "旧官方乘降所整表注明大兴安岭地区松岭区；2026-10-22[2026-03专刊]客运运价里程表整理同名同码TMIS58970明确乘降；松岭区归黑龙江大兴安岭管理，但原属内蒙古鄂伦春自治旗地权不变，故地区标签差异属同实体，不是另一站。当前快照经停V7501/V7502。不推定技术数字等级。"
     }
   ],
   "advisoryOnly": [

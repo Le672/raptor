@@ -3030,6 +3030,17 @@
         ],
         "geometryTopologySha256": "d0ae6483458b07089e7f53a4a557400283596389184411658f67608b28bd0cf0"
       }
+    },
+    "relation:9498078": {
+      "name": "娄邵联络线",
+      "speed": 120,
+      "sourceUrl": "https://www.china-emu.cn/RailRoads/Line/?LineName=%E5%A8%84%E9%82%B5%E8%81%94%E7%BB%9C%E7%BA%BF",
+      "kind": "published_reference",
+      "asOf": "2026-12-23",
+      "note": "参考资料明确娄底南—万宝镇线路所双线6km，2016-01-06开通，最高运行速度120；与娄邵正线设计200区分。202612212122-v1实际relation 9498078全36运营范围边均属两条约6.2km连通正线，无旧线或支线混入。",
+      "names": [
+        "娄邵联络线"
+      ]
     }
   }
 }

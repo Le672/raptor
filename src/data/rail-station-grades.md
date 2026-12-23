@@ -85,3 +85,7 @@ Seven documented passenger halts (DHB, KBB, QIB, ULB, YMB, BJJ, HMW) have no inv
 ## 2026-12-23: 126 exact passenger service identities
 
 Checks 32–35 reconcile 126 currently served station identities against the official 12306 passenger-halt directories and a 2026 fare-mile station code cross-reference. Each has the same exact code/name/coordinates and current scheduled services, recorded in `rail-station-passenger-halt-evidence.json`. These are passenger service status, not numeric technical grades. Twelve ambiguous, renamed or conflicted candidates remain documented as advisory, with no invented grade. BLW 柏林 appears in both lists because its passenger-halt status is confirmed even though its numeric-grade reports conflict. No existing grade/status or ring alias was replaced.
+
+## 2026-12-23: rounds 36–41
+
+New direct ranks: HVU 杭州西 special, LHA 隆回 3, NRH 绩溪北 2, PXQ 恩平 3, PBP 平泉北 2, PQP 平泉 2. SRH 宿州东 class 2 is retained as reference from two independent studies/provider records. QVH 青田 changes from the previous class 3 reference (https://zh.wikipedia.org/w/index.php?oldid=95569143) to class 2 reference from the 2025现场 government-related report; no official classification is asserted from that report alone. JOX 劲松 and XXX 新天 administrative identity conflict is reconciled by the government source, exact current coordinates/codes, and two sources for passenger-halt status; numeric technical rank remains unknown.

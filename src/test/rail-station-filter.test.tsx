@@ -987,14 +987,20 @@ it('preserves technical station grades while confirming evidenced passenger halt
  expect(lib.railwayStationGradeStatus(['PGX','盘古',0,0])?.source).toBe('https://m.thepaper.cn/newsDetail_forward_10342742');
 });
 
-it('classifies all 126 dual-source exact passenger halt identities without assigning a numeric grade or overriding technical grades',async()=>{
+it('classifies all 128 dual-source exact passenger halt identities without assigning a numeric grade or overriding technical grades',async()=>{
  const lib=await import('../lib/rail-national-stations');
  const {default:evidence}=await import('../data/rail-station-passenger-halt-evidence.json');
- expect(evidence.rows).toHaveLength(126);
+ expect(evidence.rows).toHaveLength(128);
  for(const row of evidence.rows){const station:NationalStation=[row.code,row.name,row.coordinates[0],row.coordinates[1]];
   expect(lib.railwayStationGrade(station)).toBeUndefined();
   expect(lib.railwayStationGradeStatus(station)).toEqual({status:'passenger-halt-reference',source:row.officialSource});
   expect(lib.railwayStationGradeStatus([row.code,'不正确',0,0])).toBeUndefined();
  }
  for(const row of evidence.advisoryOnly){expect(lib.railwayStationGrade([row.code,row.name,0,0])).toBeUndefined();const verified=evidence.rows.find(known=>known.code===row.code&&known.name===row.name);expect(lib.railwayStationGradeStatus([row.code,row.name,0,0])).toEqual(verified?{status:"passenger-halt-reference",source:verified.officialSource}:undefined);}
+});
+
+it('uses precise new ranks and preserves reference-only technical grade corrections and two reconciled passenger halt identities',async()=>{
+ const lib=await import('../lib/rail-national-stations');
+ for(const [code,name,grade,reference] of [['HVU','杭州西',0,false],['SRH','宿州东',2,true],['LHA','隆回',3,false],['NRH','绩溪北',2,false],['PXQ','恩平',3,false],['PBP','平泉北',2,false],['PQP','平泉',2,false],['QVH','青田',2,true]] as const)expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});
+ for(const [code,name] of [['JOX','劲松'],['XXX','新天']]){expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();expect(lib.railwayStationGradeStatus([code,name,0,0])?.status).toBe('passenger-halt-reference');expect(lib.railwayStationGradeStatus([code,'错误',0,0])).toBeUndefined();}
 });

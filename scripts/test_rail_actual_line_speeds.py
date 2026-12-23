@@ -93,6 +93,16 @@ class ActualLineSpeedTests(unittest.TestCase):
         broken={**refs,'ref:0615#current':{**refs['ref:0615#current'],'scope':{**refs['ref:0615#current']['scope'],'geometryTopologySha256':'invalid'}}}
         self.assertRaises(ValueError,source_scopes,broken)
 
+    def test_loushao_link_speed_matches_exact_rail_identity(self):
+        import json
+        from pathlib import Path
+        refs=json.loads((Path(__file__).resolve().parents[1]/'src/data/rail-line-speed-references.json').read_text(encoding='utf-8'))['lines']
+        rows=[('relation:9498078',1,12411,0,0,('娄邵联络线',)),('relation:9999999',2,5000,0,0,('娄邵联络线',))]
+        classes,audit=classify_records(rows,refs,'2026-12-23')
+        self.assertEqual(classes,[band(120),0])
+        self.assertEqual(audit['lines']['relation:9498078']['trackKm'],12.411)
+        self.assertEqual(classify_records([('relation:9498078',1,12411,0,0,('其他联络线',))],refs,'2026-12-23')[0],[0])
+
     def test_band(self):
         self.assertEqual([band(s) for s in (0,80,100,120,140,160,200,250,300,310,350,400)],list(range(12)))
 if __name__=='__main__':unittest.main()

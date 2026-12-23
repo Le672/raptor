@@ -386,3 +386,13 @@ it('adds three separately documented services with exactly four eligible operati
   }
  }
 });
+
+it('resolves dated G2705/V390 and the exact Beijing suburban line S101 as an operator, not a dated duty result',async()=>{
+ const {default:publications}=await import('../data/rail-operator-publications.json');
+ const recent=publications.rows.filter(row=>['G2705','V390'].includes(row.code));expect(recent).toHaveLength(2);expect(recent.flatMap(r=>r.dates)).toHaveLength(8);
+ for(const row of recent){const route=(row as unknown as {route:(string|number)[][]}).route.map((s):import('../lib/rail-bureau').BureauRouteStop=>[String(s[0]),String(s[1]),Number(s[2]),Number(s[3])]);
+  for(const date of row.dates){const trip={date,code:row.code,trainNo:row.trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:route};expect(resolveNationalRailOperator(trip,new Map(),new Map())).toMatchObject({operator:row.bureau,operatorEvidence:'railway-operator-publication',official:undefined});expect(resolveNationalRailOperator({...trip,bureauRoute:route.slice(1)},new Map(),new Map()).operator).toBeUndefined();expect(resolveNationalRailOperator({...trip,date:'2026-12-28'},new Map(),new Map()).operator).toBeUndefined();}
+ }
+ const {default:line}=await import('../data/rail-beijing-subcenter-line-operator.json');const row=line.rows[0];const route=row.route.map((s):import('../lib/rail-bureau').BureauRouteStop=>[String(s[0]),String(s[1]),Number(s[2]),Number(s[3])]);
+ for(const date of row.unknownDates){const trip={date,code:row.code,trainNo:row.trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:route};expect(resolveNationalRailOperator(trip,new Map(),new Map())).toMatchObject({operator:'北京局',operatorEvidence:'official-line-operator',official:undefined});for(const bad of [{date:'2026-12-19'},{date:'2026-12-28'},{code:'S102'},{trainNo:row.trainNo+'0'},{bureauRoute:undefined},{bureauRoute:route.slice(1)}]) expect(resolveNationalRailOperator({...trip,...bad},new Map(),new Map()).operator).toBeUndefined();expect(resolveNationalRailOperator(trip,new Map(),buildBureauReferences([[row.code,row.trainNo,'上海局',now-1000]]))).toMatchObject({operator:'上海局',operatorEvidence:'cached-reference'});expect(resolveNationalRailOperator(trip,new Map(),new Map(),true)).toMatchObject({operator:'港铁',operatorEvidence:'independent-schedule'});}
+});

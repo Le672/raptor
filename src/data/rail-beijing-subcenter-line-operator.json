@@ -1,0 +1,174 @@
+{
+  "schema": "verified-beijing-subcenter-railway-line-operator-v1",
+  "snapshotSHA": "a4a46bdd8f1d1d10cb1a21d32b354769520bca4002eb87805203e9fd15b87a45",
+  "baseMaster": "974bbd9aba6059a1945645b805ab6d6ff39f6702",
+  "sourceUnknownSHA": "4acfc21332465ba750c939223e27fc51b678fba4ed41508e32a3eced36d53533",
+  "validFrom": "2026-12-20",
+  "validThrough": "2026-12-25",
+  "scope": "仅精确S101完整时刻身份，依据线路运营委托；不覆盖逐日12306或其他可靠担当，不扩展其他车次或12/28新图。",
+  "operator": "北京局",
+  "operatorCompany": "中国铁路北京局集团有限公司",
+  "stationPairsInOrder": [
+    [
+      "LAP",
+      "良乡"
+    ],
+    [
+      "CYI",
+      "房山东"
+    ],
+    [
+      "BXP",
+      "北京西"
+    ],
+    [
+      "BJP",
+      "北京"
+    ],
+    [
+      "TOP",
+      "中仓"
+    ],
+    [
+      "QEP",
+      "乔庄东"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://m.bjnews.com.cn/detail/1784085838129551.html",
+      "published": "2026-07-15",
+      "publisher": "新京报（记者裴剑飞，市域铁路集团和国铁北京局等负责人集中回应）",
+      "raw": "北京市域铁路集团建设管理部副经理殷波表示，包括城市副中心线在内，目前在运营的4条市郊铁路线路，都委托国铁北京局运营。",
+      "note": "明确运营委托主体，不是单纯资产所有关系。"
+    },
+    {
+      "url": "https://www.bjfsh.gov.cn/zhxw/fsdt/202607/t20260716_40115708.shtml",
+      "published": "2026-07-16",
+      "publisher": "北京市房山区人民政府（北京发布、北京日报、中国铁路）",
+      "raw": "国铁北京局客运中心副主任韩勇介绍…安排市郊列车26列…良乡至副中心乔庄东10列。",
+      "note": "同一官方说明会，确认运行组织与实际路线服务；前条明确委托负责。"
+    },
+    {
+      "url": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202607/t20260701_4742064.html",
+      "imageUrl": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202607/W020260701533640674924.jpg",
+      "published": "2026-07-01",
+      "effective": "2026-07-01",
+      "publisher": "北京市人民政府，来源北京交通",
+      "note": "视觉逐行读取S101，完整六站每站到发与12/20–25生产快照一致。"
+    },
+    {
+      "url": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/t20261223_5012550.html",
+      "imageUrl": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/W020261223566475479734.jpg",
+      "published": "2026-12-23",
+      "effective": "2026-12-25",
+      "publisher": "北京市人民政府，来源北京市郊铁路",
+      "note": "12/25–27正式时刻图S101相同且全行未变；12/28图不用于当前验证。"
+    },
+    {
+      "url": "https://news.bjd.com.cn/2026/10/09/11988795.shtml",
+      "published": "2026-10-09",
+      "publisher": "北京日报/京报网",
+      "note": "国铁北京局百日运营的服务提升及具体车务段工作，证实运营持续。"
+    }
+  ],
+  "validation": {
+    "currentUnknownReduction": 1,
+    "weekDateRowsReduced": 6,
+    "weekExactIdentitiesReduced": 1,
+    "noExistingConflicts": true,
+    "fullStationTimeMatch": true
+  },
+  "rows": [
+    {
+      "code": "S101",
+      "trainNo": "240000S10100",
+      "from": "良乡",
+      "to": "乔庄东",
+      "fromCode": "LAP",
+      "toCode": "QEP",
+      "dateMask": 126,
+      "stationCodes": [
+        "LAP",
+        "CYI",
+        "BXP",
+        "BJP",
+        "TOP",
+        "QEP"
+      ],
+      "route": [
+        [
+          "LAP",
+          "良乡",
+          23160,
+          23160
+        ],
+        [
+          "CYI",
+          "房山东",
+          23460,
+          23520
+        ],
+        [
+          "BXP",
+          "北京西",
+          24900,
+          25020
+        ],
+        [
+          "BJP",
+          "北京",
+          25860,
+          25920
+        ],
+        [
+          "TOP",
+          "中仓",
+          27060,
+          27120
+        ],
+        [
+          "QEP",
+          "乔庄东",
+          27660,
+          27660
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7790,
+      "operator": "北京局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "0626 0631/0632 0655/0657 0711/0712 0731/0732 0741"
+    }
+  ],
+  "excluded": [
+    {
+      "code": "S5301",
+      "trainNo": "78000S530103",
+      "dateMask": 126,
+      "unknownDates": [
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "reason": "2026-10调图明示新贵阳北至花溪大学城S5301，2026成都局推出贵阳环线票制产品及运营组织参与，2026国家铁路局却也明确贵阳市域铁路有限公司作为铁路运输企业，两者具体委托运营/乘务区分未取得正式材料，不能用成都局票制、车站管理或合资股比推担当。",
+      "sources": [
+        "https://www.gzstv.com/a/84d41fb15503490cb27a755918cab5e3",
+        "https://www.gzstv.com/a/8aa585328aed43dd85a307245e0d4cc3",
+        "https://weibo.com/2/detail/5369520977873041",
+        "https://source.nra.gov.cn/zzjg/jgj/cdgl/ggcd/202605/t20260526_351335.shtml"
+      ]
+    }
+  ]
+}
