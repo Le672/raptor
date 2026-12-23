@@ -148,3 +148,37 @@ it("adds third-batch direct crew assignments only to complete matched stable tra
  expect(resolveNationalRailOperator({...v4055,code:"V4054"},new Map(),new Map()).operator).toBeUndefined();
  expect(resolveNationalRailOperator({...v4055,code:"K8055"},new Map(),new Map()).operator).toBeUndefined();
 });
+
+it("preserves fourth-batch direct operator evidence only for the same complete train identity",()=>{
+ const records=[
+  ["G7006","55000G7006A3","SHH","上海","NJH","南京","上海局"],
+  ["G1509","5l000G150904","NKH","南京南","SVS","三明","上海局"],
+  ["G1417","5l000G141700","AOH","上海虹桥","WYG","婺源","南昌局"],
+  ["V4221","43000V422100","AKY","安康","HOY","汉中","西安局"],
+ ];
+ for(const [code,trainNo,fromCode,from,toCode,to,bureau] of records){
+  const candidate={date:"2026-12-23",code,trainNo,fromCode,from,toCode,to};
+  expect(resolveNationalRailOperator(candidate,new Map(),new Map())).toMatchObject({operator:bureau,operatorEvidence:"railway-operator-publication",official:undefined});
+  expect(resolveNationalRailOperator({...candidate,date:"2027-01-03"},new Map(),new Map()).operator).toBe(bureau);
+  for(const changed of [{date:"2026-12-18"},{trainNo:trainNo+"0"},{code:code+"0"},{fromCode:toCode},{from:to},{toCode:fromCode},{to:from}]) expect(resolveNationalRailOperator({...candidate,...changed},new Map(),new Map()).operator).toBeUndefined();
+  const existing=buildBureauReferences([[code,trainNo,"北京局",now-1000]]);
+  expect(resolveNationalRailOperator(candidate,new Map(),existing)).toMatchObject({operator:"北京局",operatorEvidence:"cached-reference"});
+ }
+});
+
+it("same-service alias is date-bound, needs every stop and second and a non-conflicting donor cache",()=>{
+ const route=[ ["DUT","丹东",53040,53040],["WBT","五龙背",54480,54600],["FHT","凤凰城",56520,57960],["AHT","叆河",58800,58860],["DVT","大堡",60240,60420],["SCT","石城",61320,61680],["TBT","铁佛寺",62280,62340],["BKT","边沟",62880,63000],["VJT","佟家",63540,63600],["MYT","庙阳",64320,64380],["VQT","天桥",64800,64860],["GST","灌水",65760,65940],["VGT","天桥沟",66900,67020],["YLT","雅河",68040,68160],["DDT","大雅河",69480,69600],["WET","五女山",70620,70860],["HKT","桓龙湖",71460,71580],["GFT","官家沟",72420,72540],["TXL","通化县",74220,74340],["THL","通化",75660,75660] ] as [string,string,number,number][];
+ route[17][1]="古城子"; // exact observed station name
+ const candidate={date:"2026-12-21",code:"V6517",trainNo:"12000V652000",fromCode:"DUT",from:"丹东",toCode:"THL",to:"通化",bureauRoute:route};
+ const donorRef=buildBureauReferences([["V6520",candidate.trainNo,"沈阳局",1797719142803]]);
+ expect(resolveNationalRailOperator(candidate,new Map(),donorRef)).toMatchObject({operator:"沈阳局",operatorEvidence:"same-service-alias",official:undefined});
+ const changedRoute=route.map(x=>[...x] as [string,string,number,number]);changedRoute[1][2]++;
+ for(const changed of [{date:"2026-12-24"},{trainNo:"12000V652001"},{bureauRoute:undefined},{bureauRoute:changedRoute},{bureauRoute:route.slice(1)},{from:"丹东南"}]) expect(resolveNationalRailOperator({...candidate,...changed},new Map(),donorRef).operator).toBeUndefined();
+ expect(resolveNationalRailOperator(candidate,new Map(),new Map()).operator).toBeUndefined();
+ const conflicting=buildBureauReferences([["V6520",candidate.trainNo,"北京局",now-1000]]);
+ expect(resolveNationalRailOperator(candidate,new Map(),conflicting).operator).toBeUndefined();
+ const donorOfficial=buildBureauIndex([evidence({date:candidate.date,queryDate:candidate.date,code:"V6520",trainNo:candidate.trainNo,bureau:"上海局",rawBureau:"上海"})],now);
+ expect(resolveNationalRailOperator(candidate,donorOfficial,donorRef).operator).toBeUndefined();
+ expect(resolveNationalRailOperator(candidate,new Map(),buildBureauReferences([["V6520",candidate.trainNo,"沈阳局",1797719142803],[candidate.code,candidate.trainNo,"北京局",now-1000]]))).toMatchObject({operator:"北京局",operatorEvidence:"cached-reference"});
+ expect(resolveNationalRailOperator({...candidate,guangdongIntercity:true},new Map(),donorRef).operator).toBe("广州地铁");
+});

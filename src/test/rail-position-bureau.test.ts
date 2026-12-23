@@ -28,3 +28,17 @@ it("regular train receives exact prior-date stable bureau while MTR ignores lega
  const r=journeyBureauFromPayload(mtr,{snapshot:{references:[[mtr.train,mtr.trainNo,"广州局",now-86400000,"legacy"]]}},now);
  expect(r.operator).toBe("港铁");expect(positionBureauLabel(r)).not.toContain("广州局");expect(r.official).toBeUndefined();
 });
+
+it("live train requires the audited full alias timetable, exact seconds and donor reference",async()=>{
+ const {default:aliasData}=await import("../data/rail-bureau-service-aliases.json");
+ const a=aliasData.rows.find(row=>row.date==="2026-12-21"&&row.code==="V6517")!;
+ const trip={...journey(a.code,a.trainNo),date:a.date};
+ const midnight=Date.parse(a.date+"T00:00:00+08:00");
+ trip.stops=a.route.map(([telecode,station,arrival,departure])=>({telecode:String(telecode),station:String(station),trainCode:a.code,arrival:"",departure:"",arrivalAt:midnight+Number(arrival)*1000,departureAt:midnight+Number(departure)*1000,day:0}));
+ const payload={snapshot:{references:[[a.donors[0].code,a.trainNo,a.bureau,a.donors[0].observedAt]]}};
+ const value=journeyBureauFromPayload(trip,payload,now);
+ expect(value).toMatchObject({operator:"沈阳局",operatorEvidence:"same-service-alias",official:undefined});
+ expect(positionBureauLabel(value)).toBe("担当局：沈阳局");
+ trip.stops[1].arrivalAt+=1000;
+ expect(positionBureauLabel(journeyBureauFromPayload(trip,payload,now))).toBe("担当局：未确认");
+});

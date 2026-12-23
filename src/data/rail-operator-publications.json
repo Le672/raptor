@@ -543,6 +543,148 @@
         }
       ],
       "stableIdentity": true
+    },
+    {
+      "code": "G7006",
+      "trainNo": "55000G7006A3",
+      "fromCode": "SHH",
+      "from": "上海",
+      "toCode": "NJH",
+      "to": "南京",
+      "bureau": "上海局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://yptimes.shyp.gov.cn/resfile/2025-03-25/06/ypsb-20250325-006.pdf#page=1",
+          "publicationDate": "2025-03-25",
+          "publisher": "杨浦时报（刊于区政府网站，据文汇报）",
+          "claim": "原文明确担当值乘任务的南京客运段，非旅客列车所经铁路的管理单位。"
+        },
+        {
+          "url": "https://www.thepaper.cn/newsDetail_forward_30456884",
+          "publicationDate": "2025-03-21",
+          "publisher": "上铁集团政务号",
+          "claim": "同一活动、同车号G7006、同上海9时始发、同苏州无锡方向。"
+        },
+        {
+          "url": "https://www.nra.gov.cn/xxgk/gkml/ztjg/jgxx/gkjc/202204/P020220405534731502782.pdf#page=2",
+          "publicationDate": "2022-04-05",
+          "publisher": "国家铁路局",
+          "claim": "同车号历史明确全程两端；不从铁路监督管理局推断担当。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "G1509",
+      "trainNo": "5l000G150904",
+      "fromCode": "NKH",
+      "from": "南京南",
+      "toCode": "SVS",
+      "to": "三明",
+      "bureau": "上海局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://whlyj.sh.gov.cn/cysc/20260727/aba67921511e45e69ee40423de16d1d3.html",
+          "publicationDate": "2026-07-27",
+          "publisher": "上海市文化和旅游局（新民晚报现场报道）",
+          "claim": "同文列出2026-07-24南京南06:53启程的G1509，明确客运担当"
+        },
+        {
+          "url": "https://www.shanghai.gov.cn/nw4411/20260706/e87d6f83458647fdbee80159b1007f25.html",
+          "publicationDate": "2026-07-06",
+          "publisher": "上海市政府",
+          "claim": "同主题列车，明确完整运行区间。"
+        },
+        {
+          "url": "https://finance.sina.com.cn/jjxw/2026-07-24/doc-iniiwvki4962887.shtml",
+          "publicationDate": "2026-07-24",
+          "publisher": "大皖新闻记者报道，新浪转载",
+          "claim": "有铁路实际乘务员采访，与政府文旅局公告互证。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "G1417",
+      "trainNo": "5l000G141700",
+      "fromCode": "AOH",
+      "from": "上海虹桥",
+      "toCode": "WYG",
+      "to": "婺源",
+      "bureau": "南昌局",
+      "dates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://www.sina.cn/news/detail/5325351330515807.html",
+          "publicationDate": "2026-07-27",
+          "publisher": "红土情-南铁南昌客运段（中国铁路南昌局集团有限公司南昌客运段认证官微）",
+          "claim": "实际车内乘务业务，同站顺序；正文非推荐流。"
+        },
+        {
+          "url": "https://www.suzhou.gov.cn/szsrmzf/szyw/202601/1d4f30cd7d9f474f93e9511d001c7dbe.shtml",
+          "publicationDate": "2026-01-17",
+          "publisher": "苏州市政府，据铁路苏州站调图报道",
+          "claim": "明确该对车同全端点；当前唯一G1417方向上海虹桥→婺源且经过苏州南。"
+        }
+      ],
+      "stableIdentity": true
+    },
+    {
+      "code": "V4221",
+      "trainNo": "43000V422100",
+      "fromCode": "AKY",
+      "from": "安康",
+      "toCode": "HOY",
+      "to": "汉中",
+      "bureau": "西安局",
+      "dates": [
+        "2026-12-23"
+      ],
+      "source": "railway-operator-publication",
+      "documents": [
+        {
+          "url": "https://m.sohu.com/a/1106353739_121443915",
+          "publicationDate": "2026-11-25",
+          "publisher": "中国铁路西安局西安客运段（公开转载）",
+          "claim": "正文明确对照表为本段担当列车。"
+        },
+        {
+          "url": "https://q0.itc.cn/q_70/images03/20261125/335fca26cbc34909b21ac74f6421dc4a.jpeg",
+          "publicationDate": "2026-11-25",
+          "publisher": "西安客运段原图：普速列车新旧车次变化一览表",
+          "claim": "视觉逐行核实原图，车次及现行首末站完全一致；同方向双车次原图明确列出斜线别名。"
+        }
+      ],
+      "stableIdentity": true
     }
   ]
 }

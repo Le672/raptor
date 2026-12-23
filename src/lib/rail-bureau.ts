@@ -1,4 +1,5 @@
 import railwayPublications from "../data/rail-operator-publications.json";
+import railwayServiceAliases from "../data/rail-bureau-service-aliases.json";
 const bureaus = ["哈尔滨","沈阳","北京","太原","呼和浩特","郑州","武汉","西安","济南","上海","南昌","广州","南宁","成都","昆明","兰州","乌鲁木齐","青藏"];
 // Registered names in the national railway group's list of subsidiaries:
 // https://rczp.china-railway.com.cn/
@@ -108,8 +109,43 @@ export function matchesRailwayPublicationDate(row: { dates: readonly string[]; s
   if (!validDate(date)) return false;
   return row.dates.includes(date) || (row.stableIdentity===true && row.dates.length>0 && row.dates.every(day=>validDate(day) && day<date));
 }
+export type BureauRouteStop = readonly [stationCode: string, stationName: string, arrival: number, departure: number];
+type AliasCandidate = typeof railwayServiceAliases.rows[number];
+const strictAliases = new Map<string,AliasCandidate|null>();
+for(const item of railwayServiceAliases.rows){
+  const key=bureauKey(item);
+  strictAliases.set(key,strictAliases.has(key)?null:item);
+}
+export function requiresBureauAliasRoute(train:BureauIdentity):boolean { return Boolean(strictAliases.get(bureauKey(train))); }
+function sameServiceAlias(
+  train:BureauIdentity & {from?:string; to?:string; fromCode?:string;toCode?:string;bureauRoute?:readonly BureauRouteStop[]},
+  daily:ReadonlyMap<string,OfficialBureauObservation|string>,
+  references:ReadonlyMap<string,HistoricalBureauReference|string>,
+):AliasCandidate|undefined {
+  const alias=strictAliases.get(bureauKey(train));
+  const route=train.bureauRoute;
+  if(!alias || alias.source!=="same-service-alias" || alias.notOfficialDuty!==true || !railBureauCompany(alias.bureau)
+      || alias.from!==train.from || alias.to!==train.to || alias.fromCode!==train.fromCode || alias.toCode!==train.toCode
+      || !route || route.length!==alias.route.length || !route.every((stop,i)=>stop.length===4 && stop.every((value,j)=>value===alias.route[i][j]))) return;
+  // The source snapshot independently established that both exact public codes
+  // were served by this same trainNo, same date and all-station timed route.
+  // Do not carry this dated alias match into unseen snapshots/dates, or infer
+  // from a name or number. Recheck its unique donor reference for conflicts.
+  if(alias.donors.length!==1)return;
+  const donor=alias.donors[0];
+  if(donor.source!=="cached-reference" || donor.code===train.code || donor.bureau!==alias.bureau || donor.historical!==alias.bureau)return;
+  const identity={date:train.date,code:donor.code,trainNo:train.trainNo};
+  const record=references.get(bureauReferenceKey(identity));
+  if(!record || typeof record!=="object" || record.bureau!==alias.bureau || !record.observedAt || record.observedAt<donor.observedAt)return;
+  const observed=daily.get(bureauKey(identity));
+  if(observed && typeof observed==="object"){
+    const validated=bureauKey(observed)===bureauKey(identity) && validateBureauObservation(observed,observed.observedAt);
+    if(!validated || validated.bureau!==alias.bureau)return;
+  }
+  return alias;
+}
 export function resolveNationalRailOperator(
-  train: BureauIdentity & { guangdongIntercity?: boolean; from?: string; to?: string; fromCode?: string; toCode?: string },
+  train: BureauIdentity & { guangdongIntercity?: boolean; from?: string; to?: string; fromCode?: string; toCode?: string; bureauRoute?:readonly BureauRouteStop[] },
   daily: ReadonlyMap<string, OfficialBureauObservation | string>,
   references: ReadonlyMap<string, HistoricalBureauReference | string>,
   mtrScheduled = false,
@@ -126,12 +162,13 @@ export function resolveNationalRailOperator(
     && row.code===train.code && row.trainNo===train.trainNo && matchesRailwayPublicationDate(row,train.date)
     && row.fromCode===train.fromCode && row.toCode===train.toCode && row.from===train.from && row.to===train.to);
   const publication=matched.length===1?matched[0]:undefined;
+  const alias=independent||official||reference||publication?undefined:sameServiceAlias(train,daily,references);
   return {
-    publication,
+    publication,alias,
     official, officialRawBureau:proof?.rawBureau, officialObservedAt:proof?.observedAt, officialQueryDate:proof?.queryDate,
     historical:reference?.bureau, historicalObservedAt:reference?.observedAt, historicalEvidence:reference?.evidence, historicalQueryDate:reference?.queryDate,
-    operator:independent??official??reference?.bureau??publication?.bureau,
-    operatorEvidence:independent?"independent-schedule" as const:official?"official-dated" as const:reference?"cached-reference" as const:publication?"railway-operator-publication" as const:undefined,
+    operator:independent??official??reference?.bureau??publication?.bureau??alias?.bureau,
+    operatorEvidence:independent?"independent-schedule" as const:official?"official-dated" as const:reference?"cached-reference" as const:publication?"railway-operator-publication" as const:alias?"same-service-alias" as const:undefined,
   };
 }
 

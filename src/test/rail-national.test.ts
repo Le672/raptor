@@ -174,3 +174,13 @@ describe("audited inferred corridor", () => {
     expect(result("09:31:00")).toMatchObject({ stopped: true, previous: "常平", pathInferred: false });
   });
 });
+
+it("national train list carries complete timed station sequence only for audited same-day alias",async()=>{
+ const {default:aliasData}=await import("../data/rail-bureau-service-aliases.json");
+ const a=aliasData.rows.find(row=>row.date==="2026-12-21"&&row.code==="V6517")!;
+ const stops=a.route.map((row,i)=>[i,Number(row[2]),Number(row[3])] as [number,number,number]);
+ const feed:NationalTimetable={schema:1,feedDate:a.date,feedUrl:data.feedUrl,days:[[a.date,2,null]],stations:a.route.map(row=>[String(row[0]),String(row[1]),110,30]),trains:[[a.code,1,stops,[],a.trainNo],[a.donors[0].code,1,stops,[],a.trainNo]],paths:[]};
+ const trains=nationalTrainsAt(feed,Date.parse(a.date+"T00:00:00+08:00")+(stops[0][2]+60)*1000);
+ expect(trains.find(train=>train.code===a.code)?.bureauRoute).toEqual(a.route);
+ expect(trains.find(train=>train.code===a.donors[0].code)?.bureauRoute).toBeUndefined();
+});

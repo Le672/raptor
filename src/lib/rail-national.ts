@@ -1,5 +1,5 @@
 import { referencedPassengerOperator } from "./nonbureau-operator";
-import { isGuangdongIntercity } from "./rail-bureau";
+import { isGuangdongIntercity, requiresBureauAliasRoute, type BureauRouteStop } from "./rail-bureau";
 import type { Coordinate } from "./train-position";
 
 export type NationalStation = [code: string, name: string, longitude: number, latitude: number];
@@ -39,6 +39,7 @@ export type NationalTrain = {
   to: string;
   fromCode?: string;
   toCode?: string;
+  bureauRoute?: readonly BureauRouteStop[];
   previous: string;
   next: string;
   nextAt: number;
@@ -364,6 +365,7 @@ export function nationalTrainsAt(data: NationalTimetable, now: number): National
       result.push({
         id: `${day.date}/${index}`, code, date: day.date, category: highSpeedMtr ? "high" : categoryOf(code, day.date), guangdongIntercity, stopped, point, path: path?.points ?? null,
         from: firstStation, to: lastStation, fromCode: data.stations[stops[0][0]]?.[0], toCode: data.stations[stops.at(-1)![0]]?.[0],
+        bureauRoute: requiresBureauAliasRoute({date:day.date,code,trainNo}) ? stops.map(([station,arrival,departure])=>[data.stations[station]?.[0]||"",data.stations[station]?.[1]||"",arrival,departure] as BureauRouteStop) : undefined,
         previous: from?.[1] || "—", next: to?.[1] || "—", nextAt: day.midnight + stops[nextStop][1] * 1000,
         progress: fraction, pathInferred, pathLowConfidence: pathInferred && provenance?.confidence === "low", trainNo, stationCode: stopped ? from?.[0] : undefined,
       });
