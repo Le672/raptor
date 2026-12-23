@@ -4,7 +4,8 @@ import { passengerOperatorCompany, referencedPassengerOperator } from "../lib/no
 it("distinguishes the official MTR service from other Hong Kong trains and switches on the timetable date", () => {
   const outbound = { trainNo: "12000G562400", code: "G5624", date: "2026-12-18", from: "香港西九龙", to: "深圳北" };
   expect(referencedPassengerOperator(outbound)).toBe("港铁");
-  expect(referencedPassengerOperator({ ...outbound, code: "G5612" })).toBe("港铁");
+  expect(referencedPassengerOperator({ ...outbound, code: "G5612" })).toBeUndefined();
+  expect(referencedPassengerOperator({ ...outbound, date: "2026-10-10", code: "G5612" })).toBe("港铁");
   expect(referencedPassengerOperator({ ...outbound, code: "G5633", from: "深圳北", to: "香港西九龙" })).toBe("港铁");
   expect(referencedPassengerOperator({ ...outbound, code: "G5643", from: "光明城", to: "香港西九龙" })).toBeUndefined();
   expect(referencedPassengerOperator({ ...outbound, code: "G6588", to: "广州南" })).toBeUndefined();
@@ -42,4 +43,29 @@ it.each(regularBureaus)("displays the registered company name for %s局", (name)
 });
 it("uses the official Qinghai–Tibet Group name without 局", () => {
   expect(passengerOperatorCompany("青藏局")).toBe("中国铁路青藏集团有限公司");
+});
+
+it("uses the 11 October orange-dot schedule and its exact new Guangzhou identities only through 27 December", () => {
+  const fixtures = [
+    ["G6584", "6x000G658408", "香港西九龙", "广州南"],
+    ["G6586", "6x000G65860D", "香港西九龙", "广州南"],
+    ["G6587", "6c000G658708", "广州南", "香港西九龙"],
+    ["G6588", "6x000G65880G", "香港西九龙", "广州南"],
+  ] as const;
+  for (const [code, trainNo, from, to] of fixtures) {
+    const train = { code, trainNo, from, to, date: "2026-12-23" };
+    expect(referencedPassengerOperator(train)).toBe("港铁");
+    expect(referencedPassengerOperator({ ...train, date: "2026-12-27" })).toBe("港铁");
+    expect(referencedPassengerOperator({ ...train, date: "2026-12-28" })).toBeUndefined();
+    expect(referencedPassengerOperator({ ...train, trainNo: "incorrect" })).toBeUndefined();
+    expect(referencedPassengerOperator({ ...train, from: to, to: from })).toBeUndefined();
+  }
+  for (const code of ["G5612", "G5614", "G5618", "G5658", "G5857", "G6582", "G6583"]) {
+    const terminal = code.startsWith("G58") ? "福田" : code.startsWith("G65") ? "广州南" : "深圳北";
+    const even = Number(code.at(-1)) % 2 === 0;
+    expect(referencedPassengerOperator({
+      code, trainNo: "candidate", date: "2026-12-23",
+      from: even ? "香港西九龙" : terminal, to: even ? terminal : "香港西九龙",
+    })).toBeUndefined();
+  }
 });

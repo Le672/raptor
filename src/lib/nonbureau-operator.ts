@@ -24,13 +24,28 @@ const range = (from: number, to: number) => Array.from({ length: to - from + 1 }
 const shortHaul = (prefix: string, ...groups: [string, number[]][]) => new Map(
   groups.flatMap(([terminal, numbers]) => numbers.map(n => [prefix + n, terminal] as const)),
 );
-const mtrThroughDec27 = shortHaul("G",
+const mtrThroughOct10 = shortHaul("G",
   ["福田", [...range(5805, 5832), ...range(5857, 5862)]],
   ["广州南", range(6581, 6583)],
   // The official station-pair planner confirms G5633/G5643 also originate at 深圳北.
   // https://www.highspeed.mtr.com.hk/tc/trip-planner.html?id=SZB2WEK&sortBy=EDT
   ["深圳北", [5612, 5614, 5618, ...range(5620, 5655), 5658]],
 );
+// Official 11 October 2026 timetable, all 74 orange-dot services read from
+// pages 1 and 2; pink Flexi-trip stars alone do not indicate MTR operation.
+// Currently published until 27 December 2026 by MTR.
+const mtrThroughDec27 = shortHaul("G",
+  ["福田", [...range(5805, 5832), ...range(5858, 5862)]],
+  ["深圳北", range(5620, 5655)],
+  ["广州南", [6581, 6584, 6586, 6587, 6588]],
+);
+// Newly verified Guangzhou South services matched to the dated national roster.
+const mtrNewGuangzhouIdentities: ReadonlyMap<string, string> = new Map([
+  ["G6584", "6x000G658408"],
+  ["G6586", "6x000G65860D"],
+  ["G6587", "6c000G658708"],
+  ["G6588", "6x000G65880G"],
+]);
 const mtrFromDec28 = shortHaul("T",
   ["福田", [...range(5703, 5730), ...range(5755, 5760)]],
   ["深圳北", range(5776, 5811)],
@@ -72,7 +87,13 @@ type PassengerIdentity = { code: string; date: string; trainNo?: string; from: s
 
 export function isScheduledMtrService(train: PassengerIdentity): boolean {
   if (!train.trainNo || !/^\d{4}-\d{2}-\d{2}$/.test(train.date) || train.date < "2026-04-15") return false;
-  const mtr = train.date < "2026-12-28" ? mtrThroughDec27 : mtrFromDec28;
+  const currentG = train.date >= "2026-10-11" && train.date < "2026-12-28";
+  if (currentG) {
+    const expectedId = mtrNewGuangzhouIdentities.get(train.code);
+    if (expectedId && train.trainNo !== expectedId) return false;
+  }
+  const mtr = train.date < "2026-10-11" ? mtrThroughOct10
+    : train.date < "2026-12-28" ? mtrThroughDec27 : mtrFromDec28;
   const terminal = mtr.get(train.code);
   if (!terminal) return false;
   const outbound = Number(train.code.at(-1)) % 2 === 0;
