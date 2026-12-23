@@ -15,6 +15,7 @@ export type NationalTimetable = {
   stations: NationalStation[];
   trains: Trip[];
   paths: (Coordinate[] | string)[];
+  pathSegments?: string[];
   pathProvenance?: Record<string, { source: "osm-inferred"; networkVersion: string; corridor: string; confidence?: "low" }>;
   rosterCoverage?: { date: string; missingTimetableCount: number | null; missingTimetableSample: string[] }[];
   officialSupplement?: { attempted: number; added: number; failed: number };
@@ -51,7 +52,12 @@ export type NationalTrain = {
   guangdongIntercity?: boolean;
 };
 type MeasuredPath = { points: Coordinate[]; distances: number[] };
-const pathsBySnapshot = new WeakMap<NationalTimetable, Map<number, MeasuredPath | null>>();
+type MeasuredPathCache = { entries: Map<number, MeasuredPath | null>; points: number };
+// Sized above the observed seven-day rolling 20-minute active peak (about
+// 1.67 million points), without allowing all inactive journeys to accumulate.
+const MAX_MEASURED_PATHS = 8192;
+const MAX_MEASURED_POINTS = 2_000_000;
+const pathsBySnapshot = new WeakMap<NationalTimetable, MeasuredPathCache>();
 
 export function parseNationalTimetable(data: unknown): NationalTimetable {
   const value = data as NationalTimetable;
@@ -174,6 +180,81 @@ function decodeCanonicalPath(row: unknown): Coordinate[] | null {
   return points.length >= 2 ? points : null;
 }
 
+// Segment IDs are dictionary-local and cannot refer to a path or another
+// segment. Decode only the segments a visible path needs, with a bounded LRU.
+const MAX_PATH_SEGMENTS = 250_000;
+const MAX_CACHED_SEGMENTS = 4096;
+const MAX_CACHED_SEGMENT_POINTS = 200_000;
+type SegmentCache = { entries: Map<number, Coordinate[] | null>; points: number };
+const segmentsBySnapshot = new WeakMap<NationalTimetable, SegmentCache>();
+
+function getSegment(data: NationalTimetable, id: number): Coordinate[] | null {
+  const dictionary = data.pathSegments;
+  if (!Array.isArray(dictionary) || dictionary.length > MAX_PATH_SEGMENTS
+    || !Number.isSafeInteger(id) || id < 0 || id >= dictionary.length) return null;
+  let cache = segmentsBySnapshot.get(data);
+  if (!cache) {
+    cache = { entries: new Map(), points: 0 };
+    segmentsBySnapshot.set(data, cache);
+  }
+  if (cache.entries.has(id)) {
+    const saved = cache.entries.get(id)!;
+    cache.entries.delete(id);
+    cache.entries.set(id, saved);
+    return saved;
+  }
+  const row = dictionary[id];
+  const points = typeof row === "string" && row.startsWith("E7:") ? decodeCanonicalPath(row) : null;
+  const count = points?.length ?? 0;
+  while (cache.entries.size >= MAX_CACHED_SEGMENTS || cache.points + count > MAX_CACHED_SEGMENT_POINTS) {
+    const oldest = cache.entries.keys().next().value;
+    if (oldest === undefined) break;
+    cache.points -= cache.entries.get(oldest)?.length ?? 0;
+    cache.entries.delete(oldest);
+  }
+  cache.entries.set(id, points);
+  cache.points += count;
+  return points;
+}
+
+function decodeSegmentPath(data: NationalTimetable, row: string): Coordinate[] | null {
+  if (row.length > MAX_ENCODED_PATH_LENGTH) return null;
+  let index = 2, count = 0;
+  const points: Coordinate[] = [];
+  while (index < row.length) {
+    if (++count > MAX_PATH_POINTS) return null;
+    // Unlike E7 coordinate deltas, S references are unsigned varints.
+    let ref = 0, multiplier = 1, complete = false;
+    for (let n = 0; n < 7 && index < row.length; n++) {
+      const chunk = row.charCodeAt(index++) - 63;
+      if (chunk < 0 || chunk > 63) return null;
+      ref += (chunk % 32) * multiplier;
+      if (chunk < 32) {
+        if (n > 0 && chunk === 0) return null;
+        complete = true;
+        break;
+      }
+      multiplier *= 32;
+    }
+    if (!complete || !Number.isSafeInteger(ref)) return null;
+    const segment = getSegment(data, Math.floor(ref / 2));
+    if (!segment) return null;
+    const reverse = ref % 2 === 1;
+    const start = reverse ? segment[segment.length - 1] : segment[0];
+    const previous = points.at(-1);
+    if (previous && (previous[0] !== start[0] || previous[1] !== start[1])) return null;
+    // Only omit the repeated joint, not legitimate repeated points inside a
+    // segment. Copy every coordinate so reversed paths cannot alter the cache.
+    const skip = previous ? 1 : 0;
+    if (points.length + segment.length - skip > MAX_PATH_POINTS) return null;
+    for (let i = skip; i < segment.length; i++) {
+      const [x, y] = segment[reverse ? segment.length - 1 - i : i];
+      points.push([x, y]);
+    }
+  }
+  return points.length >= 2 ? points : null;
+}
+
 function measurePath(points: Coordinate[]): MeasuredPath | null {
   const distances = [0];
   for (let i = 1; i < points.length; i++) {
@@ -187,10 +268,15 @@ function getPath(data: NationalTimetable, id: number): MeasuredPath | null {
   if (!Number.isSafeInteger(id) || id < 0 || id >= data.paths.length) return null;
   let cache = pathsBySnapshot.get(data);
   if (!cache) {
-    cache = new Map();
+    cache = { entries: new Map(), points: 0 };
     pathsBySnapshot.set(data, cache);
   }
-  if (cache.has(id)) return cache.get(id)!;
+  if (cache.entries.has(id)) {
+    const saved = cache.entries.get(id)!;
+    cache.entries.delete(id);
+    cache.entries.set(id, saved);
+    return saved;
+  }
   const row = data.paths[id];
   let result: MeasuredPath | null = null;
   // Alias source must be a direct canonical row at a lower ID, never another
@@ -200,17 +286,27 @@ function getPath(data: NationalTimetable, id: number): MeasuredPath | null {
     const sourceId = Number(alias[2]);
     if (Number.isSafeInteger(sourceId) && sourceId < id) {
       const sourceRow = data.paths[sourceId];
-      if (Array.isArray(sourceRow) || (typeof sourceRow === "string" && sourceRow.startsWith("E7:"))) {
+      if (Array.isArray(sourceRow) || (typeof sourceRow === "string" && (sourceRow.startsWith("E7:") || sourceRow.startsWith("S:")))) {
         const source = getPath(data, sourceId);
         if (source) result = alias[1] === "P" ? source
           : measurePath(source.points.slice().reverse().map(([x, y]): Coordinate => [x, y]));
       }
     }
   } else {
-    const points = decodeCanonicalPath(row);
+    const points = typeof row === "string" && row.startsWith("S:") ? decodeSegmentPath(data, row) : decodeCanonicalPath(row);
     if (points) result = measurePath(points);
   }
-  cache.set(id, result);
+  // Count shared alias geometry conservatively: actual retained memory may
+  // be smaller. Eviction does not mutate coordinates returned to consumers.
+  const count = result?.points.length ?? 0;
+  while (cache.entries.size >= MAX_MEASURED_PATHS || cache.points + count > MAX_MEASURED_POINTS) {
+    const oldest = cache.entries.keys().next().value;
+    if (oldest === undefined) break;
+    cache.points -= cache.entries.get(oldest)?.points.length ?? 0;
+    cache.entries.delete(oldest);
+  }
+  cache.entries.set(id, result);
+  cache.points += count;
   return result;
 }
 
