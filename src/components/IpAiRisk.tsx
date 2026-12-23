@@ -14,7 +14,7 @@ export function IpAiRisk({ report, loading }: { report: IpReport | null; loading
   const sites = result?.sites.filter(site => filter === "all" || site.level === filter) || [];
   return <section className="ip-ai" aria-labelledby="ip-ai-title" data-testid="ip-ai-risk">
     <div className="ip-section-heading"><div><p className="eyebrow">AI ACCESS / PUBLIC RULES</p><h2 id="ip-ai-title">AI 服务访问条件</h2></div><span>{AI_SITE_POLICIES.length} 个服务 · 说明核对 {AI_DETAILS_VERIFIED_ON}</span></div>
-    <p className="ip-ai-intro">网络线索在上方统一显示；各服务只按公开地区规则分类。没有向平台测试登录，也没有检测账号、额度或内部限制。</p>
+    <p className="ip-ai-intro">按公开地区规则分类，账号、功能和额度未检测。</p>
     {result && report ? <>
       <div className={`ip-ai-context ip-ai-${result.network.level}`}><ShieldCheck size={20} /><div><strong>共享网络证据：{result.network.label}</strong><span>核对地址 {report.ip} · {result.countries.length ? `IP 地区：${result.countries.map(item => `${item.label} (${item.code})`).join(" / ")}` : "IP 地区未提供"}</span><ul>{result.network.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul></div></div>
       <div className="ip-ai-evidence" aria-label="AI 分析的网络依据">{result.evidence.map(item => <article key={item.id} className={`ip-evidence-${item.level}`}>
@@ -39,10 +39,10 @@ export function IpAiRisk({ report, loading }: { report: IpReport | null; loading
       {!sites.length && <p className="ip-source-empty">本次没有属于这一类别的服务，可以切换筛选查看其余结果。</p>}
     </> : <div className="ip-source-empty">{loading ? "查询完成后，将按这次 IP 的结果更新详细分析。" : "查询纯净度后，展示各服务的网络线索、地区资格、账号要求和排查建议。"}<div className="ip-ai-platforms">{AI_SITE_POLICIES.map(site => <span key={site.id}>{site.name}</span>)}</div></div>}
     <details className="ip-method ip-ai-method"><summary><CircleHelp size={17} /> 网络证据与地区规则如何判断？</summary><div>
-      <p>公开威胁命中仍会显示。至少两家评分且没有明显分歧时，才参考原始风险均值；机房 / 托管只作为出口属性展示，VPN、代理或 Tor 也不代表恶意行为。任一网络提示都不会直接变成每家平台的访问结论。</p>
-      <p>各服务共用网络证据，分别核对公开网页地区规则及账号、功能说明。ChatGPT、Claude、Gemini 地区名单快照核对于 {AI_POLICY_VERIFIED_ON}；Gemini 按个人账号判断，Workspace 例外单独注明。其余服务没有核实到完整名单时保留未知，不能据此判定全球可用。位置有分歧时不会选取一家作为准入结论。</p>
-      <p>公开威胁记录存在检测范围和更新延迟，网段记录不能证明单个用户曾进行恶意活动，聚合名单也不是多份独立风险评分。缺失、限额或不支持的结果不会当作安全；ASN 注册地不代替 IP 位置。</p>
-      <p>本页仅复用目标 IP 已查询的资料，不向 AI 服务发送目标 IP 或测试登录。未检测账号信誉、设备、会话、支付资格、用量与内部名单。验证码不等于账号封禁，额度不足也不等于 IP 风控；名单内、高纯净度均不保证账号或功能可用。</p>
+      <p>网络风险参考至少两家判断一致的来源，以及已检出的公开威胁记录；机房、代理等出口属性单独展示。</p>
+      <p>ChatGPT、Claude、Gemini 地区名单核对于 {AI_POLICY_VERIFIED_ON}；Gemini 按个人账号判断，Workspace 另列。资料缺失或地区有分歧时显示未知。</p>
+      <p>威胁名单反映地址或网段记录，缺失与覆盖不足的资料显示未知。</p>
+      <p>账号、设备、支付资格及用量请在官方平台核对。</p>
     </div></details>
   </section>;
 }

@@ -18,7 +18,8 @@ it("filters the plotted trains and list together, including a separate unknown o
  render(<NationalRail onPosition={()=>{}}/>);
  await screen.findByRole("button",{name:"上海局（1）"});
  expect(screen.queryByRole("button",{name:/自动核对/})).not.toBeInTheDocument();
- expect(screen.getByText(/常规缓存/)).toBeInTheDocument();
+ expect(screen.getByText("当前车次已归类 2 / 3 趟")).toBeInTheDocument();
+ expect(screen.queryByText(/当日核实|常规缓存|独立运营|图例提前展示新规/)).toBeNull();
  const selector=within(screen.getByRole("group",{name:"担当局／运营方"}));
  fireEvent.click(selector.getByRole("button",{name:/^上海局（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G1$/);
@@ -48,7 +49,7 @@ it("groups documented intercity by operator and shows the 12306 bureau separatel
  fireEvent.click(selector.getByRole("button",{name:/^广州地铁（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/C7515 S4762/);
  fireEvent.click(screen.getByRole("button",{name:/C7515/}));
- expect(screen.getByText(new RegExp("12306 "+date+" 担当／运营：广州局"))).toBeVisible();
+ expect(screen.getByText("12306 始发日确认：广州局")).toBeVisible();
  expect(screen.getByText("运营公司：广东城际铁路运营有限公司",{selector:".rail-national-detail p"})).toBeVisible();
  fireEvent.click(selector.getByRole("button",{name:/^广州局（/}));
  expect(screen.getByText("运营公司：中国铁路广州局集团有限公司")).toBeVisible();

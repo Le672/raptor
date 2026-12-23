@@ -41,8 +41,8 @@ describe("official publication reference distinct from train duty",()=>{
   const summary=await screen.findByText(/官方加开公告/);
   const details=summary.closest("details")!;
   expect(details.open).toBe(false);fireEvent.click(summary);
-  expect(screen.getByText("中国铁路上海局集团有限公司")).toBeInTheDocument();
-  expect(screen.getByText(/发布方不等同实际担当局/)).toBeInTheDocument();
+  expect(screen.getByText("发布方：中国铁路上海局集团有限公司")).toBeInTheDocument();
+  expect(screen.queryByText(/发布方不等同实际担当局/)).toBeNull();
   const source=screen.getByRole("link",{name:"查看12306原公告"});expect(source).toHaveAttribute("href",expect.stringContaining("https://kyfw.12306.cn/"));
   rerender(<RailNoticeEvidence identity={{...identity,trainNo:"ZZ00001122"}}/>);
   await waitFor(()=>expect(screen.queryByText(/官方加开公告/)).not.toBeInTheDocument());

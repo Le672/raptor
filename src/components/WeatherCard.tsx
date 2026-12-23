@@ -76,7 +76,7 @@ export function WeatherCard() {
       {data.notice && <p className="weather-message weather-notice" role="status">{data.notice}{data.stale && <><br />上次获取：{dateTimeLabel(data.fetchedAt, data.timezone)}</>}</p>}
     </>}
     <footer className="weather-footer"><label>天气服务<select aria-label="天气服务" value={preference.provider} onChange={event => updatePreference({ ...preference, provider: event.target.value as WeatherPreference['provider'] })}>{WEATHER_PROVIDERS.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}</select></label>{data && <a href={data.provider === 'open-meteo' ? 'https://open-meteo.com/' : 'https://www.met.no/'} target="_blank" rel="noreferrer">{provider?.label}</a>}</footer>
-    {data && <p className="weather-footnote">模型预报，仅供日常参考。{data.provider === 'met-no' ? '日预报由逐小时数据整理，缺失项以 — 显示。' : ''}{data.location.source === 'ip' ? 'IP 地区可能为代理或运营商出口。' : ''} <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>}
+    {data && <p className="weather-footnote">模型预报。{data.location.source === 'ip' ? 'IP 地区可能为代理或运营商出口。' : ''} <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>}
     {storageWarning && <p className="weather-message" role="status">{storageWarning}</p>}
   </section>;
 }

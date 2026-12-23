@@ -50,12 +50,12 @@ function directLookup(data){
        if(active.signal.aborted)return;
        const {response:status,data:result}=await requestJSON('/api/job?id='+encodeURIComponent(job.id),{signal:active.signal},Math.min(12000,Math.max(1,deadline-Date.now())));
        if(!status.ok)throw Error(result.error||'暂时无法读取解析结果');
-       message.textContent=result.state==='pending'?'解析任务已排队，正在等待工作进程。':'正在向原站查询文件，官方预览仍可使用。';
+       message.textContent=result.state==='pending'?'解析排队中。':'正在向原站查询文件，官方预览仍可使用。';
        if(result.state==='ready'){
          report('resolve-ready');
          const split=result.formats.some(file=>file.kind==='video');
          kind.textContent=split?'源站直链 · 音画分离':'源站直链';
-         message.textContent=split?'原站分别提供画面和声音。下面是两个独立文件，不是带声音的完整 MP4；本站不合并、不转发。':'已确认源站返回视频文件，点击可直接打开。链接可能过期；如果浏览器先播放，可用播放器的保存选项。';
+         message.textContent=split?'音频与画面为独立文件，不是带声音的完整 MP4。':'可直接打开视频。链接可能过期，亦可使用播放器保存。';
          for(const file of result.formats){
            const label=file.kind==='video'?'仅视频 · ':file.kind==='audio'?'仅音频 · ':'';
            action(label+(file.height?file.height+'p ':'')+file.ext.toUpperCase()+' 直链',file.url);
@@ -65,7 +65,7 @@ function directLookup(data){
        if(result.state==='unavailable'){
          if(result.reason==='resolver_offline')throw Error('直链解析服务暂未连接。仍可打开原站或加载官方预览。');
          if(result.reason==='resolver_timeout')throw Error('直链解析没有及时完成，可以重试或打开原站。');
-         if(result.reason==='source_unreachable')throw Error('找到候选文件，但没有通过访客直连验证，所以不显示下载链接。');
+         if(result.reason==='source_unreachable')throw Error('暂未找到可直连的文件。');
          if(result.reason==='login_required')throw Error('原站要求登录或验证身份。请在原站完成验证并查看下载选项。');
          if(result.reason==='restricted')throw Error('这条视频需要密码或访问权限。请在原站查看。');
          if(result.reason==='source_refused')throw Error('原站拒绝了本次公开查询，暂时无法获取直链。可使用官方预览或稍后再试。');
@@ -91,7 +91,7 @@ get('resolve').addEventListener('submit',async event=>{
  if(data.embed)preview(data);
  const startLookup=engines.has(data.platform)&&(data.embed||(data.platform==='抖音'&&new URL(data.original).pathname.startsWith('/video/')))?directLookup(data):null;
  if(data.kind==='direct'){
-   kind.textContent='源站直链';message.textContent='视频由原站提供；浏览器也可能先打开视频，再让你保存。';
+   kind.textContent='源站直链';message.textContent='打开视频直链后可使用播放器保存。';
    action('打开视频直链',data.direct);return;
  }
  if(data.kind==='commons'){

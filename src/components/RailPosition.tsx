@@ -264,14 +264,14 @@ export function RailPosition({ initialTrain = "", initialDate = chinaDateTime().
           </tr>);
         })}</tbody></table></div>
         <p className="rail-hint">表内为计划时刻 · 时刻表获取于 {timeLabel(journey.checkedAt)}{live && delays ? ` · 正晚点获取于 ${timeLabel(delays.checkedAt)}` : ""}。</p>
-        <p className="rail-hint">站台、检票口及列车／检票状态直接查询 12306，按各站实际到发日期显示。实时状态每分钟刷新，官方未提供时保留“未提供”；自定义观察时间仅显示计划资料，请以车站现场为准。</p>
+        <p className="rail-hint">站台及检票状态来自 12306，每分钟刷新；自定义时间显示计划资料，请以车站现场为准。</p>
         {stopBoard.warning && <p className="rail-position-warning" role="status">{stopBoard.warning}</p>}
       </div>}
     </div>
     {(delayError || position?.warning) && journey && <p className="rail-position-warning">{position?.warning || delayError}</p>}
     <details className="rail-position-source">
       <summary>数据来源与 GPS 说明</summary>
-      <p>时刻表和正晚点来自 12306，铁路网使用本站缓存，覆盖国铁、城际及香港高铁段，不含城市轨道交通。位置、速度与路径均为估算，自定义时间按计划时刻计算。下一站仅指本车次实际停靠站。临时停车、限速与改线请以列车广播、车站和 12306 为准。</p>
+      <p>时刻表和正晚点来自 12306，铁路网覆盖国铁、城际及香港高铁段。位置、速度与路径均为估算，自定义时间按计划时刻计算。下一站仅指本车次实际停靠站。临时停车、限速与改线请以列车广播、车站和 12306 为准。</p>
       <p>GPS 在设备上匹配，不向本站上传定位或保存位置历史；地图服务会收到当前视野的瓦片请求。仅在乘坐所选车次时开启，GPS 不能证明列车身份。</p>
     </details>
   </section>;

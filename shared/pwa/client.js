@@ -159,9 +159,9 @@
     for (const [name, selector] of Object.entries(selectors)) nodes[name] = root.querySelector(selector);
     avoidFloatingOverlap();
     root.querySelector('h2').textContent = app.name; root.querySelector('.head img').src = app.icon;
-    root.querySelector('.version').textContent = `${location.hostname} · 应用更新不会清除本机存储。`;
-    root.querySelector('.storage-note').textContent = app.onlineOnly ? '安装后可独立打开。上传、下载和私有分享需要联网，应用不缓存文件、口令或私有页面。' : '更新保留此设备的收藏、进度、设置和已有登录数据。离线能力取决于已缓存的页面；实时搜索、播放、收发与身份验证仍需联网。不同设备的本机数据不会自动同步。';
-    const descriptions = { portal: '登录默认保留 7 天，关闭重开会检查有效会话。密码不写入网页存储。iOS 安装后请在应用内登录一次。', content: '使用安全 Cookie 记住当前设备 7 天。登录在当前应用内完成，到期或退出后需重新登录。', mail: '邮箱沿用已有的有效登录会话，关闭后重开由邮箱服务验证，到期或退出后需重新登录。', source: '姬漫的书架、阅读进度与翻译配置继续保存在此设备，无需额外的 Yukino 登录。书源要求的验证仍按源站处理。', owner: '工具可直接使用。实验室的私人管理入口沿用现有安全 Cookie 与有效期，请在管理页登录。', upload: '上传仍使用原传送门口令。此安装组件不保存或公开上传口令。', none: '此服务可以直接使用，无需新增账户。' };
+    root.querySelector('.version').textContent = `${location.hostname}`;
+    root.querySelector('.storage-note').textContent = app.onlineOnly ? '上传、下载和私有分享需联网；私有文件和口令不缓存。' : '更新保留本机收藏、进度和设置。离线可查看已缓存页面；实时内容需联网。';
+    const descriptions = { portal: '默认保持登录 7 天。iOS 安装后请在应用内登录。', content: '保持登录 7 天，到期或退出后重新登录。', mail: '邮箱沿用现有登录，到期或退出后重新登录。', source: '书架、进度及翻译设置保存在本机；源站验证请按提示完成。', owner: '工具可直接使用；私人管理请登录。', upload: '上传需原传送门口令。', none: '无需账户。' };
     root.querySelector('.account-note').textContent = descriptions[app.auth];
     if (!hasAccount) { nodes.session.hidden = true; nodes.signin.hidden = true; }
     nodes.launcher.addEventListener('click', () => open()); nodes.close.addEventListener('click', () => nodes.dialog.close());

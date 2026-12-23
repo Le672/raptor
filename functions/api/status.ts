@@ -25,7 +25,7 @@ async function businessProbe(target: typeof STATUS_TARGETS[number], signal: Abor
   const first = await read(target.url, reader);
   if (target.probe === 'videodl-resolver') {
     if (first.online !== true) throw new ProbeFailure('VideoDL 解析进程未上报心跳', 200);
-    return '解析进程心跳正常；不代表每个平台都能出直链';
+    return '解析进程在线';
   }
   if (target.probe === 'weather') {
     if (!Number.isFinite(first.current?.temperature) || !Number.isFinite(Date.parse(first.current?.time)) || !Array.isArray(first.daily) || !first.daily.length) throw new ProbeFailure('天气温度或预报不完整', 200);
@@ -85,7 +85,7 @@ async function businessProbe(target: typeof STATUS_TARGETS[number], signal: Abor
   }
   if (target.probe === 'news') {
     if (!Array.isArray(first.items) || !first.items.length) throw new ProbeFailure('新闻没有返回有效条目', 200);
-    return `已读取 ${first.items.length} 条新闻；不保证每个订阅源均可用`;
+    return `已读取 ${first.items.length} 条新闻`;
   }
   if (target.probe === 'f1-season') {
     if (!Array.isArray(first.races) || !first.races.length) throw new ProbeFailure('赛历没有返回比赛', 200);

@@ -72,7 +72,7 @@ export function AdminAnalytics({sites,epoch}:{sites?:{site:string;name:string}[]
    <h2 id="hub-audience" className="hub-label"><Globe2 size={18} aria-hidden="true"/>访客分布</h2>
    {availability==='loading'?<p role="status">读取访问统计…</p>:data&&<>
     <div className="hub-analytics-grid"><div><h3>每天浏览次数</h3><Bars rows={data.visitDays} names={dayName}/></div><div><h3>国家或地区</h3><Bars rows={data.visitors.countries} names={country}/></div></div>
-    <details><summary>查看匿名 IP 网段</summary><Bars rows={data.visitors.networks} empty="没有达到展示门槛的网段。"/><p>只保留 IPv4 /24、IPv6 /48，少于 3 次不展示。浏览次数不等于独立访客。</p></details>
+    <details><summary>查看匿名 IP 网段</summary><Bars rows={data.visitors.networks} empty="没有达到展示门槛的网段。"/><p>匿名网段（IPv4 /24、IPv6 /48），至少 3 次访问。</p></details>
    </>}
   </section>
   <section className="portal-card hub-card" aria-labelledby="hub-rail-analytics">
@@ -81,7 +81,7 @@ export function AdminAnalytics({sites,epoch}:{sites?:{site:string;name:string}[]
    {data?.telemetryAvailable&&<><div className="hub-analytics-kpis"><strong>{format(data.rail.calls)} 次接口请求</strong><span>{data.rail.meanMs===null?'暂无耗时':`平均 ${format(data.rail.meanMs)} ms`}</span></div>
     <div className="hub-analytics-grid"><div><h3>查询类型</h3><Bars rows={data.rail.modes} names={name=>railTitles[name]||name}/></div><div><h3>请求结果</h3><Bars rows={data.rail.outcomes} names={name=>outcomes[name]||name}/></div></div>
     <details><summary>每天查询与热门区间</summary><div className="hub-analytics-grid"><div><h3>每天请求</h3><Bars rows={data.rail.days} names={dayName}/></div><div><h3>热门区间（车站代码）</h3><Bars rows={data.rail.corridors}/></div></div></details>
-    <p>一次中转或余票监控可能发出多个请求，不能当作一次手动搜索；不含浏览器缓存、未到达接口的请求。</p>
+    <p>按服务端接口请求计数，一次查询可含多个请求。</p>
    </>}
   </section>
   <section className="portal-card hub-card" aria-labelledby="hub-speed-analytics">
@@ -92,7 +92,7 @@ export function AdminAnalytics({sites,epoch}:{sites?:{site:string;name:string}[]
     <div><h3>每天流量</h3><Bars rows={fromSpeed(speed.detail.days,'bytes')} names={dayName} display={bytes}/></div>
     <div><h3>单次任务流量分布</h3><Bars rows={fromSpeed(speed.detail.distribution,'sessions')}/></div>
    </div><details><summary>每天测速次数与完成次数</summary><div className="hub-analytics-grid"><Bars rows={fromSpeed(speed.detail.days,'sessions')} names={dayName}/><Bars rows={fromSpeed(speed.detail.days,'finished')} names={dayName}/></div></details>
-    <p>按任务开始日期统计客户端报告的流量，不是你的 VPS 出站账单。</p>
+    <p>按任务开始日期统计客户端报告流量。</p>
     </>:speedAvailability!=='loading'&&<p className="hub-empty">{speed?.total?'测速累计已接入；细分接口尚不可用。':'测速数据源暂不可用。'}</p>}
   </section>
   <section className="portal-card hub-card" aria-labelledby="hub-others-analytics">
@@ -100,7 +100,7 @@ export function AdminAnalytics({sites,epoch}:{sites?:{site:string;name:string}[]
    {data&&<Bars rows={data.portal} names={name=>portalTitles[name]||name}/>}
    <h3>独立子站功能</h3>
    {data&&<Bars rows={data.features?.map(row=>({label:(sites?.find(s=>s.site===row.site)?.name||row.site)+' · '+(featureTitles[row.action]||row.action),count:row.count}))} empty="尚无新功能事件。"/>}
-   <p>仅统计已接入的功能动作，不记录搜索词、链接、作品、邮件正文或个人观看历史。</p>
+   <p>仅统计功能用量，不记录内容及个人历史。</p>
   </section>
  </div>;
 }

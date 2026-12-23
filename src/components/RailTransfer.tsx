@@ -319,7 +319,7 @@ export function RailTransfer({ stations, onPosition, onTickets, sharedHero = fal
         <TripPriceBreakdown trip={trip} seat={seat} onQuote={(id, value) => quote(trip.id, id, value)}/>
       </article>; })}
       {pages > 1 && <nav className="rail-trip-pagination" aria-label="中转结果分页"><button disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>上一页</button><span>{currentPage} / {pages} · 每页 20 个</span><button disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>下一页</button></nav>}
-      <p className="rail-transfer-help">已请求 {result.queryCount} 个区间，本次选取 {result.hubs.length} / {result.candidateCount} 个全国候选站 · {new Date(result.checkedAt).toLocaleString("zh-CN", { hour12: false })}。未完成区间见上方提示；本次结果不保证穷尽所有组合，可扩大范围或指定任意官方中转站补查，余票与检票截止以 12306 和车站现场为准。</p>
+      <p className="rail-transfer-help">已查询 {result.hubs.length} / {result.candidateCount} 个候选中转站 · {new Date(result.checkedAt).toLocaleString("zh-CN", { hour12: false })}。可扩大范围或指定中转站补查。余票与检票截止以 12306 和车站现场为准。</p>
       {settings.allowUrban && <p className="rail-urban-credit">轨道网络数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors · ODbL</a>；按已收录线路估算，可能不完整。</p>}
     </div>}
   </div>;

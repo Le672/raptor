@@ -170,7 +170,7 @@ it("exposes nationwide city transfers and expands the automatic station search w
   await screen.findByRole("button", { name: "扩大范围重新查询" });
   expect(screen.getByText(/^本次选取 64 \/ 70 个全国候选站/)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "扩大范围重新查询" }));
-  await waitFor(() => expect(screen.getByText(/已请求 .*70 \/ 70 个全国候选站/)).toBeVisible());
+  await waitFor(() => expect(screen.getByText(/已查询 70 \/ 70 个候选中转站/)).toBeVisible());
   expect(screen.getByLabelText("搜索范围")).toHaveValue("128");
   expect(screen.queryByRole("button", { name: "扩大范围重新查询" })).toBeNull();
 });

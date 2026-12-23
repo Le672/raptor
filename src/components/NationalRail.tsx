@@ -9,7 +9,7 @@ import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
-import { buildBureauIndex, buildBureauReferences, RAIL_OPERATOR_FILTERS, resolveNationalRailOperator, historicalBureauSource, type BureauSnapshot, type OfficialBureauObservation } from "../lib/rail-bureau";
+import { buildBureauIndex, buildBureauReferences, RAIL_OPERATOR_FILTERS, resolveNationalRailOperator, GUANGZHOU_METRO, type BureauSnapshot, type OfficialBureauObservation } from "../lib/rail-bureau";
 import { isScheduledMtrService, passengerOperatorCompany } from "../lib/nonbureau-operator";
 import { railwayGradeLabels, railwayStationGrade, railwayStationGradeStatus, stationGradeStatusLabels, stationDisplayModel } from "../lib/rail-national-stations";
 import type { StationDisplay, StationGradeStatus } from "../lib/rail-national-stations";
@@ -123,9 +123,6 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
     return counts;
   }, [baseMatches, bureauFor]);
   const known = [...bureauCounts.values()].reduce((a,b)=>a+b,0);
-  const cachedCount = baseMatches.filter(train=>operatorFor(train).operatorEvidence==="cached-reference").length;
-  const datedCount = baseMatches.filter(train=>operatorFor(train).operatorEvidence==="official-dated").length;
-  const independentCount=baseMatches.filter(train=>operatorFor(train).operatorEvidence==="independent-schedule").length;
   const filtered = useMemo(() => baseMatches.filter(train => {
     const value=bureauFor(train);
     return bureau==="all" || (bureau==="unknown" ? !value : value===bureau);
@@ -211,7 +208,6 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             </button>);
           })}
         </div>
-          {today < NEW_TRAIN_PREFIX_DATE && <small className="rail-national-prefix-note">图例提前展示新规；列车标记按始发日期归类，12月28日起采用新配色，跨夜旧车次仍使用原配色。</small>}
         </div>
         <div className="rail-national-bureau">
           <span className="rail-national-control-label" id="rail-national-operator-label">担当局／运营方</span>
@@ -227,10 +223,9 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               </button>
             ))}
           </div>
-          <div className="rail-national-bureau-meta" title="常规担当按精确车次身份使用缓存参考；只有同一开行日的完整12306证据标为当日核实。广东城际及港铁按独立运营资料优先分类。">
+          <div className="rail-national-bureau-meta">
             {filterCompany && <strong>运营公司：{filterCompany}</strong>}
-            <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前车次已归类 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
-            <small>{snapshot ? `当日核实 ${datedCount} · 常规缓存 ${cachedCount} · 独立运营 ${independentCount}` : "暂无已验证快照 · 未标注不推断"}</small>
+            <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前车次已归类 ${known} / ${baseMatches.length} 趟` : "正在读取担当资料"}</strong>
           </div>
         </div>
         <div className="rail-national-view-actions">
@@ -265,10 +260,10 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
                 </select>
               </label>
               <span className="rail-national-station-count">{display ? `${modeStations.length.toLocaleString("zh-CN")} / ${display.byCode.size.toLocaleString("zh-CN")} 站` : "—"}</span>
-              {display && <span className="rail-national-station-count" title="按当前运行图车站统计，引用公开资料，并非国铁完整名录。">站等覆盖 {display.knownGradeCount.toLocaleString("zh-CN")} / {display.byCode.size.toLocaleString("zh-CN")} 站</span>}
+              {display && <span className="rail-national-station-count" title="当前运行图车站">站等覆盖 {display.knownGradeCount.toLocaleString("zh-CN")} / {display.byCode.size.toLocaleString("zh-CN")} 站</span>}
               {Boolean(display?.identifiedStatusCount) && <span className="rail-national-station-count">已有明确状态 {display!.identifiedStatusCount.toLocaleString("zh-CN")} · 未确认 {display!.unknownGradeCount.toLocaleString("zh-CN")}</span>}
             </div>
-            {classifiedTracks && <ul className="rail-national-track-legend" aria-label="线路最高速度等级（km/h）"><li className="rail-national-speed-key" title="优先采用公开运营或技术速度资料，其余仅使用线路已有速度记录；不按车次字头估算。同一线路按资料中最高速度统一着色，不代表各区段或列车的即时速度。">全线最高速度等级（km/h）</li>
+            {classifiedTracks && <ul className="rail-national-track-legend" aria-label="线路最高速度等级（km/h）"><li className="rail-national-speed-key" title="全线最高速度，并非区段即时限速。">全线最高速度等级（km/h）</li>
               {railTrackColors.map(({ label, color }) => <li key={label}><span style={{ backgroundColor: color }} />{label}</li>)}
             </ul>}
           </div>
@@ -278,11 +273,11 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           <div className="rail-national-map-caption">
             <span>{detailZoom >= DETAIL_ZOOM.station ? "琥珀色轮廓为站台。虚线车身沿站台示意，具体股道未确认。"
               : detailZoom >= DETAIL_ZOOM.lengths ? "车身沿估算路径按地图比例显示，继续放大可查看附近车站的站台。"
-              : "滚轮可缩放。圆点代表车次，数字为聚合车次数。放大后显示轨道、车身和站台。线路配色优先采用公开运营或技术资料，其余使用已记录的线路速度，统一显示全线最高等级；不代表各区段即时限速。已隐藏车辆段、动车所及其他非运营场内轨道。"}</span>
+              : "滚轮缩放。圆点代表列车，数字为聚合车次数。放大可查看轨道、车身和站台。线路按全线最高速度着色。"}</span>
             <span id="rail-station-filter-help">{stationDisplay.startsWith("grade-")
-              ? stationDisplay === "grade-unknown" ? "没有可靠来源的车站不猜等级。" : stationDisplay.startsWith("grade-status-") ? "等级未确定或未公开的独立状态，不计入已确认等级。" : "站等来自预载资料。部分为公开资料参考，并非完整官方名录。"
+              ? stationDisplay === "grade-unknown" ? "站等暂无资料。" : stationDisplay.startsWith("grade-status-") ? "等级未确定或未公开。" : "站等及来源可在车站详情查看。"
               : stationDisplay === "hidden" ? "车次照常显示，定位或选中的停站仍可见。"
-              : "停靠次数来自当日时刻表，不是铁路站等。"}</span>
+              : "计划停靠次数按当日时刻表统计。"}</span>
             {mapNotice && <span role="status">{mapNotice}</span>}
           </div>
         </div>
@@ -300,10 +295,8 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             <div><strong>{selected.code}</strong><span>{selected.stopped ? "中途停站" : "区间行驶"}</span></div>
             <p>{selected.from} → {selected.to}</p>
             <p>{selected.stopped ? `停靠 ${selected.previous}` : `${selected.previous} → ${selected.next}`}</p>
-            <p>担当局／运营方：{selectedOperator || "未确认"}</p>
-            {selectedAssignmentInfo?.official && <p>12306 {selectedAssignmentInfo.officialQueryDate} 担当／运营：{selectedAssignmentInfo.officialRawBureau||selectedAssignmentInfo.official}{selectedAssignmentInfo.official !== selectedOperator ? "（与独立运营安排不同）" : ""}</p>}
-            {selectedAssignmentInfo?.operatorEvidence==="cached-reference" && <p>常规担当／缓存参考：{selectedAssignmentInfo.operator}（{historicalBureauSource(selectedAssignmentInfo)}）</p>}
-            {selectedAssignmentInfo?.operatorEvidence==="independent-schedule" && !selectedAssignmentInfo.official && <p>运营方依据公开官方运营资料，不采用历史国铁局缓存覆盖。</p>}
+            <p>{selectedAssignmentInfo?.operatorEvidence==="independent-schedule" ? "运营方：" : "担当局："}{selectedOperator===GUANGZHOU_METRO ? "广东城际（广州地铁）" : selectedOperator || "未确认"}</p>
+            {selectedAssignmentInfo?.official && <p>12306 始发日确认：{selectedAssignmentInfo.officialRawBureau||selectedAssignmentInfo.official}</p>}
             {selectedCompany && <p>运营公司：{selectedCompany}</p>}
             {data && <RailNoticeEvidence identity={noticeIdentityForNational(data,selected)} />}
             <p>下一站 {selected.next} · 计划 {stopClock.format(selected.nextAt)}</p>
@@ -311,7 +304,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             {selectedLength && <p>{selectedLength.source === "12306" ? "" : "约 "}{selectedLength.meters} 米
               {selectedLength.coaches ? ` · ${selectedLength.coaches} 辆` : ""} · {selectedLength.source}</p>}
             {selected.pathLowConfidence && <p className="rail-national-low-confidence"><TriangleAlert size={14} aria-hidden="true" />铁路网推算（低置信）· 非实时定位</p>}
-            <small>{selected.date} 始发 · {selected.stopped ? selected.point ? "按停站时刻推算" : "缺少停靠站坐标" : selected.path ? selected.pathLowConfidence ? "当前列车径路存在不确定性，尚未核实" : selected.pathInferred ? "按时刻表及铁路网推定径路，非官方径路" : "虚线为时刻表估算路线，未核实贴轨" : "缺少本区间轨道路径，暂不在地图显示"}</small>
+            <small>{selected.date} 始发 · {selected.stopped ? selected.point ? "按停站时刻推算" : "缺少停靠站坐标" : selected.path ? selected.pathLowConfidence ? "径路估算（低置信）" : selected.pathInferred ? "估算路径" : "虚线为估算路线" : "当前区间暂无定位资料"}</small>
             <button type="button" onClick={() => onPosition(selected.code, selected.date)}>查看位置与停站表</button>
           </article>}
           <div className="rail-national-list-meta"><strong>车次总览</strong><span>{todayPlan ? `${filtered.length.toLocaleString("zh-CN")} 趟` : "—"}</span></div>
@@ -335,7 +328,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
         <div className="rail-national-station-heading">
           <h3>{station[1]}站台详情</h3>
           <span>铁路站等：{grade ? <a href={grade.source} target="_blank" rel="noreferrer">{railwayGradeLabels[grade.grade]} · {grade.reference ? "公开资料参考" : "来源"}</a> : gradeStatus ? <a href={gradeStatus.source} target="_blank" rel="noreferrer">{stationGradeStatusLabels[gradeStatus.status]}</a> : "未确认"}</span>
-          <span>{geometry?.data ? `地图收录 ${geometry.data.platforms.length} 处站台轮廓或边线`
+          <span>{geometry?.data ? `已收录 ${geometry.data.platforms.length} 处站台`
             : geometry?.failed ? "站台地图暂不可用" : geometry ? "地图暂无本站站台轮廓" : "正在读取站台地图…"}</span>
         </div>
         <p>显示 12306 时刻表中此刻处于中途停站窗口的列车。长度示意条共用 800 米量程。</p>
@@ -351,7 +344,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               <p>{stopClock.format(row.arrivalAt)} 到 · {stopClock.format(row.departureAt)} 发{row.wicket ? ` · 检票口 ${row.wicket}` : ""}</p>
               <div className="rail-national-length-bar" aria-hidden="true"><i style={{ width: `${length.meters / 8}%`, background: nationalTrainColor(code, row.originDate) }} /></div>
               <small>{length.source === "12306" ? "" : "约 "}{length.meters} 米{length.coaches ? ` · ${length.coaches} 辆` : ""} · {length.source}
-                {row.platform && !mapped ? " · 站台号未匹配地图几何" : mapped && !mapped.track ? " · 车身沿站台示意" : ""}</small>
+                {row.platform && !mapped ? " · 暂无站台位置" : mapped && !mapped.track ? " · 车身沿站台示意" : ""}</small>
               <button type="button" onClick={() => {
                 if (train && filtered.some(item => item.id === train.id)) setSelectedId(train.id);
                 else onPosition(row.train, row.originDate);
@@ -369,9 +362,9 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
           <a href={data.feedUrl} target="_blank" rel="noreferrer">中国铁路 GTFS · wensimehrp</a>{" · "}
           <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>（数据经筛选和简化）
         </p>}
-        {!!todayCoverage?.missingTimetableCount && <p>官方当日名单中另有 {todayCoverage.missingTimetableCount} 条车次记录缺少可核实的停站时刻，本图暂未绘制。{todayCoverage.missingTimetableSample.length > 0 && `例如 ${todayCoverage.missingTimetableSample.join("、")}。`}</p>}
-        {!!data?.officialSupplement?.added && <p>本次按日期从 12306 补入 {data.officialSupplement.added} 条基础时刻表缺失的车次记录。</p>}
-        {data?.freshness?.feedOlderThanTwoDays && <p>基础时刻表距今 {data.freshness.feedAgeDays} 天。官方日期名单核对车次身份，未补查的停站时刻仍来自基础文件，请进入车次详情核对最新时刻。</p>}
+        {!!todayCoverage?.missingTimetableCount && <p>另有 {todayCoverage.missingTimetableCount} 趟车次暂无停站时刻。{todayCoverage.missingTimetableSample.length > 0 && `例如 ${todayCoverage.missingTimetableSample.join("、")}。`}</p>}
+        {!!data?.officialSupplement?.added && <p>补充车次：{data.officialSupplement.added} 趟。</p>}
+        {data?.freshness?.feedOlderThanTwoDays && <p>时刻表更新于 {data.freshness.feedAgeDays} 天前，最新时刻请查询车次详情。</p>}
         <p>位置按时刻表估算，车身长度优先取 12306 编组资料，缺失时按类别画示意长度。地图无法反映临时停运、晚点或改线，乘车请核对 12306。</p>
       </footer>
     </section>

@@ -35,8 +35,8 @@ it("warns on lower-confidence trains and preserves ordinary inferred and unknown
   const detail = within(document.querySelector(".rail-national-detail") as HTMLElement);
   expect(detail.getByText("铁路网推算（低置信）· 非实时定位")).toBeVisible();
   fireEvent.click(side.getByRole("button",{name:/G101/}));
-  expect(detail.getByText(/按时刻表及铁路网推定径路，非官方径路/)).toBeVisible();
+  expect(detail.getByText(/估算路径/)).toBeVisible();
   expect(detail.queryByText("铁路网推算（低置信）· 非实时定位")).toBeNull();
   fireEvent.click(side.getByRole("button",{name:/G102/}));
-  expect(detail.getByText(/缺少本区间轨道路径/)).toBeVisible();
+  expect(detail.getByText(/当前区间暂无定位资料/)).toBeVisible();
 });

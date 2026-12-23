@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import L from "leaflet";
 import { RailMap } from "../components/RailMap";
@@ -81,7 +81,7 @@ describe("full map layer controls", () => {
     const view = render(<RailMap journey={null} route={null} position={null} fix={null} match={null} gpsEnabled={false} />);
     try {
       fireEvent.click(screen.getByRole("button", { name: "2D 地图" }));
-      await screen.findByText("铁路网（本站缓存）");
+      await within(view.container.querySelector(".rail-map-legend") as HTMLElement).findByText("铁路网");
       // The cache label can render before Leaflet's scheduled drawing effect.
       await waitFor(() => expect(factory).toHaveBeenCalled());
       const line = factory.mock.results.at(-1)!.value as L.Polyline;
@@ -89,7 +89,7 @@ describe("full map layer controls", () => {
       expect((line.getLatLngs()[0] as L.LatLng[])).toHaveLength(3);
       expect(screen.getByRole("checkbox", { name: "铁路网" })).toBeChecked();
       fireEvent.click(screen.getByRole("checkbox", { name: "铁路网" }));
-      expect(screen.queryByText("铁路网（本站缓存）")).toBeNull();
+      expect(within(view.container.querySelector(".rail-map-legend") as HTMLElement).queryByText("铁路网")).toBeNull();
       expect(line.getElement()).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole("checkbox", { name: "铁路网" }));
       fireEvent.click(screen.getByRole("button", { name: "卫星图" }));
@@ -110,7 +110,7 @@ describe("full map layer controls", () => {
     const factory = vi.spyOn(L, "map");
     const view = render(<RailMap journey={null} route={null} position={null} fix={null} match={null} gpsEnabled={false} />);
     try {
-      await screen.findByText("运营铁路网（本站缓存）");
+      await screen.findByText("运营铁路网");
       expect(raster).toHaveBeenCalledWith(true);
       expect(legacy).not.toHaveBeenCalled();
       expect(detail).not.toHaveBeenCalled();
@@ -118,7 +118,7 @@ describe("full map layer controls", () => {
       await waitFor(() => expect(detail).toHaveBeenCalledWith(expect.any(Array), true));
       expect(legacy).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole("checkbox", { name: "铁路网" }));
-      expect(screen.queryByText("运营铁路网（本站缓存）")).toBeNull();
+      expect(screen.queryByText("运营铁路网")).toBeNull();
     } finally { view.unmount(); raster.mockRestore(); detail.mockRestore(); legacy.mockRestore(); factory.mockRestore(); Object.assign(L.Browser, original); }
   });
   it("uses only the cached rail layer by default and optional maps on demand", () => {

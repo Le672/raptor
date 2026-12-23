@@ -68,6 +68,6 @@ export function F1Guide() {
         {!shown.length && <><Empty>没有符合当前主题与搜索的条目。试试中文名称或英文缩写。</Empty><button type="button" className="f1-button" onClick={reset}>重置百科筛选</button></>}
       </div>
     </div>
-    <div className="f1-guide-source-note"><h3>继续探索与规则版本</h3><p>本版核对 FIA 2026 总则 Issue 03、运动规则 Issue 09（2026-10-01）、技术规则 Issue 20，以及 F1 官方入门与术语资料。文中的假设数字用于说明方法，不是某场比赛的真实记录。后续规则变更请查 FIA 最新文件。</p><div className="f1-resources"><External href="https://www.formula1.com/en/page/f1-glossary">F1 官方完整术语表</External><External href="https://www.fia.com/regulation/category/110/technical-regulations?page=2">FIA 规则与版本目录</External><External href="https://www.pirelli.com/tyres/en-gb/motorsport/car/formula-1">Pirelli 轮胎资料</External><External href={F1_GUIDE_SOURCES.jolpica.href}>Jolpica 历史成绩</External><External href={F1_GUIDE_SOURCES.openf1.href}>OpenF1 计时资料</External></div></div>
+    <div className="f1-guide-source-note"><h3>继续探索与规则版本</h3><p>本版核对 FIA 2026 总则 Issue 03、运动规则 Issue 09（2026-10-01）、技术规则 Issue 20，以及 F1 官方入门与术语资料。示例使用假设数字。后续规则变更请查 FIA 最新文件。</p><div className="f1-resources"><External href="https://www.formula1.com/en/page/f1-glossary">F1 官方完整术语表</External><External href="https://www.fia.com/regulation/category/110/technical-regulations?page=2">FIA 规则与版本目录</External><External href="https://www.pirelli.com/tyres/en-gb/motorsport/car/formula-1">Pirelli 轮胎资料</External><External href={F1_GUIDE_SOURCES.jolpica.href}>Jolpica 历史成绩</External><External href={F1_GUIDE_SOURCES.openf1.href}>OpenF1 计时资料</External></div></div>
   </section>;
 }

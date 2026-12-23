@@ -91,7 +91,7 @@ function Personal(){
      <label>简介<textarea maxLength={260} rows={3} value={draft.bio} onChange={e=>setDraft({...draft,bio:e.target.value})}/></label>
      <label>头像颜色<select value={draft.accent} onChange={e=>setDraft({...draft,accent:e.target.value})}><option value="slate">雾蓝</option><option value="rose">莓红</option><option value="teal">青绿</option><option value="violet">淡紫</option></select></label>
      <label className="hub-check"><input type="checkbox" checked={draft.sync} onChange={e=>setDraft({...draft,sync:e.target.checked})}/> 启用新收藏与进度同步</label>
-     <small>资料与记录仅自己可见。旧浏览器记录不会读取或导入。关闭同步会保留已保存的记录。</small>
+     <small>资料和记录仅自己可见，关闭同步后保留已保存记录。</small>
      <button className="primary-button hub-primary" disabled={busy}>保存资料</button>
     </form>
    </section>
@@ -149,15 +149,15 @@ function Dashboard(){
   {stats&&<>
    <section className="hub-metrics" aria-label="站点指标">{stats.metrics.map(m=><div key={m.key} className="portal-card hub-card"><span>{m.label}</span><strong>{m.value===null?'无数据':number(m.value)}</strong></div>)}</section>
    <AdminAnalytics sites={stats.sites} epoch={epoch}/>
-   {stats.sites&&<section className="portal-card hub-card"><h2 className="hub-label">各子域访问统计</h2><p>已收到 {stats.sites.filter(site=>site.views!==null).length}/{stats.sites.length} 个站点的访问记录。从本次启用后累计，不代表独立访客数。尚未收到记录的站点显示“无数据”。</p><ul className="hub-status-list">{stats.sites.map(site=><li key={site.site}><span><strong>{site.name}</strong><small style={{display:'block',overflowWrap:'anywhere'}}>{site.site}</small></span><span>今日 {site.today===null?'—':number(site.today)} · 累计 {site.views===null?'无数据':number(site.views)}</span></li>)}</ul></section>}
-   <section className="portal-card hub-card"><h2 className="hub-label"><BarChart3 size={18} aria-hidden="true"/>主站访问趋势</h2><p>只展示数据库仍保留的日期；没有记录的日期不补成零。最近一天可能尚未结束。</p>
+   {stats.sites&&<section className="portal-card hub-card"><h2 className="hub-label">各子域访问统计</h2><p>已收到 {stats.sites.filter(site=>site.views!==null).length}/{stats.sites.length} 个站点的访问记录 · 从接入日期累计访问次数。</p><ul className="hub-status-list">{stats.sites.map(site=><li key={site.site}><span><strong>{site.name}</strong><small style={{display:'block',overflowWrap:'anywhere'}}>{site.site}</small></span><span>今日 {site.today===null?'—':number(site.today)} · 累计 {site.views===null?'无数据':number(site.views)}</span></li>)}</ul></section>}
+   <section className="portal-card hub-card"><h2 className="hub-label"><BarChart3 size={18} aria-hidden="true"/>主站访问趋势</h2><p>显示已有日期的记录，今日数据持续更新。</p>
     {!stats.trend?.length?<p className="hub-empty">暂无可用历史。</p>:<ul className="hub-bars">{stats.trend.map(d=><li key={d.day}><span>{d.day.slice(5)}</span><meter min={0} max={max} value={d.visits} aria-label={d.day+'浏览量'}/><strong>{number(d.visits)}</strong></li>)}</ul>}
    </section>
   </>}
   <section className="portal-card hub-card"><div className="hub-section-head"><h2 className="hub-label"><Activity size={18} aria-hidden="true"/>全站服务状态</h2><a href={statusURL}>打开状态页</a></div>
-   {statusErr&&<p role="alert">状态源暂时无法读取，不代表服务都异常。</p>}
+   {statusErr&&<p role="alert">服务状态暂不可用。</p>}
    {status?<><p>检测时间：{new Date(status.checkedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})}</p><ul className="hub-bars">{states.map(([key,label])=>{const count=status.services.filter(x=>x.state===key).length;return <li key={key} data-state={key}><span>{label}</span><meter min={0} max={Math.max(1,status.services.length)} value={count} aria-label={label}/><strong>{count}</strong></li>;})}</ul><details><summary>查看各项服务</summary><ul className="hub-health">{status.services.map((s,i)=><li key={i}><span>{s.name}</span><strong>{states.find(([key])=>key===s.state)?.[1]??'未确认'}</strong></li>)}</ul></details></>:!statusErr?<p role="status">正在读取状态…</p>:null}
   </section>
-  <p className="hub-coverage"><ShieldCheck size={16} aria-hidden="true"/>访问统计从各站接入之日开始，不回填历史；不展示任何个人收藏或观看明细。</p>
+  <p className="hub-coverage"><ShieldCheck size={16} aria-hidden="true"/>访问统计自各站接入日起累计；个人收藏和观看记录不公开。</p>
  </>;
 }

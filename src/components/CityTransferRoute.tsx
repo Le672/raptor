@@ -51,6 +51,6 @@ export function CityTransferRoute({ link, availableMinutes, mode = "auto", railw
       <p role={feasible === false ? "alert" : undefined}>交通预估 {Math.ceil(route.minutes)} 分钟 + 铁路进站预留 {railwayReserveMinutes} 分钟{availableMinutes != null ? `；可用 ${Math.floor(availableMinutes)} 分钟` : "；可用换乘时间未知"}。{feasible === false ? "时间不足：此衔接不可行。" : "不保证赶上列车，请核实当日运营与路况。"}</p>
     </>}
     <p><a href={cityMapUrl(link.from, link.to)} target="_blank" rel="noopener noreferrer">在百度地图核实 {link.from.name} → {link.to.name}</a></p>
-    <small>没有查到可核实的路线，不表示当地没有公交。所选日期的实际班次、路况及票价仍需核实。© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors（ODbL）</a></small>
+    <small>未查到路线时，可通过地图查询。班次、路况及票价以当天实际情况为准。© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors（ODbL）</a></small>
   </section>;
 }

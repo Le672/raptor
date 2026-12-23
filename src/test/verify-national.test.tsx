@@ -43,7 +43,7 @@ test("loads confirmed bureau choices once without per-train requests", async () 
     for (const label of ["高速 G · 350", "高速 X · >350", "高速 T · 300", "高速 K · 200–250", "普速 Z · 160", "普速 N · 140", "普速 V · 120", "纯数字车次", "其他"]) {
       expect(types.getByRole("button", { name: label })).toBeTruthy();
     }
-    expect(view.getByText(/12月28日起采用新配色/)).toBeTruthy();
+    expect(view.queryByText(/12月28日起采用新配色|图例提前展示新规/)).toBeNull();
     const dotColor = (label: string) => types.getByRole("button", { name: label }).querySelector("i")?.style.background;
     expect(dotColor("高速 T · 300")).not.toBe(dotColor("普速 Z · 160"));
     expect(dotColor("高速 K · 200–250")).not.toBe(dotColor("普速 Z · 160"));

@@ -42,7 +42,7 @@ export function IpSources({ report }: { report: IpReport | null }) {
       </> : <div className="ip-source-catalog">{IP_SOURCE_DEFINITIONS.map(source => <article key={source.id}><a href={source.href} target="_blank" rel="noreferrer">{source.name}<ArrowUpRight size={12} /></a><span>{source.optional ? "可选授权来源" : kindText[source.kind]}</span><p>{source.purpose}</p></article>)}</div>}
     </section>
     <section className="ip-review" aria-labelledby="ip-review-title"><div className="ip-section-heading"><div><p className="eyebrow">SECOND OPINION</p><h2 id="ip-review-title">再多看一份，原始记录。</h2></div><span>{IP_REVIEW_SITES.length} 个外部复核入口</span></div>
-      <p className="ip-review-intro">点击后由你在对应网站复核，结果不参与本站评分。不同网站的覆盖范围、更新时间和分数定义不同，邮件黑名单也不等于 AI 访问限制。</p>
+      <p className="ip-review-intro">在外部网站独立复核 IP。</p>
       {report && <div className="ip-review-target"><span>本次核对 <strong>{report.ip}</strong></span><CopyButton text={report.ip} label="复制待查 IP" /><small>部分网站可直接带入地址，其余可粘贴查询。</small></div>}
       <div className="ip-review-grid">{IP_REVIEW_SITES.map(site => <a key={site.name} href={report && site.target ? site.target(report.ip) : site.href} target="_blank" rel="noreferrer"><span><strong>{site.name}</strong><small>{site.focus}</small></span><ArrowUpRight size={15} /></a>)}</div>
     </section>

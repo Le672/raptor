@@ -114,7 +114,7 @@ function LocalSummary({points,targets,running}:{points:Readonly<Record<string,Lo
 export function StatusNodesPanel({result,unavailable,localPoints={},localTargets=STATUS_TARGETS,localRunning=false}:{result:ProbeNode[]; unavailable:boolean;localPoints?:Readonly<Record<string,LocalSummaryPoint>>;localTargets?:readonly {url:string;name:string}[];localRunning?:boolean}) {
   return <section aria-label="全站检测摘要" className="portal-card glass-panel rounded-3xl p-5">
     <h2 className="text-xl font-semibold">全站检测摘要</h2>
-    <p className="mt-2 text-xs leading-6 text-stone-500">汇总本机、新加坡与加拿大的检测结果。本机结果仅保存在当前浏览器；远程节点连续三次检测失败才标记为持续异常，未收到报告不等于服务故障。</p>
+    <p className="mt-2 text-xs leading-6 text-stone-500">远程节点连续三次失败标记为持续异常；缺少报告时标记为未确认。</p>
     {unavailable&&<p role="status" className="mt-2 text-xs text-amber-700">暂时无法读取新报告{result.length?'，显示上次结果。':'。'}</p>}
     <div className="mt-3 divide-y divide-stone-200/60">
       <LocalSummary points={localPoints} targets={localTargets} running={localRunning}/>
