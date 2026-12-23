@@ -73,3 +73,7 @@ On the 7d0db57 baseline before the separate nineteenth through twenty-second bat
 ## 2026-12-23 combined rounds 19–23
 
 Nine additional unknown station identities receive directly sourced ranks (including Chengjisihan); 39 previously reference-only ranks receive operator/government source records, of which Shiquan County SXY is corrected from fourth to third on the explicit published station-rank table. Three former undetermined-reference status identities (DYC, KBF and LUF) receive directly sourced ranks and those outdated status records are removed. Existing independent statuses and direct-source grades outside the enumerated identities are not changed. The northern round lists another 14 previously unknown ranks, independently checked against the separate sources. Combined actual totals: 2006 numeric ranks (334 direct-source, 1672 references), 160 independent statuses and 1155 unknown.
+
+## 2026-12-23: ring terminal identities and source review
+
+Eleven exact technical ring-terminal records inherit the canonical station grade only when the current timetable preserves same station name and coordinates and every occurrence matches the documented final-stop route. The canonical record and source layer remain authoritative. No separate physical station is created. Six older references have been verified from railway/government yearbook or operator-authored articles; ZNK 枣庄东 corrected to class 3, and QOL 青沟子 recorded as passenger halt. See `rail-station-grade-aliases.json` for source-linked identity and timetable evidence.

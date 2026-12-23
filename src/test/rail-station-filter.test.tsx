@@ -956,3 +956,19 @@ it("applies the direct sourced northern, Zhengzhou and Ankang station evidence w
   expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
  }
 });
+
+it('inherits grade only for verified same-physical ring terminal aliases used as final stop after the canonical station',async()=>{
+ const {default:evidence}=await import('../data/rail-station-grade-aliases.json');
+ const lib=await import('../lib/rail-national-stations');
+ for(const row of evidence.aliasRows){
+  const stations:NationalStation[]=[[row.code,row.name,row.lon,row.lat],[row.canonicalCode,row.canonicalName,row.lon,row.lat]];
+  const train=row.trips[0];
+  const stops=train.stops.map(s=>{let idx=stations.findIndex(v=>v[0]===s.code&&v[1]===s.name);if(idx===-1){idx=stations.length;stations.push([s.code,s.name,0,0]);}return [idx,s.arrival,s.departure] as [number,number,number];});
+  const data={...fixture,stations,trains:[[train.code,train.dateMask,stops,[]] as NationalTimetable['trains'][number]]};
+  expect(lib.railwayStationGrade(stations[0],data)).toEqual(lib.railwayStationGrade(stations[1]));
+  expect(lib.railwayStationGrade(stations[0])).toBeUndefined();
+  expect(lib.railwayStationGrade([row.code,row.name,row.lon+0.01,row.lat],data)).toBeUndefined();
+  expect(lib.railwayStationGrade(stations[0],{...data,trains:[[train.code,train.dateMask,stops.slice().reverse(),[]]]})).toBeUndefined();
+ }
+ expect(lib.railwayStationGradeStatus(['QOL','青沟子',0,0])?.status).toBe('passenger-halt-reference');
+});

@@ -156,8 +156,8 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
   const gradeOptions = railwayGradeLabels.map((label, grade) => ({
     label, grade, count: display?.byMode.get(`grade-${grade}`)?.length ?? 0,
   }));
-  const grade = station && railwayStationGrade(station);
-  const gradeStatus = station && railwayStationGradeStatus(station);
+  const grade = station && railwayStationGrade(station,data ?? undefined);
+  const gradeStatus = station && railwayStationGradeStatus(station,data ?? undefined);
   const statusOptions = (Object.keys(stationGradeStatusLabels) as StationGradeStatus[]).map(status => ({
     status, label: stationGradeStatusLabels[status], count: display?.byMode.get(`grade-status-${status}`)?.length ?? 0,
   }));
@@ -295,7 +295,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             <div><strong>{selected.code}</strong><span>{selected.stopped ? "中途停站" : "区间行驶"}</span></div>
             <p>{selected.from} → {selected.to}</p>
             <p>{selected.stopped ? `停靠 ${selected.previous}` : `${selected.previous} → ${selected.next}`}</p>
-            <p>{selectedAssignmentInfo?.operatorEvidence==="independent-schedule" ? "运营方：" : "担当局："}{selectedOperator===GUANGZHOU_METRO ? "广东城际（广州地铁）" : selectedOperator || "未确认"}</p>
+            <p>{(selectedAssignmentInfo?.operatorEvidence==="independent-schedule" || selectedAssignmentInfo?.operatorEvidence==="official-line-operator") ? "运营方：" : "担当局："}{selectedOperator===GUANGZHOU_METRO ? "广东城际（广州地铁）" : selectedOperator || "未确认"}</p>
             {selectedAssignmentInfo?.official && <p>12306 始发日确认：{selectedAssignmentInfo.officialRawBureau||selectedAssignmentInfo.official}</p>}
             {selectedCompany && <p>运营公司：{selectedCompany}</p>}
             {data && <RailNoticeEvidence identity={noticeIdentityForNational(data,selected)} />}

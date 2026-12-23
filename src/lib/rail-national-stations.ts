@@ -1,3 +1,4 @@
+import stationGradeAliases from "../data/rail-station-grade-aliases.json";
 import knownGrades from "../data/rail-station-grades.json";
 import referenceGrades from "../data/rail-station-grade-references.json";
 import stationStatuses from "../data/rail-station-grade-status.json";
@@ -99,9 +100,29 @@ for (const [code, name, grade, source] of knownGrades) {
   }
 }
 
-export function railwayStationGrade([code, name]: NationalStation) {
+// These exact technical terminal codes represent an already existing physical station.
+// Recheck the same name/position and every occurrence in the current timetable before inheriting a grade.
+const verifiedAliasCache = new WeakMap<NationalTimetable, ReadonlyMap<string, NationalStation>>();
+function verifiedGradeAliases(data:NationalTimetable):ReadonlyMap<string,NationalStation> {
+ const cached=verifiedAliasCache.get(data);if(cached)return cached;
+ const output=new Map<string,NationalStation>();
+ for(const row of stationGradeAliases.aliasRows){
+  const source=data.stations.filter(station=>station[0]===row.code&&station[1]===row.name),target=data.stations.filter(station=>station[0]===row.canonicalCode&&station[1]===row.canonicalName);
+  if(source.length!==1||target.length!==1||row.name!==row.canonicalName||source[0][2]!==row.lon||source[0][3]!==row.lat||target[0][2]!==row.lon||target[0][3]!==row.lat)continue;
+  const sourceIndex=data.stations.indexOf(source[0]),targetIndex=data.stations.indexOf(target[0]);
+  const usages=data.trains.filter(trip=>trip[2].some(stop=>stop[0]===sourceIndex));
+  if(!usages.length||!usages.every(([code,,stops])=>stops.at(-1)?.[0]===sourceIndex&&stops.filter(stop=>stop[0]===sourceIndex).length===1&&stops.slice(0,-1).some(stop=>stop[0]===targetIndex)&&row.trips.some(trip=>trip.code===code&&trip.stops.length===stops.length&&stops.every(([i,arrival,departure],j)=>data.stations[i]?.[0]===trip.stops[j].code&&data.stations[i]?.[1]===trip.stops[j].name&&arrival===trip.stops[j].arrival&&departure===trip.stops[j].departure))))continue;
+  output.set(identity(row.code,row.name),target[0]);
+ }
+ verifiedAliasCache.set(data,output);return output;
+}
+export function railwayStationGrade(station: NationalStation, data?:NationalTimetable) {
+  const [code,name,lon,lat]=station;
   const entry = grades.get(identity(code, name));
-  return entry?.name === name ? entry : undefined;
+  if(entry?.name===name)return entry;
+  if(!data)return undefined;
+  const canonical=verifiedGradeAliases(data).get(identity(code,name));
+  return canonical&&canonical[2]===lon&&canonical[3]===lat?grades.get(identity(canonical[0],canonical[1])):undefined;
 }
 
 type LocatedGradeStatus = { status: StationGradeStatus; source: string };
@@ -114,15 +135,15 @@ for (const [code, name, status, source] of stationStatuses) {
   const key = identity(code, name);
   if (statusConflicts.has(key)) continue;
   const value = status as StationGradeStatus;
-  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) && !(value === "passenger-halt-reference" && source === "https://m.thepaper.cn/newsDetail_forward_32178425")) continue;
+  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) && !(value === "passenger-halt-reference" && ["https://m.thepaper.cn/newsDetail_forward_32178425", "https://jl.cri.cn/2026-01-12/dcf241ac-7d88-4227-80f6-e94f302266ac.html"].includes(source))) continue;
   const previous = statusByIdentity.get(key);
   if (previous && previous.status !== value) {
     statusByIdentity.delete(key); statusConflicts.add(key);
   } else statusByIdentity.set(key, { status: value, source });
 }
 
-export function railwayStationGradeStatus(station: NationalStation) {
-  if (railwayStationGrade(station)) return undefined;
+export function railwayStationGradeStatus(station: NationalStation, data?:NationalTimetable) {
+  if (railwayStationGrade(station,data)) return undefined;
   return statusByIdentity.get(identity(station[0], station[1]));
 }
 
@@ -167,9 +188,9 @@ export function stationDisplayModel(data: NationalTimetable, today: string) {
     byCode.set(station[0], station);
     if (thresholds[index] >= 30) byMode.get("daily30")!.push(station);
     if (thresholds[index] >= 100) byMode.get("daily100")!.push(station);
-    const record = railwayStationGrade(station);
+    const record = railwayStationGrade(station,data);
     if (!record) {
-      const status = railwayStationGradeStatus(station);
+      const status = railwayStationGradeStatus(station,data);
       if (status) {
         byMode.get(`grade-status-${status.status}`)!.push(station);
         identifiedStatusCount++;

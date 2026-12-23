@@ -1,0 +1,2161 @@
+{
+  "schema": 1,
+  "kind": "rail-station-grade-round25-aliases",
+  "snapshotSHA": "a4a46bdd8f1d1d10cb1a21d32b354769520bca4002eb87805203e9fd15b87a45",
+  "aliasRows": [
+    {
+      "code": "BAI",
+      "name": "哈尔滨",
+      "canonicalCode": "HBB",
+      "canonicalName": "哈尔滨",
+      "lon": 126.62545,
+      "lat": 45.76004,
+      "canonicalGrade": 0,
+      "canonicalLayer": "grade-references",
+      "canonicalGradeSource": "https://zh.wikipedia.org/w/index.php?oldid=93413244",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://www.hlj.gov.cn/hlj/c107856/202305/c00_31633495.shtml",
+        "https://finance.sina.com.cn/jjxw/2026-07-22/doc-iniirshi2096480.shtml"
+      ],
+      "trips": [
+        {
+          "code": "D7933",
+          "dateMask": 118,
+          "stops": [
+            {
+              "code": "HBB",
+              "name": "哈尔滨",
+              "arrival": 40560,
+              "departure": 40560
+            },
+            {
+              "code": "MUB",
+              "name": "帽儿山西",
+              "arrival": 42840,
+              "departure": 42960
+            },
+            {
+              "code": "OZB",
+              "name": "尚志南",
+              "arrival": 43800,
+              "departure": 43920
+            },
+            {
+              "code": "WIB",
+              "name": "苇河西",
+              "arrival": 44880,
+              "departure": 45000
+            },
+            {
+              "code": "KBX",
+              "name": "海林北",
+              "arrival": 46620,
+              "departure": 46800
+            },
+            {
+              "code": "MDB",
+              "name": "牡丹江",
+              "arrival": 47460,
+              "departure": 47880
+            },
+            {
+              "code": "JAB",
+              "name": "鸡西西",
+              "arrival": 50400,
+              "departure": 50580
+            },
+            {
+              "code": "QXB",
+              "name": "七台河西",
+              "arrival": 51720,
+              "departure": 51900
+            },
+            {
+              "code": "KNB",
+              "name": "桦南东",
+              "arrival": 53100,
+              "departure": 53220
+            },
+            {
+              "code": "OXB",
+              "name": "双鸭山西",
+              "arrival": 54600,
+              "departure": 54720
+            },
+            {
+              "code": "JMB",
+              "name": "佳木斯",
+              "arrival": 56280,
+              "departure": 56640
+            },
+            {
+              "code": "YEB",
+              "name": "依兰",
+              "arrival": 58620,
+              "departure": 58740
+            },
+            {
+              "code": "FNB",
+              "name": "方正",
+              "arrival": 60540,
+              "departure": 60660
+            },
+            {
+              "code": "OLB",
+              "name": "胜利镇",
+              "arrival": 62100,
+              "departure": 62280
+            },
+            {
+              "code": "BZB",
+              "name": "宾州",
+              "arrival": 63300,
+              "departure": 63480
+            },
+            {
+              "code": "BAI",
+              "name": "哈尔滨",
+              "arrival": 65280,
+              "departure": 65280
+            }
+          ]
+        },
+        {
+          "code": "D7921",
+          "dateMask": 118,
+          "stops": [
+            {
+              "code": "VAB",
+              "name": "哈尔滨西",
+              "arrival": 26100,
+              "departure": 26100
+            },
+            {
+              "code": "HBB",
+              "name": "哈尔滨",
+              "arrival": 26700,
+              "departure": 26880
+            },
+            {
+              "code": "BZB",
+              "name": "宾州",
+              "arrival": 28620,
+              "departure": 28740
+            },
+            {
+              "code": "OLB",
+              "name": "胜利镇",
+              "arrival": 29760,
+              "departure": 29880
+            },
+            {
+              "code": "FNB",
+              "name": "方正",
+              "arrival": 31320,
+              "departure": 31440
+            },
+            {
+              "code": "GLB",
+              "name": "高楞",
+              "arrival": 32460,
+              "departure": 32580
+            },
+            {
+              "code": "YEB",
+              "name": "依兰",
+              "arrival": 33600,
+              "departure": 33720
+            },
+            {
+              "code": "JMB",
+              "name": "佳木斯",
+              "arrival": 35760,
+              "departure": 36000
+            },
+            {
+              "code": "KNB",
+              "name": "桦南东",
+              "arrival": 38700,
+              "departure": 38820
+            },
+            {
+              "code": "QXB",
+              "name": "七台河西",
+              "arrival": 40020,
+              "departure": 40200
+            },
+            {
+              "code": "JAB",
+              "name": "鸡西西",
+              "arrival": 41340,
+              "departure": 41520
+            },
+            {
+              "code": "LRB",
+              "name": "林口南",
+              "arrival": 42420,
+              "departure": 42600
+            },
+            {
+              "code": "MDB",
+              "name": "牡丹江",
+              "arrival": 44520,
+              "departure": 44820
+            },
+            {
+              "code": "WIB",
+              "name": "苇河西",
+              "arrival": 46860,
+              "departure": 47040
+            },
+            {
+              "code": "BAI",
+              "name": "哈尔滨",
+              "arrival": 50700,
+              "departure": 50700
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    },
+    {
+      "code": "WWI",
+      "name": "重庆西",
+      "canonicalCode": "CXW",
+      "canonicalName": "重庆西",
+      "lon": 106.43223,
+      "lat": 29.50302,
+      "canonicalGrade": 0,
+      "canonicalLayer": "grades",
+      "canonicalGradeSource": "https://www.cq.gov.cn/zwgk/zfxxgkzl/fdzdgknr/zdxm/dtxx/202404/t20240407_13109834.html",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+        "https://train.qunar.com/train/timetable/G8762?date=2026-12-20",
+        "https://train.qunar.com/train/timetable/G8532?date=2026-12-20"
+      ],
+      "trips": [
+        {
+          "code": "G8533",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "CXW",
+              "name": "重庆西",
+              "arrival": 56280,
+              "departure": 56280
+            },
+            {
+              "code": "JAE",
+              "name": "江津北",
+              "arrival": 57240,
+              "departure": 57360
+            },
+            {
+              "code": "LUE",
+              "name": "泸州",
+              "arrival": 58920,
+              "departure": 59040
+            },
+            {
+              "code": "YKE",
+              "name": "宜宾",
+              "arrival": 60660,
+              "departure": 60960
+            },
+            {
+              "code": "IVW",
+              "name": "乐山",
+              "arrival": 63480,
+              "departure": 63600
+            },
+            {
+              "code": "CNW",
+              "name": "成都南",
+              "arrival": 66060,
+              "departure": 66900
+            },
+            {
+              "code": "NKW",
+              "name": "内江北",
+              "arrival": 69360,
+              "departure": 69480
+            },
+            {
+              "code": "WWI",
+              "name": "重庆西",
+              "arrival": 72000,
+              "departure": 72000
+            }
+          ]
+        },
+        {
+          "code": "G8762",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "CXW",
+              "name": "重庆西",
+              "arrival": 40320,
+              "departure": 40320
+            },
+            {
+              "code": "RQW",
+              "name": "荣昌北",
+              "arrival": 42000,
+              "departure": 42360
+            },
+            {
+              "code": "NWW",
+              "name": "隆昌北",
+              "arrival": 43080,
+              "departure": 43380
+            },
+            {
+              "code": "NKW",
+              "name": "内江北",
+              "arrival": 44040,
+              "departure": 44160
+            },
+            {
+              "code": "FYW",
+              "name": "资阳北",
+              "arrival": 45360,
+              "departure": 45480
+            },
+            {
+              "code": "JOW",
+              "name": "简阳南",
+              "arrival": 46140,
+              "departure": 46560
+            },
+            {
+              "code": "CNW",
+              "name": "成都南",
+              "arrival": 47880,
+              "departure": 48300
+            },
+            {
+              "code": "IPW",
+              "name": "双流机场",
+              "arrival": 48900,
+              "departure": 49260
+            },
+            {
+              "code": "PPW",
+              "name": "彭山北",
+              "arrival": 50220,
+              "departure": 50340
+            },
+            {
+              "code": "IUW",
+              "name": "眉山东",
+              "arrival": 50820,
+              "departure": 51240
+            },
+            {
+              "code": "IVW",
+              "name": "乐山",
+              "arrival": 52380,
+              "departure": 52500
+            },
+            {
+              "code": "JWE",
+              "name": "犍为",
+              "arrival": 53400,
+              "departure": 53520
+            },
+            {
+              "code": "YXE",
+              "name": "宜宾西",
+              "arrival": 55260,
+              "departure": 55500
+            },
+            {
+              "code": "BOE",
+              "name": "毕节",
+              "arrival": 59220,
+              "departure": 59340
+            },
+            {
+              "code": "KQW",
+              "name": "贵阳北",
+              "arrival": 62280,
+              "departure": 63480
+            },
+            {
+              "code": "ZYE",
+              "name": "遵义",
+              "arrival": 66180,
+              "departure": 66600
+            },
+            {
+              "code": "TDE",
+              "name": "桐梓东",
+              "arrival": 67860,
+              "departure": 67980
+            },
+            {
+              "code": "WWI",
+              "name": "重庆西",
+              "arrival": 71580,
+              "departure": 71580
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    },
+    {
+      "code": "EEI",
+      "name": "济南",
+      "canonicalCode": "JNK",
+      "canonicalName": "济南",
+      "lon": 116.98515,
+      "lat": 36.67085,
+      "canonicalGrade": 0,
+      "canonicalLayer": "grade-references",
+      "canonicalGradeSource": "https://zh.wikipedia.org/w/index.php?oldid=93107117",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://jnjtj.jinan.gov.cn/col/col15131/art/2026/art_5691df9933824c949e331b86f73750b6.html",
+        "https://www.dailyqd.com/guanhai/445394_1.html",
+        "https://trains.ctrip.com/trainschedule/G5557/"
+      ],
+      "trips": [
+        {
+          "code": "G5555",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "JNK",
+              "name": "济南",
+              "arrival": 55320,
+              "departure": 55320
+            },
+            {
+              "code": "ZTK",
+              "name": "章丘",
+              "arrival": 56700,
+              "departure": 56820
+            },
+            {
+              "code": "CLK",
+              "name": "昌乐",
+              "arrival": 59580,
+              "departure": 59700
+            },
+            {
+              "code": "WFK",
+              "name": "潍坊",
+              "arrival": 60420,
+              "departure": 60540
+            },
+            {
+              "code": "JZK",
+              "name": "胶州北",
+              "arrival": 62640,
+              "departure": 62760
+            },
+            {
+              "code": "HQK",
+              "name": "红岛",
+              "arrival": 63540,
+              "departure": 63660
+            },
+            {
+              "code": "QHK",
+              "name": "青岛北",
+              "arrival": 64620,
+              "departure": 65580
+            },
+            {
+              "code": "QUK",
+              "name": "青岛西",
+              "arrival": 67620,
+              "departure": 67740
+            },
+            {
+              "code": "KZK",
+              "name": "日照西",
+              "arrival": 69540,
+              "departure": 69660
+            },
+            {
+              "code": "VNK",
+              "name": "莒南北",
+              "arrival": 70860,
+              "departure": 70980
+            },
+            {
+              "code": "UMK",
+              "name": "临沂北",
+              "arrival": 71820,
+              "departure": 71940
+            },
+            {
+              "code": "FBK",
+              "name": "费县北",
+              "arrival": 72780,
+              "departure": 72900
+            },
+            {
+              "code": "MOK",
+              "name": "蒙山",
+              "arrival": 73500,
+              "departure": 73620
+            },
+            {
+              "code": "QAK",
+              "name": "曲阜东",
+              "arrival": 74940,
+              "departure": 75180
+            },
+            {
+              "code": "EEI",
+              "name": "济南",
+              "arrival": 77400,
+              "departure": 77400
+            }
+          ]
+        },
+        {
+          "code": "G5557",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "JNK",
+              "name": "济南",
+              "arrival": 27540,
+              "departure": 27540
+            },
+            {
+              "code": "TMK",
+              "name": "泰安",
+              "arrival": 28980,
+              "departure": 29100
+            },
+            {
+              "code": "QAK",
+              "name": "曲阜东",
+              "arrival": 30240,
+              "departure": 30360
+            },
+            {
+              "code": "ONK",
+              "name": "泗水南",
+              "arrival": 31260,
+              "departure": 31380
+            },
+            {
+              "code": "MOK",
+              "name": "蒙山",
+              "arrival": 32100,
+              "departure": 32220
+            },
+            {
+              "code": "FBK",
+              "name": "费县北",
+              "arrival": 32880,
+              "departure": 33240
+            },
+            {
+              "code": "UMK",
+              "name": "临沂北",
+              "arrival": 34080,
+              "departure": 34200
+            },
+            {
+              "code": "VNK",
+              "name": "莒南北",
+              "arrival": 35040,
+              "departure": 35160
+            },
+            {
+              "code": "UPK",
+              "name": "厉家寨",
+              "arrival": 35820,
+              "departure": 35940
+            },
+            {
+              "code": "KZK",
+              "name": "日照西",
+              "arrival": 36780,
+              "departure": 36960
+            },
+            {
+              "code": "QUK",
+              "name": "青岛西",
+              "arrival": 38700,
+              "departure": 38820
+            },
+            {
+              "code": "HQK",
+              "name": "红岛",
+              "arrival": 40140,
+              "departure": 40440
+            },
+            {
+              "code": "QHK",
+              "name": "青岛北",
+              "arrival": 41640,
+              "departure": 43200
+            },
+            {
+              "code": "CEK",
+              "name": "城阳",
+              "arrival": 43860,
+              "departure": 43980
+            },
+            {
+              "code": "JZK",
+              "name": "胶州北",
+              "arrival": 44940,
+              "departure": 45060
+            },
+            {
+              "code": "WFK",
+              "name": "潍坊",
+              "arrival": 47280,
+              "departure": 47400
+            },
+            {
+              "code": "QZK",
+              "name": "青州市",
+              "arrival": 48720,
+              "departure": 49140
+            },
+            {
+              "code": "ZBK",
+              "name": "淄博",
+              "arrival": 50280,
+              "departure": 50520
+            },
+            {
+              "code": "EEI",
+              "name": "济南",
+              "arrival": 53280,
+              "departure": 53280
+            }
+          ]
+        },
+        {
+          "code": "C665",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "JNK",
+              "name": "济南",
+              "arrival": 55680,
+              "departure": 55680
+            },
+            {
+              "code": "TAK",
+              "name": "泰山",
+              "arrival": 58320,
+              "departure": 58620
+            },
+            {
+              "code": "YZK",
+              "name": "兖州",
+              "arrival": 62100,
+              "departure": 63000
+            },
+            {
+              "code": "JIK",
+              "name": "济宁",
+              "arrival": 64440,
+              "departure": 64560
+            },
+            {
+              "code": "HIK",
+              "name": "菏泽",
+              "arrival": 68520,
+              "departure": 69420
+            },
+            {
+              "code": "UCK",
+              "name": "聊城",
+              "arrival": 73560,
+              "departure": 73920
+            },
+            {
+              "code": "EEI",
+              "name": "济南",
+              "arrival": 79380,
+              "departure": 79380
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    },
+    {
+      "code": "EMS",
+      "name": "厦门",
+      "canonicalCode": "XMS",
+      "canonicalName": "厦门",
+      "lon": 118.1111,
+      "lat": 24.47033,
+      "canonicalGrade": 1,
+      "canonicalLayer": "grade-references",
+      "canonicalGradeSource": "https://zh.wikipedia.org/w/index.php?oldid=92393439",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://fgw.fujian.gov.cn/ztzl/tljsbgs/fjstlfzqk/fjtljscg/201902/t20190201_4756335.htm"
+      ],
+      "trips": [
+        {
+          "code": "D6318",
+          "dateMask": 122,
+          "stops": [
+            {
+              "code": "XMS",
+              "name": "厦门",
+              "arrival": 32760,
+              "departure": 32760
+            },
+            {
+              "code": "ZUS",
+              "name": "漳州",
+              "arrival": 34860,
+              "departure": 35160
+            },
+            {
+              "code": "NJS",
+              "name": "南靖",
+              "arrival": 36060,
+              "departure": 36480
+            },
+            {
+              "code": "LYS",
+              "name": "龙岩",
+              "arrival": 38340,
+              "departure": 38580
+            },
+            {
+              "code": "YMS",
+              "name": "雁石南",
+              "arrival": 39600,
+              "departure": 39720
+            },
+            {
+              "code": "ZXG",
+              "name": "漳平西",
+              "arrival": 40380,
+              "departure": 40500
+            },
+            {
+              "code": "SQS",
+              "name": "双洋",
+              "arrival": 41340,
+              "departure": 41460
+            },
+            {
+              "code": "YQS",
+              "name": "永安南",
+              "arrival": 42420,
+              "departure": 42540
+            },
+            {
+              "code": "SVS",
+              "name": "三明",
+              "arrival": 43500,
+              "departure": 43620
+            },
+            {
+              "code": "SHS",
+              "name": "三明北",
+              "arrival": 44400,
+              "departure": 44520
+            },
+            {
+              "code": "YWS",
+              "name": "延平西",
+              "arrival": 45540,
+              "departure": 45660
+            },
+            {
+              "code": "YPS",
+              "name": "延平",
+              "arrival": 46260,
+              "departure": 46440
+            },
+            {
+              "code": "MBS",
+              "name": "闽清北",
+              "arrival": 47880,
+              "departure": 48000
+            },
+            {
+              "code": "FZS",
+              "name": "福州",
+              "arrival": 49200,
+              "departure": 49380
+            },
+            {
+              "code": "FYS",
+              "name": "福州南",
+              "arrival": 50220,
+              "departure": 50520
+            },
+            {
+              "code": "PTS",
+              "name": "莆田",
+              "arrival": 52260,
+              "departure": 52380
+            },
+            {
+              "code": "QYS",
+              "name": "泉州",
+              "arrival": 53940,
+              "departure": 54060
+            },
+            {
+              "code": "XKS",
+              "name": "厦门北",
+              "arrival": 55620,
+              "departure": 55800
+            },
+            {
+              "code": "EMS",
+              "name": "厦门",
+              "arrival": 57120,
+              "departure": 57120
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    },
+    {
+      "code": "GAI",
+      "name": "福州",
+      "canonicalCode": "FZS",
+      "canonicalName": "福州",
+      "lon": 119.31563,
+      "lat": 26.11681,
+      "canonicalGrade": 1,
+      "canonicalLayer": "grade-references",
+      "canonicalGradeSource": "https://zh.wikipedia.org/w/index.php?oldid=93340710",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://difang.neamco.com/fj/2026-01/16/content_38540789.htm",
+        "https://train.qunar.com/train/timetable/D6312?date=2026-12-20"
+      ],
+      "trips": [
+        {
+          "code": "D6312",
+          "dateMask": 122,
+          "stops": [
+            {
+              "code": "FZS",
+              "name": "福州",
+              "arrival": 35280,
+              "departure": 35280
+            },
+            {
+              "code": "MBS",
+              "name": "闽清北",
+              "arrival": 36420,
+              "departure": 36540
+            },
+            {
+              "code": "YPS",
+              "name": "延平",
+              "arrival": 37980,
+              "departure": 38100
+            },
+            {
+              "code": "YWS",
+              "name": "延平西",
+              "arrival": 38700,
+              "departure": 38820
+            },
+            {
+              "code": "SHS",
+              "name": "三明北",
+              "arrival": 39840,
+              "departure": 40080
+            },
+            {
+              "code": "SVS",
+              "name": "三明",
+              "arrival": 40860,
+              "departure": 40980
+            },
+            {
+              "code": "YQS",
+              "name": "永安南",
+              "arrival": 41940,
+              "departure": 42120
+            },
+            {
+              "code": "SQS",
+              "name": "双洋",
+              "arrival": 43080,
+              "departure": 43200
+            },
+            {
+              "code": "ZXG",
+              "name": "漳平西",
+              "arrival": 44100,
+              "departure": 44220
+            },
+            {
+              "code": "YMS",
+              "name": "雁石南",
+              "arrival": 44880,
+              "departure": 45060
+            },
+            {
+              "code": "LYS",
+              "name": "龙岩",
+              "arrival": 46080,
+              "departure": 46440
+            },
+            {
+              "code": "NJS",
+              "name": "南靖",
+              "arrival": 48300,
+              "departure": 48420
+            },
+            {
+              "code": "ZUS",
+              "name": "漳州",
+              "arrival": 49380,
+              "departure": 49500
+            },
+            {
+              "code": "JES",
+              "name": "角美",
+              "arrival": 50160,
+              "departure": 50280
+            },
+            {
+              "code": "XKS",
+              "name": "厦门北",
+              "arrival": 51060,
+              "departure": 51360
+            },
+            {
+              "code": "QYS",
+              "name": "泉州",
+              "arrival": 52920,
+              "departure": 53040
+            },
+            {
+              "code": "PTS",
+              "name": "莆田",
+              "arrival": 54660,
+              "departure": 54780
+            },
+            {
+              "code": "HJS",
+              "name": "涵江",
+              "arrival": 55380,
+              "departure": 55500
+            },
+            {
+              "code": "FQS",
+              "name": "福清",
+              "arrival": 56280,
+              "departure": 56400
+            },
+            {
+              "code": "GAI",
+              "name": "福州",
+              "arrival": 58200,
+              "departure": 58200
+            }
+          ]
+        },
+        {
+          "code": "D6316",
+          "dateMask": 74,
+          "stops": [
+            {
+              "code": "FZS",
+              "name": "福州",
+              "arrival": 59280,
+              "departure": 59280
+            },
+            {
+              "code": "YXS",
+              "name": "尤溪",
+              "arrival": 62580,
+              "departure": 62820
+            },
+            {
+              "code": "SHS",
+              "name": "三明北",
+              "arrival": 63900,
+              "departure": 64020
+            },
+            {
+              "code": "SVS",
+              "name": "三明",
+              "arrival": 64920,
+              "departure": 65040
+            },
+            {
+              "code": "YQS",
+              "name": "永安南",
+              "arrival": 66000,
+              "departure": 66120
+            },
+            {
+              "code": "SQS",
+              "name": "双洋",
+              "arrival": 67020,
+              "departure": 67140
+            },
+            {
+              "code": "ZXG",
+              "name": "漳平西",
+              "arrival": 68040,
+              "departure": 68160
+            },
+            {
+              "code": "LYS",
+              "name": "龙岩",
+              "arrival": 69600,
+              "departure": 69840
+            },
+            {
+              "code": "NJS",
+              "name": "南靖",
+              "arrival": 71700,
+              "departure": 71820
+            },
+            {
+              "code": "ZUS",
+              "name": "漳州",
+              "arrival": 72780,
+              "departure": 72900
+            },
+            {
+              "code": "XKS",
+              "name": "厦门北",
+              "arrival": 74100,
+              "departure": 74400
+            },
+            {
+              "code": "QYS",
+              "name": "泉州",
+              "arrival": 75960,
+              "departure": 76080
+            },
+            {
+              "code": "HNS",
+              "name": "惠安",
+              "arrival": 76800,
+              "departure": 77280
+            },
+            {
+              "code": "XWS",
+              "name": "仙游",
+              "arrival": 78000,
+              "departure": 78120
+            },
+            {
+              "code": "PTS",
+              "name": "莆田",
+              "arrival": 78780,
+              "departure": 78900
+            },
+            {
+              "code": "GAI",
+              "name": "福州",
+              "arrival": 81540,
+              "departure": 81540
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    },
+    {
+      "code": "GBI",
+      "name": "龙岩",
+      "canonicalCode": "LYS",
+      "canonicalName": "龙岩",
+      "lon": 117.00056,
+      "lat": 25.10001,
+      "canonicalGrade": 3,
+      "canonicalLayer": "grade-references",
+      "canonicalGradeSource": "https://zh.wikipedia.org/w/index.php?oldid=94289093",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://difang.neamco.com/fj/2026-01/16/content_38540789.htm",
+        "https://www.fujian.gov.cn/xwdt/mszx/202604/t20260416_7125172.htm",
+        "https://fj.china.com.cn/2026-04/18/content_43401776.htm",
+        "https://train.qunar.com/train/timetable/C5257?date=2026-12-20"
+      ],
+      "trips": [
+        {
+          "code": "D6424",
+          "dateMask": 122,
+          "stops": [
+            {
+              "code": "LYS",
+              "name": "龙岩",
+              "arrival": 33540,
+              "departure": 33540
+            },
+            {
+              "code": "YQS",
+              "name": "永安南",
+              "arrival": 36240,
+              "departure": 36360
+            },
+            {
+              "code": "SHS",
+              "name": "三明北",
+              "arrival": 37920,
+              "departure": 38040
+            },
+            {
+              "code": "YPS",
+              "name": "延平",
+              "arrival": 39420,
+              "departure": 39540
+            },
+            {
+              "code": "FZS",
+              "name": "福州",
+              "arrival": 41880,
+              "departure": 42180
+            },
+            {
+              "code": "HJS",
+              "name": "涵江",
+              "arrival": 44340,
+              "departure": 44520
+            },
+            {
+              "code": "PTS",
+              "name": "莆田",
+              "arrival": 45120,
+              "departure": 45300
+            },
+            {
+              "code": "QYS",
+              "name": "泉州",
+              "arrival": 46860,
+              "departure": 46980
+            },
+            {
+              "code": "XKS",
+              "name": "厦门北",
+              "arrival": 48540,
+              "departure": 48780
+            },
+            {
+              "code": "ZUS",
+              "name": "漳州",
+              "arrival": 49920,
+              "departure": 50040
+            },
+            {
+              "code": "GBI",
+              "name": "龙岩",
+              "arrival": 52620,
+              "departure": 52620
+            }
+          ]
+        },
+        {
+          "code": "C5257",
+          "dateMask": 64,
+          "stops": [
+            {
+              "code": "LYS",
+              "name": "龙岩",
+              "arrival": 56640,
+              "departure": 56640
+            },
+            {
+              "code": "ZUS",
+              "name": "漳州",
+              "arrival": 59220,
+              "departure": 59340
+            },
+            {
+              "code": "XKS",
+              "name": "厦门北",
+              "arrival": 60540,
+              "departure": 60780
+            },
+            {
+              "code": "QYS",
+              "name": "泉州",
+              "arrival": 62340,
+              "departure": 62460
+            },
+            {
+              "code": "PTS",
+              "name": "莆田",
+              "arrival": 64140,
+              "departure": 64260
+            },
+            {
+              "code": "HJS",
+              "name": "涵江",
+              "arrival": 64860,
+              "departure": 64980
+            },
+            {
+              "code": "FYS",
+              "name": "福州南",
+              "arrival": 66480,
+              "departure": 66660
+            },
+            {
+              "code": "FZS",
+              "name": "福州",
+              "arrival": 67680,
+              "departure": 68040
+            },
+            {
+              "code": "YPS",
+              "name": "延平",
+              "arrival": 70380,
+              "departure": 70620
+            },
+            {
+              "code": "SHS",
+              "name": "三明北",
+              "arrival": 71940,
+              "departure": 72120
+            },
+            {
+              "code": "SVS",
+              "name": "三明",
+              "arrival": 72960,
+              "departure": 73200
+            },
+            {
+              "code": "YQS",
+              "name": "永安南",
+              "arrival": 74160,
+              "departure": 74340
+            },
+            {
+              "code": "ZXG",
+              "name": "漳平西",
+              "arrival": 75900,
+              "departure": 76080
+            },
+            {
+              "code": "GBI",
+              "name": "龙岩",
+              "arrival": 77520,
+              "departure": 77520
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    },
+    {
+      "code": "HBI",
+      "name": "合肥",
+      "canonicalCode": "HFH",
+      "canonicalName": "合肥",
+      "lon": 117.31189,
+      "lat": 31.88787,
+      "canonicalGrade": 1,
+      "canonicalLayer": "grade-references",
+      "canonicalGradeSource": "https://zh.wikipedia.org/w/index.php?oldid=95556328",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://www.nra.gov.cn/xwzx/xwxx/xwlb/202611/t20261127_352428.shtml",
+        "https://timeline.sohu.com/news/XZeVI4an0T",
+        "https://www.cctat.cn/public/index.php/index/shows?catid=52&id=57823"
+      ],
+      "trips": [
+        {
+          "code": "C3172",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "HFH",
+              "name": "合肥",
+              "arrival": 24660,
+              "departure": 24660
+            },
+            {
+              "code": "HNU",
+              "name": "淮南南",
+              "arrival": 26280,
+              "departure": 26400
+            },
+            {
+              "code": "YBU",
+              "name": "颍上北",
+              "arrival": 27660,
+              "departure": 27780
+            },
+            {
+              "code": "FXU",
+              "name": "阜阳西",
+              "arrival": 28860,
+              "departure": 29040
+            },
+            {
+              "code": "YQU",
+              "name": "颍泉北",
+              "arrival": 29820,
+              "departure": 29940
+            },
+            {
+              "code": "LPU",
+              "name": "利辛",
+              "arrival": 30600,
+              "departure": 30720
+            },
+            {
+              "code": "MCU",
+              "name": "蒙城",
+              "arrival": 31500,
+              "departure": 31620
+            },
+            {
+              "code": "BMH",
+              "name": "蚌埠南",
+              "arrival": 33720,
+              "departure": 33840
+            },
+            {
+              "code": "HBI",
+              "name": "合肥",
+              "arrival": 36180,
+              "departure": 36180
+            }
+          ]
+        },
+        {
+          "code": "C3178",
+          "dateMask": 127,
+          "stops": [
+            {
+              "code": "HFH",
+              "name": "合肥",
+              "arrival": 55380,
+              "departure": 55380
+            },
+            {
+              "code": "HNU",
+              "name": "淮南南",
+              "arrival": 57000,
+              "departure": 57120
+            },
+            {
+              "code": "SOU",
+              "name": "寿县",
+              "arrival": 57660,
+              "departure": 57780
+            },
+            {
+              "code": "FXU",
+              "name": "阜阳西",
+              "arrival": 59580,
+              "departure": 59880
+            },
+            {
+              "code": "LPU",
+              "name": "利辛",
+              "arrival": 61020,
+              "departure": 61140
+            },
+            {
+              "code": "MCU",
+              "name": "蒙城",
+              "arrival": 61920,
+              "departure": 62040
+            },
+            {
+              "code": "BMH",
+              "name": "蚌埠南",
+              "arrival": 64140,
+              "departure": 64260
+            },
+            {
+              "code": "HBI",
+              "name": "合肥",
+              "arrival": 66600,
+              "departure": 66600
+            }
+          ]
+        },
+        {
+          "code": "C3176",
+          "dateMask": 127,
+          "stops": [
+            {
+              "code": "HFH",
+              "name": "合肥",
+              "arrival": 67980,
+              "departure": 67980
+            },
+            {
+              "code": "HOH",
+              "name": "淮南东",
+              "arrival": 69540,
+              "departure": 69660
+            },
+            {
+              "code": "BMH",
+              "name": "蚌埠南",
+              "arrival": 70680,
+              "departure": 70860
+            },
+            {
+              "code": "GZU",
+              "name": "固镇南",
+              "arrival": 71880,
+              "departure": 72000
+            },
+            {
+              "code": "MCU",
+              "name": "蒙城",
+              "arrival": 73380,
+              "departure": 73500
+            },
+            {
+              "code": "LPU",
+              "name": "利辛",
+              "arrival": 74340,
+              "departure": 74460
+            },
+            {
+              "code": "FXU",
+              "name": "阜阳西",
+              "arrival": 75660,
+              "departure": 75840
+            },
+            {
+              "code": "FTU",
+              "name": "凤台南",
+              "arrival": 77340,
+              "departure": 77460
+            },
+            {
+              "code": "HNU",
+              "name": "淮南南",
+              "arrival": 78300,
+              "departure": 78420
+            },
+            {
+              "code": "HBI",
+              "name": "合肥",
+              "arrival": 80040,
+              "departure": 80040
+            }
+          ]
+        },
+        {
+          "code": "C3174",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "HFH",
+              "name": "合肥",
+              "arrival": 40140,
+              "departure": 40140
+            },
+            {
+              "code": "BMH",
+              "name": "蚌埠南",
+              "arrival": 42420,
+              "departure": 42540
+            },
+            {
+              "code": "MCU",
+              "name": "蒙城",
+              "arrival": 44640,
+              "departure": 44760
+            },
+            {
+              "code": "LPU",
+              "name": "利辛",
+              "arrival": 45600,
+              "departure": 45720
+            },
+            {
+              "code": "FXU",
+              "name": "阜阳西",
+              "arrival": 46920,
+              "departure": 47040
+            },
+            {
+              "code": "HNU",
+              "name": "淮南南",
+              "arrival": 49080,
+              "departure": 49200
+            },
+            {
+              "code": "HBI",
+              "name": "合肥",
+              "arrival": 50880,
+              "departure": 50880
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    },
+    {
+      "code": "WNI",
+      "name": "贵阳北",
+      "canonicalCode": "KQW",
+      "canonicalName": "贵阳北",
+      "lon": 106.67245,
+      "lat": 26.62283,
+      "canonicalGrade": 0,
+      "canonicalLayer": "grade-references",
+      "canonicalGradeSource": "https://zh.wikipedia.org/w/index.php?oldid=95512553",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+        "https://huoche.qunar.com/train/timetable/G8754?date=2026-12-22",
+        "https://train.qunar.com/train/timetable/G8748?date=2026-12-20"
+      ],
+      "trips": [
+        {
+          "code": "G8754",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "KQW",
+              "name": "贵阳北",
+              "arrival": 60720,
+              "departure": 60720
+            },
+            {
+              "code": "QXE",
+              "name": "黔西",
+              "arrival": 62460,
+              "departure": 62940
+            },
+            {
+              "code": "BOE",
+              "name": "毕节",
+              "arrival": 64260,
+              "departure": 64500
+            },
+            {
+              "code": "YKE",
+              "name": "宜宾",
+              "arrival": 68280,
+              "departure": 68520
+            },
+            {
+              "code": "LUE",
+              "name": "泸州",
+              "arrival": 70080,
+              "departure": 70200
+            },
+            {
+              "code": "CXW",
+              "name": "重庆西",
+              "arrival": 72300,
+              "departure": 73500
+            },
+            {
+              "code": "GDE",
+              "name": "赶水东",
+              "arrival": 75660,
+              "departure": 75780
+            },
+            {
+              "code": "TDE",
+              "name": "桐梓东",
+              "arrival": 77520,
+              "departure": 77640
+            },
+            {
+              "code": "ZYE",
+              "name": "遵义",
+              "arrival": 78960,
+              "departure": 79080
+            },
+            {
+              "code": "WNI",
+              "name": "贵阳北",
+              "arrival": 81900,
+              "departure": 81900
+            }
+          ]
+        },
+        {
+          "code": "G8752",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "KQW",
+              "name": "贵阳北",
+              "arrival": 35700,
+              "departure": 35700
+            },
+            {
+              "code": "XWE",
+              "name": "修文县",
+              "arrival": 36540,
+              "departure": 37320
+            },
+            {
+              "code": "ZYE",
+              "name": "遵义",
+              "arrival": 39420,
+              "departure": 39540
+            },
+            {
+              "code": "CXW",
+              "name": "重庆西",
+              "arrival": 44220,
+              "departure": 45600
+            },
+            {
+              "code": "JAE",
+              "name": "江津北",
+              "arrival": 46560,
+              "departure": 46920
+            },
+            {
+              "code": "YNE",
+              "name": "永川南",
+              "arrival": 47580,
+              "departure": 47820
+            },
+            {
+              "code": "LUE",
+              "name": "泸州",
+              "arrival": 48960,
+              "departure": 49140
+            },
+            {
+              "code": "NEE",
+              "name": "南溪",
+              "arrival": 50160,
+              "departure": 50280
+            },
+            {
+              "code": "YKE",
+              "name": "宜宾",
+              "arrival": 51180,
+              "departure": 51480
+            },
+            {
+              "code": "BOE",
+              "name": "毕节",
+              "arrival": 55380,
+              "departure": 55620
+            },
+            {
+              "code": "QXE",
+              "name": "黔西",
+              "arrival": 57000,
+              "departure": 57120
+            },
+            {
+              "code": "QUE",
+              "name": "清镇西",
+              "arrival": 57960,
+              "departure": 58080
+            },
+            {
+              "code": "WNI",
+              "name": "贵阳北",
+              "arrival": 59280,
+              "departure": 59280
+            }
+          ]
+        },
+        {
+          "code": "G8748",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "KQW",
+              "name": "贵阳北",
+              "arrival": 45900,
+              "departure": 45900
+            },
+            {
+              "code": "QXE",
+              "name": "黔西",
+              "arrival": 47640,
+              "departure": 48060
+            },
+            {
+              "code": "BOE",
+              "name": "毕节",
+              "arrival": 49440,
+              "departure": 49560
+            },
+            {
+              "code": "YXE",
+              "name": "宜宾西",
+              "arrival": 53160,
+              "departure": 53520
+            },
+            {
+              "code": "IVW",
+              "name": "乐山",
+              "arrival": 55920,
+              "departure": 56040
+            },
+            {
+              "code": "IUW",
+              "name": "眉山东",
+              "arrival": 57120,
+              "departure": 57300
+            },
+            {
+              "code": "PPW",
+              "name": "彭山北",
+              "arrival": 57780,
+              "departure": 57900
+            },
+            {
+              "code": "IPW",
+              "name": "双流机场",
+              "arrival": 58920,
+              "departure": 59640
+            },
+            {
+              "code": "CNW",
+              "name": "成都南",
+              "arrival": 60240,
+              "departure": 60660
+            },
+            {
+              "code": "NKW",
+              "name": "内江北",
+              "arrival": 63300,
+              "departure": 63540
+            },
+            {
+              "code": "WMW",
+              "name": "永川东",
+              "arrival": 65040,
+              "departure": 65460
+            },
+            {
+              "code": "CXW",
+              "name": "重庆西",
+              "arrival": 66780,
+              "departure": 67500
+            },
+            {
+              "code": "LNE",
+              "name": "珞璜南",
+              "arrival": 68280,
+              "departure": 68400
+            },
+            {
+              "code": "QDE",
+              "name": "綦江东",
+              "arrival": 69360,
+              "departure": 69540
+            },
+            {
+              "code": "ZYE",
+              "name": "遵义",
+              "arrival": 72960,
+              "departure": 73080
+            },
+            {
+              "code": "WNI",
+              "name": "贵阳北",
+              "arrival": 75900,
+              "departure": 75900
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    },
+    {
+      "code": "NDI",
+      "name": "武汉东",
+      "canonicalCode": "LFN",
+      "canonicalName": "武汉东",
+      "lon": 114.42521,
+      "lat": 30.48862,
+      "canonicalGrade": 3,
+      "canonicalLayer": "grades",
+      "canonicalGradeSource": "https://jtj.wuhan.gov.cn/jtzx/zwdt/202607/t20260708_2818291.shtml",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://jtj.wuhan.gov.cn/jtzx/zwdt/202610/t20261012_2860038.shtml",
+        "https://jtj.wuhan.gov.cn/jtzx/zwdt/202612/t20261217_2895182.shtml",
+        "https://news.hubeidaily.net/pc/c_6057436.html",
+        "https://www.wuhan.gov.cn/hdjl/rdhy/202603/t20260328_2746218.shtml"
+      ],
+      "trips": [
+        {
+          "code": "Y718",
+          "dateMask": 108,
+          "stops": [
+            {
+              "code": "LFN",
+              "name": "武汉东",
+              "arrival": 65940,
+              "departure": 65940
+            },
+            {
+              "code": "HKN",
+              "name": "汉口",
+              "arrival": 69000,
+              "departure": 69540
+            },
+            {
+              "code": "WCN",
+              "name": "武昌",
+              "arrival": 70620,
+              "departure": 70980
+            },
+            {
+              "code": "NDI",
+              "name": "武汉东",
+              "arrival": 72480,
+              "departure": 72480
+            }
+          ]
+        },
+        {
+          "code": "Y720",
+          "dateMask": 108,
+          "stops": [
+            {
+              "code": "LFN",
+              "name": "武汉东",
+              "arrival": 56340,
+              "departure": 56340
+            },
+            {
+              "code": "WCN",
+              "name": "武昌",
+              "arrival": 57720,
+              "departure": 58080
+            },
+            {
+              "code": "HKN",
+              "name": "汉口",
+              "arrival": 59340,
+              "departure": 59700
+            },
+            {
+              "code": "NDI",
+              "name": "武汉东",
+              "arrival": 62580,
+              "departure": 62580
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    },
+    {
+      "code": "NEI",
+      "name": "武昌",
+      "canonicalCode": "WCN",
+      "canonicalName": "武昌",
+      "lon": 114.31246,
+      "lat": 30.53079,
+      "canonicalGrade": 0,
+      "canonicalLayer": "grades",
+      "canonicalGradeSource": "https://www.wuchang.gov.cn/zjwc/wcly/xing/hcz/202103/t20210324_1655378.html",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://jtj.wuhan.gov.cn/jtzx/zwdt/202610/t20261012_2860038.shtml",
+        "https://news.hubeidaily.net/pc/c_6057436.html"
+      ],
+      "trips": [
+        {
+          "code": "Y713",
+          "dateMask": 108,
+          "stops": [
+            {
+              "code": "WCN",
+              "name": "武昌",
+              "arrival": 32940,
+              "departure": 32940
+            },
+            {
+              "code": "LFN",
+              "name": "武汉东",
+              "arrival": 34380,
+              "departure": 34740
+            },
+            {
+              "code": "HKN",
+              "name": "汉口",
+              "arrival": 37620,
+              "departure": 37980
+            },
+            {
+              "code": "NEI",
+              "name": "武昌",
+              "arrival": 39420,
+              "departure": 39420
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    },
+    {
+      "code": "TAI",
+      "name": "沈阳北",
+      "canonicalCode": "SBT",
+      "canonicalName": "沈阳北",
+      "lon": 123.42943,
+      "lat": 41.81733,
+      "canonicalGrade": 1,
+      "canonicalLayer": "grade-references",
+      "canonicalGradeSource": "https://zh.wikipedia.org/w/index.php?oldid=95771961",
+      "kind": "same-physical-station-loop-terminal-alias",
+      "sourceUrl": "https://news.cctv.com/2026/03/12/ARTImleMD7i4MhN5meZKn4Qg260312.shtml",
+      "routeEvidenceUrls": [
+        "https://www.ln.gov.cn/web/ywdt/msrd/2026011510032281246/index.shtml",
+        "https://ln.cri.cn/n/20250929/53dd1a09-16c3-542a-3b2e-99815581c9f1.html"
+      ],
+      "trips": [
+        {
+          "code": "G8131",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "SBT",
+              "name": "沈阳北",
+              "arrival": 26940,
+              "departure": 26940
+            },
+            {
+              "code": "PXT",
+              "name": "铁岭西",
+              "arrival": 27960,
+              "departure": 28080
+            },
+            {
+              "code": "KXT",
+              "name": "开原西",
+              "arrival": 28920,
+              "departure": 29040
+            },
+            {
+              "code": "CPT",
+              "name": "昌图西",
+              "arrival": 29640,
+              "departure": 29760
+            },
+            {
+              "code": "CCT",
+              "name": "长春",
+              "arrival": 32340,
+              "departure": 32520
+            },
+            {
+              "code": "JLL",
+              "name": "吉林",
+              "arrival": 34920,
+              "departure": 35160
+            },
+            {
+              "code": "DHL",
+              "name": "敦化",
+              "arrival": 38400,
+              "departure": 38520
+            },
+            {
+              "code": "CUL",
+              "name": "长白山",
+              "arrival": 40860,
+              "departure": 41100
+            },
+            {
+              "code": "JDL",
+              "name": "江源东",
+              "arrival": 42840,
+              "departure": 42960
+            },
+            {
+              "code": "BDL",
+              "name": "白山东",
+              "arrival": 43800,
+              "departure": 43920
+            },
+            {
+              "code": "THL",
+              "name": "通化",
+              "arrival": 44940,
+              "departure": 45120
+            },
+            {
+              "code": "TAI",
+              "name": "沈阳北",
+              "arrival": 48480,
+              "departure": 48480
+            }
+          ]
+        },
+        {
+          "code": "G8133",
+          "dateMask": 126,
+          "stops": [
+            {
+              "code": "SBT",
+              "name": "沈阳北",
+              "arrival": 49680,
+              "departure": 49680
+            },
+            {
+              "code": "FET",
+              "name": "抚顺",
+              "arrival": 50760,
+              "departure": 50940
+            },
+            {
+              "code": "XBD",
+              "name": "新宾",
+              "arrival": 52560,
+              "departure": 52680
+            },
+            {
+              "code": "THL",
+              "name": "通化",
+              "arrival": 53880,
+              "departure": 54060
+            },
+            {
+              "code": "BDL",
+              "name": "白山东",
+              "arrival": 55080,
+              "departure": 55200
+            },
+            {
+              "code": "JDL",
+              "name": "江源东",
+              "arrival": 56040,
+              "departure": 56160
+            },
+            {
+              "code": "SJL",
+              "name": "长白山西",
+              "arrival": 57060,
+              "departure": 57180
+            },
+            {
+              "code": "CUL",
+              "name": "长白山",
+              "arrival": 58320,
+              "departure": 58560
+            },
+            {
+              "code": "DHL",
+              "name": "敦化",
+              "arrival": 60780,
+              "departure": 60900
+            },
+            {
+              "code": "JLL",
+              "name": "吉林",
+              "arrival": 64200,
+              "departure": 64380
+            },
+            {
+              "code": "CCT",
+              "name": "长春",
+              "arrival": 66780,
+              "departure": 67080
+            },
+            {
+              "code": "PXT",
+              "name": "铁岭西",
+              "arrival": 70560,
+              "departure": 70680
+            },
+            {
+              "code": "TAI",
+              "name": "沈阳北",
+              "arrival": 71700,
+              "departure": 71700
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        "Alias and canonical name and lon/lat exactly identical",
+        "Every use is the final stop and the same actual train stopped canonical earlier",
+        "Only enumerated pairs; invalidated by identity/location or route evidence change",
+        "No new physical station or official telecode claim; inherit canonical grade and source layer only"
+      ]
+    }
+  ]
+}

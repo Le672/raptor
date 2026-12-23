@@ -1,0 +1,1747 @@
+{
+  "schema": "verified-jinshan-railway-line-operator-v1",
+  "snapshotSHA": "a4a46bdd8f1d1d10cb1a21d32b354769520bca4002eb87805203e9fd15b87a45",
+  "baseMaster": "7d0db575d01d82013803712f506e7fa1b350ca6c",
+  "sourceUnknownSHA": "65907786dd2f71af09f093977fa9e04be0394ffbab724d6f4221b6c1b5e48a66",
+  "validFrom": "2026-12-19",
+  "validThrough": "2026-12-25",
+  "scope": "Only exact roster rows, no inference after 2026-12-28 adjustment; preserve existing official/explicit evidence; display as 运营方, not dated 12306 duty.",
+  "operator": "上海局",
+  "operatorCompany": "中国铁路上海局集团有限公司",
+  "stationPairsInOrder": [
+    [
+      "BGH",
+      "金山卫"
+    ],
+    [
+      "REH",
+      "金山园区"
+    ],
+    [
+      "TVH",
+      "亭林"
+    ],
+    [
+      "YOH",
+      "叶榭"
+    ],
+    [
+      "MIH",
+      "车墩"
+    ],
+    [
+      "XQH",
+      "新桥"
+    ],
+    [
+      "CWH",
+      "春申"
+    ],
+    [
+      "XZH",
+      "莘庄"
+    ],
+    [
+      "SNH",
+      "上海南"
+    ]
+  ],
+  "sources": [
+    {
+      "url": "https://www.shanghai.gov.cn/cmsres/59/59bbb5e716534e44aa394c2f2a4e773f/2d16d0f9d926d180b11771875d5210d6.pdf#page=4",
+      "published": "2024",
+      "publisher": "上海市人民政府",
+      "raw": "运营管理由中国铁路上海局集团有限公司负责。",
+      "note": "政府调查编号D3SH202405130018，区分资产所有方上海金山铁路有限责任公司及运营管理责任方铁路上海局。"
+    },
+    {
+      "url": "https://m.thepaper.cn/newsDetail_forward_34180057",
+      "published": "2026-09-30",
+      "publisher": "澎湃新闻（记者徐祯曜转述中国铁路上海局集团客运中心人民网领导留言板答复）",
+      "note": "官方客运中心答复现行金山线运行图由铁路上海局在2026年增开2对达到40对，证明当前乘客运营组织延续。"
+    },
+    {
+      "url": "https://www.shanghai.gov.cn/nw17239/20260313/cc9fe6e3e47a47aca3a55b29cd0fb089.html",
+      "published": "2026-03-13",
+      "publisher": "金山区人民政府",
+      "note": "金山铁路各站官方清单，另上海南由2026官方时刻表证明。"
+    },
+    {
+      "url": "https://www.shanghai.gov.cn/nw17239/20260626/987b0dd2ae3d40e7a4f819c4fdcc63d8.html",
+      "imageUrl": "https://www.shanghai.gov.cn/cmsres/4f/4f81e9b694ad48c982e2d8cdffceb6fe/1b266bfee2ede47af5c78dd7ef89793f.jpg",
+      "published": "2026-06-26",
+      "effective": "2026-07-01",
+      "publisher": "金山区人民政府",
+      "note": "原图1165×2944，机器人浏览器逐条肉眼校对全部21车的完整经停站序和到发分钟。此次快照全部吻合。"
+    },
+    {
+      "url": "https://www.shanghai.gov.cn/nw17239/20261223/55c5110e17f84936b336e4503eef7538.html",
+      "published": "2026-12-22",
+      "publisher": "上海发布",
+      "note": "明确12/28后45车变更车次、2车变时刻，旧号不能外推。"
+    }
+  ],
+  "validation": {
+    "currentUnknownBefore": 171,
+    "currentUnknownAfterExpected": 150,
+    "weekDateRowsReduced": 147,
+    "weekExactIdentitiesReduced": 21,
+    "noExistingConflicts": true,
+    "fullStationTimeMatch": true,
+    "sourceTimetableAll21": true
+  },
+  "rows": [
+    {
+      "code": "S1152",
+      "trainNo": "55000S115201",
+      "from": "金山卫",
+      "to": "上海南",
+      "fromCode": "BGH",
+      "toCode": "SNH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "TVH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "SNH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          27180,
+          27180
+        ],
+        [
+          "TVH",
+          "亭林",
+          27900,
+          28020
+        ],
+        [
+          "MIH",
+          "车墩",
+          28560,
+          28680
+        ],
+        [
+          "XQH",
+          "新桥",
+          29100,
+          29220
+        ],
+        [
+          "CWH",
+          "春申",
+          29700,
+          29820
+        ],
+        [
+          "SNH",
+          "上海南",
+          30600,
+          30600
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7869,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "0733 0745/0747 0756/0758 0805/0807 0815/0817 0830"
+    },
+    {
+      "code": "S1142",
+      "trainNo": "55000S114200",
+      "from": "金山卫",
+      "to": "上海南",
+      "fromCode": "BGH",
+      "toCode": "SNH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "SNH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          26400,
+          26400
+        ],
+        [
+          "MIH",
+          "车墩",
+          27480,
+          27600
+        ],
+        [
+          "XQH",
+          "新桥",
+          28020,
+          28140
+        ],
+        [
+          "CWH",
+          "春申",
+          28620,
+          28740
+        ],
+        [
+          "SNH",
+          "上海南",
+          29400,
+          29400
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7870,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "0720 0738/0740 0747/0749 0757/0759 0810"
+    },
+    {
+      "code": "S1160",
+      "trainNo": "55000S116010",
+      "from": "金山卫",
+      "to": "上海南",
+      "fromCode": "BGH",
+      "toCode": "SNH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "TVH",
+        "MIH",
+        "SNH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          75420,
+          75420
+        ],
+        [
+          "TVH",
+          "亭林",
+          76140,
+          76200
+        ],
+        [
+          "MIH",
+          "车墩",
+          76740,
+          76800
+        ],
+        [
+          "SNH",
+          "上海南",
+          78000,
+          78000
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7872,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "2057 2109/2110 2119/2120 2140"
+    },
+    {
+      "code": "S1608",
+      "trainNo": "55000S160811",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          30660,
+          30660
+        ],
+        [
+          "REH",
+          "金山园区",
+          31200,
+          31320
+        ],
+        [
+          "TVH",
+          "亭林",
+          31680,
+          31740
+        ],
+        [
+          "YOH",
+          "叶榭",
+          32100,
+          32160
+        ],
+        [
+          "MIH",
+          "车墩",
+          32580,
+          32640
+        ],
+        [
+          "XQH",
+          "新桥",
+          33060,
+          33180
+        ],
+        [
+          "CWH",
+          "春申",
+          33660,
+          33780
+        ],
+        [
+          "XZH",
+          "莘庄",
+          34200,
+          34200
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7875,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "0831 0840/0842 0848/0849 0855/0856 0903/0904 0911/0913 0921/0923 0930"
+    },
+    {
+      "code": "S1606",
+      "trainNo": "55000S160610",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          29400,
+          29400
+        ],
+        [
+          "REH",
+          "金山园区",
+          29940,
+          30060
+        ],
+        [
+          "TVH",
+          "亭林",
+          30420,
+          30540
+        ],
+        [
+          "YOH",
+          "叶榭",
+          30900,
+          31020
+        ],
+        [
+          "MIH",
+          "车墩",
+          31440,
+          31560
+        ],
+        [
+          "XQH",
+          "新桥",
+          31980,
+          32100
+        ],
+        [
+          "CWH",
+          "春申",
+          32580,
+          32700
+        ],
+        [
+          "XZH",
+          "莘庄",
+          33120,
+          33120
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7876,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "0810 0819/0821 0827/0829 0835/0837 0844/0846 0853/0855 0903/0905 0912"
+    },
+    {
+      "code": "S1610",
+      "trainNo": "55000S161001",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          34440,
+          34440
+        ],
+        [
+          "REH",
+          "金山园区",
+          34980,
+          35040
+        ],
+        [
+          "TVH",
+          "亭林",
+          35400,
+          35460
+        ],
+        [
+          "YOH",
+          "叶榭",
+          35820,
+          35880
+        ],
+        [
+          "MIH",
+          "车墩",
+          36300,
+          36360
+        ],
+        [
+          "XQH",
+          "新桥",
+          36780,
+          36840
+        ],
+        [
+          "CWH",
+          "春申",
+          37320,
+          37380
+        ],
+        [
+          "XZH",
+          "莘庄",
+          37740,
+          37740
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7878,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "0934 0943/0944 0950/0951 0957/0958 1005/1006 1013/1014 1022/1023 1029"
+    },
+    {
+      "code": "S1614",
+      "trainNo": "55000S161411",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          41340,
+          41340
+        ],
+        [
+          "REH",
+          "金山园区",
+          41880,
+          41940
+        ],
+        [
+          "TVH",
+          "亭林",
+          42300,
+          42360
+        ],
+        [
+          "YOH",
+          "叶榭",
+          42720,
+          42780
+        ],
+        [
+          "MIH",
+          "车墩",
+          43200,
+          43260
+        ],
+        [
+          "XQH",
+          "新桥",
+          43680,
+          43740
+        ],
+        [
+          "CWH",
+          "春申",
+          44220,
+          44280
+        ],
+        [
+          "XZH",
+          "莘庄",
+          44700,
+          44700
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7879,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1129 1138/1139 1145/1146 1152/1153 1200/1201 1208/1209 1217/1218 1225"
+    },
+    {
+      "code": "S1618",
+      "trainNo": "55000S161810",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          49980,
+          49980
+        ],
+        [
+          "REH",
+          "金山园区",
+          50520,
+          50580
+        ],
+        [
+          "TVH",
+          "亭林",
+          50940,
+          51000
+        ],
+        [
+          "YOH",
+          "叶榭",
+          51360,
+          51420
+        ],
+        [
+          "MIH",
+          "车墩",
+          51840,
+          51900
+        ],
+        [
+          "XQH",
+          "新桥",
+          52320,
+          52440
+        ],
+        [
+          "CWH",
+          "春申",
+          52920,
+          52980
+        ],
+        [
+          "XZH",
+          "莘庄",
+          53400,
+          53400
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7882,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1353 1402/1403 1409/1410 1416/1417 1424/1425 1432/1434 1442/1443 1450"
+    },
+    {
+      "code": "S1612",
+      "trainNo": "55000S161210",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          38100,
+          38100
+        ],
+        [
+          "REH",
+          "金山园区",
+          38640,
+          38700
+        ],
+        [
+          "TVH",
+          "亭林",
+          39060,
+          39120
+        ],
+        [
+          "YOH",
+          "叶榭",
+          39480,
+          39540
+        ],
+        [
+          "MIH",
+          "车墩",
+          39960,
+          40020
+        ],
+        [
+          "XQH",
+          "新桥",
+          40440,
+          40500
+        ],
+        [
+          "CWH",
+          "春申",
+          40980,
+          41040
+        ],
+        [
+          "XZH",
+          "莘庄",
+          41520,
+          41520
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7883,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1035 1044/1045 1051/1052 1058/1059 1106/1107 1114/1115 1123/1124 1132"
+    },
+    {
+      "code": "S1626",
+      "trainNo": "55000S162610",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          61200,
+          61200
+        ],
+        [
+          "REH",
+          "金山园区",
+          61740,
+          61800
+        ],
+        [
+          "TVH",
+          "亭林",
+          62160,
+          62220
+        ],
+        [
+          "YOH",
+          "叶榭",
+          62580,
+          62640
+        ],
+        [
+          "MIH",
+          "车墩",
+          63060,
+          63120
+        ],
+        [
+          "XQH",
+          "新桥",
+          63540,
+          63600
+        ],
+        [
+          "CWH",
+          "春申",
+          64080,
+          64140
+        ],
+        [
+          "XZH",
+          "莘庄",
+          64560,
+          64560
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7888,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1700 1709/1710 1716/1717 1723/1724 1731/1732 1739/1740 1748/1749 1756"
+    },
+    {
+      "code": "S1624",
+      "trainNo": "55000S162410",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          57000,
+          57000
+        ],
+        [
+          "REH",
+          "金山园区",
+          57540,
+          57600
+        ],
+        [
+          "TVH",
+          "亭林",
+          57960,
+          58020
+        ],
+        [
+          "YOH",
+          "叶榭",
+          58380,
+          58440
+        ],
+        [
+          "MIH",
+          "车墩",
+          58860,
+          58920
+        ],
+        [
+          "XQH",
+          "新桥",
+          59340,
+          59400
+        ],
+        [
+          "CWH",
+          "春申",
+          59880,
+          59940
+        ],
+        [
+          "XZH",
+          "莘庄",
+          60360,
+          60360
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7891,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1550 1559/1600 1606/1607 1613/1614 1621/1622 1629/1630 1638/1639 1646"
+    },
+    {
+      "code": "S1604",
+      "trainNo": "55000S160451",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          22920,
+          22920
+        ],
+        [
+          "REH",
+          "金山园区",
+          23460,
+          23520
+        ],
+        [
+          "TVH",
+          "亭林",
+          23880,
+          23940
+        ],
+        [
+          "YOH",
+          "叶榭",
+          24300,
+          24360
+        ],
+        [
+          "MIH",
+          "车墩",
+          24780,
+          24840
+        ],
+        [
+          "XQH",
+          "新桥",
+          25260,
+          25320
+        ],
+        [
+          "CWH",
+          "春申",
+          25800,
+          25860
+        ],
+        [
+          "XZH",
+          "莘庄",
+          26280,
+          26280
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7892,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "0622 0631/0632 0638/0639 0645/0646 0653/0654 0701/0702 0710/0711 0718"
+    },
+    {
+      "code": "S1628",
+      "trainNo": "55000S162810",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          64200,
+          64200
+        ],
+        [
+          "REH",
+          "金山园区",
+          64740,
+          64800
+        ],
+        [
+          "TVH",
+          "亭林",
+          65160,
+          65220
+        ],
+        [
+          "YOH",
+          "叶榭",
+          65580,
+          65640
+        ],
+        [
+          "MIH",
+          "车墩",
+          66060,
+          66120
+        ],
+        [
+          "XQH",
+          "新桥",
+          66540,
+          67020
+        ],
+        [
+          "CWH",
+          "春申",
+          67500,
+          67560
+        ],
+        [
+          "XZH",
+          "莘庄",
+          67980,
+          67980
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7893,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1750 1759/1800 1806/1807 1813/1814 1821/1822 1829/1837 1845/1846 1853"
+    },
+    {
+      "code": "S1630",
+      "trainNo": "55000S163010",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          67380,
+          67380
+        ],
+        [
+          "REH",
+          "金山园区",
+          67920,
+          67980
+        ],
+        [
+          "TVH",
+          "亭林",
+          68340,
+          68400
+        ],
+        [
+          "YOH",
+          "叶榭",
+          68760,
+          68820
+        ],
+        [
+          "MIH",
+          "车墩",
+          69240,
+          69300
+        ],
+        [
+          "XQH",
+          "新桥",
+          69720,
+          69780
+        ],
+        [
+          "CWH",
+          "春申",
+          70260,
+          70320
+        ],
+        [
+          "XZH",
+          "莘庄",
+          70740,
+          70740
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7896,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1843 1852/1853 1859/1900 1906/1907 1914/1915 1922/1923 1931/1932 1939"
+    },
+    {
+      "code": "S1616",
+      "trainNo": "55000S161610",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          45720,
+          45720
+        ],
+        [
+          "REH",
+          "金山园区",
+          46260,
+          46320
+        ],
+        [
+          "TVH",
+          "亭林",
+          46680,
+          46740
+        ],
+        [
+          "YOH",
+          "叶榭",
+          47100,
+          47160
+        ],
+        [
+          "MIH",
+          "车墩",
+          47580,
+          47640
+        ],
+        [
+          "XQH",
+          "新桥",
+          48060,
+          48120
+        ],
+        [
+          "CWH",
+          "春申",
+          48600,
+          48660
+        ],
+        [
+          "XZH",
+          "莘庄",
+          49080,
+          49080
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7898,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1242 1251/1252 1258/1259 1305/1306 1313/1314 1321/1322 1330/1331 1338"
+    },
+    {
+      "code": "S1638",
+      "trainNo": "55000S163800",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          51660,
+          51660
+        ],
+        [
+          "REH",
+          "金山园区",
+          52200,
+          52260
+        ],
+        [
+          "TVH",
+          "亭林",
+          52620,
+          52680
+        ],
+        [
+          "YOH",
+          "叶榭",
+          53040,
+          53100
+        ],
+        [
+          "MIH",
+          "车墩",
+          53520,
+          53580
+        ],
+        [
+          "XQH",
+          "新桥",
+          54000,
+          54060
+        ],
+        [
+          "CWH",
+          "春申",
+          54540,
+          54600
+        ],
+        [
+          "XZH",
+          "莘庄",
+          55020,
+          55020
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7900,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1421 1430/1431 1437/1438 1444/1445 1452/1453 1500/1501 1509/1510 1517"
+    },
+    {
+      "code": "S1636",
+      "trainNo": "55000S163610",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          36300,
+          36300
+        ],
+        [
+          "REH",
+          "金山园区",
+          36840,
+          36900
+        ],
+        [
+          "TVH",
+          "亭林",
+          37260,
+          37320
+        ],
+        [
+          "YOH",
+          "叶榭",
+          37680,
+          37740
+        ],
+        [
+          "MIH",
+          "车墩",
+          38160,
+          38220
+        ],
+        [
+          "XQH",
+          "新桥",
+          38640,
+          38700
+        ],
+        [
+          "CWH",
+          "春申",
+          39180,
+          39240
+        ],
+        [
+          "XZH",
+          "莘庄",
+          39660,
+          39660
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7901,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1005 1014/1015 1021/1022 1028/1029 1036/1037 1044/1045 1053/1054 1101"
+    },
+    {
+      "code": "S1622",
+      "trainNo": "55000S162210",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          54120,
+          54120
+        ],
+        [
+          "REH",
+          "金山园区",
+          54660,
+          54720
+        ],
+        [
+          "TVH",
+          "亭林",
+          55080,
+          55140
+        ],
+        [
+          "YOH",
+          "叶榭",
+          55500,
+          55560
+        ],
+        [
+          "MIH",
+          "车墩",
+          55980,
+          56040
+        ],
+        [
+          "XQH",
+          "新桥",
+          56460,
+          56520
+        ],
+        [
+          "CWH",
+          "春申",
+          57000,
+          57060
+        ],
+        [
+          "XZH",
+          "莘庄",
+          57480,
+          57480
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7902,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1502 1511/1512 1518/1519 1525/1526 1533/1534 1541/1542 1550/1551 1558"
+    },
+    {
+      "code": "S1634",
+      "trainNo": "55000S163410",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          73860,
+          73860
+        ],
+        [
+          "REH",
+          "金山园区",
+          74400,
+          74460
+        ],
+        [
+          "TVH",
+          "亭林",
+          74820,
+          74880
+        ],
+        [
+          "YOH",
+          "叶榭",
+          75240,
+          75300
+        ],
+        [
+          "MIH",
+          "车墩",
+          75720,
+          75780
+        ],
+        [
+          "XQH",
+          "新桥",
+          76200,
+          76260
+        ],
+        [
+          "CWH",
+          "春申",
+          76740,
+          76800
+        ],
+        [
+          "XZH",
+          "莘庄",
+          77220,
+          77220
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7904,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "2031 2040/2041 2047/2048 2054/2055 2102/2103 2110/2111 2119/2120 2127"
+    },
+    {
+      "code": "S1644",
+      "trainNo": "55000S164440",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "TVH",
+        "MIH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          45000,
+          45000
+        ],
+        [
+          "TVH",
+          "亭林",
+          45720,
+          45780
+        ],
+        [
+          "MIH",
+          "车墩",
+          46320,
+          46380
+        ],
+        [
+          "XZH",
+          "莘庄",
+          47340,
+          47340
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7905,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1230 1242/1243 1252/1253 1309"
+    },
+    {
+      "code": "S1620",
+      "trainNo": "55000S162011",
+      "from": "金山卫",
+      "to": "莘庄",
+      "fromCode": "BGH",
+      "toCode": "XZH",
+      "dateMask": 127,
+      "stationCodes": [
+        "BGH",
+        "REH",
+        "TVH",
+        "YOH",
+        "MIH",
+        "XQH",
+        "CWH",
+        "XZH"
+      ],
+      "route": [
+        [
+          "BGH",
+          "金山卫",
+          52380,
+          52380
+        ],
+        [
+          "REH",
+          "金山园区",
+          52920,
+          52980
+        ],
+        [
+          "TVH",
+          "亭林",
+          53340,
+          53400
+        ],
+        [
+          "YOH",
+          "叶榭",
+          53760,
+          53820
+        ],
+        [
+          "MIH",
+          "车墩",
+          54240,
+          54300
+        ],
+        [
+          "XQH",
+          "新桥",
+          54720,
+          54780
+        ],
+        [
+          "CWH",
+          "春申",
+          55260,
+          55320
+        ],
+        [
+          "XZH",
+          "莘庄",
+          55740,
+          55740
+        ]
+      ],
+      "unknownDates": [
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "rowIndex": 7906,
+      "operator": "上海局",
+      "evidenceKind": "official-line-operator",
+      "notOfficialDuty": true,
+      "officialTimetableTimes": "1433 1442/1443 1449/1450 1456/1457 1504/1505 1512/1513 1521/1522 1529"
+    }
+  ]
+}

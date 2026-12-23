@@ -345,3 +345,17 @@ it("recognizes the reported D102 direction alone while preserving stronger evide
  expect(resolveNationalRailOperator(candidate,official,cached)).toMatchObject({operator:"上海局",operatorEvidence:"official-dated",official:"上海局"});
  expect(resolveNationalRailOperator(candidate,official,cached,true)).toMatchObject({operator:"港铁",operatorEvidence:"independent-schedule"});
 });
+
+it('matches only dated exact Jinshan line service routes; never labels a line operator as 12306 duty', async()=>{
+ const {default:lineEvidence}=await import('../data/rail-jinshan-line-operator.json');
+ for(const row of lineEvidence.rows){
+  const identity={date:'2026-12-23',code:row.code,trainNo:row.trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:row.route.map((stop):import('../lib/rail-bureau').BureauRouteStop=>[String(stop[0]),String(stop[1]),Number(stop[2]),Number(stop[3])])};
+  expect(resolveNationalRailOperator(identity,new Map(),new Map())).toMatchObject({operator:'上海局',operatorEvidence:'official-line-operator',official:undefined});
+  for(const changed of [{date:'2026-12-28'},{date:'2026-12-18'},{code:'S9999'},{trainNo:row.trainNo+'0'},{bureauRoute:undefined},{bureauRoute:identity.bureauRoute.slice(1)},{bureauRoute:identity.bureauRoute.map((s,i)=>i===0?[s[0],s[1],s[2]+1,s[3]] as const:s)}]) expect(resolveNationalRailOperator({...identity,...changed},new Map(),new Map()).operator).toBeUndefined();
+  expect(resolveNationalRailOperator(identity,new Map(),buildBureauReferences([[row.code,row.trainNo,'北京局',now-1000]]))).toMatchObject({operator:'北京局',operatorEvidence:'cached-reference'});
+  expect(resolveNationalRailOperator(identity,new Map(),new Map(),true)).toMatchObject({operator:'港铁',operatorEvidence:'independent-schedule'});
+  const official=buildBureauIndex([evidence({...identity,bureau:'北京局',rawBureau:'北京'})],now);
+  expect(resolveNationalRailOperator(identity,official,new Map())).toMatchObject({operator:'北京局',operatorEvidence:'official-dated'});
+  expect(resolveNationalRailOperator({...identity,guangdongIntercity:true},official,new Map())).toMatchObject({operator:'广州地铁',operatorEvidence:'independent-schedule'});
+ }
+});

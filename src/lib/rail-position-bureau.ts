@@ -26,6 +26,7 @@ export function positionBureauLabel(value:PositionBureau|null):string{
   return value.official?label+" · 12306 始发日确认："+(value.officialRawBureau||value.official):label;
  }
  if(value.official)return "担当局："+(value.officialRawBureau||value.official)+"（12306 始发日确认）";
+ if(value.operatorEvidence==="official-line-operator")return "运营方："+value.operator;
  if(value.operatorEvidence==="railway-operator-publication")return "担当局："+value.operator;
  if(value.operatorEvidence==="cached-reference"||value.operatorEvidence==="same-service-alias")return "担当局："+value.operator;
  return "担当局：未确认";

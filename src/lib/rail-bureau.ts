@@ -1,3 +1,4 @@
+import jinshanLineOperator from "../data/rail-jinshan-line-operator.json";
 import railwayPublications from "../data/rail-operator-publications.json";
 import railwayServiceAliases from "../data/rail-bureau-service-aliases.json";
 const bureaus = ["哈尔滨","沈阳","北京","太原","呼和浩特","郑州","武汉","西安","济南","上海","南昌","广州","南宁","成都","昆明","兰州","乌鲁木齐","青藏"];
@@ -116,7 +117,13 @@ for(const item of railwayServiceAliases.rows){
   const key=bureauKey(item);
   strictAliases.set(key,strictAliases.has(key)?null:item);
 }
-export function requiresBureauAliasRoute(train:BureauIdentity):boolean { return Boolean(strictAliases.get(bureauKey(train))); }
+const jinshanRows = new Map(jinshanLineOperator.rows.map(row=>[bureauReferenceKey({date:"",...row}),row]));
+function jinshanIdentity(train:BureauIdentity) { return validDate(train.date) && train.date>=jinshanLineOperator.validFrom && train.date<=jinshanLineOperator.validThrough ? jinshanRows.get(bureauReferenceKey(train)) : undefined; }
+export function requiresBureauAliasRoute(train:BureauIdentity):boolean { return Boolean(strictAliases.get(bureauKey(train)) || jinshanIdentity(train)); }
+function exactJinshanOperator(train:BureauIdentity & {from?:string;to?:string;fromCode?:string;toCode?:string;bureauRoute?:readonly BureauRouteStop[]}) {
+ const row=jinshanIdentity(train),route=train.bureauRoute;
+ return row && row.unknownDates.includes(train.date) && row.evidenceKind==="official-line-operator" && row.notOfficialDuty===true && row.operator==="上海局" && row.from===train.from && row.to===train.to && row.fromCode===train.fromCode && row.toCode===train.toCode && route && route.length===row.route.length && route.every((stop,i)=>stop.length===4&&stop.every((value,j)=>value===row.route[i][j])) ? row : undefined;
+}
 function sameServiceAlias(
   train:BureauIdentity & {from?:string; to?:string; fromCode?:string;toCode?:string;bureauRoute?:readonly BureauRouteStop[]},
   daily:ReadonlyMap<string,OfficialBureauObservation|string>,
@@ -163,12 +170,13 @@ export function resolveNationalRailOperator(
     && row.fromCode===train.fromCode && row.toCode===train.toCode && row.from===train.from && row.to===train.to);
   const publication=matched.length===1?matched[0]:undefined;
   const alias=independent||official||reference||publication?undefined:sameServiceAlias(train,daily,references);
+  const lineOperator=independent||official||reference||publication||alias?undefined:exactJinshanOperator(train);
   return {
-    publication,alias,
+    publication,alias,lineOperator,
     official, officialRawBureau:proof?.rawBureau, officialObservedAt:proof?.observedAt, officialQueryDate:proof?.queryDate,
     historical:reference?.bureau, historicalObservedAt:reference?.observedAt, historicalEvidence:reference?.evidence, historicalQueryDate:reference?.queryDate,
-    operator:independent??official??reference?.bureau??publication?.bureau??alias?.bureau,
-    operatorEvidence:independent?"independent-schedule" as const:official?"official-dated" as const:reference?"cached-reference" as const:publication?"railway-operator-publication" as const:alias?"same-service-alias" as const:undefined,
+    operator:independent??official??reference?.bureau??publication?.bureau??alias?.bureau??lineOperator?.operator,
+    operatorEvidence:independent?"independent-schedule" as const:official?"official-dated" as const:reference?"cached-reference" as const:publication?"railway-operator-publication" as const:alias?"same-service-alias" as const:lineOperator?"official-line-operator" as const:undefined,
   };
 }
 
