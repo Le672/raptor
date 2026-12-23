@@ -1,0 +1,552 @@
+"""Infer only plausible, unambiguous missing paths on the published railway graph.
+
+No straight lines, old timetables, or claims of live train telemetry. Every
+exported coordinate belongs to an integrity-checked OSM edge; station
+coordinates are only used to validate already indexed station anchors.
+"""
+import json
+import heapq
+import math
+import subprocess
+import tempfile
+from collections import Counter, defaultdict
+from pathlib import Path
+from datetime import date, timedelta
+
+from rail_national_corridor import BuildGraph, bounded_distances, samples
+from rail_service_grades import physical_distance, service_grade
+
+def route_jobs(nodes, edges, jobs):
+    source=Path(__file__).with_name("rail_missing_router.cpp")
+    with tempfile.TemporaryDirectory(prefix="rail-missing-router-") as temporary:
+        root=Path(temporary); exe=root/"router"
+        subprocess.run(["g++","-O3","-std=c++17",str(source),"-o",str(exe)],check=True)
+        inp=root/"request.txt"; out=root/"response.txt"
+        with inp.open("w",encoding="utf-8") as stream:
+            print(len(nodes),len(edges),len(jobs),file=stream)
+            for n in nodes: print(*n,file=stream)
+            for e in edges: print(*e,file=stream)
+            for a,b,limit,profile in jobs: print(profile,limit,len(a),len(b),*a,*b,file=stream)
+        with inp.open("r") as src,out.open("w") as dst:
+            subprocess.run([str(exe)],stdin=src,stdout=dst,check=True)
+        with out.open() as src:
+            for line in src:
+                a,b=line.split("|")
+                yield [int(v) for v in a.split()],[int(v) for v in b.split()]
+
+def route_points(path, edges, nodes, geometry, starts, ends):
+    if not path or len(set(path))!=len(path): return None
+    current=None; result=[]
+    for idx in path:
+        a,b,_,_,flags=edges[idx]
+        if flags&30: return None
+        if current is None:
+            # If both nodes are plausible origins, disambiguate by connected order.
+            if len(path)>1:
+                following=edges[path[1]][:2]
+                choices=[v for v in (a,b) if v in starts and (b if v==a else a) in following]
+            else: choices=[v for v in (a,b) if v in starts and (b if v==a else a) in ends]
+            if len(choices)!=1:return None
+            current=choices[0]
+        line=geometry(idx)
+        if len(line)<2 or tuple(line[0])!=tuple(nodes[a]) or tuple(line[-1])!=tuple(nodes[b]):return None
+        if current==b: line=line[::-1];current=a
+        elif current==a: current=b
+        else:return None
+        if result and tuple(result[-1])!=tuple(line[0]):return None
+        result.extend(line[1:] if result else line)
+    return result if current in ends else None
+
+def distinct_alternate(points, possible, original, geometry):
+    lon,lat=points[0];sx=111195*math.cos(math.radians(lat))
+    def project(p):return ((p[0]-lon)*sx,(p[1]-lat)*111195)
+    line=[project(p) for p in points]
+    # Neighbouring parallel tracks represent the same corridor. If a plausible
+    # near-optimal path departs from it away from terminal yards, leave unknown.
+    distance=bounded_distances(line,550)
+    far_meters=0
+    for idx in set(possible)-set(original):
+        other=[project(p) for p in geometry(idx)]
+        for a,b in zip(other,other[1:]):
+            n=max(1,math.ceil(math.dist(a,b)/180))
+            for i in range(n):
+                p=(a[0]+(b[0]-a[0])*(i+.5)/n,a[1]+(b[1]-a[1])*(i+.5)/n)
+                if min(math.dist(p,line[0]),math.dist(p,line[-1]))>min(1000,math.dist(line[0],line[-1])*.15) and distance(p)>550:
+                    far_meters+=math.dist(a,b)/n
+        if far_meters>=600:
+            return True
+    return False
+
+def path_coverage(snapshot):
+    counts=[0]*len(snapshot["days"])
+    for tr in snapshot["trains"]:
+        for i in range(len(counts)):
+            if tr[1]&(1<<i):
+                counts[i]+=sum(0<=p<len(snapshot["paths"]) for p in tr[3])
+    return counts
+
+def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=None, route_function=route_jobs, native_prior=None, station_corrections=None):
+    report=Counter(); groups=defaultdict(list); meta={}
+    if not any(len(t[3])<len(t[2])-1 or -1 in t[3] for t in trains):return meta,report
+    graph=BuildGraph(network)
+    changes=correct_station_coordinates(stations,graph.stations)
+    if station_corrections is not None:station_corrections.update(changes)
+    history={}
+    if native_prior and native_prior.get("schema")==1 and native_prior.get("feedDate"):
+        # Historical source is independent evidence only if native, recent,
+        # and fully matches the exact current service identity and all times.
+        age=(date.fromisoformat(days[0][0])+timedelta(days=4)-date.fromisoformat(native_prior["feedDate"])).days
+        if 0<=age<=10:
+            for old in native_prior.get("trains",[]):
+                key=prior_key(old,native_prior["stations"])
+                if key is not None:
+                    history.setdefault(key,[]).append(old)
+    priors={};anchor_hints=defaultdict(dict)
+    if history:
+        for tr in trains:
+            key=prior_key(tr,stations)
+            old=history.get(key,[])
+            if len(old)!=1:continue
+            hints={}
+            for i,pid in enumerate(old[0][3]):
+                if 0<=pid<len(native_prior["paths"]) and str(pid) not in native_prior.get("pathProvenance",{}):
+                    value=native_prior["paths"][pid]
+                    if isinstance(value,list) and len(value)>=2 and i+1<len(tr[2]):
+                        hints[i]=pid
+                        for index,point in ((tr[2][i][0],value[0]),(tr[2][i+1][0],value[-1])):
+                            anchor_hints[index][pid]=(point[0]/10000,point[1]/10000)
+            if hints:priors[id(tr)]=hints
+    all_lines=[]
+    for ordinal in range(len(graph.manifest["geometry"])): all_lines.extend(graph.geometry(ordinal))
+    if len(all_lines)!=len(graph.edges):raise ValueError("incomplete rail geometry")
+    geometry=all_lines.__getitem__
+    matches,low_anchors=station_anchors(stations,graph.stations,graph.nodes,graph.edges,{i:list(v.values()) for i,v in anchor_hints.items()},geometry)
+    report["inferredAnchors"]=len(low_anchors)
+    for tr in trains:
+        code,mask,stops,legs,*_=tr
+        dates=[day[0] for i,day in enumerate(days) if mask&(1<<i)]
+        if not dates: continue
+        # If the date cutover changes the interpretation, use the most
+        # restrictive nominal speed/profile instead of asserting the new grade.
+        limits={service_grade(code,d) for d in dates}
+        if len(limits)!=1:continue
+        speed,profile=limits.pop()
+        if not speed and not code.startswith("Y"):continue
+        for i,(a,b) in enumerate(zip(stops,stops[1:])):
+            if i<len(legs) and 0<=legs[i]<len(paths):continue
+            p,q=a[0],b[0]
+            if not (0<=p<len(matches) and 0<=q<len(matches) and p!=q and matches[p] and matches[q]):
+                report["unanchored"]+=1;continue
+            secs=b[1]-a[2]
+            if secs<=0:report["implausible_runtime"]+=1;continue
+            origin,dest=matches[p][0],matches[q][0]
+            direct=physical_distance(origin["coordinate"],dest["coordinate"])
+            if speed:
+                limit=min(max(3000,direct*2.5+2500),secs/3600*speed*1100)
+            else:
+                # Tourism services lack a published uniform speed band. Only
+                # the same full historical trip may furnish a length envelope.
+                hint=priors.get(id(tr),{}).get(i)
+                if hint is None:
+                    report["unknownGrade"]+=1;continue
+                prior=native_prior["paths"][hint]
+                limit=sum(physical_distance((x/10000,y/10000),(u/10000,v/10000)) for (x,y),(u,v) in zip(prior,prior[1:]))*1.18+500
+            if direct>limit:report["implausible_runtime"]+=1;continue
+            groups[(p,q,profile)].append((tr,i,limit))
+    ordered=sorted(groups.items(),key=lambda v:(-len(v[1]),v[0]))
+    jobs=[(matches[p][1],matches[q][1],max(v[2] for v in members),profile) for (p,q,profile),members in ordered]
+    used=0; total=0
+    for ((p,q,profile),members),(ids,alternatives) in zip(ordered,route_function(graph.nodes,graph.edges,jobs)):
+        total+=1
+        if not ids:report["disconnected_or_bounded"]+=len(members);continue
+        points=route_points(ids,graph.edges,graph.nodes,geometry,set(matches[p][1]),set(matches[q][1]))
+        if not points or not set(ids)<=set(alternatives):
+            report["invalid_geometry"]+=len(members);continue
+        ambiguous=distinct_alternate(points,alternatives,ids,geometry)
+        choices=[]
+        anchor_low=p in low_anchors or q in low_anchors
+        if not ambiguous:
+            choices.append((ids,points,members,False,anchor_low))
+        else:
+            # History is only an independent corridor constraint; even the
+            # supported alternative is re-routed on current exact graph edges.
+            old_groups=defaultdict(list); uncertain=[]
+            for tr,i,limit in members:
+                old_id=priors.get(id(tr),{}).get(i)
+                if old_id is None:uncertain.append((tr,i,limit))
+                else:old_groups[old_id].append((tr,i,limit))
+            chosen={}
+            for old_id,eligible in old_groups.items():
+                prior=native_prior["paths"][old_id]
+                if matches_native_prior(points,prior):
+                    path,coords=ids,points
+                else:
+                    path,coords=route_with_prior(alternatives,graph.edges,graph.nodes,geometry,
+                      set(matches[p][1]),set(matches[q][1]),prior,max(v[2] for v in eligible))
+                if not path:
+                    uncertain.extend(eligible);continue
+                key=tuple(path)
+                if key not in chosen:chosen[key]=[coords,[]]
+                chosen[key][1].extend(eligible)
+            for key,(coords,eligible) in chosen.items():choices.append((list(key),coords,eligible,True,anchor_low))
+            # The best real graph corridor is useful as an explicitly low-
+            # confidence timetable estimate where no evidence resolves alternatives.
+            if uncertain:choices.append((ids,points,uncertain,False,True))
+        for path,coords,members,history_supported,confidence_low in choices:
+            length=sum(graph.edges[i][2] for i in path)
+            timed=[(tr,i) for tr,i,limit in members if length<=limit]
+            report["implausible_runtime"]+=len(members)-len(timed)
+            viable=[(tr,i) for tr,i in timed if follows_stop_order(tr,i,path,graph.edges,matches)]
+            report["wrongStopOrder"]+=len(timed)-len(viable)
+            if not viable:continue
+            packed=[[round(x*10000,3),round(y*10000,3)] for x,y in coords]
+            # Production retains every validated route; optional test budget is explicit.
+            cost=len(json.dumps(packed,separators=(",",":")))+160
+            if max_bytes is not None and used+cost>max_bytes:report["budget"]+=len(viable);continue
+            pid=len(paths);paths.append(packed);used+=cost
+            meta[str(pid)]={"source":"osm-inferred","networkVersion":graph.version,"corridor":"铁路网连通径路（时刻表推定，非官方）"}
+            if history_supported:
+                meta[str(pid)]["historicalCorridorDate"]=native_prior["feedDate"]
+                report["priorSupported"]+=len(viable)
+            if confidence_low:
+                meta[str(pid)]["confidence"]="low"
+                meta[str(pid)]["corridor"]="铁路网推算（低置信，非实时定位）"
+                report["lowConfidence"]+=len(viable)
+            for tr,i in viable:
+                legs=tr[3]
+                if len(legs)<len(tr[2])-1:legs.extend([-1]*(len(tr[2])-1-len(legs)))
+                legs[i]=pid
+            report["routed"]+=len(viable)
+    if total!=len(jobs):raise ValueError("incomplete railway routing response")
+    return meta,report
+
+
+def coverage_ratio(snapshot, day_idx):
+    paths=snapshot["paths"]
+    def usable(pid):
+        if not isinstance(pid,int) or not 0<=pid<len(paths):return False
+        row=paths[pid]
+        if isinstance(row,str) and row.startswith(("P:","R:")):
+            token=row[2:]
+            if not token.isdecimal() or not 0<=int(token)<pid:return False
+            row=paths[int(token)]
+        return (isinstance(row,list) and len(row)>=2 or isinstance(row,str) and (row.startswith("E7:") and len(row)>5 or row.startswith("S:") and len(row)>2 and bool(snapshot.get("pathSegments"))))
+    active=[tr for tr in snapshot["trains"] if tr[1]&(1<<day_idx)]
+    total=sum(len(tr[2])-1 for tr in active)
+    valid=sum(sum(usable(pid) for pid in tr[3][:len(tr[2])-1]) for tr in active)
+    return valid,total
+
+def ensure_geometry_coverage(snapshot, today, minimum=0.45, previous=None, native_prior=None):
+    """Require absolute coverage and prohibit severe healthy-baseline regression."""
+    idx=next((i for i,d in enumerate(snapshot["days"]) if d[0]==today),None)
+    if idx is None:raise ValueError("National railway geometry coverage date is absent")
+    valid,total=coverage_ratio(snapshot,idx)
+    healthy=[]
+    for source in (previous,native_prior):
+        if not source or not source.get("days") or not source.get("trains"):continue
+        matching=next((i for i,d in enumerate(source["days"]) if d[0]==today),None)
+        candidates=[matching] if matching is not None else list(range(len(source["days"])-3 if len(source["days"])>3 else 0,len(source["days"])))
+        ratios=[]
+        for j in candidates:
+            before,all_=coverage_ratio(source,j)
+            if all_ and before/all_>=minimum:ratios.append(before/all_)
+        if ratios:
+            ordered=sorted(ratios);healthy.append(ordered[len(ordered)//2])
+    baseline=max(healthy,default=0.)
+    threshold=max(minimum, baseline*.8)
+    if total<=0 or valid/total<threshold:
+        raise ValueError(f"National railway geometry coverage too low: {valid}/{total} legs; minimum {threshold:.2%}")
+    low_ids={int(pid) for pid,row in snapshot.get("pathProvenance",{}).items()
+             if pid.isdecimal() and row.get("confidence")=="low"}
+    low=sum(sum(pid in low_ids for pid in tr[3][:len(tr[2])-1])
+            for tr in snapshot["trains"] if tr[1]&(1<<idx))
+    return {"valid":valid,"total":total,"ratio":round(valid/total,5),
+            "lowConfidenceLegs":low,"otherLocatedLegs":valid-low,
+            "minimumRatio":round(threshold,5),"healthyBaselineRatio":round(baseline,5)}
+
+def encode_path(points):
+    """Lossless E7 signed delta encoding of existing packed coordinates."""
+    if len(points)<2 or len(points)>200000 or len(set(map(tuple,points)))<2:
+        raise ValueError("path is empty, degenerate, or exceeds decoder point limit")
+    if any(not (650000<=x<=1450000 and 100000<=y<=580000) for x,y in points):
+        raise ValueError("path coordinates out of supported bounds")
+    result=["E7:"]
+    previous=[0,0]
+    for point in points:
+        for i,value in enumerate(point):
+            integer=round(value*1000)
+            if abs(integer/1000-value)>1e-7:
+                raise ValueError("path exceeds seven decimal place coordinate precision")
+            delta=integer-previous[i];previous[i]=integer
+            n=2*delta if delta>=0 else -2*delta-1
+            while n>=32:
+                result.append(chr(63+(n&31)+32));n>>=5
+            result.append(chr(63+n))
+    encoded="".join(result)
+    if len(encoded)>1_000_000:raise ValueError("path exceeds decoder byte limit")
+    return encoded
+
+def prior_key(tr, stations):
+    if len(tr)!=5 or any(not 0<=stop[0]<len(stations) for stop in tr[2]):return None
+    if not tr[4]:return None
+    return (tr[0],tr[4],tuple((stations[i][0],stations[i][1],a,b) for i,a,b in tr[2]))
+
+def matches_native_prior(points, packed_prior):
+    # A historical, independent native path must mutually support the complete
+    # newly routed alignment. Station yards are tolerated but not synthesized.
+    old=[[x/10000,y/10000] for x,y in packed_prior]
+    if max(physical_distance(points[0],old[0]),physical_distance(points[-1],old[-1]))>1500:return False
+    lon,lat=points[0];sx=111195*math.cos(math.radians(lat))
+    def project(p):return ((p[0]-lon)*sx,(p[1]-lat)*111195)
+    a=[project(p) for p in points];b=[project(p) for p in old]
+    la=sum(math.dist(p,q) for p,q in zip(a,a[1:]));lb=sum(math.dist(p,q) for p,q in zip(b,b[1:]))
+    if not .84*lb<=la<=1.18*lb:return False
+    for first,second in ((a,b),(b,a)):
+        close=bounded_distances(second,350)
+        for p in samples(first):
+            if min(math.dist(p,first[0]),math.dist(p,first[-1]))>min(1000,la*.15) and close(p)>350:return False
+    return True
+
+def encode_paths(paths):
+    """A canonical earlier path may be referenced exactly, preserving direction."""
+    seen={};result=[]
+    for i,path in enumerate(paths):
+        encoded=encode_path(path)
+        if encoded in seen:result.append("P:"+str(seen[encoded]));continue
+        reverse=encode_path(path[::-1])
+        if reverse in seen:result.append("R:"+str(seen[reverse]));continue
+        seen[encoded]=i;result.append(encoded)
+    return result
+
+def route_with_prior(possible,edges,nodes,geometry,starts,ends,packed_prior,limit):
+    """Find a real alternate within the independent native corridor, or refuse."""
+    old=[[x/10000,y/10000] for x,y in packed_prior]
+    lon,lat=old[0];sx=111195*math.cos(math.radians(lat))
+    def project(p):return ((p[0]-lon)*sx,(p[1]-lat)*111195)
+    line=[project(p) for p in old];close=bounded_distances(line,350)
+    endpoint=min(600,math.dist(line[0],line[-1])*.12)
+    adj=defaultdict(list)
+    for idx in possible:
+        a,b,meters,_,flags=edges[idx]
+        if flags&30 or meters>limit:continue
+        coords=[project(p) for p in geometry(idx)]
+        if not coords:continue
+        if any(min(math.dist(p,line[0]),math.dist(p,line[-1]))>endpoint and close(p)>350 for p in samples(coords)):
+            continue
+        adj[a].append((b,idx,meters));adj[b].append((a,idx,meters))
+    origins={x for x in starts if physical_distance(nodes[x],old[0])<=1500}
+    goals={x for x in ends if physical_distance(nodes[x],old[-1])<=1500}
+    queue=[(0.,x) for x in origins];heapq.heapify(queue)
+    costs=dict.fromkeys(origins,0.);prev={}
+    while queue:
+        c,x=heapq.heappop(queue)
+        if c!=costs[x]:continue
+        if x in goals:
+            path=[]
+            while x in prev:
+                parent,idx=prev[x];path.append(idx);x=parent
+            path.reverse()
+            points=route_points(path,edges,nodes,geometry,origins,goals)
+            if points and matches_native_prior(points,packed_prior):return path,points
+            return None,None
+        for y,idx,meters in adj[x]:
+            nc=c+meters
+            if nc<=limit and nc<costs.get(y,math.inf):
+                costs[y]=nc;prev[y]=x,idx;heapq.heappush(queue,(nc,y))
+    return None,None
+
+# Verified exact station identities. Independent public station-opening/
+# location evidence plus mapped coordinates; never propagate to similar names.
+STATION_EVIDENCE={
+ "CEE":("成都龙泉驿",(104.19149,30.59746),"https://static.cdsb.com/micropub/Articles/202610/d03a5ce2aaac362f2528b0cfa30a99ec.html"),
+ "NWH":("南通东",(120.95141,31.99886),"https://finance.sina.cn/2026-10-22/detail-iniwcafi5913312.d.html"),
+ "QMB":("庆安南",(127.50161,46.85349),"https://hlj.people.com.cn/n2/2026/0828/c220005-41680310.html"),
+ "HOI":("衡水南",(115.6342972,37.6974389),"https://zh.wikipedia.org/wiki/衡水南站"),
+ "DOP":("定州东",(115.06906,38.50777),"https://mapcarta.com/N8401357513"),
+ "GGN":("高坪",(110.08491,30.66667),"https://mapcarta.com/N10120263998"),
+ "TIE":("天府机场",(104.4415694,30.3136),"https://www.sctyzx.gov.cn/scyw/202312/54301809.html"),
+}
+def correct_station_coordinates(stations,indexed):
+    corrections={}
+    for station in stations:
+        code,name,lon,lat=station
+        evidence=STATION_EVIDENCE.get(code)
+        if not evidence or evidence[0]!=name:continue
+        _,point,source=evidence
+        mapped=indexed.get(code)
+        if mapped:
+            if mapped.get("name")!=name or physical_distance(mapped["coordinate"],point)>150:continue
+            point=tuple(mapped["coordinate"])
+        elif code not in ("DOP","GGN"):continue
+        if physical_distance((lon,lat),point)<=100:continue
+        station[2:]=list(point)
+        corrections[code]={"name":name,"previous":[lon,lat],"corrected":list(point),"source":source,
+                           "reason":"公开车站实体、站码及独立位置证据；不覆盖同名异站"}
+    return corrections
+
+def station_anchors(stations,indexed,nodes,edges,hints,geometry=None):
+    """Exact graph anchors; repair only with station identity + native evidence."""
+    matches=[];low=set();search=defaultdict(list)
+    verified_candidates=defaultdict(set)
+    usable={int(i) for edge in edges if not edge[4]&30 for i in edge[:2]}
+    for i in usable:
+        lon,lat=nodes[i];search[(math.floor(lon*100),math.floor(lat*100))].append(i)
+    for i,(code,name,lon,lat) in enumerate(stations):
+        station=indexed.get(code)
+        if code=="UUH/" and name=="徐州东":
+            alias=indexed.get("UUH")
+            if alias and alias["name"]==name and physical_distance(alias["coordinate"],(lon,lat))<=100:
+                station=alias
+        if station and station.get("name")==name and physical_distance(station["coordinate"],(lon,lat))<=1500:
+            anchors=[n for n in station["candidates"] if physical_distance(nodes[n],station["coordinate"])<=1000]
+            if anchors:matches.append((station,anchors));continue
+        # Only multiple native path endpoints from exact unchanged whole-trip
+        # identities may establish an anchor near the current scheduled station.
+        nearby=[p for p in hints.get(i,[]) if physical_distance(p,(lon,lat))<=400]
+        candidates=[]
+        if len(nearby)>=2:
+            cx,cy=math.floor(lon*100),math.floor(lat*100)
+            for x in range(cx-2,cx+3):
+                for y in range(cy-2,cy+3):
+                    for n in search.get((x,y),()):
+                        if physical_distance(nodes[n],(lon,lat))<=350 and sum(physical_distance(nodes[n],p)<=300 for p in nearby)>=2:
+                            candidates.append(n)
+        if candidates:
+            matches.append(({"name":name,"coordinate":[lon,lat]},sorted(candidates,key=lambda n:physical_distance(nodes[n],(lon,lat)))[:8]))
+            low.add(i)
+        else:
+            matches.append(None)
+            evidence=STATION_EVIDENCE.get(code)
+            if geometry and evidence and evidence[0]==name and code in ("DOP","GGN","TIE") and physical_distance(evidence[1],(lon,lat))<=400:
+                cx,cy=math.floor(lon*100),math.floor(lat*100)
+                for x in range(cx-2,cx+3):
+                    for y in range(cy-2,cy+3):
+                        for node in search.get((x,y),()):
+                            if physical_distance(nodes[node],(lon,lat))<=350:
+                                verified_candidates[node].add(i)
+    # Independent public station point and actual adjoining passenger-track
+    # geometry must agree: do not synthesize a connection or use another code.
+    verified=defaultdict(set)
+    if geometry and verified_candidates:
+        for eid,(a,b,_,_,flags) in enumerate(edges):
+            if flags&30:continue
+            for node in (a,b):
+                for i in verified_candidates.get(node,()):
+                    point=stations[i][2:];lon,lat=point
+                    scale=111195*math.cos(math.radians(lat))
+                    coords=[((u-lon)*scale,(v-lat)*111195) for u,v in geometry(eid)]
+                    if not coords:continue
+                    close=bounded_distances(coords,80)
+                    # Both the actual endpoint and actual track must be close.
+                    if close((0,0))<=80:verified[i].add(node)
+        for i,ns in verified.items():
+            _,name,lon,lat=stations[i]
+            matches[i]=({"name":name,"coordinate":[lon,lat]},sorted(ns,key=lambda n:physical_distance(nodes[n],(lon,lat)))[:8])
+            low.add(i)
+    return matches,low
+
+def follows_stop_order(tr,i,path,edges,matches):
+    """Reject a routed leg that visits another scheduled station out of order."""
+    a,b=tr[2][i][0],tr[2][i+1][0]
+    origin=matches[a][0]["coordinate"];dest=matches[b][0]["coordinate"]
+    vertices={n for edge in path for n in edges[edge][:2]}
+    for station,*_ in tr[2]:
+        if station in (a,b) or not 0<=station<len(matches) or not matches[station]:continue
+        anchor,nodes=matches[station]
+        point=anchor["coordinate"]
+        if min(physical_distance(point,origin),physical_distance(point,dest))<=1500:continue
+        if vertices.intersection(nodes):return False
+    return True
+
+def unsigned_varint(n):
+    if n<0:raise ValueError("negative segment reference")
+    out=[]
+    while n>=32:
+        out.append(chr(63+(n&31)+32));n>>=5
+    out.append(chr(63+n))
+    return "".join(out)
+
+def decode_unsigned(text):
+    values=[];acc=shift=0
+    for ch in text:
+        n=ord(ch)-63
+        if n<0 or n>63 or shift>=35:raise ValueError("invalid packed integer")
+        acc|=(n&31)<<shift
+        if n&32:shift+=5
+        else:values.append(acc);acc=shift=0
+    if shift:raise ValueError("truncated packed integer")
+    return values
+
+def decode_e7(row):
+    if not row.startswith("E7:"):raise ValueError("invalid segment marker")
+    values=decode_unsigned(row[3:])
+    if len(values)%2:raise ValueError("incomplete point")
+    point=[0,0];points=[]
+    for j in range(0,len(values),2):
+        for i,x in enumerate(values[j:j+2]):
+            point[i]+=-(x//2)-1 if x&1 else x//2
+        points.append([point[0]/1000,point[1]/1000])
+    return points
+
+def encode_segment_paths(paths,mod=16):
+    """Content-defined path boundaries share exact common subpaths in either direction.
+
+    A path = S: + unsigned 5-bit ASCII varints (2*segment ID + reverse flag).
+    Each dictionary entry is E7. Boundaries overlap by one point; no point may
+    be dropped except that identical shared join. P/R alias complete paths only.
+    """
+    aliases={};segments=[];segment_index={};rows=[]
+    for i,path in enumerate(paths):
+        key=encode_path(path)
+        if key in aliases:rows.append("P:"+str(aliases[key]));continue
+        reverse=encode_path(path[::-1])
+        if reverse in aliases:rows.append("R:"+str(aliases[reverse]));continue
+        aliases[key]=i
+        cuts=[0];last=0
+        for j,(x,y) in enumerate(path):
+            if j<=last or j==len(path)-1:continue
+            if ((round(x*1000)*73856093)^(round(y*1000)*19349663))%mod:continue
+            if path[j]==path[last] and all(point==path[last] for point in path[last:j+1]):continue
+            cuts.append(j);last=j
+        if all(point==path[last] for point in path[last:]) and len(cuts)>1:cuts.pop()
+        cuts.append(len(path)-1);refs=[]
+        for a,b in zip(cuts,cuts[1:]):
+            seg=path[a:b+1]
+            forward=encode_path(seg);reverse=encode_path(seg[::-1])
+            if forward in segment_index:refs.append(2*segment_index[forward])
+            elif reverse in segment_index:refs.append(2*segment_index[reverse]+1)
+            else:
+                k=len(segments)
+                if k>=250000:raise ValueError("segment dictionary exceeds decoder limit")
+                segments.append(forward);segment_index[forward]=k;refs.append(2*k)
+        if not refs or len(refs)>200000:raise ValueError("path segment references exceed decoder limit")
+        row="S:"+"".join(unsigned_varint(x) for x in refs)
+        if len(row)>1_000_000:raise ValueError("packed segment row exceeds decoder limit")
+        rows.append(row)
+    return rows,segments
+
+def verify_segment_paths(paths,rows,segments):
+    """Verify exact full point-by-point roundtrip before publishing."""
+    if len(paths)!=len(rows):raise ValueError("incomplete path encoding")
+    def decode_row(i):
+        row=rows[i]
+        if row.startswith(("P:","R:")):
+            token=row[2:]
+            if not token.isdecimal():raise ValueError("invalid path alias")
+            k=int(token)
+            if not 0<=k<i or not rows[k].startswith("S:"):raise ValueError("forward or nested path alias")
+            points=decode_row(k)
+            return points[::-1] if row.startswith("R:") else points
+        if not row.startswith("S:"):raise ValueError("invalid path marker")
+        out=[]
+        for code in decode_unsigned(row[2:]):
+            if code//2>=len(segments):raise ValueError("invalid segment reference")
+            points=decode_e7(segments[code//2]);points=points[::-1] if code&1 else points
+            if out:
+                if out[-1]!=points[0]:raise ValueError("disconnected packed segment")
+                out.extend(points[1:])
+            else:out.extend(points)
+        if len(out)>200000 or len(out)<2:raise ValueError("invalid reconstructed points")
+        return out
+    for i,path in enumerate(paths):
+        if decode_row(i)!=path:raise ValueError(f"Lossless path roundtrip failed at {i}")

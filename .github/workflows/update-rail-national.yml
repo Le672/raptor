@@ -8,6 +8,12 @@ on:
       - 'scripts/build-rail-national.py'
       - 'scripts/rail_national_path_backfill.py'
       - 'scripts/rail_national_corridor.py'
+      - 'scripts/rail_missing_geometry.py'
+      - 'scripts/rail_missing_router.cpp'
+      - 'scripts/test_rail_missing_geometry.py'
+      - 'scripts/rail_service_grades.py'
+      - 'scripts/refresh-rail-map.sh'
+      - 'scripts/rail-map-release.py'
       - 'scripts/test_rail_national_corridor.py'
       - 'scripts/test_build_rail_national.py'
   schedule:
@@ -24,13 +30,23 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Test dated timetable discovery and transition safety
         run: |
           python -m unittest discover -s scripts -p test_build_rail_national.py
           python -m unittest discover -s scripts -p test_rail_national_corridor.py
+          python -m unittest discover -s scripts -p test_rail_missing_geometry.py
+      # Existing pinned October corridor regression fixtures run against the
+      # checkout baseline. Production must use exactly the same published graph
+      # as the website deployment, never that historic test baseline.
+      - name: Restore current published railway graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/refresh-rail-map.sh restore
+          python -c 'import json,re; v=json.load(open("public/rail-network/manifest.json"))["version"]; assert re.fullmatch(r"20[0-9]{10}-v1",v), "Current published graph unavailable"; print("Routing graph",v)'
       - name: Download the open national timetable and dated 12306 roster
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,7 +73,17 @@ jobs:
             fi
             sleep 2
           done
-          python scripts/build-rail-national.py --feed .rail-national/feed.zip --feed-url "$feed_url" --rosters .rail-national/rosters --today "$today" --official-limit 60 --previous .rail-national/previous.json --out .rail-national/schedule.json
+          # Historical native geometry may disambiguate only unchanged exact
+          # train identities and stop times. It never replaces current schedules
+          # or supplies output coordinates: the published graph is always re-routed.
+          if curl --fail --silent --show-error --location --retry 1 --max-time 100 \
+            "https://raw.githubusercontent.com/Le672/raptor/ccdf8388c1e95185b985a282cea1ed053c94f16c/schedule.json" -o .rail-national/geometry-prior.tmp &&
+            printf '%s  %s\n' '7f4906cb5aa2e8014b58fe24143464c44ee4c04624ed197d763178bf5175d182' '.rail-national/geometry-prior.tmp' | sha256sum -c -; then
+            mv .rail-national/geometry-prior.tmp .rail-national/geometry-prior.json
+          else
+            echo "::warning::Independent native-geometry corridor evidence unavailable; use current graph only."
+          fi
+          python scripts/build-rail-national.py --feed .rail-national/feed.zip --feed-url "$feed_url" --rosters .rail-national/rosters --today "$today" --official-limit 60 --previous .rail-national/previous.json --geometry-prior .rail-national/geometry-prior.json --out .rail-national/schedule.json
       - name: Publish the validated snapshot
         run: |
           git config user.name 'github-actions[bot]'

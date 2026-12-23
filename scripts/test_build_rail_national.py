@@ -221,7 +221,7 @@ class NationalFeedTests(unittest.TestCase):
         self.assertEqual(report["attempted"], 0)
 
     def test_cli_caps_official_requests_and_keeps_schema_one(self):
-        snapshot = {"schema": 1, "trains": [], "paths": [], "days": [], "officialSupplement": {}, "rosterCoverage": []}
+        snapshot = {"schema": 1, "trains": [["G1",1,[[0,0,0],[1,60,60]],[0],"id"]], "paths": [[[1,2],[3,4]]], "days": [["2026-12-08",1,1]], "officialSupplement": {}, "rosterCoverage": []}
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory, "snapshot.json")
             for requested, expected in (("500", 120), ("-1", 0), ("60", 60)):

@@ -15,6 +15,7 @@ from zipfile import ZipFile
 
 from rail_national_path_backfill import append_inferred_paths
 from rail_national_corridor import backfill_supported_corridors
+from rail_missing_geometry import correct_station_coordinates, backfill_missing_geometry, ensure_geometry_coverage, encode_paths, encode_segment_paths, verify_segment_paths
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -265,7 +266,7 @@ def supplement_trains(trains, days, rosters, stations, directory, today, fetcher
     return finish()
 
 
-def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=None, official_limit=60, previous=None):
+def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=None, official_limit=60, previous=None, native_geometry_prior=None):
     info = next(rows(archive, "feed_info"))
     feed_date = date.fromisoformat(info["feed_version"])
     days = [today + timedelta(days=offset) for offset in range(-4, 3)]
@@ -300,6 +301,11 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
         station_index[row["stop_id"]] = len(stations)
         stations.append([row["stop_id"], row["stop_name"], round(lon, 5), round(lat, 5)])
 
+    network = Path(__file__).resolve().parent.parent / "public" / "rail-network"
+    station_corrections = {}
+    from rail_national_corridor import _read
+    graph_manifest = json.loads((network / "manifest.json").read_text(encoding="utf-8"))
+    station_corrections.update(correct_station_coordinates(stations, _read(network, graph_manifest["graph"])["stations"]))
     stops_by_trip = defaultdict(list)
     for row in rows(archive, "stop_times"):
         stops_by_trip[row["trip_id"]].append(row)
@@ -349,6 +355,11 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
     except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
         print(f"::warning::Nationwide corridor audit skipped: {error}")
         audit_report = {"sourceUnavailable": 1}
+    # Preserve native and already-audited legs; use the current stop sequence to
+    # recover missing geometry, never use an old timetable or synthetic chord.
+    missing_paths, missing_report = backfill_missing_geometry(
+        trains, stations, paths, network, [[day.isoformat()] for day in days], native_prior=native_geometry_prior, station_corrections=station_corrections)
+    inferred.update(missing_paths)
     coverage = [0] * len(days)
     matched = [set() for _ in days]
     for code, mask, _, _, train_id in trains:
@@ -368,7 +379,7 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
             "missingTimetableCount": len(missing) if missing is not None else None,
             "missingTimetableSample": sorted({code for _, code in missing})[:20] if missing is not None else [],
         })
-    return {
+    snapshot = {
         "schema": 1, "feedDate": feed_date.isoformat(), "feedUrl": feed_url,
         "rosterCoverage": roster_coverage,
         "officialSupplement": supplement,
@@ -380,7 +391,11 @@ def compile_feed(archive, roster_directory, today, feed_url, official_fetcher=No
         "stations": stations, "trains": trains, "paths": paths,
         **({"pathProvenance": inferred} if inferred else {}),
         **({"corridorAudit": dict(audit_report)} if audit_report else {}),
+        "missingGeometryAudit": dict(missing_report),
+        **({"stationCoordinateCorrections": station_corrections} if station_corrections else {}),
+        "routingGraphVersion": json.loads((network / "manifest.json").read_text(encoding="utf-8"))["version"],
     }
+    return snapshot
 
 
 def simplify_for_publication(points, tolerance_m):
@@ -411,13 +426,27 @@ def simplify_for_publication(points, tolerance_m):
     return [points[i] for i in sorted(keep)]
 
 
-def pack_snapshot(snapshot, limit=16 * 1024 * 1024):
+def pack_snapshot(snapshot, limit=24 * 1024 * 1024):
     encode = lambda value: json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     packed = encode(snapshot)
     if len(packed) <= limit:
         return packed
     before = len(packed)
     paths = snapshot["paths"]
+    if snapshot.get("missingGeometryAudit",{}).get("routed",0):
+        compressed = {**snapshot, "pathEncoding":"E7", "paths":encode_paths(paths)}
+        packed=encode(compressed)
+        if len(packed)<=limit:
+            print(f"National paths losslessly encoded: {before:,} -> {len(packed):,} bytes")
+            return packed
+        rows,segments=encode_segment_paths(paths)
+        verify_segment_paths(paths,rows,segments)
+        encoded={**snapshot,"pathEncoding":"E7-segments","paths":rows,"pathSegments":segments}
+        packed=encode(encoded)
+        if len(packed)<=limit:
+            print(f"National paths losslessly encoded in shared segments: {before:,} -> {len(packed):,} bytes")
+            return packed
+        raise ValueError(f"Lossless national timetable exceeds serving size limit: {len(packed):,} > {limit:,} bytes")
     protected = snapshot.get("pathProvenance", {})
     # Same schema, indexes and endpoints. Audit and inference have already run
     # on the denser paths. Every graph-backed or otherwise sourced path is copied.
@@ -444,18 +473,24 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--official-limit", type=int, default=60)
     parser.add_argument("--previous", type=Path)
+    parser.add_argument("--geometry-prior", type=Path)
     args = parser.parse_args()
     previous = None
     if args.previous and args.previous.exists():
         try:
-            if args.previous.stat().st_size > 16 * 1024 * 1024:
+            if args.previous.stat().st_size > 24 * 1024 * 1024:
                 raise ValueError("Previous snapshot too large")
             previous = json.loads(args.previous.read_text(encoding="utf-8-sig"))
         except (ValueError, OSError) as error:
             print(f"::warning::Previous snapshot could not be reused: {error}")
+    prior = json.loads(args.geometry_prior.read_text(encoding="utf-8")) if args.geometry_prior and args.geometry_prior.exists() else None
     with ZipFile(args.feed) as archive:
+        kwargs={"native_geometry_prior":prior} if prior is not None else {}
         snapshot = compile_feed(archive, args.rosters, args.today, args.feed_url,
-                                fetch_official_timetable, max(0, min(args.official_limit, 120)), previous)
+                                fetch_official_timetable, max(0, min(args.official_limit, 120)), previous, **kwargs)
+    snapshot["geometryCoverage"] = ensure_geometry_coverage(snapshot, args.today.isoformat(), previous=previous, native_prior=prior)
+    if any(row.get("networkVersion")!=snapshot.get("routingGraphVersion") for row in snapshot.get("pathProvenance",{}).values()):
+        raise ValueError("Inconsistent published railway graph provenance")
     packed = pack_snapshot(snapshot)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes(packed)
