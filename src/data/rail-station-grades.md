@@ -89,3 +89,7 @@ Checks 32–35 reconcile 126 currently served station identities against the off
 ## 2026-12-23: rounds 36–41
 
 New direct ranks: HVU 杭州西 special, LHA 隆回 3, NRH 绩溪北 2, PXQ 恩平 3, PBP 平泉北 2, PQP 平泉 2. SRH 宿州东 class 2 is retained as reference from two independent studies/provider records. QVH 青田 changes from the previous class 3 reference (https://zh.wikipedia.org/w/index.php?oldid=95569143) to class 2 reference from the 2025现场 government-related report; no official classification is asserted from that report alone. JOX 劲松 and XXX 新天 administrative identity conflict is reconciled by the government source, exact current coordinates/codes, and two sources for passenger-halt status; numeric technical rank remains unknown.
+
+## 2026-12-23: checks 42–46
+
+Seven additional precisely matched station identities: UBE 荔波 and QXE 黔西 class 3, VZH 湖州 class 1 (reference only); XHH 杭州南 special, XQH 新桥 class 3, VON 黄州 and VJW 广安 class 2 (government/direct sources). R42's commercial tender listing and all other advisory records were not used as rank evidence. No station of another physical identity was modified.

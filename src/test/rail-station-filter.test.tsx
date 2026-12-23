@@ -1004,3 +1004,8 @@ it('uses precise new ranks and preserves reference-only technical grade correcti
  for(const [code,name,grade,reference] of [['HVU','杭州西',0,false],['SRH','宿州东',2,true],['LHA','隆回',3,false],['NRH','绩溪北',2,false],['PXQ','恩平',3,false],['PBP','平泉北',2,false],['PQP','平泉',2,false],['QVH','青田',2,true]] as const)expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});
  for(const [code,name] of [['JOX','劲松'],['XXX','新天']]){expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();expect(lib.railwayStationGradeStatus([code,name,0,0])?.status).toBe('passenger-halt-reference');expect(lib.railwayStationGradeStatus([code,'错误',0,0])).toBeUndefined();}
 });
+
+it('adds seven precise new station identities without promoting the reviewed reference-only sources to official',async()=>{
+ const lib=await import('../lib/rail-national-stations');
+ for(const [code,name,grade,reference] of [['UBE','荔波',3,true],['QXE','黔西',3,true],['XHH','杭州南',0,false],['VZH','湖州',1,true],['XQH','新桥',3,false],['VON','黄州',2,false],['VJW','广安',2,false]] as const){expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});expect(lib.railwayStationGrade([code,'错误',0,0])).toBeUndefined();}
+});
