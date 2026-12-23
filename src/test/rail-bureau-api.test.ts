@@ -34,3 +34,14 @@ it("cold origin fallback containing old-cache rows never makes them official, in
  expect(result.snapshot.confirmed).toBe(0);
  expect(result.snapshot.references).toEqual(expect.arrayContaining([["S4776","6t000S477602","广州局",now-2000,"legacy"],["G1","24000000G10A","上海局",now-3000,"legacy"]]));
 });
+
+it("expired snapshot remains a regular identity reference without promoting a stale proof",async()=>{
+ vi.resetModules();vi.useFakeTimers({toFake:["Date"]});const now=Date.parse("2026-12-23T08:00:00Z");vi.setSystemTime(now);
+ const oldAt=now-42*86400000,endpoint="https://kyfw.12306.cn/wxxcx/wechat/bigScreen/queryTrainBureau";
+ const old={schema:1,generatedAt:oldAt,eligible:3,rows:[],legacyAuditRows:[["G1","24000000G10A","北京局",oldAt]],datedRows:[["G2","24000000G20B","上海局",oldAt,{queryDate:"2026-11-11",rawBureau:"上海",source:"12306",endpoint}]],datedConflicts:[]};
+ vi.stubGlobal("fetch",vi.fn().mockResolvedValue(Response.json(old)));
+ const {onRequestGet}=await import("../../functions/api/rail-bureaus");
+ const result=await(await onRequestGet({env:{}})).json();
+ expect(result.rows).toEqual([]);
+ expect(result.snapshot.references).toEqual(expect.arrayContaining([["G1","24000000G10A","北京局",oldAt,"legacy"],["G2","24000000G20B","上海局",oldAt,"dated","2026-11-11"]]));
+});

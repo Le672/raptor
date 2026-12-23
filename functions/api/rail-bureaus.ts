@@ -10,21 +10,29 @@ type ParsedSnapshot = BureauSnapshot & { rows: OfficialBureauObservation[] };
 let previous: { until: number; value: ParsedSnapshot | null } | undefined;
 function parseSnapshot(value: unknown, now: number): ParsedSnapshot {
   const data = value as {schema?:number;generatedAt:number;eligible:number;rows?:unknown[];archivedRows?:unknown[];datedRows?:unknown[];legacyAuditRows?:unknown[];datedConflicts?:string[]} | null;
-  const maxAge=21*86400000;
-  if(data?.schema!==1 || !Number.isSafeInteger(data.generatedAt) || data.generatedAt>now || now-data.generatedAt>maxAge ||
+  if(data?.schema!==1 || !Number.isSafeInteger(data.generatedAt) || data.generatedAt<=0 || data.generatedAt>now ||
      !Number.isSafeInteger(data.eligible) || data.eligible<1 || data.eligible>25000 || !Array.isArray(data.rows) || data.rows.length>data.eligible) throw Error();
-  const raw=[...data.rows,...(Array.isArray(data.archivedRows)?data.archivedRows:[]),...(Array.isArray(data.datedRows)?data.datedRows:[])];
+  const raw=[...data.rows,...(Array.isArray(data.archivedRows)?data.archivedRows:[]),...(Array.isArray(data.datedRows)?data.datedRows:[]),...(Array.isArray(data.legacyAuditRows)?data.legacyAuditRows:[])];
   const candidates:OfficialBureauObservation[]=[], referencesRaw:BureauReferenceRow[]=[];
-  const contested=new Set(Array.isArray(data.datedConflicts)?data.datedConflicts:[]);
+  const contested=new Set(Array.isArray(data.datedConflicts)?data.datedConflicts:[]), datedReferences=new Map<string,OfficialBureauObservation>();
   for(const row of raw) {
-    if(!Array.isArray(row)||!Number.isSafeInteger(row[3])||row[3]>now||now-row[3]>maxAge) continue;
+    if(!Array.isArray(row)||!Number.isSafeInteger(row[3])||row[3]<=0||row[3]>now) continue;
     const meta=row[4];
-    const validated=meta&&validateBureauObservation({date:meta.queryDate,queryDate:meta.queryDate,code:row[0],trainNo:row[1],bureau:row[2],observedAt:row[3],rawBureau:meta.rawBureau,source:meta.source,endpoint:meta.endpoint,bureauCode:meta.bureauCode},now);
-    if(validated&&!contested.has(bureauKey(validated))) candidates.push(validated);
-    else if(row.length===4) referencesRaw.push([row[0],row[1],row[2],row[3],"legacy"]);
+    const record=meta&&{date:meta.queryDate,queryDate:meta.queryDate,code:row[0],trainNo:row[1],bureau:row[2],observedAt:row[3],rawBureau:meta.rawBureau,source:meta.source,endpoint:meta.endpoint,bureauCode:meta.bureauCode};
+    // Dated proof is only current with the exact service date and normal freshness;
+    // historical references remain usable by exact identity even when older.
+    const reference=record&&validateBureauObservation(record,row[3]);
+    const current=record&&validateBureauObservation(record,now);
+    if(reference&&!contested.has(bureauKey(reference))){
+      const key=bureauKey(reference),previous=datedReferences.get(key);
+      if(previous&&previous.bureau!==reference.bureau){datedReferences.delete(key);contested.add(key);}
+      else if(!previous||previous.observedAt<reference.observedAt) datedReferences.set(key,reference);
+      if(current)candidates.push(current);
+    } else if(row.length===4) referencesRaw.push([row[0],row[1],row[2],row[3],"legacy"]);
   }
-  const dated=[...buildBureauIndex(candidates,now).values()];
-  for(const row of dated) referencesRaw.push([row.code,row.trainNo,row.bureau,row.observedAt,"dated",row.queryDate]);
+  const dated=[...buildBureauIndex(candidates.filter(row=>!contested.has(bureauKey(row))),now).values()];
+  for(const [key,row] of datedReferences) if(!contested.has(key)) referencesRaw.push([row.code,row.trainNo,row.bureau,row.observedAt,"dated",row.queryDate]);
+
   const confirmedByDate:Record<string,number>={};
   for(const row of dated) confirmedByDate[row.date]=(confirmedByDate[row.date]??0)+1;
   const references:BureauReferenceRow[]=[...buildBureauReferences(referencesRaw)].map(([key,ref])=>{
@@ -49,7 +57,7 @@ async function readSnapshot(now: number): Promise<ParsedSnapshot | null> {
     return value;
   } catch {
     let value = previous?.value ?? null;
-    if (value && Date.parse(value.date + "T00:00:00+08:00") < now - 21 * 86400000) value = null;
+
     if (!value && bundledBureauSnapshot) {
       try { value = parseSnapshot(JSON.parse(bundledBureauSnapshot), now); } catch { /* invalid or expired */ }
     }
@@ -62,5 +70,8 @@ export async function onRequestGet(_context: { env: { DB?: PortalDatabase } }) {
   const snapshot = await readSnapshot(Date.now());
   // Only exact dated proof populates rows. Legacy sources remain isolated in reference metadata.
   const {rows=[], ...meta}=snapshot??{};
-  return Response.json({ source: "12306", rows, snapshot:snapshot?meta:null }, { headers: { "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } });
+  const currentRows=rows.filter(row=>Boolean(validateBureauObservation(row)));
+  const confirmedByDate:Record<string,number>={};
+  for(const row of currentRows)confirmedByDate[row.date]=(confirmedByDate[row.date]??0)+1;
+  return Response.json({ source: "12306", rows:currentRows, snapshot:snapshot?{...meta,confirmed:currentRows.length,confirmedByDate}:null }, { headers: { "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } });
 }

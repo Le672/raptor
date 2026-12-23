@@ -77,7 +77,7 @@ export function mergeRecordedBureaus(timetable,previous,evidence,{now=Date.now()
   function retainDated(row) {
     const meta=row?.[4];
     if(!Array.isArray(row)||!validCode.test(row[0]||"")||!validTrainNo.test(row[1]||"")||!permittedName(row[2])||
-       !Number.isSafeInteger(row[3])||row[3]>now||now-row[3]>maxAge||meta?.source!=="12306"||meta.endpoint!==endpoint||
+       !Number.isSafeInteger(row[3])||row[3]<=0||row[3]>now||meta?.source!=="12306"||meta.endpoint!==endpoint||
        typeof meta.queryDate!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(meta.queryDate)||normalizeBureau(meta.rawBureau)!==row[2])return false;
     const key=`${meta.queryDate}/${row[0]}/${row[1]}`,saved=dated.get(key);
     if(dateConflicts.has(key)){conflictingRows.set(JSON.stringify(row),row);return false;}

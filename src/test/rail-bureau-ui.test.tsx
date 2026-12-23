@@ -18,7 +18,7 @@ it("filters the plotted trains and list together, including a separate unknown o
  render(<NationalRail onPosition={()=>{}}/>);
  await screen.findByRole("button",{name:"上海局（1）"});
  expect(screen.queryByRole("button",{name:/自动核对/})).not.toBeInTheDocument();
- expect(screen.getByText(/不计当日担当/)).toBeInTheDocument();
+ expect(screen.getByText(/常规缓存/)).toBeInTheDocument();
  const selector=within(screen.getByRole("group",{name:"担当局／运营方"}));
  fireEvent.click(selector.getByRole("button",{name:/^上海局（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^G1$/);
@@ -76,8 +76,8 @@ it("uses an exact dated 12306 observation over the snapshot, and never promotes 
  const selector=within(screen.getByRole("group",{name:"担当局／运营方"}));
  fireEvent.click(selector.getByRole("button",{name:/^上海局（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^V1396$/);
- expect(selector.getByRole("button",{name:"济南局（0）"})).toBeVisible();
- fireEvent.click(selector.getByRole("button",{name:"仅历史参考（1）"}));
+ expect(selector.getByRole("button",{name:"济南局（1）"})).toBeVisible();
+ fireEvent.click(selector.getByRole("button",{name:"济南局（1）"}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/^V398$/);
  fireEvent.click(selector.getByRole("button",{name:/^未确认（/}));
  expect(screen.getByTestId("map-trains")).toHaveTextContent(/V1066 V1258/);

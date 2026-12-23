@@ -110,3 +110,10 @@ test("retains same exact identity on distinct queried days and quarantines old l
  assert.deepEqual(next.datedRows,batch.datedRows);
  assert.deepEqual(next.legacyAuditRows,[legacy]);
 });
+
+test("expired dated evidence survives as immutable raw history, without inflating current coverage",()=>{
+ const now=Date.parse("2026-12-23T08:00:00Z"), code="G1",id="24000000G10A";
+ const old=[code,id,"上海局",now-42*86400000,{queryDate:"2026-11-11",rawBureau:"上海",source:"12306",endpoint:"https://kyfw.12306.cn/wxxcx/wechat/bigScreen/queryTrainBureau"}];
+ const result=mergeRecordedBureaus({schema:1,days:[["2026-12-23"]],trains:[[code,1,[],[],id]]},{rows:[],datedRows:[old]},[],{now});
+ assert.deepEqual(result.datedRows,[old]);assert.equal(result.verifiedDatedIdentities,0);assert.equal(result.unknown,1);
+});

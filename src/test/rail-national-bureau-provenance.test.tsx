@@ -5,7 +5,7 @@ import NationalRail from "../components/NationalRail";
 vi.mock("../components/NationalRailMap",()=>({NationalRailMap:()=>null}));
 vi.mock("../hooks/useNationalRailDetail",()=>({equipmentKey:()=>"",useNationalRailDetail:()=>({equipment:{}})}));
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
-it("omits old Guangzhou Bureau on Guangdong intercity card and separates legacy-only national rail filters",async()=>{
+it("omits old Guangzhou Bureau on Guangdong intercity card and restores stable legacy assigned bureau filters",async()=>{
  const now=Date.now(),date=beijingDay(now),sec=Math.floor((now-Date.parse(date+"T00:00:00+08:00"))/1000);
  const stops=[[0,sec-60,sec-60],[1,sec+1800,sec+1800]];
  const wire={schema:1,feedDate:date,feedUrl:"https://github.com/wensimehrp/chinese-railway-gtfs/releases/tag/gtfs-"+date.replace(/-/g,"")+"-120000",days:[[date,3,3]],stations:[["KBA","惠州北",114.375,23.183],["ZQA","肇庆",112.444,23.084]],paths:[],trains:[["S4776",1,stops,[-1],"6t000S477602"],["G1",1,stops,[-1],"24000000G10A"],["G2",1,stops,[-1],"24000000G20B"]]};
@@ -18,13 +18,13 @@ it("omits old Guangzhou Bureau on Guangdong intercity card and separates legacy-
  expect(detail.getByText("担当局／运营方：广州地铁")).toBeVisible();
  expect(detail.getByText("运营公司：广东城际铁路运营有限公司")).toBeVisible();
  expect(detail.queryByText(/广州局/)).toBeNull();
- expect(detail.getByText(/当日12306担当待核验/)).toBeVisible();
- fireEvent.click(await screen.findByRole("button",{name:"仅历史参考（1）"}));
+ expect(detail.getByText(/不采用历史国铁局缓存覆盖/)).toBeVisible();
+ fireEvent.click(await screen.findByRole("button",{name:"北京局（1）"}));
  expect(side.getByRole("button",{name:/G1/})).toBeVisible();
  expect(side.queryByRole("button",{name:/S4776/})).toBeNull();
- expect(screen.getByRole("button",{name:"北京局（0）"})).toBeVisible();
+ expect(screen.queryByRole("button",{name:/仅历史参考/})).toBeNull();
  fireEvent.click(side.getByRole("button",{name:/G1/}));
- expect(screen.getByText(/历史参考.*北京局.*非当日确认/)).toBeVisible();
+ expect(screen.getByText(/常规担当／缓存参考：北京局.*非当日实查/)).toBeVisible();
  fireEvent.click(screen.getByRole("button",{name:"未确认（1）"}));
  expect(side.getByRole("button",{name:/G2/})).toBeVisible();
  expect(side.queryByRole("button",{name:/G1/})).toBeNull();

@@ -27,7 +27,9 @@ it("S4776 dated assignment cannot be inherited from an older four-field cache",(
  expect(r).toMatchObject({operator:"广州地铁",operatorEvidence:"independent-schedule",historical:"广州局",historicalObservedAt:now-86400000});
  expect(r.official).toBeUndefined();
  const non=resolveNationalRailOperator({...trip,guangdongIntercity:false},new Map(),old);
- expect(non.operator).toBeUndefined();
+ expect(non.operator).toBe("广州局");
+ expect(non.operatorEvidence).toBe("cached-reference");
+ expect(non.official).toBeUndefined();
  expect(non.historical).toBe("广州局");
  const proof=buildBureauIndex([evidence({bureau:"上海局",rawBureau:"上海"})],now);
  expect(resolveNationalRailOperator(trip,proof,old)).toMatchObject({operator:"广州地铁",official:"上海局",officialQueryDate:trip.date});
@@ -39,4 +41,31 @@ it("distinguishes same-name national rail and intercity station codes",()=>{
  expect(isGuangdongIntercity("S4776",route,["HUA","KZQ","FOQ","ZVQ"])).toBe(false);
  expect(isGuangdongIntercity("G6502",route,["KBA","KZQ","FXA","ZQA"])).toBe(false);
  expect(isGuangdongIntercity("S4776",route,["KBA","KZQ"])).toBe(false);
+});
+
+it("stable legacy exact identities distribute across 18 regular bureau filters and independent operators take precedence",()=>{
+ const bureaus=["哈尔滨","沈阳","北京","太原","呼和浩特","郑州","武汉","西安","济南","上海","南昌","广州","南宁","成都","昆明","兰州","乌鲁木齐","青藏"].map(x=>x+"局");
+ // Synthetic reproduction of the reported 2671-train snapshot composition.
+ const date="2026-12-22", regular=Array.from({length:2549},(_,i)=>({date,code:"G"+(i+1),trainNo:"2400000G"+(i+1).toString().padStart(4,"0")}));
+ const old=regular.map((t,i)=>[t.code,t.trainNo,bureaus[i%bureaus.length],now-3*86400000,"legacy"]);
+ const independent=Array.from({length:44},(_,i)=>({date,code:"S"+(4700+i),trainNo:"6t000S"+(4700+i)+"02",guangdongIntercity:true}));
+ const refs=buildBureauReferences([...old,...independent.map(t=>[t.code,t.trainNo,"广州局",now-3*86400000,"legacy"])]);
+ const regularOperators=regular.map(t=>resolveNationalRailOperator(t,new Map(),refs));
+ expect(regularOperators.every(t=>t.operatorEvidence==="cached-reference"&&!t.official)).toBe(true);
+ expect(new Set(regularOperators.map(t=>t.operator)).size).toBe(18);
+ expect(independent.every(t=>resolveNationalRailOperator(t,new Map(),refs).operator==="广州地铁")).toBe(true);
+ const verified=Array.from({length:5},(_,i)=>({date,code:"Z"+(100+i),trainNo:"2400000Z"+(100+i)}));
+ const verifiedIndex=buildBureauIndex(verified.map(t=>evidence({...t,queryDate:date,bureau:"北京局",rawBureau:"北京"})),now);
+ const unknown=Array.from({length:73},(_,i)=>({date,code:"K"+(900+i),trainNo:"2400000K"+(900+i)}));
+ const all=[...regular,...independent,...verified,...unknown].map(t=>resolveNationalRailOperator(t,verifiedIndex,refs));
+ expect(all).toHaveLength(2671);
+ expect(all.filter(t=>t.operatorEvidence==="cached-reference")).toHaveLength(2549);
+ expect(all.filter(t=>t.operatorEvidence==="independent-schedule")).toHaveLength(44);
+ expect(all.filter(t=>t.operatorEvidence==="official-dated")).toHaveLength(5);
+ expect(all.filter(t=>!t.operator)).toHaveLength(73);
+ const mtr={date,code:"G5624",trainNo:"12000G562400"};
+ expect(resolveNationalRailOperator(mtr,new Map(),buildBureauReferences([[mtr.code,mtr.trainNo,"上海局",now-1000]]),true)).toMatchObject({operator:"港铁",operatorEvidence:"independent-schedule",official:undefined});
+ expect(resolveNationalRailOperator({...regular[0],trainNo:"999999999999"},new Map(),refs).operator).toBeUndefined();
+ const dates=buildBureauIndex([evidence({date,queryDate:date,code:regular[0].code,trainNo:regular[0].trainNo,bureau:"北京局",rawBureau:"北京"})],now);
+ expect(resolveNationalRailOperator(regular[0],dates,refs)).toMatchObject({official:"北京局",operator:"北京局",operatorEvidence:"official-dated"});
 });

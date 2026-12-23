@@ -116,7 +116,14 @@ export function resolveNationalRailOperator(
   return {
     official, officialRawBureau:proof?.rawBureau, officialObservedAt:proof?.observedAt, officialQueryDate:proof?.queryDate,
     historical:reference?.bureau, historicalObservedAt:reference?.observedAt, historicalEvidence:reference?.evidence, historicalQueryDate:reference?.queryDate,
-    operator:independent??official,
-    operatorEvidence:independent?"independent-schedule" as const:official?"official-dated" as const:undefined,
+    operator:independent??official??reference?.bureau,
+    operatorEvidence:independent?"independent-schedule" as const:official?"official-dated" as const:reference?"cached-reference" as const:undefined,
   };
+}
+
+export function historicalBureauSource(value: Pick<ReturnType<typeof resolveNationalRailOperator>,"historicalEvidence"|"historicalQueryDate"|"historicalObservedAt">): string {
+ const observed=value.historicalObservedAt && Number.isFinite(value.historicalObservedAt)
+   ? new Date(value.historicalObservedAt+8*3600000).toISOString().slice(0,10):undefined;
+ const source=value.historicalEvidence==="dated" && value.historicalQueryDate ? `12306历史开行日 ${value.historicalQueryDate}`:"原始来源未记录";
+ return [source,observed?`记录于 ${observed}`:"记录日期未记录","非当日实查"].join(" · ");
 }

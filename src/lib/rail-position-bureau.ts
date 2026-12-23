@@ -1,4 +1,4 @@
-import {buildBureauIndex,buildBureauReferences,bureauKey,GUANGZHOU_METRO,isGuangdongIntercity,resolveNationalRailOperator} from "./rail-bureau";
+import {buildBureauIndex,buildBureauReferences,bureauKey,GUANGZHOU_METRO,isGuangdongIntercity,resolveNationalRailOperator,historicalBureauSource} from "./rail-bureau";
 import {isScheduledMtrService} from "./nonbureau-operator";
 import {positionEndpoint} from "./rail-national-position";
 import type {TrainJourney} from "./train-position";
@@ -19,8 +19,11 @@ async function loadPayload():Promise<Payload>{
 export async function loadJourneyBureau(journey:TrainJourney):Promise<PositionBureau>{try{return journeyBureauFromPayload(journey,await loadPayload());}catch{return journeyBureauFromPayload(journey);}}
 export function positionBureauLabel(value:PositionBureau|null):string{
  if(!value)return "担当局：正在核对";
- const parts=[value.official?"担当局："+(value.officialRawBureau||value.official)+"（12306 始发日确认）":"担当局：当日未确认"];
- if(value.operatorEvidence==="independent-schedule")parts.push("运营方："+(value.operator===GUANGZHOU_METRO?"广东城际（广州地铁）":value.operator)+"（独立运营资料）");
- else if(!value.official&&value.historical)parts.push(value.historicalEvidence==="dated"?"历史12306参考："+value.historical+(value.historicalQueryDate?"（"+value.historicalQueryDate+"）":""):"历史缓存参考："+value.historical+"（来源未记录）");
- return parts.join(" · ");
+ if(value.operatorEvidence==="independent-schedule"){
+  const label="运营方："+(value.operator===GUANGZHOU_METRO?"广东城际（广州地铁）":value.operator)+"（独立运营资料）";
+  return value.official?label+" · 12306 始发日确认："+(value.officialRawBureau||value.official):label;
+ }
+ if(value.official)return "担当局："+(value.officialRawBureau||value.official)+"（12306 始发日确认）";
+ if(value.operatorEvidence==="cached-reference")return "常规担当："+value.operator+"（缓存参考 · "+historicalBureauSource(value)+"）";
+ return "担当局：未确认";
 }

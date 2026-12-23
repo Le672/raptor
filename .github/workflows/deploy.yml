@@ -235,8 +235,10 @@ jobs:
               !data.rows.length || data.rows.length > data.eligible) throw Error("Invalid railway bureau snapshot");
           // The raw audit is retained on the data branch; the origin fallback only
           // needs displayable legacy references, exact dated proof, and conflict keys.
+          const displayed = new Set([...data.rows,...(data.archivedRows??[])].map(JSON.stringify));
           const fallback = JSON.stringify({schema:data.schema,generatedAt:data.generatedAt,eligible:data.eligible,rows:data.rows,
-            archivedRows:data.archivedRows,datedRows:data.datedRows,datedConflicts:data.datedConflicts});
+            archivedRows:data.archivedRows,datedRows:data.datedRows,datedConflicts:data.datedConflicts,
+            legacyAuditRows:(data.legacyAuditRows??[]).filter(row=>!displayed.has(JSON.stringify(row)))});
           if (fallback.length > 25000000) throw Error("Railway bureau fallback exceeds validated data budget");
           writeFileSync("functions/_utils/rail-bureau-snapshot.ts",
             "export const bundledBureauSnapshot: string | null = " + JSON.stringify(fallback) + ";\n");

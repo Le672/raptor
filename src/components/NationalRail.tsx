@@ -9,7 +9,7 @@ import type { Coordinate } from "../lib/train-position";
 import { DETAIL_ZOOM, dwellForTrain, platformTrainBody, symbolLength } from "../lib/rail-national-detail";
 import type { RailViewport } from "../lib/rail-national-detail";
 import { equipmentKey, useNationalRailDetail } from "../hooks/useNationalRailDetail";
-import { buildBureauIndex, buildBureauReferences, RAIL_OPERATOR_FILTERS, resolveNationalRailOperator, type BureauSnapshot, type OfficialBureauObservation } from "../lib/rail-bureau";
+import { buildBureauIndex, buildBureauReferences, RAIL_OPERATOR_FILTERS, resolveNationalRailOperator, historicalBureauSource, type BureauSnapshot, type OfficialBureauObservation } from "../lib/rail-bureau";
 import { isScheduledMtrService, passengerOperatorCompany } from "../lib/nonbureau-operator";
 import { railwayGradeLabels, railwayStationGrade, railwayStationGradeStatus, stationGradeStatusLabels, stationDisplayModel } from "../lib/rail-national-stations";
 import type { StationDisplay, StationGradeStatus } from "../lib/rail-national-stations";
@@ -123,13 +123,13 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
     return counts;
   }, [baseMatches, bureauFor]);
   const known = [...bureauCounts.values()].reduce((a,b)=>a+b,0);
-  const historicalOnly = baseMatches.filter(train=>{const info=operatorFor(train);return !info.operator&&Boolean(info.historical);}).length;
-  const datedCount = baseMatches.filter(train=>Boolean(operatorFor(train).official)).length;
+  const cachedCount = baseMatches.filter(train=>operatorFor(train).operatorEvidence==="cached-reference").length;
+  const datedCount = baseMatches.filter(train=>operatorFor(train).operatorEvidence==="official-dated").length;
   const independentCount=baseMatches.filter(train=>operatorFor(train).operatorEvidence==="independent-schedule").length;
   const filtered = useMemo(() => baseMatches.filter(train => {
-    const info=operatorFor(train),value=info.operator;
-    return bureau === "all" || (bureau === "unknown" ? !value&&!info.historical : bureau==="historical" ? !value&&Boolean(info.historical) : value === bureau);
-  }), [baseMatches, operatorFor, bureau]);
+    const value=bureauFor(train);
+    return bureau==="all" || (bureau==="unknown" ? !value : value===bureau);
+  }), [baseMatches,bureauFor,bureau]);
   const selected = filtered.find(train => train.id === selectedId);
   const selectedAssignmentInfo = selected ? operatorFor(selected) : undefined;
   const selectedOperator = selectedAssignmentInfo?.operator;
@@ -141,8 +141,7 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
       id: name, name, count: bureauCounts.get(name) ?? 0,
       emblem: railOperatorEmblems.get(name) ?? null,
     })),
-    { id: "historical", name: "仅历史参考", count:historicalOnly,emblem:null },
-    { id: "unknown", name: "未确认", count: baseMatches.length - known - historicalOnly, emblem: null },
+    { id: "unknown", name: "未确认", count: baseMatches.length - known, emblem: null },
   ];
   const { geometry, arrivals, equipment } = useNationalRailDetail(view, filtered, selected);
   const display = useMemo(() => data && stationDisplayModel(data, today), [data, today]);
@@ -228,10 +227,10 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
               </button>
             ))}
           </div>
-          <div className="rail-national-bureau-meta" title="仅同一开行日及精确车次编号的12306原始证据计为当日担当；广东城际及港铁按官方运营资料单列。旧记录不参与正式担当局筛选。">
+          <div className="rail-national-bureau-meta" title="常规担当按精确车次身份使用缓存参考；只有同一开行日的完整12306证据标为当日核实。广东城际及港铁按独立运营资料优先分类。">
             {filterCompany && <strong>运营公司：{filterCompany}</strong>}
-            <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前车次已确认当日担当 ${datedCount} · 独立运营 ${independentCount} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
-            <small>{snapshot ? `快照 ${snapshot.date} · 仅历史参考 ${historicalOnly} 趟 · 不计当日担当` : "暂无已验证快照 · 未标注不推断"}</small>
+            <strong>{bureauError ? "担当资料暂不可用" : bureauLoaded ? `当前车次已归类 ${known} / ${baseMatches.length} 趟` : "正在读取缓存"}</strong>
+            <small>{snapshot ? `当日核实 ${datedCount} · 常规缓存 ${cachedCount} · 独立运营 ${independentCount}` : "暂无已验证快照 · 未标注不推断"}</small>
           </div>
         </div>
         <div className="rail-national-view-actions">
@@ -303,8 +302,8 @@ export default function NationalRail({ onPosition }: { onPosition: (train: strin
             <p>{selected.stopped ? `停靠 ${selected.previous}` : `${selected.previous} → ${selected.next}`}</p>
             <p>担当局／运营方：{selectedOperator || "未确认"}</p>
             {selectedAssignmentInfo?.official && <p>12306 {selectedAssignmentInfo.officialQueryDate} 担当／运营：{selectedAssignmentInfo.officialRawBureau||selectedAssignmentInfo.official}{selectedAssignmentInfo.official !== selectedOperator ? "（与独立运营安排不同）" : ""}</p>}
-            {!selectedAssignmentInfo?.official && selectedAssignmentInfo?.operatorEvidence!=="independent-schedule" && selectedAssignmentInfo?.historical && <p>历史参考（{selectedAssignmentInfo.historicalEvidence==="dated" ? selectedAssignmentInfo.historicalQueryDate : "— 来源未记录"}）：{selectedAssignmentInfo.historical} · 非当日确认</p>}
-            {selectedAssignmentInfo?.operatorEvidence==="independent-schedule" && !selectedAssignmentInfo.official && <p>运营方依据公开官方运营资料；当日12306担当待核验。</p>}
+            {selectedAssignmentInfo?.operatorEvidence==="cached-reference" && <p>常规担当／缓存参考：{selectedAssignmentInfo.operator}（{historicalBureauSource(selectedAssignmentInfo)}）</p>}
+            {selectedAssignmentInfo?.operatorEvidence==="independent-schedule" && !selectedAssignmentInfo.official && <p>运营方依据公开官方运营资料，不采用历史国铁局缓存覆盖。</p>}
             {selectedCompany && <p>运营公司：{selectedCompany}</p>}
             {data && <RailNoticeEvidence identity={noticeIdentityForNational(data,selected)} />}
             <p>下一站 {selected.next} · 计划 {stopClock.format(selected.nextAt)}</p>
