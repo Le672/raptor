@@ -410,7 +410,68 @@ STATION_EVIDENCE={
  "LNW":("临江场",(105.94651611,29.23332694),"https://zh.wikipedia.org/wiki/临江场站"),
  "YQL":("永庆",(128.237111,42.705694),"https://zh.wikipedia.org/wiki/永庆站"),
  "WEI":("成都东",(104.13892,30.6313),"https://zh.wikipedia.org/wiki/成都东站"),
+ # Confirmed national audit by railway opening announcement and station entity.
+ "APY":("安康西",(108.9465361,32.732725),"https://zh.wikipedia.org/wiki/安康西站"),
+ "AXB":("伊春西",(128.7349333,47.7205625),"https://hlj.gov.cn/hlj/c107856/202609/c00_31980095.shtml"),
+ "KBU":("淮北西",(116.7314532,33.9431703),"https://www.nra.gov.cn/xwzx/xwxx/xwlb/202611/t20261127_352428.shtml"),
+ "OZU":("宿州西",(116.9177643,33.5987355),"https://www.nra.gov.cn/xwzx/xwxx/xwlb/202611/t20261127_352428.shtml"),
+ "OJU":("双堆集",(116.9531686,33.4383152),"https://www.nra.gov.cn/xwzx/xwxx/xwlb/202611/t20261127_352428.shtml"),
+ "SJI":("肃宁河间",(115.9346822,38.4144607),"https://zh.wikipedia.org/wiki/肃宁河间站"),
+ "XWB":("兴隆镇西",(126.9385998,46.4068043),"https://hlj.gov.cn/hlj/c107856/202609/c00_31980095.shtml"),
+ "YQU":("颍泉北",(115.8742246,33.0760329),"https://mapcarta.com/N12178090169"),
+ "SZI":("深州东",(115.671929,38.0048927),"https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202609/t20260929_4884722.html"),
+ "RYB":("日月峡",(128.3501917,47.2075796),"https://hlj.gov.cn/hlj/c107856/202609/c00_31980095.shtml"),
+ "RQI":("任丘西",(116.0212588,38.7029368),"https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202609/t20260929_4884722.html"),
+ "MCU":("蒙城",(116.5935557,33.210541),"https://www.nra.gov.cn/xwzx/xwxx/xwlb/202611/t20261127_352428.shtml"),
+ "TWK":("台前东",(115.9239382,36.0067065),"https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202609/t20260929_4884722.html"),
+ "AGK":("阳谷东",(115.8871176,36.1971101),"https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202609/t20260929_4884722.html"),
+ "GZU":("固镇南",(117.3032867,33.2526255),"https://www.nra.gov.cn/xwzx/xwxx/xwlb/202611/t20261127_352428.shtml"),
+ "KAW":("开江南",(107.7965626,30.9162375),"https://mapcarta.com/zh/N1763859669"),
+ "LPU":("利辛",(116.1826777,33.1062831),"https://www.nra.gov.cn/xwzx/xwxx/xwlb/202611/t20261127_352428.shtml"),
+ "MNU":("马鞍山南",(118.4987174,31.5946489),"https://www.nra.gov.cn/xwzx/xwxx/xwlb/202611/t20261127_352428.shtml"),
+ "ZPU":("郑蒲港",(118.3332727,31.5988469),"https://www.nra.gov.cn/xwzx/xwxx/xwlb/202611/t20261127_352428.shtml"),
+ "CCK":("曹县西",(115.4995082,34.847835),"https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202609/t20260929_4884722.html"),
+ "CPP":("昌平",(116.1882919,40.1887146),"https://mapcarta.com/16421982"),
+ "AOP":("燕山",(115.9521142,39.7477611),"https://mapcarta.com/N1938418680"),
+ "KJU":("含山",(118.0662308,31.6586556),"https://www.nra.gov.cn/xwzx/xwxx/xwlb/202611/t20261127_352428.shtml"),
+ "XNP":("新市区",(114.2103401,36.425491),"https://mapcarta.com/N9258877063"),
+ "SME":("寿安",(103.5844542,30.2704202),"https://api.openstreetmap.org/api/0.6/node/10598598288.json"),
+ "TTE":("天河潭",(106.5675876,26.42602),"https://api.openstreetmap.org/api/0.6/node/3740822572.json"),
+ "LIP":("临水",(114.2361167,36.433225),"https://commons.wikimedia.org/wiki/Category:Linshui_Railway_Station"),
+ "CXT":("陈相屯",(123.531838,41.5592856),"https://syxh.crsc.cn/news/tsi_1426_4245_97279.html"),
+ "KNJ":("惠农南",(106.7026583,39.208125),"https://zh.wikipedia.org/wiki/惠农南站"),
+ "ZUM":("竹园",(103.3963,24.1141694),"https://zh.wikipedia.org/wiki/竹园站"),
+ "MEY":("米脂",(110.1671343,37.7471529),"https://mapcarta.com/zh/N1606443999"),
+ # Wrong feed position identified independently of any same-name map index.
+ "LIJ":("李家坪",(104.32464,35.66082),"https://mapcarta.com/N3182230198"),
+ "MZJ":("庙庄",(106.83779,35.43516),"https://kyfw.12306.cn/mormhweb/kyyyz/lanzhou/201001/t20100124_1191.html"),
+ "VQT":("天桥",(124.5017222,40.8122222),"https://zh.wikipedia.org/wiki/天桥站_(凤城市)"),
+ "QOL":("青沟子",(127.06782,42.0155),"https://www.12306.cn/%2Fmormhweb/kyyyz/shenyang/201001/t20100124_1163.html"),
+ "YRO":("大柴旦东",(95.87117,37.32337),"https://mapcarta.com/W310651113"),
+ "XQH":("新桥",(121.31914,31.06139),"https://mapcarta.com/W561190479"),
+ "XZH":("莘庄",(121.3804196,31.1114602),"https://www.openstreetmap.org/node/7168565706"),
+ # Shanghai Jinshan Railway: government operating stations list and exact OSM
+ # national railway station nodes, not Shanghai urban metro facilities.
+ "BGH":("金山卫",(121.3580596,30.7301085),"https://www.openstreetmap.org/node/7171384791"),
+ "CWH":("春申",(121.3496831,31.0813561),"https://www.openstreetmap.org/node/7168518929"),
+ "MIH":("车墩",(121.3161555,31.0074204),"https://www.openstreetmap.org/node/7171343532"),
+ "TVH":("亭林",(121.3540551,30.8971291),"https://www.openstreetmap.org/node/7171384790"),
+ "REH":("金山园区",(121.3635716,30.8321923),"https://www.openstreetmap.org/node/7161813537"),
+ "YOH":("叶榭",(121.3249853,30.9421696),"https://www.openstreetmap.org/node/7171384792"),
 }
+
+# Only replace a feed location independently proven wrong; never modify an
+# unrelated/new unverified location or trust a contradictory same-name index.
+EXTERNAL_BAD_FEED_COORDINATES={
+    "LIJ":(104.4551,35.69386),
+    "MZJ":(106.85555,35.39799),
+    "VQT":(124.50561,40.82859),
+    "QOL":(126.44208,42.0164),
+    "YRO":(96.50782,37.28608),
+    "XQH":(121.38947,31.02607),
+    "XZH":(121.38086,31.11301),
+}
+
 def correct_station_coordinates(stations,indexed):
     corrections={}
     for station in stations:
@@ -419,7 +480,9 @@ def correct_station_coordinates(stations,indexed):
         if not evidence or evidence[0]!=name:continue
         _,point,source=evidence
         mapped=indexed.get(code)
-        if mapped:
+        if code in EXTERNAL_BAD_FEED_COORDINATES:
+            if physical_distance((lon,lat),EXTERNAL_BAD_FEED_COORDINATES[code])>100:continue
+        elif mapped:
             if mapped.get("name")!=name or physical_distance(mapped["coordinate"],point)>150:continue
             point=tuple(mapped["coordinate"])
         elif code not in ("DOP","GGN"):continue
@@ -436,6 +499,8 @@ def correct_station_coordinates(stations,indexed):
 VIRTUAL_ANCHOR_EVIDENCE=frozenset((
     "DOP","GGN","TIE","YKE","YZF","NEE","WRQ","JXF","LZA","LVO","UDP",
     "HRJ","JHQ","MYX","MTX","TOO","GSW","MEW","TIW","MUW","YCW","LNW","YQL","WEI",
+    "LIJ","MZJ","VQT","QOL","YRO","XQH","XZH",
+    "BGH","CWH","MIH","TVH","REH","YOH",
 ))
 
 
@@ -443,7 +508,21 @@ VIRTUAL_ANCHOR_EVIDENCE=frozenset((
 # release, with each original OSM way's lineIdentity verified separately.
 PROJECTION_MANIFEST_VERSION="202612212122-v1"
 PROJECTION_MANIFEST_SHA256="4c8b92a4c7330b81f351420d37b25951a9fd115b048f539f8e5677839c976bdf"
+STRICT_EDGE_ANCHOR_CODES=frozenset(EXTERNAL_BAD_FEED_COORDINATES)|frozenset(("BGH","CWH","MIH","TVH","REH","YOH"))
 PROJECTION_EDGE_EVIDENCE={
+    "BGH":frozenset([556407,556452]),  # 金山0630 ways544350249/561150793
+    "CWH":frozenset([559306]),  # 金山0630 way454885887
+    "MIH":frozenset([559492,558151]),  # 金山0630 ways561190454/128613133
+    "TVH":frozenset([556471,556472]),  # 金山0630 ways561166202/561166203
+    "REH":frozenset([556569,556570]),  # 金山0630 ways767510880/767510881
+    "YOH":frozenset([556479,556277]),  # 金山0630 ways561166210/128683070
+    "LIJ":frozenset([78569,78499]),  # 陇海0003 ways558708492/407946722
+    "MZJ":frozenset([128293]),  # 宝中0061 way181859035
+    "VQT":frozenset([609795]),  # 凤上0241 way200602842
+    "QOL":frozenset([628496]),  # 浑白0217 way205663139
+    "YRO":frozenset([26363,26292]),  # 青藏0907 ways627809913/312306599
+    "XQH":frozenset([559511,559512]),  # 金山0630 ways561190477/561203974
+    "XZH":frozenset((559550,558316)), # 沪春0615 ways561214076/289589648, national railway not metro
     "YKE":frozenset((83564,83560)),   # 渝昆高速线 3123, ways 917657524/917657523; NOT 宜宾西联络线
     "YZF":frozenset((310404,309728)), # 郑渝高速线 3063, ways 1246323597/757255748
     "NEE":frozenset((84219,83637)),   # 渝昆高速线 3123, ways 1558133488/1216782901
@@ -530,6 +609,7 @@ def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projectio
         if code not in VIRTUAL_ANCHOR_EVIDENCE or not evidence or evidence[0]!=name:
             continue
         point=evidence[1]
+        if code in STRICT_EDGE_ANCHOR_CODES and code not in (projection_edges or {}):continue
         if physical_distance(point,(lon,lat))>400:continue
         mapped=indexed.get(code)
         if mapped and mapped.get("name")==name and physical_distance(mapped["coordinate"],point)<=150 and any(
@@ -548,6 +628,8 @@ def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projectio
         best={}
         for j,point in enumerate(line):
             for i in search.get((math.floor(point[0]*100),math.floor(point[1]*100)),()):
+                code=stations[i][0]
+                if code in STRICT_EDGE_ANCHOR_CODES and eid not in (projection_edges or {}).get(code,()):continue
                 distance=physical_distance(point,evidence_points[i])
                 if distance<=80 and (i not in best or (distance,j)<best[i]):
                     best[i]=(distance,j)
@@ -595,6 +677,16 @@ def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projectio
                 projection_report[i]=projection_receipts[i]
     return new_nodes,new_edges,new_lines,anchors
 
+# Exact published alternate codes for ring-service termini at the same
+# physical railway station. Keep scheduled identity; only use same graph station.
+STATION_GRAPH_ALIASES={
+    "KEQ":("HMQ","海口东","https://zh.wikipedia.org/wiki/海口东站"),
+    "NCI":("HAN","宜昌东","https://zh.wikipedia.org/wiki/宜昌东站"),
+    "JUQ":("SEQ","三亚","https://zh.wikipedia.org/wiki/三亚站"),
+    "KAI":("QHK","青岛北","https://zh.wikipedia.org/wiki/青岛北站"),
+    "WEI":("ICW","成都东","https://zh.wikipedia.org/wiki/成都东站"),
+}
+
 def station_anchors(stations,indexed,nodes,edges,hints,geometry=None,virtual_anchors=None):
     """Exact graph anchors; repair only with station identity + native evidence."""
     matches=[];low=set();search=defaultdict(list)
@@ -604,6 +696,11 @@ def station_anchors(stations,indexed,nodes,edges,hints,geometry=None,virtual_anc
         lon,lat=nodes[i];search[(math.floor(lon*100),math.floor(lat*100))].append(i)
     for i,(code,name,lon,lat) in enumerate(stations):
         station=indexed.get(code)
+        alias_entry=STATION_GRAPH_ALIASES.get(code)
+        if station is None and alias_entry and alias_entry[1]==name:
+            alias=indexed.get(alias_entry[0])
+            if alias and alias.get("name")==name and physical_distance(alias["coordinate"],(lon,lat))<=150:
+                station=alias
         if code=="UUH/" and name=="徐州东":
             alias=indexed.get("UUH")
             if alias and alias["name"]==name and physical_distance(alias["coordinate"],(lon,lat))<=100:
@@ -624,6 +721,8 @@ def station_anchors(stations,indexed,nodes,edges,hints,geometry=None,virtual_anc
                 if anchors:
                     matches.append(({"name":name,"coordinate":list(evidence[1])},anchors))
                     low.add(i);continue
+        if code in STRICT_EDGE_ANCHOR_CODES:
+            matches.append(None);continue
         # Only multiple native path endpoints from exact unchanged whole-trip
         # identities may establish an anchor near the current scheduled station.
         nearby=[p for p in hints.get(i,[]) if physical_distance(p,(lon,lat))<=400]

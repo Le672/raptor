@@ -121,6 +121,59 @@ class TestMissing(unittest.TestCase):
             current=[[c,n,*good]]
             self.assertEqual(correct_station_coordinates(current,{c:{"name":n,"coordinate":bad,"candidates":[0]}}),{})
             self.assertEqual(current[0][2:],good)
+    def test_third_verified_station_coordinate_batch(self):
+        # Exact current-code/name, with independent public station evidence.
+        rows=[["APY","安康西",108.9465361,32.732725],["AXB","伊春西",128.7349333,47.7205625],["KBU","淮北西",116.7314532,33.9431703],["OZU","宿州西",116.9177643,33.5987355],["OJU","双堆集",116.9531686,33.4383152],["SJI","肃宁河间",115.9346822,38.4144607],["XWB","兴隆镇西",126.9385998,46.4068043],["YQU","颍泉北",115.8742246,33.0760329],["SZI","深州东",115.671929,38.0048927],["RYB","日月峡",128.3501917,47.2075796],["RQI","任丘西",116.0212588,38.7029368],["MCU","蒙城",116.5935557,33.210541],["TWK","台前东",115.9239382,36.0067065],["AGK","阳谷东",115.8871176,36.1971101],["GZU","固镇南",117.3032867,33.2526255],["KAW","开江南",107.7965626,30.9162375],["LPU","利辛",116.1826777,33.1062831],["MNU","马鞍山南",118.4987174,31.5946489],["ZPU","郑蒲港",118.3332727,31.5988469],["CCK","曹县西",115.4995082,34.847835],["CPP","昌平",116.1882919,40.1887146],["AOP","燕山",115.9521142,39.7477611],["KJU","含山",118.0662308,31.6586556],["XNP","新市区",114.2103401,36.425491],["SME","寿安",103.5844542,30.2704202],["TTE","天河潭",106.5675876,26.42602],["LIP","临水",114.2361167,36.433225],["CXT","陈相屯",123.531838,41.5592856],["KNJ","惠农南",106.7026583,39.208125],["ZUM","竹园",103.3963,24.1141694],["MEY","米脂",110.1671343,37.7471529]]
+        for code,name,lon,lat in rows:
+            old=[lon+0.05,lat+0.05]
+            stations=[[code,name,*old],[code,"别站",*old],["ZZZ",name,*old]]
+            graph={code:{"name":name,"coordinate":[lon,lat],"candidates":[0]}}
+            changes=correct_station_coordinates(stations,graph)
+            self.assertEqual(stations[0][2:],[lon,lat],code)
+            self.assertIn(code,changes)
+            self.assertEqual(stations[1][2:],old)
+            self.assertEqual(stations[2][2:],old)
+            # Same code/name with contradictory independent coordinate is not accepted.
+            self.assertEqual(correct_station_coordinates([[code,name,*old]],{code:{"name":name,"coordinate":[lon+1,lat+1],"candidates":[0]}}),{})
+    def test_external_station_correction_only_known_bad_location(self):
+        rows=[["LIJ","李家坪",104.32464,35.66082,[104.4551,35.69386]],["MZJ","庙庄",106.83779,35.43516,[106.85555,35.39799]],["VQT","天桥",124.5017222,40.8122222,[124.50561,40.82859]],["QOL","青沟子",127.06782,42.0155,[126.44208,42.0164]],["YRO","大柴旦东",95.87117,37.32337,[96.50782,37.28608]],["XQH","新桥",121.31914,31.06139,[121.38947,31.02607]],["XZH","莘庄",121.3804196,31.1114602,[121.38086,31.11301]]]
+        for code,name,lon,lat,old in rows:
+            stations=[[code,name,*old],[code,"别站",*old],[code,name,lon+1,lat+1]]
+            # The external source and known wrong feed identity are explicit;
+            # a distant same-name graph entity must not replace that evidence.
+            graph={code:{"name":name,"coordinate":[lon+2,lat+2],"candidates":[0]}}
+            changes=correct_station_coordinates(stations,graph)
+            self.assertEqual(stations[0][2:],[lon,lat],code)
+            self.assertEqual(stations[1][2:],old)
+            self.assertEqual(stations[2][2:],[lon+1,lat+1])
+            self.assertIn(code,changes)
+    def test_strict_external_virtual_anchor_refuses_other_lines_or_unpinned_graph(self):
+        from rail_missing_geometry import split_verified_station_vertices
+        point=(104.32464,35.66082)
+        a,b=(104.320,35.66082),(104.330,35.66082)
+        c,d=(104.32464,35.656),(104.32464,35.666)
+        nodes=[a,b,c,d]
+        edges=[(0,1,900,120,0),(2,3,1100,160,0)]
+        lines=[[a,point,b],[c,point,d]]
+        station=[["LIJ","李家坪",*point]]
+        self.assertEqual(split_verified_station_vertices(station,{},nodes,edges,lines)[3],{})
+        nn,ee,ll,anchors=split_verified_station_vertices(station,{},nodes,edges,lines,{"LIJ":frozenset((0,))})
+        self.assertEqual(len(anchors[0]),1)
+        self.assertEqual(tuple(nn[anchors[0][0]]),point)
+        self.assertIn(edges[1],ee)
+        self.assertEqual(ll[1],lines[1])
+        self.assertNotIn(anchors[0][0],ee[1][:2])
+    def test_verified_terminal_alias_does_not_reassign_similar_station(self):
+        point=(109.4886883,18.2987761)
+        nodes=[point,(109.49,18.3)]
+        edges=[(0,1,200,160,0)]
+        index={"SEQ":{"name":"三亚","coordinate":list(point),"candidates":[0]}}
+        stations=[["JUQ","三亚",109.48868,18.29869],["JUQ","其他",*point],["ZZZ","三亚",*point],["JUQ","三亚",108.0,17.0]]
+        matched,low=station_anchors(stations,index,nodes,edges,{})
+        self.assertEqual(matched[0][1],[0])
+        self.assertEqual(matched[1:],[None,None,None])
+        self.assertEqual(stations[0][0],"JUQ")
+        self.assertNotIn(0,low)
     def test_original_vertex_station_split_preserves_graph_identity(self):
         from rail_missing_geometry import split_verified_station_vertices
         point=(104.63066,28.73087)
