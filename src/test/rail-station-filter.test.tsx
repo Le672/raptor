@@ -638,7 +638,8 @@ it("adds the north and northwest station grades verified after the twenty-second
   expect(lib.railwayStationGrade([code,`非${name}`,0,0])).toBeUndefined();
   expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
  }
- for(const [code,name] of [["VTR","和田"],["OKP","下花园北"],["LBK","莱西"],["KLY","黄陵"]] as const) expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
+ expect(lib.railwayStationGrade(["VTR","和田",0,0])).toMatchObject({grade:2,reference:true,source:"https://www.gaotie.com.cn/chezhan/hetianzhan.html"});
+ for(const [code,name] of [["OKP","下花园北"],["LBK","莱西"],["KLY","黄陵"]] as const) expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
 });
 
 it("applies the direct sourced northern, Zhengzhou and Ankang station evidence while resolving former ungraded statuses",async()=>{
@@ -1017,4 +1018,12 @@ it('adds seven exact sourced grades and upgrades two previously referenced third
 it('matches three additional grade identities and two source-backed revisions without altering neighbouring stations',async()=>{
  const lib=await import('../lib/rail-national-stations');
  for(const [code,name,grade] of [['GPP','广平',3],['MAH','马鞍山',2],['LJX','龙江',3],['VVX','恒地营',4],['LHX','拉哈',3]] as const){expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference:false});expect(lib.railwayStationGrade([code,'错误',0,0])).toBeUndefined();}
+});
+
+it('matches nine new exact station grades and five stronger-source grades or revisions',async()=>{
+ const lib=await import('../lib/rail-national-stations');
+ for(const [code,name,grade,reference] of [["CRO","察尔汗",1,false],["QYS","泉州",1,false],["HYT","花园口",3,false],["OYN","信阳东",1,false],["SCF","三门峡南",1,false],["WKT","五棵树",4,false],["XPX","新林",4,true],["NCD","宁城",3,true],["TID","台安",4,true],["MGB","孟家岗",4,true],["VTR","和田",2,true],["SYL","三源浦",4,true],["DLD","大林",4,true],["DXV","定襄",3,true]] as const){
+  expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});
+  expect(lib.railwayStationGrade([code,'错误站名',0,0])).toBeUndefined();
+ }
 });

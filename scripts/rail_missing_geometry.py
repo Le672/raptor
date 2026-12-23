@@ -16,6 +16,7 @@ from datetime import date, timedelta
 
 from rail_national_corridor import BuildGraph, bounded_distances, samples
 from rail_service_grades import physical_distance, service_grade, read_asset
+from rail_passenger_anchors import passenger_station_index, restrict_routing_matches, VERIFIED_PASSENGER_CORRIDORS, select_verified_passenger_route
 
 # In the integrity-checked 2026-12-21 OSM snapshot, these two standard-
 # gauge electrified crossover ways were verified directly against public OSM
@@ -215,6 +216,8 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
                         for index,point in ((tr[2][i][0],value[0]),(tr[2][i+1][0],value[-1])):
                             anchor_hints[index][pid]=(point[0]/10000,point[1]/10000)
             if hints:priors[id(tr)]=hints
+    passenger_index,removed_freight_anchors=passenger_station_index(graph)
+    report["verifiedFreightAnchorExclusions"]=removed_freight_anchors
     all_lines=[]
     for ordinal in range(len(graph.manifest["geometry"])): all_lines.extend(graph.geometry(ordinal))
     if len(all_lines)!=len(graph.edges):raise ValueError("incomplete rail geometry")
@@ -224,6 +227,7 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
         stations,graph.stations,graph.nodes,graph.edges,all_lines,projection_edges_for_graph(graph),projection_receipts)
     geometry=all_lines.__getitem__
     matches,low_anchors=station_anchors(stations,graph.stations,graph.nodes,graph.edges,{i:list(v.values()) for i,v in anchor_hints.items()},geometry,virtual_anchors)
+    passenger_matches,passenger_changed=restrict_routing_matches(stations,matches,passenger_index)
     overlay_edges=apply_verified_route_crossovers(graph.nodes,graph.edges,all_lines,crossover_ways,ROUTE_CROSSOVER_WAYS)
     original_edges=graph.edges
     report["verifiedRouteCrossovers"]=sum(a[4]!=b[4] for a,b in zip(original_edges,overlay_edges))
@@ -271,16 +275,28 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
             results=list(route_function(graph.nodes,overlay_edges,[jobs[i] for i in positions]))
             if len(results)!=len(positions):raise ValueError("incomplete verified crossover response")
             candidates=dict(zip(positions,results))
+    passenger_candidates={}
+    positions=[i for i,((p,q,profile),members) in enumerate(ordered) if (p in passenger_changed or q in passenger_changed) and route_keys[i] in VERIFIED_PASSENGER_CORRIDORS]
+    if positions:
+        targeted=[(passenger_matches[p][1],passenger_matches[q][1],max(v[2] for v in members),profile) for (p,q,profile),members in (ordered[i] for i in positions)]
+        options=list(route_function(graph.nodes,original_edges,targeted))
+        if len(options)!=len(positions):raise ValueError("incomplete verified passenger anchor response")
+        passenger_candidates=dict(zip(positions,options))
     used=0; total=0
     for ((p,q,profile),members),baseline in zip(ordered,route_function(graph.nodes,original_edges,jobs)):
         selected,edge_view=baseline,original_edges
         if total in candidates:
             selected,edge_view=select_verified_crossover(route_keys[total],baseline,candidates[total],original_edges,overlay_edges,graph.nodes,geometry,set(matches[p][1]),set(matches[q][1]))
             if edge_view is overlay_edges:report["verifiedCrossoverJobs"]+=1
+        used_passenger=False
+        if total in passenger_candidates and edge_view is original_edges:
+            selected,used_passenger=select_verified_passenger_route(route_keys[total],baseline,passenger_candidates[total],original_edges,graph.nodes,geometry,matches[p][1],matches[q][1],passenger_matches[p][1],passenger_matches[q][1],route_points,distinct_alternate)
+        active_matches=passenger_matches if used_passenger else matches
+        if used_passenger:report["verifiedPassengerAnchorJobs"]+=1
         ids,alternatives=selected
         total+=1
         if not ids:report["disconnected_or_bounded"]+=len(members);continue
-        points=route_points(ids,edge_view,graph.nodes,geometry,set(matches[p][1]),set(matches[q][1]))
+        points=route_points(ids,edge_view,graph.nodes,geometry,set(active_matches[p][1]),set(active_matches[q][1]))
         if not points or not set(ids)<=set(alternatives):
             report["invalid_geometry"]+=len(members);continue
         ambiguous=distinct_alternate(points,alternatives,ids,geometry)
@@ -303,7 +319,7 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
                     path,coords=ids,points
                 else:
                     path,coords=route_with_prior(alternatives,edge_view,graph.nodes,geometry,
-                      set(matches[p][1]),set(matches[q][1]),prior,max(v[2] for v in eligible))
+                      set(active_matches[p][1]),set(active_matches[q][1]),prior,max(v[2] for v in eligible))
                 if not path:
                     uncertain.extend(eligible);continue
                 key=tuple(path)
@@ -317,7 +333,7 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
             length=sum(edge_view[i][2] for i in path)
             timed=[(tr,i) for tr,i,limit in members if length<=limit]
             report["implausible_runtime"]+=len(members)-len(timed)
-            viable=[(tr,i) for tr,i in timed if follows_stop_order(tr,i,path,edge_view,matches)]
+            viable=[(tr,i) for tr,i in timed if follows_stop_order(tr,i,path,edge_view,active_matches)]
             report["wrongStopOrder"]+=len(timed)-len(viable)
             if not viable:continue
             packed=[[round(x*10000,3),round(y*10000,3)] for x,y in coords]
