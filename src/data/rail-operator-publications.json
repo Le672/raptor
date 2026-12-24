@@ -1531,7 +1531,8 @@
       "bureau": "武汉局",
       "dates": [
         "2026-12-24",
-        "2026-12-25"
+        "2026-12-25",
+        "2026-12-26"
       ],
       "source": "railway-operator-publication",
       "documents": [
@@ -1687,7 +1688,8 @@
       "to": "丹东",
       "bureau": "沈阳局",
       "dates": [
-        "2026-12-25"
+        "2026-12-25",
+        "2026-12-26"
       ],
       "source": "railway-operator-publication",
       "documents": [
@@ -2018,7 +2020,8 @@
       "to": "昆明",
       "bureau": "南昌局",
       "dates": [
-        "2026-12-24"
+        "2026-12-24",
+        "2026-12-26"
       ],
       "source": "railway-operator-publication",
       "documents": [
@@ -2300,7 +2303,8 @@
         "2026-12-22",
         "2026-12-23",
         "2026-12-24",
-        "2026-12-25"
+        "2026-12-25",
+        "2026-12-26"
       ],
       "source": "railway-operator-publication",
       "documents": [
@@ -2463,7 +2467,8 @@
       "bureau": "沈阳局",
       "dates": [
         "2026-12-24",
-        "2026-12-25"
+        "2026-12-25",
+        "2026-12-26"
       ],
       "source": "railway-operator-publication",
       "documents": [
@@ -2993,7 +2998,8 @@
       "to": "武汉",
       "bureau": "武汉局",
       "dates": [
-        "2026-12-25"
+        "2026-12-25",
+        "2026-12-26"
       ],
       "source": "railway-operator-publication",
       "documents": [
@@ -3343,6 +3349,223 @@
           77880
         ]
       ]
+    },
+    {
+      "code": "G8155",
+      "trainNo": "12000G815501",
+      "fromCode": "SBT",
+      "from": "沈阳北",
+      "toCode": "CUL",
+      "to": "长白山",
+      "route": [
+        [
+          "SBT",
+          "沈阳北",
+          35700,
+          35700
+        ],
+        [
+          "BGT",
+          "伯官",
+          36540,
+          36660
+        ],
+        [
+          "FET",
+          "抚顺",
+          37140,
+          37260
+        ],
+        [
+          "THL",
+          "通化",
+          39780,
+          39960
+        ],
+        [
+          "CUL",
+          "长白山",
+          42960,
+          42960
+        ]
+      ],
+      "bureau": "沈阳局",
+      "dates": [
+        "2026-12-25",
+        "2026-12-26"
+      ],
+      "source": "railway-operator-publication",
+      "stableIdentity": false,
+      "documents": [
+        {
+          "url": "https://wap.lnrbxmt.com/news_details.html?id=509210",
+          "publicationDate": "2026-02-02",
+          "publisher": "辽宁日报",
+          "claim": "明确2026春运首日9:55沈阳北至长白山 G8155由沈阳客运段担当。"
+        },
+        {
+          "url": "https://epaper.lnd.com.cn/lswbepaper/pc/con/202602/03/content_316393.html",
+          "publicationDate": "2026-02-03",
+          "publisher": "辽宁日报纸媒",
+          "claim": "记者报道该车次由沈阳客运段担当，沈阳北出发开往长白山。"
+        },
+        {
+          "url": "https://pic.people.com.cn/n1/2026/0202/c1016-40657947.html",
+          "publicationDate": "2026-02-02",
+          "publisher": "人民网图片频道",
+          "claim": "同日铁路现场图片明确沈阳客运段G8155工作人员。"
+        }
+      ]
+    },
+    {
+      "code": "V1236",
+      "trainNo": "80000V123600",
+      "fromCode": "KMM",
+      "from": "昆明",
+      "toCode": "JJG",
+      "to": "九江",
+      "route": [
+        [
+          "KMM",
+          "昆明",
+          40380,
+          40380
+        ],
+        [
+          "QJM",
+          "曲靖",
+          46080,
+          46380
+        ],
+        [
+          "XWM",
+          "宣威",
+          51240,
+          51720
+        ],
+        [
+          "UMW",
+          "六盘水",
+          57540,
+          58560
+        ],
+        [
+          "ASW",
+          "安顺",
+          66180,
+          66420
+        ],
+        [
+          "GIW",
+          "贵阳",
+          70860,
+          71640
+        ],
+        [
+          "HHQ",
+          "怀化",
+          97320,
+          98820
+        ],
+        [
+          "LDQ",
+          "娄底",
+          113940,
+          114300
+        ],
+        [
+          "XTQ",
+          "湘潭",
+          118860,
+          119160
+        ],
+        [
+          "ZZQ",
+          "株洲",
+          122580,
+          123000
+        ],
+        [
+          "LLG",
+          "醴陵",
+          125100,
+          125400
+        ],
+        [
+          "PXG",
+          "萍乡",
+          127080,
+          127380
+        ],
+        [
+          "YEG",
+          "宜春",
+          130080,
+          130380
+        ],
+        [
+          "XUG",
+          "新余",
+          133320,
+          133680
+        ],
+        [
+          "ZSG",
+          "樟树",
+          136380,
+          136740
+        ],
+        [
+          "FCG",
+          "丰城",
+          137820,
+          138120
+        ],
+        [
+          "XTG",
+          "向塘",
+          139800,
+          140280
+        ],
+        [
+          "NCG",
+          "南昌",
+          141720,
+          142080
+        ],
+        [
+          "JJG",
+          "九江",
+          147120,
+          147120
+        ]
+      ],
+      "bureau": "南昌局",
+      "dates": [
+        "2026-12-26"
+      ],
+      "source": "railway-operator-publication",
+      "stableIdentity": false,
+      "documents": [
+        {
+          "url": "https://mobile.12306.cn/otsmobile/h5/otsbussiness/trainPrefix/trainPrefix.html?tab=t2",
+          "publicationDate": "2026-12-24",
+          "publisher": "中国铁路12306全国铁路列车车次编排公告（正常浏览器手工单次查询）",
+          "claim": "正式页面直接显示旧车次K1236 昆明→九江调整为新车次V1236 昆明→九江。此为编号映射，不是当日担当核验。"
+        },
+        {
+          "url": "https://www.sina.cn/news/detail/5325250918876843.html",
+          "publicationDate": "2026-07-27",
+          "publisher": "中国铁路南昌局集团有限公司南昌客运段官方微博（新浪保留认证）",
+          "claim": "7月24日，K1236次昆明站列车长钟慧协助旅客上车，明确本段同号实际乘务。"
+        }
+      ]
+    }
+  ],
+  "verifiedSchedules": [
+    {
+      "commit": "82b5003d669c6b3b16e9cc5ca0b4e8880b00bfc0",
+      "sha256": "38e3823a86580163d73e116423d700502c1c8b193c5667ef2e4f9480e74bd025"
     }
   ]
 }

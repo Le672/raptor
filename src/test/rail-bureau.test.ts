@@ -173,7 +173,7 @@ it("same-service alias is date-bound, needs every stop and second and a non-conf
  const donorRef=buildBureauReferences([["V6520",candidate.trainNo,"沈阳局",1797719142803]]);
  expect(resolveNationalRailOperator(candidate,new Map(),donorRef)).toMatchObject({operator:"沈阳局",operatorEvidence:"same-service-alias",official:undefined});
  const changedRoute=route.map(x=>[...x] as [string,string,number,number]);changedRoute[1][2]++;
- for(const changed of [{date:"2026-12-24"},{trainNo:"12000V652001"},{bureauRoute:undefined},{bureauRoute:changedRoute},{bureauRoute:route.slice(1)},{from:"丹东南"}]) expect(resolveNationalRailOperator({...candidate,...changed},new Map(),donorRef).operator).toBeUndefined();
+ for(const changed of [{date:"2026-12-28"},{trainNo:"12000V652001"},{bureauRoute:undefined},{bureauRoute:changedRoute},{bureauRoute:route.slice(1)},{from:"丹东南"}]) expect(resolveNationalRailOperator({...candidate,...changed},new Map(),donorRef).operator).toBeUndefined();
  expect(resolveNationalRailOperator(candidate,new Map(),new Map()).operator).toBeUndefined();
  const conflicting=buildBureauReferences([["V6520",candidate.trainNo,"北京局",now-1000]]);
  expect(resolveNationalRailOperator(candidate,new Map(),conflicting).operator).toBeUndefined();
@@ -377,7 +377,7 @@ it('matches the seven newly evidenced operating identities only on documented da
 
 it('adds three separately documented services with exactly four eligible operating dates, never from renamed code alone',async()=>{
  const {default:publications}=await import('../data/rail-operator-publications.json');
- const recent=publications.rows.filter(row=>['G3998','V3657','V1235'].includes(row.code));expect(recent).toHaveLength(3);expect(recent.flatMap(r=>r.dates)).toHaveLength(4);
+ const recent=publications.rows.filter(row=>['G3998','V3657','V1235'].includes(row.code));expect(recent).toHaveLength(3);expect(recent.flatMap(r=>r.dates)).toHaveLength(5);
  for(const row of recent){
   const route=(row as unknown as {route:(string|number)[][]}).route.map((stop):import('../lib/rail-bureau').BureauRouteStop=>[String(stop[0]),String(stop[1]),Number(stop[2]),Number(stop[3])]);
   for(const date of row.dates){const identity={date,code:row.code,trainNo:row.trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:route};
@@ -389,7 +389,7 @@ it('adds three separately documented services with exactly four eligible operati
 
 it('resolves dated G2705/V390 and the exact Beijing suburban line S101 as an operator, not a dated duty result',async()=>{
  const {default:publications}=await import('../data/rail-operator-publications.json');
- const recent=publications.rows.filter(row=>['G2705','V390'].includes(row.code));expect(recent).toHaveLength(2);expect(recent.flatMap(r=>r.dates)).toHaveLength(8);
+ const recent=publications.rows.filter(row=>['G2705','V390'].includes(row.code));expect(recent).toHaveLength(2);expect(recent.flatMap(r=>r.dates)).toHaveLength(9);
  for(const row of recent){const route=(row as unknown as {route:(string|number)[][]}).route.map((s):import('../lib/rail-bureau').BureauRouteStop=>[String(s[0]),String(s[1]),Number(s[2]),Number(s[3])]);
   for(const date of row.dates){const trip={date,code:row.code,trainNo:row.trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:route};expect(resolveNationalRailOperator(trip,new Map(),new Map())).toMatchObject({operator:row.bureau,operatorEvidence:'railway-operator-publication',official:undefined});expect(resolveNationalRailOperator({...trip,bureauRoute:route.slice(1)},new Map(),new Map()).operator).toBeUndefined();expect(resolveNationalRailOperator({...trip,date:'2026-12-28'},new Map(),new Map()).operator).toBeUndefined();}
  }
@@ -399,7 +399,7 @@ it('resolves dated G2705/V390 and the exact Beijing suburban line S101 as an ope
 
 it('matches the seven newly documented exact operating identities and only their sixteen observed dates',async()=>{
  const {default:publications}=await import('../data/rail-operator-publications.json');
- const recent=publications.rows.filter(row=>['V430','G2281','G567','G6648','G2704','G7381','G146'].includes(row.code));expect(recent).toHaveLength(7);expect(recent.flatMap(r=>r.dates)).toHaveLength(16);
+ const recent=publications.rows.filter(row=>['V430','G2281','G567','G6648','G2704','G7381','G146'].includes(row.code));expect(recent).toHaveLength(7);expect(recent.flatMap(r=>r.dates)).toHaveLength(18);
  for(const row of recent){const route=(row as unknown as {route:(string|number)[][]}).route.map((s):import('../lib/rail-bureau').BureauRouteStop=>[String(s[0]),String(s[1]),Number(s[2]),Number(s[3])]);
   for(const date of row.dates){const trip={date,code:row.code,trainNo:row.trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:route};expect(resolveNationalRailOperator(trip,new Map(),new Map())).toMatchObject({operator:row.bureau,operatorEvidence:'railway-operator-publication',official:undefined});for(const bad of [{date:'2026-12-28'},{trainNo:row.trainNo+'0'},{bureauRoute:undefined},{bureauRoute:route.slice(1)},{bureauRoute:route.map((s,i)=>i===0?[s[0],s[1],s[2]+60,s[3]] as const:s)}])expect(resolveNationalRailOperator({...trip,...bad},new Map(),new Map()).operator).toBeUndefined();expect(resolveNationalRailOperator(trip,new Map(),buildBureauReferences([[row.code,row.trainNo,'北京局',now-1000]]))).toMatchObject({operator:'北京局',operatorEvidence:'cached-reference'});}
  }
@@ -407,4 +407,28 @@ it('matches the seven newly documented exact operating identities and only their
 
 it('uses only the evidenced D9198 2026-12-25 full timed journey and keeps the result separate from dated official duty',async()=>{
  const {default:publications}=await import('../data/rail-operator-publications.json');const rows=publications.rows.filter(r=>r.code==='D9198');expect(rows).toHaveLength(1);const row=rows[0];expect(row.dates).toEqual(['2026-12-25']);const route=(row as unknown as {route:(string|number)[][]}).route.map((s):import('../lib/rail-bureau').BureauRouteStop=>[String(s[0]),String(s[1]),Number(s[2]),Number(s[3])]);const trip={date:'2026-12-25',code:row.code,trainNo:row.trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:route};expect(resolveNationalRailOperator(trip,new Map(),new Map())).toMatchObject({operator:'南昌局',operatorEvidence:'railway-operator-publication',official:undefined});for(const bad of [{date:'2026-12-24'},{date:'2026-12-28'},{trainNo:row.trainNo+'0'},{bureauRoute:undefined},{bureauRoute:route.slice(1)}])expect(resolveNationalRailOperator({...trip,...bad},new Map(),new Map()).operator).toBeUndefined();
+});
+
+it('verifies six dated exact service aliases and eight documented current origins without overriding stronger evidence',async()=>{
+ const {default:a}=await import('../data/rail-bureau-service-aliases.json');
+ const {default:p}=await import('../data/rail-operator-publications.json');
+ const keys=[["2026-12-23", "V3387", "55000V338600"], ["2026-12-23", "V1807", "56000V180600"], ["2026-12-23", "V3473", "56000V347200"], ["2026-12-23", "V5925", "56000V592400"], ["2026-12-23", "V941", "5a0000V94400"], ["2026-12-24", "V6517", "12000V652000"]] as const;
+ for(const [date,code,trainNo] of keys){
+  const row=a.rows.find(r=>r.date===date&&r.code===code&&r.trainNo===trainNo)!;
+  const route=row.route.map((s):import('../lib/rail-bureau').BureauRouteStop=>[String(s[0]),String(s[1]),Number(s[2]),Number(s[3])]);
+  const trip={date,code,trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:route};
+  const donor=row.donors[0], refs=buildBureauReferences([[donor.code,trainNo,donor.bureau,donor.observedAt]]);
+  expect(resolveNationalRailOperator(trip,new Map(),refs)).toMatchObject({operator:row.bureau,operatorEvidence:'same-service-alias',official:undefined});
+  for(const bad of [{date:'2026-12-28'},{trainNo:trainNo+'0'},{bureauRoute:route.slice(1)}])expect(resolveNationalRailOperator({...trip,...bad},new Map(),refs).operator).toBeUndefined();
+  expect(resolveNationalRailOperator(trip,new Map(),new Map()).operator).toBeUndefined();
+ }
+ const dates=[["G8155", "12000G815501", "2026-12-25"], ["G8155", "12000G815501", "2026-12-26"], ["G1156", "63000G115601", "2026-12-26"], ["G2704", "6i000G270405", "2026-12-26"], ["D7615", "12000D76150H", "2026-12-26"], ["V430", "190000V43000", "2026-12-26"], ["V1235", "57000V123500", "2026-12-26"], ["V390", "880000V39000", "2026-12-26"], ["V1236", "80000V123600", "2026-12-26"]] as const;
+ for(const [code,trainNo,date] of dates){
+  const row=p.rows.find(r=>r.code===code&&r.trainNo===trainNo&&r.dates.some(d=>d===date))!;
+  const route=(row as unknown as {route:(string|number)[][]}).route.map((s):import('../lib/rail-bureau').BureauRouteStop=>[String(s[0]),String(s[1]),Number(s[2]),Number(s[3])]);
+  const trip={date,code,trainNo,from:row.from,to:row.to,fromCode:row.fromCode,toCode:row.toCode,bureauRoute:route};
+  expect(resolveNationalRailOperator(trip,new Map(),new Map())).toMatchObject({operator:row.bureau,operatorEvidence:'railway-operator-publication',official:undefined});
+  for(const bad of [{date:'2026-12-28'},{trainNo:trainNo+'0'},{bureauRoute:route.slice(1)}])expect(resolveNationalRailOperator({...trip,...bad},new Map(),new Map()).operator).toBeUndefined();
+  expect(resolveNationalRailOperator(trip,new Map(),buildBureauReferences([[code,trainNo,'北京局',now-1000]]))).toMatchObject({operator:'北京局',operatorEvidence:'cached-reference'});
+ }
 });

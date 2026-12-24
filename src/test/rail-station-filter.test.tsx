@@ -449,7 +449,8 @@ it("recognizes the source-backed northern passenger station grades without copyi
   expect(lib.railwayStationGrade([code,`非${name}`,0,0])).toBeUndefined();
   expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
  }
- for(const [code,name] of [["YGT","营口东"],["IQP","雄安"],["IPV","原平西"],["GAT","盖州西"],["VYT","松原"],["IQC","乌拉特前旗"]] as const) expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
+ expect(lib.railwayStationGrade(["YGT","营口东",0,0])).toMatchObject({grade:1,reference:true,source:"https://www.yingkou.gov.cn/govxxgk/zfb/2017-08-29/d4be5b22-1c0b-4415-9c79-65c5c291663a.html"});
+ for(const [code,name] of [["IQP","雄安"],["IPV","原平西"],["GAT","盖州西"],["VYT","松原"],["IQC","乌拉特前旗"]] as const) expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
 });
 
 it("adds the independent public station evidence and promotes matching prior references",async()=>{
@@ -1034,4 +1035,9 @@ it('checks seven new and five reviewed precise station grades while preserving h
   expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});
   expect(lib.railwayStationGrade([code,'错误站名',0,0])).toBeUndefined();
  }
+});
+
+it('checks the additional exact station grades with reference boundaries',async()=>{
+ const lib=await import('../lib/rail-national-stations');
+ for(const [code,name,grade,reference] of [["CNG","茶陵南",4,false],["AAP","百里峡",4,false],["ARG","安仁",4,false],["QVP","奇峰塔",4,false],["DFZ","道州",3,false],["EXP","兴隆县",3,false],["KCN","潢川",2,false],["LXK","莱西南",3,true],["TOK","桃村北",3,false],["AER","阿克陶",3,false],["YBS","云霄",4,false],["YGT","营口东",1,true],["DYG","大余",4,false],["SIN","松滋西",3,false],["XQB","新青",3,true],["WWB","五营",3,true],["VXB","红星",4,true],["KHX","克一河",4,true],["BLT","八里甸子",4,false],["XST","小市",3,true],["CTY","朝天南",4,false],["DLB","带岭",3,false],["YVH","颍上",3,false],["SYB","绥阳",3,true]] as const){expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});expect(lib.railwayStationGrade([code,'错误名称',0,0])).toBeUndefined();}
 });
