@@ -22,6 +22,7 @@ const grades = new Map<string, LocatedGrade>();
 const conflicts = new Set<string>();
 // In addition to immutable Wikipedia revisions, explicitly sourced historical media reports remain references, not certified grades.
 const publicGradeReferenceUrls = new Set([
+  "https://www.cnr.cn/sxpd/dqzs/20210922/t20210922_525610179.shtml",
   "https://k.sina.com.cn/article_7037010881_1a37043c102001rkkk.html",
   "https://shandong-chorography.org/database/c2/section/6/article/245/",
   "https://www.sohu.com/a/382134315_118392",
@@ -160,6 +161,7 @@ const statusConflicts = new Set<string>();
 // fare-mile report and actual service in the verified roster. The evidence
 // concerns passenger station status only, never numeric technical grade.
 const dualHaltSources = new Map(dualHaltEvidence.rows.filter(row=>/^https:\/\/www\.12306\.cn\/mormhweb\/kyyyz\/[a-z_]+\/201001\/t20100124_\d+\.html$/.test(row.officialSource)&&/^https:\/\/(?:www\.)?jprailfan\.com\//.test(row.currentCrossReference)&&row.trains.length>0).map(row=>[identity(row.code,row.name),row.officialSource]));
+const exactPassengerHaltReferences = new Map<string,string>([["AHT/叆河", "https://www.jprailfan.com/tools/stat/index.php?linename=%E5%87%A4%E4%B8%8A%E7%BA%BF"], ["VGT/天桥沟", "https://www.jprailfan.com/toolst/stat/index.php?provname=%E8%BE%BD%E5%AE%81"], ["SIL/水洞", "https://news.cnjiwang.com/jwyc/202407/3864763.html"], ["GSL/果松", "https://news.cnjiwang.com/jwyc/202407/3864763.html"], ["HBL/黄柏", "https://news.cnjiwang.com/jwyc/202407/3864763.html"]]);
 for (const [code, name, status, source] of stationStatuses) {
   if (!/^[A-Z]{3}$/.test(code) || !name ||
       !Object.prototype.hasOwnProperty.call(stationGradeStatusLabels, status) ||
@@ -167,7 +169,7 @@ for (const [code, name, status, source] of stationStatuses) {
   const key = identity(code, name);
   if (statusConflicts.has(key)) continue;
   const value = status as StationGradeStatus;
-  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) && !(value === "passenger-halt-reference" && ["https://m.thepaper.cn/newsDetail_forward_32178425", "https://jl.cri.cn/2026-01-12/dcf241ac-7d88-4227-80f6-e94f302266ac.html", "https://www.thepaper.cn/newsDetail_forward_9112763", "https://www.sohu.com/a/1019215144_121123869", "https://k.sina.com.cn/article_1893892941_70e2834d020025boz.html", "https://m.thepaper.cn/newsDetail_forward_10342742"].includes(source) || value === "passenger-halt-reference" && dualHaltSources.get(key) === source)) continue;
+  if ((value === "undetermined-reference" || value === "passenger-halt-reference") && !/^https:\/\/zh\.wikipedia\.org\/w\/index\.php\?oldid=\d+$/.test(source) && !(value === "passenger-halt-reference" && ["https://m.thepaper.cn/newsDetail_forward_32178425", "https://jl.cri.cn/2026-01-12/dcf241ac-7d88-4227-80f6-e94f302266ac.html", "https://www.thepaper.cn/newsDetail_forward_9112763", "https://www.sohu.com/a/1019215144_121123869", "https://k.sina.com.cn/article_1893892941_70e2834d020025boz.html", "https://m.thepaper.cn/newsDetail_forward_10342742"].includes(source) || value === "passenger-halt-reference" && (dualHaltSources.get(key) === source || exactPassengerHaltReferences.get(key) === source))) continue;
   const previous = statusByIdentity.get(key);
   if (previous && previous.status !== value) {
     statusByIdentity.delete(key); statusConflicts.add(key);
