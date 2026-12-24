@@ -1,5 +1,5 @@
 import { wgs84togcj02 } from "coordtransform";
-import { stationIdentityCoordinate } from "./rail-station-identity";
+import { catalogueOnlyStationIdentityCoordinate, stationIdentityCoordinate } from "./rail-station-identity";
 import type { Coordinate, JourneyPosition, TrainJourney } from "./train-position";
 
 /** Geographic simulation only. This never becomes a railway route or a GPS matching input. */
@@ -15,6 +15,8 @@ export async function supplementStationCoordinates(journey: TrainJourney, statio
   const byCode = snapshot.stations as Record<string, { name: string; coordinate: number[] }>;
   return journey.stops.map((stop, index) => {
     if (stations[index]) return stations[index];
+    const catalogue=catalogueOnlyStationIdentityCoordinate(stop.telecode,stop.station);
+    if(catalogue!==undefined)return catalogue?wgs84togcj02(...catalogue):null;
     const verified=stationIdentityCoordinate(stop.telecode,stop.station);
     if(verified)return wgs84togcj02(...verified);
     const entry = Object.prototype.hasOwnProperty.call(byCode, stop.telecode) ? byCode[stop.telecode] : undefined;
@@ -30,6 +32,8 @@ export async function verifiedStationCoordinates(journey:TrainJourney):Promise<(
  const entries=snapshot.stations as Record<string,{name:string;coordinate:number[]}>;
  const norm=(x:string)=>x.normalize("NFKC").replace(/\s+/g,"");
  return journey.stops.map(stop=>{
+  const catalogue=catalogueOnlyStationIdentityCoordinate(stop.telecode,stop.station);
+  if(catalogue!==undefined)return catalogue;
   const verified=stationIdentityCoordinate(stop.telecode,stop.station);
   if(verified)return verified;
   const found=entries[stop.telecode];

@@ -19,6 +19,7 @@ def corrected_graph_stations(stations, version, graph_sha, nodes, edges):
         return stations
     result=dict(stations)
     for code,row in RECORDS.items():
+        if row.get("coordinateOnly"):continue # catalogue evidence is not a routing receipt
         old=stations.get(code)
         if not old or old.get("name")!=row["name"] or old.get("coordinate")!=row["previousGraphCoordinate"] or old.get("candidates")!=row["previousCandidates"]:continue
         if row.get("incorrectFeedCoordinate") and old["coordinate"]==row["coordinate"]:continue
@@ -40,7 +41,18 @@ def constrain_named_candidates(code,name,candidates,old,referenced):
     """
     row=exact_identity(code,name)
     if row:
-        return [node for node in candidates if distance_m(node["coordinate"],row["coordinate"])<=150]
+        nearby=[node for node in candidates if distance_m(node["coordinate"],row["coordinate"])<=150]
+        if not row.get("coordinateOnly"):return nearby
+        # A precise catalogue-only correction must not inherit a conflicting
+        # name:zh alias from a different (especially construction) facility.
+        # Restrict only this verified identity; ordinary alternate names retain
+        # existing matching behavior.
+        def is_canonical(node):
+            tags=node.get("tags",{})
+            if node.get("id")==row.get("rejectedOsmNode") or tags.get("construction") or tags.get("railway") not in ("station","halt"):return False
+            names={v.strip().removesuffix("站") for k in ("name","official_name","official_name:zh") if (v:=tags.get(k,"")) and any("\u3400"<=ch<="\u9fff" for ch in v)}
+            return names=={name}
+        return [node for node in nearby if is_canonical(node)]
     if old and old.get("name")==name and not referenced and candidates:
         if all(distance_m(node["coordinate"],old["coordinate"])>50000 for node in candidates):
             return []

@@ -145,6 +145,9 @@ for station in official:
         if train_only: candidates = train_only
     old = fallback['stations'].get(code)
     verified = exact_identity(code, name)
+    # An exact catalogue override is stronger than train=yes on a mismatched
+    # name:zh alias; retain independently verified canonical station objects.
+    if verified and verified.get('coordinateOnly'):candidates=by_name[normalize_name(name)]
     candidates = constrain_named_candidates(code,name,candidates,old,referenced)
     if verified:
         # A missing OSM station object does not erase an independently verified

@@ -125,3 +125,7 @@ LWJ 绿化 class 2 from the 2024 official railway news original (same railway st
 ## 2026-12-24: checks 88–93
 
 COW 长寿北2 and AJM 元江4 are source-indexed government/public station-profile references (original webpages could not be directly read; corroborating identity material is retained separately). JZH 金寨4 is a dated historical Xinhua site report plus current same-facility identity, not a fresh 2026 official rating. WAM 威箐 and JPW 甲猫 are current passenger-halt references corroborated by the rail fare-mile table and operation evidence; neither receives inferred numeric grade.
+
+## 2026-12-24: checks 94, 100 and 101
+
+MJM 墨江 class 4 from railway-related contemporary report; HKH 黄山 class 2 from government environmental supervision site inspection (Tunxi existing station, not 黄山北); NDG 南城 class 4 from a 2024 railway station report, exact actual passenger station identity. MHM 磨憨 class 2 from the 2021 source retained as historical reference only. WTO 乌图美仁 passenger-use status corroborated with the current fare-mile table and actual station entity; numerical technical rating remains unassigned. Advisory-only records excluded.

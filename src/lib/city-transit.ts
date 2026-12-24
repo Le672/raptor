@@ -3,6 +3,7 @@ import type { Station } from "./rail-tickets";
 import type { RailAnchor, UrbanNetwork, UrbanRoute, UrbanStop } from "./urban-rail-types";
 import { metres, UrbanRailPlanner } from "./urban-rail";
 import { railApiUrl, readRailResponse } from "./rail-api";
+import { catalogueOnlyStationIdentityCoordinate } from "./rail-station-identity";
 
 export type CityTransitMode = "auto" | "metro" | "bus";
 export type CityTransitResult = { route: UrbanRoute | null; reason: string; checkedAt?: string };
@@ -31,6 +32,8 @@ const normalized = (name: string) => name.replace(/\s/g, "").replace(/站$/, "")
 const validPoint = (point: { lat: number; lon: number }) => Number.isFinite(point.lat) && Number.isFinite(point.lon) && Math.abs(point.lat) <= 90 && Math.abs(point.lon) <= 180;
 
 export function resolveCityPoint(station: Station, anchors: RailAnchor[], coordinates: CoordinateIndex): { lat: number; lon: number } | null {
+  const verified=catalogueOnlyStationIdentityCoordinate(station.code,normalized(station.officialName||station.name));
+  if(verified!==undefined)return verified?{lon:verified[0],lat:verified[1]}:null;
   const entry = Object.prototype.hasOwnProperty.call(coordinates, station.code) ? coordinates[station.code] : undefined;
   if (entry && [station.name, station.officialName].some(name => name && normalized(name) === normalized(entry.name)) && entry.coordinate.length === 2) {
     const point = { lon: entry.coordinate[0], lat: entry.coordinate[1] };

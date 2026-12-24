@@ -619,7 +619,7 @@ STATION_EVIDENCE={
 
 # Use the same verified identity registry as graph generation and clients.
 from rail_station_identity import RECORDS as VERIFIED_STATION_IDENTITIES
-STATION_EVIDENCE.update({code:(row["name"],tuple(row["coordinate"]),row["sources"][0]) for code,row in VERIFIED_STATION_IDENTITIES.items()})
+STATION_EVIDENCE.update({code:(row["name"],tuple(row["coordinate"]),row["sources"][0]) for code,row in VERIFIED_STATION_IDENTITIES.items() if not row.get("coordinateOnly")})
 
 # Only replace a feed location independently proven wrong; never modify an
 # unrelated/new unverified location or trust a contradictory same-name index.

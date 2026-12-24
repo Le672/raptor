@@ -1118,6 +1118,54 @@
         116.65118,
         40.12886
       ]
+    },
+    "SXZ": {
+      "name": "遂溪",
+      "coordinate": [
+        110.2624679,
+        21.4008526
+      ],
+      "coordinateOnly": true,
+      "lineRefs": [
+        "0752"
+      ],
+      "sources": [
+        "https://api.openstreetmap.org/api/0.6/map?bbox=110.259,21.396,110.270,21.404",
+        "https://www.zhanjiang.gov.cn/attachment/0/96/96991/1627196.pdf#page=33",
+        "https://api.openstreetmap.org/api/0.6/node/13374222462.json",
+        "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/gzdt/content/post_2161235.html"
+      ],
+      "canonicalOsmNode": 1692209475,
+      "previousCatalogueCoordinate": [
+        110.2371545,
+        21.3334454
+      ],
+      "rejectedOsmNode": 13374222462,
+      "reason": "现行黎湛铁路遂溪站，官方12306站码SXZ。原坐标资产误将name:zh=遂溪的在建遂溪南站绑定；其name、official_name均明确遂溪南。现行时刻坐标已经正确，不修改时刻或当前图节点。"
+    },
+    "DHB": {
+      "name": "东海",
+      "coordinate": [
+        131.3072726,
+        45.2883303
+      ],
+      "coordinateOnly": true,
+      "lineRefs": [
+        "0131"
+      ],
+      "sources": [
+        "https://www.12306.cn/mormhweb/kyyyz/ky_heb/201001/t20100124_1161.html",
+        "https://api.openstreetmap.org/api/0.6/map?bbox=131.303,45.285,131.311,45.291",
+        "https://api.openstreetmap.org/api/0.6/node/14486288323.json",
+        "https://www.qzwb.com/gb/content/2026-09/29/content_9254652.htm"
+      ],
+      "canonicalOsmNode": 9137873809,
+      "previousCatalogueCoordinate": [
+        118.6724576,
+        24.8627251
+      ],
+      "rejectedOsmNode": 14486288323,
+      "reason": "现行国铁哈尔滨局鸡东县东海站（DHB），实际林密线0131，OSM原始国铁站节点9137873809。旧坐标资产误绑定泉州厦漳泉城际R1在建东海同名站。现行时刻坐标已正确，不移动时刻或当前图节点。"
     }
   }
 }
