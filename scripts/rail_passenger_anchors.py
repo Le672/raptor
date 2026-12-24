@@ -17,27 +17,30 @@ import hashlib
 from collections import defaultdict
 from rail_service_grades import read_asset
 
-VERSION="202612212122-v1"
-MANIFEST_SHA256="4c8b92a4c7330b81f351420d37b25951a9fd115b048f539f8e5677839c976bdf"
-RULES={
-    "BIZ":{
-        "name":"百色","coordinate":[106.6607247,23.8881479],
-        "candidates":[198269,198913,198896,198922,198854,198877],
-        "lineName":"百色货车联络线","ref":"1792","relation":19437235,
-        "excluded":{
-            198913:{"coordinate":[106.6607799,23.8893486],"incident":{115702:718285014,115703:718285014}},
-            198922:{"coordinate":[106.6588372,23.8910977],"incident":{115741:718320767,115742:718320767}},
-        }},
-    "AKY":{
-        "name":"安康","coordinate":[109.0122416,32.7152639],
-        "candidates":[550675,550676,550665,154474,76501,76503],
-        "lineName":"安康枢纽货车疏解线","ref":"6477","relation":19796827,
-        "excluded":{
-            154474:{"coordinate":[109.0098965,32.7172836],"incident":{170705:298112383,170706:298112383}},
-            76501:{"coordinate":[109.0107677,32.7179029],"incident":{170713:298112390,170714:298112390}},
-            76503:{"coordinate":[109.0097378,32.7178028],"incident":{170708:298112385,170988:1105701984}},
-        }},
-}
+VERSION="202612232121-v1"
+MANIFEST_SHA256="19e85ee3eb2221fab729758f893828e889414a538ee29851be77134a1eb40ce1"
+RULES={'BIZ': {'name': '百色',
+         'coordinate': [106.6607247, 23.8881479],
+         'candidates': [198242, 198886, 198869, 198895, 198827, 198850],
+         'lineName': '百色货车联络线',
+         'ref': '1792',
+         'relation': 19437235,
+         'excluded': {198886: {'coordinate': [106.6607799, 23.8893486],
+                               'incident': {115725: 718285014, 115726: 718285014}},
+                      198895: {'coordinate': [106.6588372, 23.8910977],
+                               'incident': {115764: 718320767, 115765: 718320767}}}},
+ 'AKY': {'name': '安康',
+         'coordinate': [109.0122416, 32.7152639],
+         'candidates': [550668, 550669, 550658, 154454, 76494, 76496],
+         'lineName': '安康枢纽货车疏解线',
+         'ref': '6477',
+         'relation': 19796827,
+         'excluded': {154454: {'coordinate': [109.0098965, 32.7172836],
+                               'incident': {170731: 298112383, 170732: 298112383}},
+                      76494: {'coordinate': [109.0107677, 32.7179029],
+                              'incident': {170739: 298112390, 170740: 298112390}},
+                      76496: {'coordinate': [109.0097378, 32.7178028],
+                              'incident': {171014: 1105701984, 170734: 298112385}}}}}
 
 def restrict_station_index(indexed,nodes,edges,edge_ways,identities,rules=RULES):
     """Only remove a node whose entire incident graph is verified freight."""
@@ -98,28 +101,28 @@ def passenger_station_index(graph):
 # original path demonstrably uses a false freight-only station anchor. Other
 # existing correct routes and their uncertainty assessments remain unchanged.
 VERIFIED_PASSENGER_CORRIDORS={
-    (('AKY', '安康'), ('WYY', '万源'), 0):('26531d864de9c62b0503d95fbc2d8cb97adb9bb77fcbbea603969f0f29db5296','e82143a8a79ba73031c8c23a68437df57b512f66ccb95b95667d6bc3594dda64'),
-    (('AKY', '安康'), ('HQY', '汉阴'), 0):('3051f82de4350bf4c2a9b8b9fb78a30d48f474972243749e6f0192103b082f59','741da6ec74561018f678cbc7876fa418d486caf7d2ae3abe8abe22e492aecf06'),
-    (('BIZ', '百色'), ('FNM', '富宁'), 1):('1e54b4eb30292841f89a70596e5a9d30b50fddf7bdfbfc4a3a36a8c0c29ebad1','f498aae03e8879912fcdf5e7bb907fa7aad9dd9eac4f58b6feadbf4f6d464b42'),
-    (('BIZ', '百色'), ('GXM', '广南县'), 1):('1eebc76627183277079562364ef6af300c81f519f7d7f3a9c8c221f5766a5601','6d9e38c83f7bea539a040bc75685f81851ca98d2739bb4af55ae7cd793ee88e6'),
-    (('FNM', '富宁'), ('BIZ', '百色'), 1):('bb37d60e656c90a11d9fe8f0a13e410492c21449d87599521e013ecfd7c42755','d6e2d40cee04d2f67f9691b249854b5f8aca075d17958f104b8c6bc7a61f1d3e'),
-    (('GXM', '广南县'), ('BIZ', '百色'), 1):('f37ed700894e65f2d8595c9e631ed5b958b3c9389c3abacf1a204b87e15cbdf7','08e164039346161570494c6782d63dc0c941772d75c45788fdafbe939126df96'),
-    (('AKY', '安康'), ('ZVY', '紫阳'), 0):('68cd7158c10e393d198b5eadca191f390b8af62d8372e51ca0d487f34d96752e','5ed10f6ce92c22371e78bf03dfc5749d90f1557affcda475f21dc58cb422c14b'),
-    (('PZM', '普者黑'), ('BIZ', '百色'), 1):('71d44bae88b8d9947901ce03574e7a0f8ad05689956d86972146aa9a9da95abe','2e3986263ffa73ad78372505fc37853c31d88f3d600a37af71e49cd7c60a661e'),
-    (('WYY', '万源'), ('AKY', '安康'), 0):('fe3dd5f8d3d32d5de9ba0b255f4b9d98117460779ca3e6518b1436fb928642a6','2b1c62c47cb38db0aa9830d14de45e0f8901160880531d5b51f90f1797d24350'),
-    (('ZVY', '紫阳'), ('AKY', '安康'), 0):('696ea051c3c1447938753b3384c85e8339e840cd404ef2620d08a1d96b29f344','6a39204fb895d85e435f315a63ed7621f5896a17d87cc8f1a07145c8ea5a6da8'),
-    (('BIZ', '百色'), ('KOM', '昆明南'), 1):('b92b5c99bb82b8f23dd2884832f343bcaa48f95f981c50edc749f8400e09cb1d','92fa98e978d0032588ae1481cbfffd62ba6e72a33cde7b6782f60ae9af7d8a85'),
-    (('WYY', '万源'), ('AKY', '安康'), 1):('fe3dd5f8d3d32d5de9ba0b255f4b9d98117460779ca3e6518b1436fb928642a6','2b1c62c47cb38db0aa9830d14de45e0f8901160880531d5b51f90f1797d24350'),
-    (('AKY', '安康'), ('WYY', '万源'), 1):('26531d864de9c62b0503d95fbc2d8cb97adb9bb77fcbbea603969f0f29db5296','e82143a8a79ba73031c8c23a68437df57b512f66ccb95b95667d6bc3594dda64'),
-    (('AKY', '安康'), ('XDY', '西安东'), 1):('64cadf6d93b841ac73b92cd4f1239353d56350163dbcc503abd674ff476155c8','06601a9ea0ae6868652b2b7ab64a4a8900ad147826b640a47a61977e5633ad78'),
-    (('HQY', '汉阴'), ('AKY', '安康'), 0):('094986ddfbd57a388870c3eca7c966356e53a7de94f4c15bdea2a65856669183','f95fbb75e52a0780f697b89e7e387fa6440c0e459754983baf4935a5c83215db'),
-    (('KOM', '昆明南'), ('BIZ', '百色'), 1):('99afcb76395ba9c93196291c2d0c0967e9b764792e61518cf1276742a7f2976e','0f6cf5d54e86c076ec1afe865b4689dc90e17db6d597000f7c7ff97cb648756c'),
-    (('RXW', '达州'), ('AKY', '安康'), 0):('c2ae88ec1637e8226eb3c991d7b68d515be836dde070321a9db8d7aa8c9a4d8c','b61435e570c3e7d7d2db80696de92ed1cc19202f20730844a5360d999745afeb'),
-    (('ZOM', '珠琳'), ('BIZ', '百色'), 1):('8ba258b522beb27991cf5338c8f55b65c33dbb21a92ec0ce052c5cc8a0624805','b310904638233f47471481cac1c760b12e33a492b57d6ef0a1a144afc5b34e45'),
-    (('AKY', '安康'), ('DZY', '大竹园'), 0):('3206db3033f51c91ca937e5b24ec112ec0ff63e0398af039c844aba743b0aa40','6184c48a092a778ee171bd22380f4b2941d176ff07e509f7bd313d4f3b498cce'),
-    (('DZY', '大竹园'), ('AKY', '安康'), 0):('e89d867e5b8083cd2b084eb72156088cfbcfe47ecadaf30cd92b5a57cf74d17c','1f99b9f8aa643f6392c87fac7d3a2a8c7d5c874e4c47becc2cae7351baa489bb'),
-    (('SXY', '石泉县'), ('AKY', '安康'), 0):('077dc3349e61305a27c6ed7f1e12ca2b201bb12fe49c0db4a6e9ccba4777f871','bf251b793d168db599d0e91a7e776e1da4d1a4ad43c0e2e86193b30f1a67f420'),
-    (('XDY', '西安东'), ('AKY', '安康'), 1):('3341edaaddce3cbe6e64c99e91343c14a3056c582f86b57abd1ed616feaaf111','a5509b20fbc3e7a6c95d6b7de5ee9ebea1ac88dc34c47425f04b4167e83cb22f'),
+    (('AKY', '安康'), ('WYY', '万源'), 0):('4d58e002e875d51eb601b03d1bed97d8bdbbe9e19c581bbaac057fde0247a377','13d1b84475f5667c132f58a278fcbaa3f36b29cae02eda1dc9c93a1ce82e8be1'),
+    (('AKY', '安康'), ('HQY', '汉阴'), 0):('434151d167f505bb2ef7027970051ee5a7863b893ec4e195ff1225a1f59de15e','0b64f1f51e62c8465ea12362b71393e26908698906c3a2a645237a1291402b20'),
+    (('BIZ', '百色'), ('FNM', '富宁'), 1):('1dfbd166f88c93d11f3efbd2547f609b21aac56d9766267a33ea8a58a73b73cd','a17d4ff94242cddd0387cbbba8c5eb56cffdd215048f45599131e0316c678f27'),
+    (('BIZ', '百色'), ('GXM', '广南县'), 1):('069530fcc50688c28d49c7de7c43f82509fea007f091a74c209ccbf39e8770c1','dd96dd7d70d967e19d5efd74cbd54ce393bd9fd6206e4b5a6b4ed9adeca941f9'),
+    (('FNM', '富宁'), ('BIZ', '百色'), 1):('8f6467e4b39b72539af8c6b9b73d86f80c899ee334be728ba0238415175370d1','e1c6b7c622e4594adb42c22e61e5ddae58354f5f61764d0be22186e1f939d747'),
+    (('GXM', '广南县'), ('BIZ', '百色'), 1):('a24a4dfb9df5b82d77dab577960ba19c89259401280a23096b25439b6a4fcd04','95fb4684234ebffa2cea9f597b7b46e591b88f886d335f5e1cec9a0cd602232a'),
+    (('AKY', '安康'), ('ZVY', '紫阳'), 0):('f16fb9e035f73d77b192557e6dcad4d85e1adde6edd8b62a49bf3d65645254af','2206ac82adba64688c61dfc54e99c6765fcbf89d0800f4a9d2570f6530f9ec76'),
+    (('PZM', '普者黑'), ('BIZ', '百色'), 1):('501e149b227da12b92115c341f8d36c7648f337eb9b21c5bbd76738a02ee019a','ee4f7ccae6b7edbadc0a427662a83b75976782ad2e35006bf715649afb05fdfa'),
+    (('WYY', '万源'), ('AKY', '安康'), 0):('f3bb2e07d09d63346bf96a8fbda8886db9bf8e30c2fc15259c08175d8d4d6f38','c3e6510f1a326e1bb4e656b26a7a0def32bb18810b337579c1f3da2eaeacdff9'),
+    (('ZVY', '紫阳'), ('AKY', '安康'), 0):('4d22fa9542dc773412b226d3d46f37db3e9a343c2e93a8b21da71345993e6d4c','886a596dfdc61875c88435c3ffdee3c1f6a81bfa2f6c2edcee4dc72c09cba8d5'),
+    (('BIZ', '百色'), ('KOM', '昆明南'), 1):('1047ca9faeab83c9683eeb98341dd3c1896485da55b52e96665d7e17c3b62059','c66319ee3c9ef22927ca9d6baa20dc429fcdb77bffdcaeea984e25a8f71a8727'),
+    (('WYY', '万源'), ('AKY', '安康'), 1):('f3bb2e07d09d63346bf96a8fbda8886db9bf8e30c2fc15259c08175d8d4d6f38','c3e6510f1a326e1bb4e656b26a7a0def32bb18810b337579c1f3da2eaeacdff9'),
+    (('AKY', '安康'), ('WYY', '万源'), 1):('4d58e002e875d51eb601b03d1bed97d8bdbbe9e19c581bbaac057fde0247a377','13d1b84475f5667c132f58a278fcbaa3f36b29cae02eda1dc9c93a1ce82e8be1'),
+    (('AKY', '安康'), ('XDY', '西安东'), 1):('9daad4d406a819c6da6a6c37f25830839d81a3191c865a159305160a4707548a','f64f80918ec9bd9a398ab211b119c2f44c8af1a36ca7373701a0de22b793f92a'),
+    (('HQY', '汉阴'), ('AKY', '安康'), 0):('16e913f0c9cbf465954897e39f8693412c958b8cac1570f3ca6534aff110594b','faccc33f8d359ae4119e0b1f23102114d95adb0833b4e9979a438f99c76b99da'),
+    (('KOM', '昆明南'), ('BIZ', '百色'), 1):('e038114636605eb1b04220ecb7598a0cfa7fa04fa6a706c928eaa885f83427dd','6a37b1269ace4e8f90d00e982cfdc4d47e8cade6dde8e2236e46a02395e865f1'),
+    (('RXW', '达州'), ('AKY', '安康'), 0):('f44f97d1f735baf7d14bd3dac9bb1a55062151ece236ef0565287039ee448547','f846da7fd334794656b6e0ba006d04f53e030df6054d47cf958e1098f31b954e'),
+    (('ZOM', '珠琳'), ('BIZ', '百色'), 1):('81da016a3cffae701fafc4a061276397c6ee2112d6ff9e2cde8282fa4b64b5d1','fa39092cb3d4b7747585700740c74dbb53bf67f688df6beea8765b3e5c1d2e85'),
+    (('AKY', '安康'), ('DZY', '大竹园'), 0):('8e0df9a47ee6faf8139b6bd581baa3a31fb4d185fa252b1fefa030f84ed5ae2a','87a2a60630bfbe99f94a9ea2fe6ed552e84b4694cc2aa5865cf390ef23003967'),
+    (('DZY', '大竹园'), ('AKY', '安康'), 0):('3a165c1238af1c317bc2958e163e4801da2b8954db3a211f87085f9e5fcb960b','304aa9f7c65d81c5ccbbedcfcb71f3c120555798734dafd187f4a9fa428b152c'),
+    (('SXY', '石泉县'), ('AKY', '安康'), 0):('c619c257e46ee0176960bfb640dd97761f911920c7e5530008b7f98e998bd69b','0a2438ee73fc98dfe06321e7585cf2075c171e1e66b100a5303f85c9a871ac67'),
+    (('XDY', '西安东'), ('AKY', '安康'), 1):('b831d2508ddd5fd9e32cab5831c3120b1fb936d3c51b9fd3921d6a797a9d4514','0f577e94e266b3ffb96175a5741bb636eb18f9167c9643e6dcbbfab0e5263068'),
 }
 
 

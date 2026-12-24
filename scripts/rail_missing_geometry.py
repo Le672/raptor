@@ -19,6 +19,7 @@ from rail_service_grades import physical_distance, service_grade, read_asset
 from rail_passenger_anchors import passenger_station_index, restrict_routing_matches, VERIFIED_PASSENGER_CORRIDORS, select_verified_passenger_route
 from rail_history_prior_guard import verified_graph_scope, reject_verified_bad_prior
 from rail_intercity_field import verified_intercity_fields, intercity_matches, eligible_intercity_group, select_intercity_route
+from rail_specific_passenger_legs import verified_specific_passenger_legs, select_specific_passenger_leg
 
 # In the integrity-checked 2026-12-21 OSM snapshot, these two standard-
 # gauge electrified crossover ways were verified directly against public OSM
@@ -29,9 +30,9 @@ from rail_intercity_field import verified_intercity_fields, intercity_matches, e
 # Yongpu passenger corridor connects the existing Fuxia line at Putian:
 # https://fgw.fujian.gov.cn/ztzl/tljsbgs/tlfg/201802/t20180202_808028.htm
 # Keep the original service bits in the published graph for the display layer.
-ROUTE_CROSSOVER_VERSION="202612212122-v1"
-ROUTE_CROSSOVER_MANIFEST_SHA256="4c8b92a4c7330b81f351420d37b25951a9fd115b048f539f8e5677839c976bdf"
-ROUTE_CROSSOVER_WAYS={504709:1595537903,504711:1595537905}
+ROUTE_CROSSOVER_VERSION="202612232121-v1"
+ROUTE_CROSSOVER_MANIFEST_SHA256="19e85ee3eb2221fab729758f893828e889414a538ee29851be77134a1eb40ce1"
+ROUTE_CROSSOVER_WAYS={504868: 1595537903, 504870: 1595537905}
 
 
 def verified_current_route_crossovers(graph, geometry):
@@ -91,9 +92,9 @@ def apply_verified_route_crossovers(nodes, edges, geometry, ways, approved):
 # against both current passenger mainline tracks, not just a shared relation.
 # An unfamiliar route or station pair must follow ordinary conservative routing.
 ROUTE_CROSSOVER_CORRIDORS={
-    (("XWS","仙游"),("YTS","永泰"),1):("501fedb97a2f3c57d640e4e7c5496277e722b499bf5d97dd378bd588d5ce18f7","575b3049156082873ef1bfcd622a8ce60ee93e11567faff2602ca7bcd87b9097"),
-    (("YTS","永泰"),("HNS","惠安"),1):("30288e7e36c5385a1208c4fea668baa1bedc704d004373734fb349452e0b1f5f","ac45a63a5705d85da2f9da96c53db3976ef66cf45e73dee0bd6f7be74bf63d3a"),
-    (("YTS","永泰"),("XWS","仙游"),1):("b1f1ae44365c6fbfd897c284ffa63e11b6883402134cb70d9b61e13db7bbf8eb","1dd496edd167096cfb951f82875a1fd1814f9953f1ba05da18567e08133d5b1b"),
+    (("XWS","仙游"),("YTS","永泰"),1):("0a73ff1488bcc63492d005e685a1f11103b1d7c58dd4b5e691cec7fb40727322","27b6648de0b2d8460c502abffbdd1bc3a9e6c51c9cce3dbde6244fd16a58d0f8"),
+    (("YTS","永泰"),("HNS","惠安"),1):("a6d2aaac66157bb3d85026cda0dbcad85c1de309c22a7c9dd8f3d858aa6daeca","59e8c4853be0b4dcf199ae80a5c11c45846bf5bb168a36cd14ccc708e6bb2962"),
+    (("YTS","永泰"),("XWS","仙游"),1):("ff2cfb118b7d756479dc009d62104ad82cbe66bcb0cfd9730b83b5b1c14d284c","2eb07f6336595dd5a908814074014a4de3abff46e86f6eb2811febb1977068c5"),
 }
 
 
@@ -192,6 +193,7 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
     if not any(len(t[3])<len(t[2])-1 or -1 in t[3] for t in trains):return meta,report
     graph=BuildGraph(network)
     history_guard_scope=verified_graph_scope(graph)
+    specific_scope=verified_specific_passenger_legs(graph)
     changes=correct_station_coordinates(stations,graph.stations)
     if station_corrections is not None:station_corrections.update(changes)
     history={}
@@ -227,10 +229,15 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
     if len(all_lines)!=len(graph.edges):raise ValueError("incomplete rail geometry")
     crossover_ways=verified_current_route_crossovers(graph,all_lines)
     projection_receipts={}
+    duck_projections=verified_duck_line_projections(graph,stations,all_lines)
+    multi_projections=verified_multi_station_projections(graph,stations,all_lines)
+    exact_projections={**duck_projections,**multi_projections}
     graph.nodes,graph.edges,all_lines,virtual_anchors=split_verified_station_vertices(
-        stations,graph.stations,graph.nodes,graph.edges,all_lines,projection_edges_for_graph(graph),projection_receipts)
+        stations,graph.stations,graph.nodes,graph.edges,all_lines,projection_edges_for_graph(graph),projection_receipts,exact_projections)
     geometry=all_lines.__getitem__
-    matches,low_anchors=station_anchors(stations,graph.stations,graph.nodes,graph.edges,{i:list(v.values()) for i,v in anchor_hints.items()},geometry,virtual_anchors)
+    matches,low_anchors=station_anchors(stations,graph.stations,graph.nodes,graph.edges,{i:list(v.values()) for i,v in anchor_hints.items()},geometry,virtual_anchors,exact_projections)
+    if duck_projections:report["verifiedDuckLineAnchors"]=sum(i in virtual_anchors for i in duck_projections)
+    if multi_projections:report["verifiedMultiStationAnchors"]=sum(i in virtual_anchors for i in multi_projections)
     passenger_matches,passenger_changed=restrict_routing_matches(stations,matches,passenger_index)
     city_matches,city_changed=intercity_matches(stations,matches,city_fields)
     overlay_edges=apply_verified_route_crossovers(graph.nodes,graph.edges,all_lines,crossover_ways,ROUTE_CROSSOVER_WAYS)
@@ -355,6 +362,28 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
             # The best real graph corridor is useful as an explicitly low-
             # confidence timetable estimate where no evidence resolves alternatives.
             if uncertain:choices.append((ids,points,uncertain,False,True))
+        # Narrow correction only to eight exact proven passenger members. The
+        # normal path and its independent provenance for other members survive.
+        if specific_scope and edge_view is original_edges:
+            expanded=[]
+            for path,coords,leg_members,historical,low in choices:
+                unaffected=[]
+                for member in leg_members:
+                    tr,i,limit=member
+                    if (tr[0],tr[4]) not in specific_scope:
+                        unaffected.append(member);continue
+                    prior_id=priors.get(id(tr),{}).get(i)
+                    prior_points=native_prior["paths"][prior_id] if prior_id is not None else None
+                    corrected=select_specific_passenger_leg(rules=specific_scope,key=route_keys[total-1],tr=tr,index=i,limit=limit,path=path,coords=coords,historical=historical,low=low,prior_points=prior_points,prior_date=native_prior.get("feedDate") if prior_id is not None else None,stations=stations,matches=active_matches,edges=edge_view,nodes=graph.nodes,geometry=geometry,route_points=route_points,follows_stop_order=follows_stop_order)
+                    if corrected is None:
+                        unaffected.append(member);continue
+                    # Never transfer a wrong historical corridor claim. Each
+                    # exact replacement has its own verified confidence policy.
+                    newpath,newpoints=corrected
+                    expanded.append((newpath,newpoints,[member],False,specific_scope[(tr[0],tr[4])]["newLow"]))
+                    report["verifiedSpecificPassengerLegs"]+=1
+                if unaffected:expanded.append((path,coords,unaffected,historical,low))
+            choices=expanded
         for path,coords,members,history_supported,confidence_low in choices:
             length=sum(edge_view[i][2] for i in path)
             timed=[(tr,i) for tr,i,limit in members if length<=limit]
@@ -692,10 +721,39 @@ PROJECTION_EDGE_EVIDENCE={
     "JXF":frozenset((291419,292179)), # 郑渝高速线 3063, ways 757255749/1337012214
     "LVO":frozenset((46085,46226)),   # 兰新客专线 3032, ways 229269648/1293711412
 }
+# 12/23 release: all 30 original operational edges were independently
+# re-identified by OSM way, complete geometry, line identity, weight/speed/flags.
+# LIJ now uses the correct native station index; JXF requires separate split-edge
+# verification and is not enabled as a stale whole-edge equivalent.
+PROJECTION_CURRENT_VERSION="202612232121-v1"
+PROJECTION_CURRENT_MANIFEST_SHA256="19e85ee3eb2221fab729758f893828e889414a538ee29851be77134a1eb40ce1"
+PROJECTION_CURRENT_EDGE_EVIDENCE={
+    "BGH":frozenset((556569,556614)),  # 金山卫; 544350249,561150793
+    "CWH":frozenset((559468,)),  # 春申; 454885887
+    "MIH":frozenset((558313,559654)),  # 车墩; 128613133,561190454
+    "TVH":frozenset((556633,556634)),  # 亭林; 561166202,561166203
+    "REH":frozenset((556731,556732)),  # 金山园区; 767510880,767510881
+    "YOH":frozenset((556439,556641)),  # 叶榭; 128683070,561166210
+    "MZJ":frozenset((128316,)),  # 庙庄; 181859035
+    "VQT":frozenset((609961,)),  # 天桥; 200602842
+    "QOL":frozenset((628663,)),  # 青沟子; 205663139
+    "YRO":frozenset((26311,26382)),  # 大柴旦东; 312306599,627809913
+    "XQH":frozenset((559673,559674)),  # 新桥; 561190477,561203974
+    "XZH":frozenset((558478,559712)),  # 莘庄; 289589648,561214076
+    "YKE":frozenset((83581,83585)),  # 宜宾; 917657523,917657524
+    "YZF":frozenset((309820,310496)),  # 禹州; 757255748,1246323597
+    "NEE":frozenset((83658,84240)),  # 南溪; 1216782901,1558133488
+    "WRQ":frozenset((226454,226460)),  # 阳江; 570573123,627789208
+    "LVO":frozenset((46102,46243)),  # 海东; 229269648,1293711412
+}
 def projection_edges_for_graph(graph):
-    if graph.version!=PROJECTION_MANIFEST_VERSION:return {}
-    if hashlib.sha256((graph.root/"manifest.json").read_bytes()).hexdigest()!=PROJECTION_MANIFEST_SHA256:return {}
-    return PROJECTION_EDGE_EVIDENCE
+    if graph.version==PROJECTION_MANIFEST_VERSION:
+        expected,edges=PROJECTION_MANIFEST_SHA256,PROJECTION_EDGE_EVIDENCE
+    elif graph.version==PROJECTION_CURRENT_VERSION:
+        expected,edges=PROJECTION_CURRENT_MANIFEST_SHA256,PROJECTION_CURRENT_EDGE_EVIDENCE
+    else:return {}
+    if hashlib.sha256((graph.root/"manifest.json").read_bytes()).hexdigest()!=expected:return {}
+    return edges
 
 def verified_interior_projection(point,a,b):
     """A quantized point on an existing segment, never a new connector."""
@@ -716,11 +774,102 @@ def verified_interior_projection(point,a,b):
     if not 0<qt<1 or error>0.02 or math.hypot(qx,qy)>80:return None
     return distance,t,projected
 
-def expand_verified_projections(stations,evidence_points,hits,nodes,edges,lines,projection_edges):
+def exact_duck_station_projection(code,station,indexed,proof,edge,line,way):
+    """Accept only the exact unindexed current passenger station and receipt."""
+    if list(station)!=[code,proof["name"],*proof["coordinate"]] or code in indexed:return None
+    if list(edge)!=proof["edgeRecord"] or edge[4]&30 or edge[0]==edge[1] or edge[2]<=0:return None
+    if way[0]!=proof["way"] or proof["lineRef"]!="0216" or "0216" not in way[2]:return None
+    j=proof["segment"]
+    if not 0<=j<len(line)-1 or [list(p) for p in line[j:j+2]]!=proof["segmentEndpoints"]:return None
+    projected=verified_interior_projection(proof["coordinate"],line[j],line[j+1])
+    if not projected or list(projected[2])!=proof["projected"]:return None
+    return projected[0],proof["edge"],j,projected[1],projected[2]
+
+
+def duck_line_way_records(identity,requested):
+    # The line-identity table is keyed by original OSM way, not graph edge.
+    return {row[0]:row for row in identity.get("ways",[]) if row[0] in requested}
+
+
+def verified_duck_line_projections(graph,stations,lines):
+    """Five current 鸭大线 stations only; no future-graph or same-name guesses."""
+    data=json.loads(Path(__file__).with_name("rail-duck-line-anchor-evidence.json").read_text(encoding="utf8"))
+    if graph.version!=data["graphVersion"] or hashlib.sha256((graph.root/"manifest.json").read_bytes()).hexdigest()!=data["graphManifestSHA"]:return {}
+    desc=graph.manifest.get("lineIdentity",{})
+    if desc.get("sha256")!=data["lineIdentitySHA"]:return {}
+    identity=read_asset(graph.root,desc)
+    if identity.get("version")!=graph.version:return {}
+    ways=duck_line_way_records(identity,{proof["way"] for proof in data["records"].values()})
+    out={};shards={}
+    for i,station in enumerate(stations):
+        code=station[0];proof=data["records"].get(code)
+        if not proof:continue
+        eid=proof["edge"]
+        if not 0<=eid<len(graph.edges) or eid>=len(lines):continue
+        e=graph.edges[eid];line=lines[eid]
+        if not line or tuple(line[0])!=tuple(graph.nodes[e[0]]) or tuple(line[-1])!=tuple(graph.nodes[e[1]]):continue
+        desc=next((d for d in graph.manifest["geometry"] if d["first"]<=eid<d["first"]+d["count"]),None)
+        if not desc or proof["way"] not in ways:continue
+        if desc["first"] not in shards:shards[desc["first"]]=read_asset(graph.root,desc)
+        part=shards[desc["first"]];off=eid-desc["first"]
+        if part["version"]!=graph.version or part["first"]!=desc["first"] or part["osmWays"][off]!=proof["way"] or part["lines"][off]!=line:continue
+        receipt=exact_duck_station_projection(code,station,graph.stations,proof,e,line,ways[proof["way"]])
+        if receipt:out[i]=receipt
+    return out
+
+
+def verify_exact_multi_receipt(station,index_entry,proof,receipt,edge,line,way):
+    if list(station[1:])!=[proof["name"],*proof["coordinate"]] or index_entry!=proof["expectedIndex"]:return None
+    if list(edge)!=receipt["edgeRecord"] or edge[4]&30 or edge[0]==edge[1] or edge[2]<=0:return None
+    if way[0]!=receipt["way"] or receipt["lineRef"] not in way[2]:return None
+    j=receipt["segment"]
+    if not 0<=j<len(line)-1 or [list(p) for p in line[j:j+2]]!=receipt["segmentEndpoints"]:return None
+    point=verified_interior_projection(proof["coordinate"],line[j],line[j+1])
+    if not point or list(point[2])!=receipt["projected"]:return None
+    return point[0],receipt["edge"],j,point[1],point[2]
+
+def verified_multi_station_projections(graph,stations,lines):
+    """Exact current physical station receipts; two parallel rails never share a node."""
+    data=json.loads(Path(__file__).with_name("rail-verified-multi-station-projections.json").read_text(encoding="utf8"))
+    if graph.version!=data["graphVersion"] or hashlib.sha256((graph.root/"manifest.json").read_bytes()).hexdigest()!=data["graphManifestSHA"]:return {}
+    if graph.manifest["graph"]["sha256"]!=data["graphSHA"]:return {}
+    desc=graph.manifest.get("lineIdentity",{})
+    if desc.get("sha256")!=data["lineIdentitySHA"]:return {}
+    identity=read_asset(graph.root,desc)
+    if identity.get("version")!=graph.version:return {}
+    ways=duck_line_way_records(identity,{v["way"] for r in data["records"].values() for v in r["receipts"]})
+    out={};shards={}
+    for i,station in enumerate(stations):
+        proof=data["records"].get(station[0])
+        if not proof or not proof["receipts"]:continue
+        verified=[]
+        for r in proof["receipts"]:
+            eid=r["edge"]
+            if not 0<=eid<len(graph.edges) or eid>=len(lines) or r["way"] not in ways:break
+            e=graph.edges[eid];line=lines[eid]
+            if not line or tuple(line[0])!=tuple(graph.nodes[e[0]]) or tuple(line[-1])!=tuple(graph.nodes[e[1]]):break
+            desc=next((d for d in graph.manifest["geometry"] if d["first"]<=eid<d["first"]+d["count"]),None)
+            if not desc:break
+            if desc["first"] not in shards:shards[desc["first"]]=read_asset(graph.root,desc)
+            part=shards[desc["first"]];off=eid-desc["first"]
+            if part["version"]!=graph.version or part["first"]!=desc["first"] or part["osmWays"][off]!=r["way"] or part["lines"][off]!=line:break
+            receipt=verify_exact_multi_receipt(station,graph.stations.get(station[0]),proof,r,e,line,ways[r["way"]])
+            if not receipt:break
+            verified.append(receipt)
+        # An incomplete receipt cannot silently convert a dual-track station to one track.
+        if len(verified)==len(proof["receipts"]) and len({v[1] for v in verified})==len(verified):out[i]=verified
+    return out
+
+def exact_projection_group(receipt):
+    # The original carefully validated 鸭大 single-track receipts remain accepted.
+    return (receipt,) if isinstance(receipt,tuple) else tuple(receipt)
+
+
+def expand_verified_projections(stations,evidence_points,hits,nodes,edges,lines,projection_edges,exact_projections=None):
     """Insert an interior point only for a version-specific approved edge."""
     insertions=defaultdict(dict);projected_hits=defaultdict(list)
     for i,point in evidence_points.items():
-        if hits.get(i):continue # exact existing vertex always preferred
+        if hits.get(i) or i in (exact_projections or {}):continue # a pinned group is checked atomically below
         allowed=projection_edges.get(stations[i][0],())
         candidates=[]
         for eid in allowed:
@@ -738,6 +887,21 @@ def expand_verified_projections(stations,evidence_points,hits,nodes,edges,lines,
         for distance,eid,j,t,coordinate in sorted(candidates)[:8]:
             token=(j,coordinate)
             insertions[eid][token]=t
+            projected_hits[i].append((distance,eid,token))
+    # Exact receipts bypass all proximity-based searches, including nearby
+    # vertices, so the verified interior point must remain on its own edge.
+    for i,receipt in (exact_projections or {}).items():
+        group=exact_projection_group(receipt);accepted=[]
+        for distance,eid,j,t,coordinate in group:
+            if not 0<=eid<len(edges):break
+            a,b,meters,tag,flags=edges[eid];line=lines[eid]
+            if flags&30 or a==b or meters<=0 or not 0<=j<len(line)-1 or tuple(line[0])!=tuple(nodes[a]) or tuple(line[-1])!=tuple(nodes[b]):break
+            verified=verified_interior_projection(stations[i][2:],line[j],line[j+1])
+            if verified!=(distance,t,coordinate):break
+            accepted.append((distance,eid,j,t,coordinate))
+        if not accepted or len(accepted)!=len(group):continue
+        for distance,eid,j,t,coordinate in accepted:
+            token=(j,coordinate);insertions[eid][token]=t
             projected_hits[i].append((distance,eid,token))
     if not insertions:return lines,{}
     expanded=list(lines);original_indices={};projected_indices={}
@@ -758,7 +922,7 @@ def expand_verified_projections(stations,evidence_points,hits,nodes,edges,lines,
         receipts[i]=[{"edge":eid,"segment":token[0],"point":list(token[1])} for distance,eid,token in options]
     return expanded,receipts
 
-def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projection_edges=None,projection_report=None):
+def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projection_edges=None,projection_report=None,exact_projections=None):
     """Subdivide only original operating edges at verified existing vertices.
 
     Keep separate nodes for different original edges, even when their
@@ -781,7 +945,7 @@ def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projectio
         cx,cy=math.floor(point[0]*100),math.floor(point[1]*100)
         for x in range(cx-1,cx+2):
             for y in range(cy-1,cy+2):search[(x,y)].append(i)
-    if not evidence_points:return nodes,edges,lines,{}
+    if not evidence_points and not exact_projections:return nodes,edges,lines,{}
     hits=defaultdict(list)
     for eid,(a,b,meters,tag,flags) in enumerate(edges):
         if flags&30 or a==b or meters<=0:continue
@@ -796,7 +960,7 @@ def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projectio
                 if distance<=80 and (i not in best or (distance,j)<best[i]):
                     best[i]=(distance,j)
         for i,(distance,j) in best.items():hits[i].append((distance,eid,j))
-    lines,projection_receipts=expand_verified_projections(stations,evidence_points,hits,nodes,edges,lines,projection_edges or {})
+    lines,projection_receipts=expand_verified_projections(stations,evidence_points,hits,nodes,edges,lines,projection_edges or {},exact_projections)
     # Bound per-station anchors; a nearby parallel railway remains a possible
     # candidate only after exact operational edge and original vertex checks.
     chosen=defaultdict(set)
@@ -849,7 +1013,7 @@ STATION_GRAPH_ALIASES={
     "WEI":("ICW","成都东","https://zh.wikipedia.org/wiki/成都东站"),
 }
 
-def station_anchors(stations,indexed,nodes,edges,hints,geometry=None,virtual_anchors=None):
+def station_anchors(stations,indexed,nodes,edges,hints,geometry=None,virtual_anchors=None,exact_projections=None):
     """Exact graph anchors; repair only with station identity + native evidence."""
     matches=[];low=set();search=defaultdict(list)
     verified_candidates=defaultdict(set)
@@ -876,6 +1040,13 @@ def station_anchors(stations,indexed,nodes,edges,hints,geometry=None,virtual_anc
                 matches.append(None);continue
             if station and (station.get("name")!=name or physical_distance(station["coordinate"],evidence[1])>150):
                 station=None
+        if exact_projections and i in exact_projections and virtual_anchors and virtual_anchors.get(i):
+            group=exact_projection_group(exact_projections[i]);coordinates={v[4] for v in group}
+            anchors=[n for n in virtual_anchors[i] if n in usable and tuple(nodes[n]) in coordinates]
+            if len(anchors)==len(group) and {tuple(nodes[n]) for n in anchors}==coordinates:
+                # JXF's exact current index is independently checked: its former distant native
+                # vertices are replaced only by the two close, verified original-track projections.
+                matches.append(({"name":name,"coordinate":[lon,lat]},anchors));low.add(i);continue
         if station and station.get("name")==name and physical_distance(station["coordinate"],(lon,lat))<=1500:
             anchors=[n for n in station["candidates"] if 0<=n<len(nodes) and (not (evidence or alias_entry) or n in usable) and physical_distance(nodes[n],station["coordinate"])<=1000]
             if anchors:matches.append((station,anchors));continue

@@ -149,3 +149,7 @@ HQF 红旗渠 class 3: railway news original report on the January 2023 passenge
 ## 2026-12-24: check 120
 
 WHK 威海北 class 3 as a historical reference only (2019 railway police site interview and later government confirmation of the same operating railway facility). Exact current identity matched; no new official 2026 rank asserted.
+
+## 2026-12-24: check 125
+
+NAE 南彭 class 4 as a historical reference only: 2023-07-12 Upstream News on opening freight, reporting the Chongqing North Railway Train Depot information and interviewing named railway officials, preserved in the Phoenix article https://news.ifeng.com/c/8RMBTorRpSJ and its Eastmoney mirror https://wap.eastmoney.com/a/202307122778153595.html. The actual same site remains operating in the 2026 municipal record; no later formal reclassification identified. No new official 2026 class determination is claimed.

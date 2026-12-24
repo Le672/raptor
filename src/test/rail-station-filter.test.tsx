@@ -1062,3 +1062,5 @@ it("uses exact two new Badong and Niuheliang station grades with their proper ev
 it("uses Hongqiqu class three only for its verified exact station identity",async()=>{const lib=await import("../lib/rail-national-stations");expect(lib.railwayStationGrade(["HQF","红旗渠",0,0])).toMatchObject({grade:3,reference:false});expect(lib.railwayStationGrade(["HQF","错误",0,0])).toBeUndefined();});
 
 it("keeps Weihai North class three as a historical exact station reference",async()=>{const lib=await import("../lib/rail-national-stations");expect(lib.railwayStationGrade(["WHK","威海北",0,0])).toMatchObject({grade:3,reference:true});expect(lib.railwayStationGrade(["WHK","威海",0,0])).toBeUndefined();});
+
+it("uses Nanpeng class four only for the documented operating railway station",async()=>{const lib=await import("../lib/rail-national-stations");expect(lib.railwayStationGrade(["NAE","南彭",106.59724,29.36276])).toMatchObject({grade:4,reference:true});expect(lib.railwayStationGrade(["NAE","南彭地铁",0,0])).toBeUndefined();});

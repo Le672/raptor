@@ -22,6 +22,7 @@ const grades = new Map<string, LocatedGrade>();
 const conflicts = new Set<string>();
 // In addition to immutable Wikipedia revisions, explicitly sourced historical media reports remain references, not certified grades.
 const publicGradeReferenceUrls = new Set([
+  "https://news.ifeng.com/c/8RMBTorRpSJ",
   "https://news.bandao.cn/a/179671.html",
   "https://www.thepaper.cn/newsDetail_forward_17442229",
   "https://news.cnnb.com.cn/system/2013/11/10/007898941.shtml",

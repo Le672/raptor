@@ -1,0 +1,511 @@
+{
+  "graphVersion": "202612232121-v1",
+  "graphManifestSHA": "19e85ee3eb2221fab729758f893828e889414a538ee29851be77134a1eb40ce1",
+  "graphSHA": "685f0bef0a7c19bbe21f1b89257cb603723ea90d582f09cf7ba76ec3d53f2b8f",
+  "lineIdentitySHA": "943e9c35518b4ac7d9ea8b5620f4fbfde8b84cc85f5df028ae09bd556fa347d1",
+  "records": {
+    "BAC": {
+      "name": "巴彦高勒",
+      "coordinate": [
+        107.01624,
+        40.33205
+      ],
+      "expectedIndex": null,
+      "sources": [
+        "https://dynamic.12306.cn/mormhweb/kyyyz/heht/201001/t20100124_1170.html",
+        "https://mapcarta.com/N2662698116",
+        "https://www.alszq.gov.cn/attach/0/297a406407814addaf16d29e531f4160.pdf#page=1"
+      ],
+      "receipts": [
+        {
+          "way": 1393752719,
+          "lineRef": "0039",
+          "edge": 140410,
+          "edgeRecord": [
+            469042,
+            469038,
+            1244.3,
+            120,
+            0
+          ],
+          "segment": 1,
+          "segmentEndpoints": [
+            [
+              107.0165634,
+              40.3319838
+            ],
+            [
+              107.0149428,
+              40.327969
+            ]
+          ],
+          "projected": [
+            107.0165598,
+            40.331975
+          ]
+        },
+        {
+          "way": 959736291,
+          "lineRef": "0039",
+          "edge": 140383,
+          "edgeRecord": [
+            469047,
+            469045,
+            1354.42,
+            120,
+            0
+          ],
+          "segment": 2,
+          "segmentEndpoints": [
+            [
+              107.0166216,
+              40.3319767
+            ],
+            [
+              107.0144878,
+              40.3267589
+            ]
+          ],
+          "projected": [
+            107.0166151,
+            40.3319609
+          ]
+        }
+      ]
+    },
+    "BKT": {
+      "name": "边沟",
+      "coordinate": [
+        124.37287,
+        40.72379
+      ],
+      "expectedIndex": null,
+      "sources": [
+        "https://www.12306.cn/mormhweb/kyfw/kyyyz/shenyang/201001/t20100124_1711.html",
+        "https://mapcarta.com/zh/N2662698141",
+        "https://jtt.ln.gov.cn/jtt/zfxxgk/fdzdgknr/jyta/srddbjy/sssjrdychy2023n/2023112718304912518/index.shtml"
+      ],
+      "receipts": [
+        {
+          "way": 200602841,
+          "lineRef": "0241",
+          "edge": 606136,
+          "edgeRecord": [
+            39516,
+            39517,
+            4624.06,
+            0,
+            0
+          ],
+          "segment": 7,
+          "segmentEndpoints": [
+            [
+              124.3729826,
+              40.7237414
+            ],
+            [
+              124.3730751,
+              40.7238674
+            ]
+          ],
+          "projected": [
+            124.3729832,
+            40.7237423
+          ]
+        }
+      ]
+    },
+    "DOP": {
+      "name": "定州东",
+      "coordinate": [
+        115.06906,
+        38.50777
+      ],
+      "expectedIndex": null,
+      "sources": [
+        "https://kyfw.12306.cn/mormhweb/kyyyz/beijing/201001/t20100124_1166.html",
+        "https://mapcarta.com/N8401357513"
+      ],
+      "receipts": [
+        {
+          "way": 1177858672,
+          "lineRef": "3001",
+          "edge": 365565,
+          "edgeRecord": [
+            132771,
+            132769,
+            942.84,
+            350,
+            1
+          ],
+          "segment": 0,
+          "segmentEndpoints": [
+            [
+              115.0653318,
+              38.5047905
+            ],
+            [
+              115.0736171,
+              38.510255
+            ]
+          ],
+          "projected": [
+            115.0693878,
+            38.5074656
+          ]
+        },
+        {
+          "way": 1177858671,
+          "lineRef": "3001",
+          "edge": 365564,
+          "edgeRecord": [
+            132761,
+            132762,
+            872.72,
+            350,
+            1
+          ],
+          "segment": 0,
+          "segmentEndpoints": [
+            [
+              115.0730565,
+              38.5098216
+            ],
+            [
+              115.0653854,
+              38.5047653
+            ]
+          ],
+          "projected": [
+            115.0694269,
+            38.5074292
+          ]
+        }
+      ]
+    },
+    "DVT": {
+      "name": "大堡",
+      "coordinate": [
+        124.24539,
+        40.55124
+      ],
+      "expectedIndex": null,
+      "sources": [
+        "https://kyfw.12306.cn/mormhweb/kyyyz/shenyang/201001/t20100124_1164.html",
+        "https://api.openstreetmap.org/api/0.6/map?bbox=124.242,40.548,124.248,40.554",
+        "https://jtt.ln.gov.cn/jtt/zfxxgk/fdzdgknr/jyta/srddbjy/sssjrdychy2023n/2023112718304912518/index.shtml"
+      ],
+      "receipts": [
+        {
+          "way": 153588463,
+          "lineRef": "0241",
+          "edge": 606128,
+          "edgeRecord": [
+            24680,
+            24678,
+            7234.77,
+            0,
+            0
+          ],
+          "segment": 1,
+          "segmentEndpoints": [
+            [
+              124.2469057,
+              40.5542451
+            ],
+            [
+              124.2451993,
+              40.551282
+            ]
+          ],
+          "projected": [
+            124.2452096,
+            40.5513
+          ]
+        }
+      ]
+    },
+    "QWQ": {
+      "name": "祁阳",
+      "coordinate": [
+        111.8261,
+        26.61247
+      ],
+      "expectedIndex": null,
+      "sources": [
+        "https://kyfw.12306.cn/mormhweb/kyyyz/guangtie/201001/t20100124_1184.html",
+        "https://mapcarta.com/N3975677440",
+        "https://fgw.hunan.gov.cn/fgw/xxgk_70899/xzzfgs11/shgk11/sp11/201701/t20170113_5009491.html"
+      ],
+      "receipts": [
+        {
+          "way": 1307030935,
+          "lineRef": "0073",
+          "edge": 228177,
+          "edgeRecord": [
+            426620,
+            426501,
+            1030.63,
+            200,
+            1
+          ],
+          "segment": 1,
+          "segmentEndpoints": [
+            [
+              111.8261179,
+              26.612452
+            ],
+            [
+              111.8239778,
+              26.6111873
+            ]
+          ],
+          "projected": [
+            111.8261147,
+            26.6124501
+          ]
+        },
+        {
+          "way": 259082245,
+          "lineRef": "0073",
+          "edge": 228044,
+          "edgeRecord": [
+            64639,
+            426500,
+            1024.75,
+            200,
+            1
+          ],
+          "segment": 1,
+          "segmentEndpoints": [
+            [
+              111.8281093,
+              26.6136852
+            ],
+            [
+              111.8260779,
+              26.6124936
+            ]
+          ],
+          "projected": [
+            111.8260812,
+            26.6124956
+          ]
+        }
+      ]
+    },
+    "TIE": {
+      "name": "天府机场",
+      "coordinate": [
+        104.4428,
+        30.31632
+      ],
+      "expectedIndex": null,
+      "sources": [
+        "https://www.sctyzx.gov.cn/scyw/202312/54301809.html",
+        "https://www.caac.gov.cn/XXGK/XXGK/GFXWJ/202301/P020230130321049517480.pdf#page=81"
+      ],
+      "receipts": [
+        {
+          "way": 965436959,
+          "lineRef": "3122",
+          "edge": 71975,
+          "edgeRecord": [
+            229983,
+            328353,
+            7851.64,
+            350,
+            1
+          ],
+          "segment": 1,
+          "segmentEndpoints": [
+            [
+              104.4544298,
+              30.300848
+            ],
+            [
+              104.4301703,
+              30.3334899
+            ]
+          ],
+          "projected": [
+            104.4428928,
+            30.3163714
+          ]
+        },
+        {
+          "way": 1568272321,
+          "lineRef": "3122",
+          "edge": 72431,
+          "edgeRecord": [
+            539920,
+            539921,
+            7852.51,
+            350,
+            1
+          ],
+          "segment": 1,
+          "segmentEndpoints": [
+            [
+              104.4544736,
+              30.3008721
+            ],
+            [
+              104.4302118,
+              30.3335169
+            ]
+          ],
+          "projected": [
+            104.4429365,
+            30.3163956
+          ]
+        }
+      ]
+    },
+    "WVF": {
+      "name": "卫辉南",
+      "coordinate": [
+        114.13266,
+        35.3906
+      ],
+      "expectedIndex": null,
+      "sources": [
+        "https://m.thepaper.cn/newsDetail_forward_17317891",
+        "https://mapcarta.com/N9521570747"
+      ],
+      "receipts": [
+        {
+          "way": 1213248897,
+          "lineRef": "3109",
+          "edge": 336407,
+          "edgeRecord": [
+            390275,
+            194813,
+            4490.16,
+            350,
+            1
+          ],
+          "segment": 0,
+          "segmentEndpoints": [
+            [
+              114.1104062,
+              35.384448
+            ],
+            [
+              114.1576196,
+              35.3966622
+            ]
+          ],
+          "projected": [
+            114.1327997,
+            35.3902412
+          ]
+        },
+        {
+          "way": 1213248896,
+          "lineRef": "3109",
+          "edge": 336406,
+          "edgeRecord": [
+            199753,
+            390274,
+            4490.04,
+            350,
+            1
+          ],
+          "segment": 0,
+          "segmentEndpoints": [
+            [
+              114.1576379,
+              35.396606
+            ],
+            [
+              114.1104279,
+              35.3843869
+            ]
+          ],
+          "projected": [
+            114.1328224,
+            35.3901831
+          ]
+        }
+      ]
+    },
+    "JXF": {
+      "name": "郏县",
+      "coordinate": [
+        113.26441,
+        33.94671
+      ],
+      "expectedIndex": {
+        "name": "郏县",
+        "coordinate": [
+          113.26441,
+          33.94671
+        ],
+        "candidates": [
+          437585,
+          440751
+        ]
+      },
+      "sources": [
+        "https://www.jiaxian.gov.cn/upload/files/2024/12/6723e54600c23cdd484e6b30be3d4516.pdf#page=100"
+      ],
+      "receipts": [
+        {
+          "way": 757255749,
+          "lineRef": "3063",
+          "edge": 291519,
+          "edgeRecord": [
+            437585,
+            403722,
+            21278.02,
+            350,
+            1
+          ],
+          "segment": 0,
+          "segmentEndpoints": [
+            [
+              113.2668236,
+              33.9481723
+            ],
+            [
+              113.2617011,
+              33.9428804
+            ]
+          ],
+          "projected": [
+            113.2650168,
+            33.9463058
+          ]
+        },
+        {
+          "way": 1337012214,
+          "lineRef": "3063",
+          "edge": 292279,
+          "edgeRecord": [
+            403706,
+            440751,
+            34806.66,
+            350,
+            1
+          ],
+          "segment": 111,
+          "segmentEndpoints": [
+            [
+              113.2719314,
+              33.9532881
+            ],
+            [
+              113.261771,
+              33.9428583
+            ]
+          ],
+          "projected": [
+            113.2650834,
+            33.9462585
+          ]
+        }
+      ]
+    }
+  }
+}

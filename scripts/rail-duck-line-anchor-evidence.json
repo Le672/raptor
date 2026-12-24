@@ -1,0 +1,193 @@
+{
+  "graphVersion": "202612232121-v1",
+  "graphManifestSHA": "19e85ee3eb2221fab729758f893828e889414a538ee29851be77134a1eb40ce1",
+  "lineIdentitySHA": "943e9c35518b4ac7d9ea8b5620f4fbfde8b84cc85f5df028ae09bd556fa347d1",
+  "lineRef": "0216",
+  "records": {
+    "DML": {
+      "name": "道清",
+      "coordinate": [
+        126.2827,
+        41.84192
+      ],
+      "edge": 619382,
+      "way": 229569746,
+      "edgeRecord": [
+        406930,
+        406925,
+        653.91,
+        70,
+        0
+      ],
+      "segment": 1,
+      "segmentEndpoints": [
+        [
+          126.2828185,
+          41.841505
+        ],
+        [
+          126.2829638,
+          41.8418917
+        ]
+      ],
+      "projected": [
+        126.2829545,
+        41.8418669
+      ],
+      "lineRef": "0216",
+      "sources": [
+        "https://www.cbs.gov.cn/bsszfsjb/sq/lswh/201808/t20180815_352531.html",
+        "https://www.thepaper.cn/newsDetail_forward_26348293",
+        "https://jl.cri.cn/2026-12-11/0b6a2b51-1db2-420a-bbfe-e2bde73d6851.html"
+      ]
+    },
+    "GYL": {
+      "name": "菇园",
+      "coordinate": [
+        126.23825,
+        41.80117
+      ],
+      "edge": 619377,
+      "way": 229569745,
+      "edgeRecord": [
+        406950,
+        406959,
+        616.02,
+        70,
+        0
+      ],
+      "segment": 2,
+      "segmentEndpoints": [
+        [
+          126.2372525,
+          41.8008952
+        ],
+        [
+          126.2381618,
+          41.8013096
+        ]
+      ],
+      "projected": [
+        126.2381427,
+        41.8013009
+      ],
+      "lineRef": "0216",
+      "sources": [
+        "https://www.governbond.org.cn/uploadFiles/22/attachFiles/202307/361716bb-b483-475a-873c-393e203d44f6.pdf#page=10",
+        "https://static.cninfo.com.cn/finalpage/2009-09-29/57106372.PDF#page=20",
+        "https://jl.cri.cn/2026-12-11/0b6a2b51-1db2-420a-bbfe-e2bde73d6851.html"
+      ]
+    },
+    "LIL": {
+      "name": "林子头",
+      "coordinate": [
+        126.59375,
+        41.94868
+      ],
+      "edge": 621558,
+      "way": 669602081,
+      "edgeRecord": [
+        85816,
+        79858,
+        3804.55,
+        70,
+        0
+      ],
+      "segment": 8,
+      "segmentEndpoints": [
+        [
+          126.5916845,
+          41.9509679
+        ],
+        [
+          126.5938037,
+          41.9486786
+        ]
+      ],
+      "projected": [
+        126.5937856,
+        41.9486982
+      ],
+      "lineRef": "0216",
+      "sources": [
+        "https://www.cbs.gov.cn/bsszfsjb/sq/lswh/201808/t20180815_352531.html",
+        "https://www.thepaper.cn/newsDetail_forward_26348293",
+        "https://jl.cri.cn/2026-12-11/0b6a2b51-1db2-420a-bbfe-e2bde73d6851.html"
+      ]
+    },
+    "LXL": {
+      "name": "老营",
+      "coordinate": [
+        126.34789,
+        41.87724
+      ],
+      "edge": 619386,
+      "way": 229569746,
+      "edgeRecord": [
+        318548,
+        318540,
+        841.72,
+        70,
+        0
+      ],
+      "segment": 0,
+      "segmentEndpoints": [
+        [
+          126.3421305,
+          41.8767351
+        ],
+        [
+          126.3479414,
+          41.8770981
+        ]
+      ],
+      "projected": [
+        126.3479062,
+        41.8770959
+      ],
+      "lineRef": "0216",
+      "sources": [
+        "https://www.cbs.gov.cn/bsszfsjb/sq/lswh/201808/t20180815_352531.html",
+        "https://www.thepaper.cn/newsDetail_forward_26348293",
+        "https://jl.cri.cn/2026-12-11/0b6a2b51-1db2-420a-bbfe-e2bde73d6851.html"
+      ]
+    },
+    "SWL": {
+      "name": "松岭",
+      "coordinate": [
+        126.71981,
+        41.89496
+      ],
+      "edge": 621500,
+      "way": 305820177,
+      "edgeRecord": [
+        79834,
+        374610,
+        821.03,
+        70,
+        0
+      ],
+      "segment": 9,
+      "segmentEndpoints": [
+        [
+          126.7198073,
+          41.8949033
+        ],
+        [
+          126.7207729,
+          41.895072
+        ]
+      ],
+      "projected": [
+        126.7198268,
+        41.8949067
+      ],
+      "lineRef": "0216",
+      "sources": [
+        "https://www.cbs.gov.cn/bsszfsjb/sq/lswh/201808/t20180815_352531.html",
+        "https://jl.cri.cn/2026-12-11/0b6a2b51-1db2-420a-bbfe-e2bde73d6851.html",
+        "https://www.thepaper.cn/newsDetail_forward_26348293"
+      ]
+    }
+  }
+}

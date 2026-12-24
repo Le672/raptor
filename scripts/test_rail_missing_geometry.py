@@ -289,6 +289,24 @@ class TestMissing(unittest.TestCase):
             root=Path(temp);(root/"manifest.json").write_text("{}")
             self.assertEqual(projection_edges_for_graph(SimpleNamespace(version="202612212122-v1",root=root)),{})
             self.assertEqual(projection_edges_for_graph(SimpleNamespace(version="other",root=root)),{})
+    def test_recertified_current_projection_edges_are_independently_pinned(self):
+        from rail_missing_geometry import projection_edges_for_graph, PROJECTION_CURRENT_EDGE_EVIDENCE, PROJECTION_CURRENT_MANIFEST_SHA256
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        self.assertEqual(len(PROJECTION_CURRENT_EDGE_EVIDENCE),17)
+        self.assertEqual(sum(map(len,PROJECTION_CURRENT_EDGE_EVIDENCE.values())),30)
+        self.assertEqual(PROJECTION_CURRENT_EDGE_EVIDENCE["YKE"],frozenset((83581,83585)))
+        self.assertEqual(PROJECTION_CURRENT_EDGE_EVIDENCE["BGH"],frozenset((556569,556614)))
+        for code in ("LIJ","JXF","GZA","TIE","YQL"):
+            self.assertNotIn(code,PROJECTION_CURRENT_EDGE_EVIDENCE)
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp); (root/"manifest.json").write_text("{}")
+            self.assertEqual(projection_edges_for_graph(SimpleNamespace(version="202612232121-v1",root=root)),{})
+            with patch("rail_missing_geometry.hashlib.sha256") as mock:
+                mock.return_value.hexdigest.return_value=PROJECTION_CURRENT_MANIFEST_SHA256
+                self.assertEqual(projection_edges_for_graph(SimpleNamespace(version="202612232121-v1",root=root)),PROJECTION_CURRENT_EDGE_EVIDENCE)
+                self.assertEqual(projection_edges_for_graph(SimpleNamespace(version="202612212122-v1",root=root)),{})
+                self.assertEqual(projection_edges_for_graph(SimpleNamespace(version="later",root=root)),{})
     def test_projection_requires_authorized_matching_operating_edge_and_80m(self):
         from rail_missing_geometry import split_verified_station_vertices
         from rail_service_grades import physical_distance
