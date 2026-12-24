@@ -121,3 +121,7 @@ Three precise additional grades: LVU 龙泉市3 and QYU 庆元3 (2022 Shanghai r
 ## 2026-12-24: checks 85–87
 
 LWJ 绿化 class 2 from the 2024 official railway news original (same railway station identity). HIM 黑井, JJW 江津, SMM 三家寨, YWX 原林 are precise current passenger-halt statuses, independently checked against the current fare-mile table and operation reporting. Historical numeric technical grades are not inferred from current ticketing status. Other advisory findings excluded.
+
+## 2026-12-24: checks 88–93
+
+COW 长寿北2 and AJM 元江4 are source-indexed government/public station-profile references (original webpages could not be directly read; corroborating identity material is retained separately). JZH 金寨4 is a dated historical Xinhua site report plus current same-facility identity, not a fresh 2026 official rating. WAM 威箐 and JPW 甲猫 are current passenger-halt references corroborated by the rail fare-mile table and operation evidence; neither receives inferred numeric grade.

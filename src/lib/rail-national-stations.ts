@@ -22,6 +22,9 @@ const grades = new Map<string, LocatedGrade>();
 const conflicts = new Set<string>();
 // In addition to immutable Wikipedia revisions, explicitly sourced historical media reports remain references, not certified grades.
 const publicGradeReferenceUrls = new Set([
+  "https://www.cqcs.gov.cn/bm/qjtj_75259/zwgk_73772/zfxxgkml_bm2/ggqsydw_433588/202312/t20231205_12653411.html",
+  "https://www.xinhuanet.com/politics/2018-07/01/c_1123062898.htm",
+  "https://zixun.kunming.cn/c/5970911.shtml",
   "https://www.cnr.cn/sxpd/dqzs/20210922/t20210922_525610179.shtml",
   "https://k.sina.com.cn/article_7037010881_1a37043c102001rkkk.html",
   "https://shandong-chorography.org/database/c2/section/6/article/245/",
@@ -161,7 +164,7 @@ const statusConflicts = new Set<string>();
 // fare-mile report and actual service in the verified roster. The evidence
 // concerns passenger station status only, never numeric technical grade.
 const dualHaltSources = new Map(dualHaltEvidence.rows.filter(row=>/^https:\/\/www\.12306\.cn\/mormhweb\/kyyyz\/[a-z_]+\/201001\/t20100124_\d+\.html$/.test(row.officialSource)&&/^https:\/\/(?:www\.)?jprailfan\.com\//.test(row.currentCrossReference)&&row.trains.length>0).map(row=>[identity(row.code,row.name),row.officialSource]));
-const exactPassengerHaltReferences = new Map<string,string>([["AHT/叆河", "https://www.jprailfan.com/tools/stat/index.php?linename=%E5%87%A4%E4%B8%8A%E7%BA%BF"], ["VGT/天桥沟", "https://www.jprailfan.com/toolst/stat/index.php?provname=%E8%BE%BD%E5%AE%81"], ["SIL/水洞", "https://news.cnjiwang.com/jwyc/202407/3864763.html"], ["GSL/果松", "https://news.cnjiwang.com/jwyc/202407/3864763.html"], ["HBL/黄柏", "https://news.cnjiwang.com/jwyc/202407/3864763.html"], ["HIM/黑井", "https://www.jprailfan.com/toolst/stat/index.php?statinfo=48083"], ["JJW/江津", "https://www.jprailfan.com/tools/stat/index.php?emphstat=%E8%B5%84%E4%B8%AD&linename=%E6%88%90%E6%B8%9D%E7%BA%BF"], ["SMM/三家寨", "https://www.jprailfan.com/toolst/stat/index.php?statinfo=50173"], ["YWX/原林", "https://jprailfan.com/tools/stat/?emphstat=%E5%93%88%E8%BE%BE&linename=%E7%89%99%E6%9E%97%E7%BA%BF"]]);
+const exactPassengerHaltReferences = new Map<string,string>([["AHT/叆河", "https://www.jprailfan.com/tools/stat/index.php?linename=%E5%87%A4%E4%B8%8A%E7%BA%BF"], ["VGT/天桥沟", "https://www.jprailfan.com/toolst/stat/index.php?provname=%E8%BE%BD%E5%AE%81"], ["SIL/水洞", "https://news.cnjiwang.com/jwyc/202407/3864763.html"], ["GSL/果松", "https://news.cnjiwang.com/jwyc/202407/3864763.html"], ["HBL/黄柏", "https://news.cnjiwang.com/jwyc/202407/3864763.html"], ["HIM/黑井", "https://www.jprailfan.com/toolst/stat/index.php?statinfo=48083"], ["JJW/江津", "https://www.jprailfan.com/tools/stat/index.php?emphstat=%E8%B5%84%E4%B8%AD&linename=%E6%88%90%E6%B8%9D%E7%BA%BF"], ["SMM/三家寨", "https://www.jprailfan.com/toolst/stat/index.php?statinfo=50173"], ["YWX/原林", "https://jprailfan.com/tools/stat/?emphstat=%E5%93%88%E8%BE%BE&linename=%E7%89%99%E6%9E%97%E7%BA%BF"], ["WAM/威箐", "https://www.jprailfan.com/toolst/stat/index.php?statinfo=49555"], ["JPW/甲猫", "https://www.jprailfan.com/toolst/stat/index.php?provname=%E8%B4%B5%E5%B7%9E"]]);
 for (const [code, name, status, source] of stationStatuses) {
   if (!/^[A-Z]{3}$/.test(code) || !name ||
       !Object.prototype.hasOwnProperty.call(stationGradeStatusLabels, status) ||
