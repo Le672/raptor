@@ -137,3 +137,7 @@ ZQH 庄桥 class 3 remains reference only: the 2013 Ningbo railway construction 
 ## 2026-12-24: check 105
 
 OLH 乐清东 class 4 (government yearbook records the renaming of the existing 绅坊 station, grade confirmed); SVS 三明 class 3 (2021 district media center account of the new 南龙 railway facility, distinct from SMS old 三明 station). Current exact station code and coordinates verified; unrelated station grades unchanged.
+
+## 2026-12-24: checks 108–109
+
+BBN 巴东 class 2 retained as reference: the 2022 official renaming notice for the new high-speed station (previous 巴东北) and post-opening Enshi newspaper account, whose PDF text extraction has limitations. No fresh current formal rank claimed; 野三关 remains a separate historic station. LKT 牛河梁 class 3 is directly supported by a 2021 China Railway official original article and exact operating identity; contradictory unsourced claims not used.
