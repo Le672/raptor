@@ -145,3 +145,7 @@ BBN 巴东 class 2 retained as reference: the 2022 official renaming notice for 
 ## 2026-12-24: check 119
 
 HQF 红旗渠 class 3: railway news original report on the January 2023 passenger opening, independently supported by Linzhou public records and exact existing railway station identity. No unrelated station grade inferred.
+
+## 2026-12-24: check 120
+
+WHK 威海北 class 3 as a historical reference only (2019 railway police site interview and later government confirmation of the same operating railway facility). Exact current identity matched; no new official 2026 rank asserted.

@@ -1060,3 +1060,5 @@ it("uses the two newly documented exact grades OLH and SVS, distinct from old sa
 it("uses exact two new Badong and Niuheliang station grades with their proper evidence levels",async()=>{const lib=await import("../lib/rail-national-stations");for(const [code,name,grade,reference] of [["BBN", "巴东", 2, true], ["LKT", "牛河梁", 3, false]] as const){expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});expect(lib.railwayStationGrade([code,"错误",0,0])).toBeUndefined();}});
 
 it("uses Hongqiqu class three only for its verified exact station identity",async()=>{const lib=await import("../lib/rail-national-stations");expect(lib.railwayStationGrade(["HQF","红旗渠",0,0])).toMatchObject({grade:3,reference:false});expect(lib.railwayStationGrade(["HQF","错误",0,0])).toBeUndefined();});
+
+it("keeps Weihai North class three as a historical exact station reference",async()=>{const lib=await import("../lib/rail-national-stations");expect(lib.railwayStationGrade(["WHK","威海北",0,0])).toMatchObject({grade:3,reference:true});expect(lib.railwayStationGrade(["WHK","威海",0,0])).toBeUndefined();});
