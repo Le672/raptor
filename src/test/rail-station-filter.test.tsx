@@ -1027,3 +1027,11 @@ it('matches nine new exact station grades and five stronger-source grades or rev
   expect(lib.railwayStationGrade([code,'错误站名',0,0])).toBeUndefined();
  }
 });
+
+it('checks seven new and five reviewed precise station grades while preserving historical reference labels',async()=>{
+ const lib=await import('../lib/rail-national-stations');
+ for(const [code,name,grade,reference] of [["ZZY","子洲",4,false],["EHQ","新化",3,true],["YEB","依兰",3,false],["UNY","礼泉南",3,false],["FPY","富平",3,false],["CUL","长白山",3,true],["TVW","潼南",3,false],["SPF","商丘南",3,false],["BNN","野三关",3,false],["EUG","兴国",3,false],["RWQ","岳阳南",4,true],["SAY","三原",3,false]] as const){
+  expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});
+  expect(lib.railwayStationGrade([code,'错误站名',0,0])).toBeUndefined();
+ }
+});

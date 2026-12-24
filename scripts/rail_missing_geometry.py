@@ -17,6 +17,7 @@ from datetime import date, timedelta
 from rail_national_corridor import BuildGraph, bounded_distances, samples
 from rail_service_grades import physical_distance, service_grade, read_asset
 from rail_passenger_anchors import passenger_station_index, restrict_routing_matches, VERIFIED_PASSENGER_CORRIDORS, select_verified_passenger_route
+from rail_history_prior_guard import verified_graph_scope, reject_verified_bad_prior
 
 # In the integrity-checked 2026-12-21 OSM snapshot, these two standard-
 # gauge electrified crossover ways were verified directly against public OSM
@@ -189,6 +190,7 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
     report=Counter(); groups=defaultdict(list); meta={}
     if not any(len(t[3])<len(t[2])-1 or -1 in t[3] for t in trains):return meta,report
     graph=BuildGraph(network)
+    history_guard_scope=verified_graph_scope(graph)
     changes=correct_station_coordinates(stations,graph.stations)
     if station_corrections is not None:station_corrections.update(changes)
     history={}
@@ -322,6 +324,16 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
                       set(active_matches[p][1]),set(active_matches[q][1]),prior,max(v[2] for v in eligible))
                 if not path:
                     uncertain.extend(eligible);continue
+                kept=[]
+                for tr,i,limit in eligible:
+                    if reject_verified_bad_prior(history_guard_scope,native_prior["feedDate"],(tuple(stations[p][:2]),tuple(stations[q][:2]),profile),prior,path,ids,(tr[0],tr[4])):
+                        # The historic evidence is demonstrably wrong here. Use
+                        # the current continuous railway corridor but retain the
+                        # original ambiguity disclosure, never certify it by prior.
+                        uncertain.append((tr,i,limit));report["rejectedVerifiedHistoricFreightPrior"]+=1
+                    else:kept.append((tr,i,limit))
+                if not kept:continue
+                eligible=kept
                 key=tuple(path)
                 if key not in chosen:chosen[key]=[coords,[]]
                 chosen[key][1].extend(eligible)
