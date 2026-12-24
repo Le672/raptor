@@ -603,6 +603,10 @@ STATION_EVIDENCE={
  "YOH":("叶榭",(121.3249853,30.9421696),"https://www.openstreetmap.org/node/7171384792"),
 }
 
+# Use the same verified identity registry as graph generation and clients.
+from rail_station_identity import RECORDS as VERIFIED_STATION_IDENTITIES
+STATION_EVIDENCE.update({code:(row["name"],tuple(row["coordinate"]),row["sources"][0]) for code,row in VERIFIED_STATION_IDENTITIES.items()})
+
 # Only replace a feed location independently proven wrong; never modify an
 # unrelated/new unverified location or trust a contradictory same-name index.
 EXTERNAL_BAD_FEED_COORDINATES={
@@ -613,6 +617,7 @@ EXTERNAL_BAD_FEED_COORDINATES={
     "YRO":(96.50782,37.28608),
     "XQH":(121.38947,31.02607),
     "XZH":(121.38086,31.11301),
+    "SOP":(116.65118,40.12886),  # Previously the same-name Beijing metro station.
 }
 
 def correct_station_coordinates(stations,indexed):
@@ -638,7 +643,7 @@ def correct_station_coordinates(stations,indexed):
 
 # Each entry is an independently verified same-code, same-name operating
 # station. Do not extend by geographic proximity alone. In particular GZA
-# (广清场) and GBA (国铁场) must not be conflated; NAM is unresolved.
+# (广清场) and GBA (国铁场) must not be conflated.
 VIRTUAL_ANCHOR_EVIDENCE=frozenset((
     "DOP","GGN","TIE","YKE","YZF","NEE","WRQ","JXF","LZA","LVO","UDP",
     "HRJ","JHQ","MYX","MTX","TOO","GSW","MEW","TIW","MUW","YCW","LNW","YQL","WEI",
@@ -651,7 +656,7 @@ VIRTUAL_ANCHOR_EVIDENCE=frozenset((
 # release, with each original OSM way's lineIdentity verified separately.
 PROJECTION_MANIFEST_VERSION="202612212122-v1"
 PROJECTION_MANIFEST_SHA256="4c8b92a4c7330b81f351420d37b25951a9fd115b048f539f8e5677839c976bdf"
-STRICT_EDGE_ANCHOR_CODES=frozenset(EXTERNAL_BAD_FEED_COORDINATES)|frozenset(("BGH","CWH","MIH","TVH","REH","YOH"))
+STRICT_EDGE_ANCHOR_CODES=frozenset(EXTERNAL_BAD_FEED_COORDINATES)|frozenset(("BGH","CWH","MIH","TVH","REH","YOH","JXF"))
 PROJECTION_EDGE_EVIDENCE={
     "BGH":frozenset([556407,556452]),  # 金山0630 ways544350249/561150793
     "CWH":frozenset([559306]),  # 金山0630 way454885887

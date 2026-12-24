@@ -16,6 +16,7 @@ import sys
 import time
 
 from rail_line_operating_speeds import way_identity
+from rail_station_identity import exact_identity, constrain_named_candidates
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--pbf', nargs='+', required=True)
@@ -142,7 +143,20 @@ for station in official:
     else:
         train_only = [node for node in candidates if node['tags'].get('train') == 'yes']
         if train_only: candidates = train_only
-    if candidates and not any(km(a['coordinate'], b['coordinate']) > 1.5 for a in candidates for b in candidates):
+    old = fallback['stations'].get(code)
+    verified = exact_identity(code, name)
+    candidates = constrain_named_candidates(code,name,candidates,old,referenced)
+    if verified:
+        # A missing OSM station object does not erase an independently verified
+        # passenger facility. Its original identity and coordinate are retained;
+        # its anchors below still require the verified operating railway.
+        matched[code] = {'name':name,'coordinate':verified['coordinate'],
+                         'osmNodes':[node['id'] for node in candidates if node['kind']=='node'],
+                         'osmWays':[node['id'] for node in candidates if node['kind']=='way'],
+                         'osmRelations':[node['id'] for node in candidates if node['kind']=='relation'],
+                         'source':verified['sources'][0], 'verifiedLineRefs':verified['lineRefs'],
+                         'coordinateSnapshotAt':min(source['snapshotAt'] for source in sources)}
+    elif candidates and not any(km(a['coordinate'], b['coordinate']) > 1.5 for a in candidates for b in candidates):
         candidates.sort(key=lambda node: node['id'])
         selected = candidates[0]
         matched[code] = {'name': name, 'coordinate': selected['coordinate'], 'osmNodes': [node['id'] for node in candidates if node['kind'] == 'node'],
@@ -180,6 +194,17 @@ for station in official:
                     separation = km(point, coordinates[node])
                     if separation <= 2: nearby.append((separation, node))
         nearby.sort()
+        verified = exact_identity(code,name)
+        if verified:
+            # Do not snap a verified station to a nearby but unrelated railway.
+            required_refs=set(verified["lineRefs"])
+            def same_line(node):
+                return node in main_nodes and any(
+                    not ways[way]["tags"].get("service")
+                    and not ways[way]["tags"].get("usage") in {"industrial","military","test"}
+                    and bool(required_refs.intersection(way_identity(ways[way]["tags"])[1]))
+                    for way in node_ways[node])
+            nearby=[pair for pair in nearby if same_line(pair[1])]
         preferred = [pair for pair in nearby if pair[1] in main_nodes]
         if preferred: nearby = preferred
         # Separate nearby parallel tracks remain separate candidates. Candidates

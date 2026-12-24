@@ -170,10 +170,9 @@ it("loads reviewed station grades and separate passenger-halt statuses without c
     expect(lib.railwayStationGradeStatus([code,name,0,0])).toMatchObject({status:"passenger-halt-reference"});
     expect(lib.railwayStationGradeStatus([code,`非${name}`,0,0])).toBeUndefined();
   }
-  for (const [code,name] of [["HIM","黑井"]] as const) {
-    expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();
-    expect(lib.railwayStationGradeStatus([code,name,0,0])).toBeUndefined();
-  }
+  expect(lib.railwayStationGrade(["HIM","黑井",0,0])).toBeUndefined();
+  expect(lib.railwayStationGradeStatus(["HIM","黑井",0,0])).toMatchObject({status:"passenger-halt-reference"});
+  expect(lib.railwayStationGradeStatus(["HIM","非黑井",0,0])).toBeUndefined();
   const stations: NationalStation[] = [["PGX","盘古",123,52],["WIM","瓦窑田",104,25],["AAA","无记录",0,0]];
   const model=lib.stationDisplayModel({...fixture,stations,trains:[]},date);
   expect(model.byMode.get("grade-status-passenger-halt-reference")?.map(s=>s[0])).toEqual(["PGX"]);
@@ -1047,3 +1046,5 @@ it("matches eight precise additional station identities, two source upgrades and
  for(const [code,name,grade,reference] of [["EMQ", "溆浦南", 3, false], ["DWT", "登沙河", 3, false], ["LVU", "龙泉市", 3, false], ["QYU", "庆元", 3, false], ["LIY", "临潼", 4, true], ["ASY", "永寿", 3, false]] as const){expect(lib.railwayStationGrade([code,name,0,0])).toMatchObject({grade,reference});expect(lib.railwayStationGrade([code,"错误",0,0])).toBeUndefined();}
  for(const [code,name,status] of [["AHT", "叆河", "passenger-halt-reference"], ["VGT", "天桥沟", "passenger-halt-reference"], ["SIL", "水洞", "passenger-halt-reference"], ["GSL", "果松", "passenger-halt-reference"], ["HBL", "黄柏", "passenger-halt-reference"]] as const){expect(lib.railwayStationGradeStatus([code,name,0,0])).toMatchObject({status});expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();expect(lib.railwayStationGradeStatus([code,"错误",0,0])).toBeUndefined();}
 });
+
+it("uses the exact Luhua technical grade and four passenger-use statuses",async()=>{const lib=await import("../lib/rail-national-stations");expect(lib.railwayStationGrade(["LWJ","绿化",0,0])).toMatchObject({grade:2,reference:false});expect(lib.railwayStationGrade(["LWJ","错误",0,0])).toBeUndefined();for(const [code,name,status] of [["HIM", "黑井", "passenger-halt-reference"], ["JJW", "江津", "passenger-halt-reference"], ["SMM", "三家寨", "passenger-halt-reference"], ["YWX", "原林", "passenger-halt-reference"]] as const){expect(lib.railwayStationGradeStatus([code,name,0,0])).toMatchObject({status});expect(lib.railwayStationGrade([code,name,0,0])).toBeUndefined();expect(lib.railwayStationGradeStatus([code,"错误",0,0])).toBeUndefined();}});

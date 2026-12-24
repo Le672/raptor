@@ -13,6 +13,9 @@ on:
       - 'scripts/rail_missing_geometry.py'
       - 'scripts/rail_missing_router.cpp'
       - 'scripts/test_rail_missing_geometry.py'
+      - 'scripts/rail_station_identity.py'
+      - 'scripts/test_rail_station_identity.py'
+      - 'src/data/rail-station-identity-overrides.json'
       - 'scripts/test_rail_route_crossovers.py'
       - 'scripts/rail_passenger_anchors.py'
       - 'scripts/test_rail_passenger_anchors.py'
@@ -46,6 +49,7 @@ jobs:
           python -m unittest discover -s scripts -p test_build_rail_national.py
           python -m unittest discover -s scripts -p test_rail_national_corridor.py
           python -m unittest discover -s scripts -p test_rail_missing_geometry.py
+          python -m unittest discover -s scripts -p test_rail_station_identity.py
           python -m unittest discover -s scripts -p test_rail_route_crossovers.py
           python -m unittest discover -s scripts -p test_rail_passenger_anchors.py
           python -m unittest discover -s scripts -p test_rail_history_prior_guard.py

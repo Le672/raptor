@@ -117,3 +117,7 @@ Ten precise new grades: CNG 茶陵南4, TOK 桃村北3, BLT 八里甸子4 (railw
 ## 2026-12-24: checks 74–81
 
 Three precise additional grades: LVU 龙泉市3 and QYU 庆元3 (2022 Shanghai railway operator interview), ASY 永寿3 (2025 railway original report; not 永寿西). EMQ 溆浦南3 and DWT 登沙河3 retain their grades with stronger government and station police published sources. LIY 临潼3→4 reference per 2021 report of the 2017 downgrade. AHT 叆河, VGT 天桥沟, SIL 水洞, GSL 果松, HBL 黄柏 receive passenger-use status only, not a technical grade. Advisory-only sources excluded. Previous sources: EMQ https://zh.wikipedia.org/w/index.php?oldid=95342336, DWT https://zh.wikipedia.org/w/index.php?oldid=87274050, LIY https://zh.wikipedia.org/w/index.php?oldid=93894450.
+
+## 2026-12-24: checks 85–87
+
+LWJ 绿化 class 2 from the 2024 official railway news original (same railway station identity). HIM 黑井, JJW 江津, SMM 三家寨, YWX 原林 are precise current passenger-halt statuses, independently checked against the current fare-mile table and operation reporting. Historical numeric technical grades are not inferred from current ticketing status. Other advisory findings excluded.

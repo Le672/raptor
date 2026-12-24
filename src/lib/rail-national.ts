@@ -1,6 +1,7 @@
 import { referencedPassengerOperator } from "./nonbureau-operator";
 import { isGuangdongIntercity, requiresBureauAliasRoute, type BureauRouteStop } from "./rail-bureau";
 import type { Coordinate } from "./train-position";
+import { correctedScheduleStation } from "./rail-station-identity";
 
 export type NationalStation = [code: string, name: string, longitude: number, latitude: number];
 type Stop = [station: number, arrival: number, departure: number];
@@ -73,7 +74,8 @@ export function parseNationalTimetable(data: unknown): NationalTimetable {
     || value.rosterCoverage !== undefined && (!Array.isArray(value.rosterCoverage) || !value.rosterCoverage.every(day => day && typeof day.date === "string" && (day.missingTimetableCount === null || Number.isInteger(day.missingTimetableCount) && day.missingTimetableCount >= 0) && Array.isArray(day.missingTimetableSample) && day.missingTimetableSample.every(code => typeof code === "string")))
     || value.officialSupplement !== undefined && (!value.officialSupplement || ![value.officialSupplement.attempted, value.officialSupplement.added, value.officialSupplement.failed].every(count => Number.isInteger(count) && count >= 0))) throw new Error("全国时刻表格式异常");
   if (value.freshness !== undefined && (!value.freshness || !Number.isInteger(value.freshness.feedAgeDays) || value.freshness.feedAgeDays < 0 || typeof value.freshness.feedOlderThanTwoDays !== "boolean")) throw new Error("全国时刻表日期信息异常");
-  return value;
+  const stations=value.stations.map(correctedScheduleStation);
+  return stations.some((row,i)=>row!==value.stations[i])?{...value,stations}:value;
 }
 
 export const beijingDay = (now: number) => new Date(now + 8 * 3600_000).toISOString().slice(0, 10);

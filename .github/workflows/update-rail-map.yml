@@ -42,6 +42,7 @@ jobs:
         run: |
           python -m pip install -r scripts/requirements-rail-network.txt Pillow==12.2.0
           python -m unittest discover -s scripts -p test_rail_map_refresh.py
+          python -m unittest discover -s scripts -p test_rail_station_identity.py
       - name: Rebuild and validate the weekly railway map
         id: rail-map
         run: bash scripts/refresh-rail-map.sh generate

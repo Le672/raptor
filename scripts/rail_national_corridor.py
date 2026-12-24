@@ -162,7 +162,8 @@ class BuildGraph:
                 if payload["version"]!=self.version or payload["first"]!=len(rows) or len(payload[kind])!=part["count"]:
                     raise ValueError("invalid graph shard")
                 rows.extend(payload[kind])
-        self.stations=self.graph["stations"]
+        from rail_station_identity import corrected_graph_stations
+        self.stations=corrected_graph_stations(self.graph["stations"],self.version,self.manifest["graph"]["sha256"],self.nodes,self.edges)
 
     @lru_cache(maxsize=30)
     def geometry(self,idx):

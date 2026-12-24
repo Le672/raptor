@@ -1,4 +1,5 @@
 import { distanceKm } from "./train-position";
+import { correctedGraphStationIndex } from "./rail-station-identity";
 import type { Coordinate, RailwayMapData, RailwayRoute, TrainJourney } from "./train-position";
 
 export type NetworkAsset = { file: string; bytes: number; sha256: string };
@@ -70,7 +71,7 @@ export async function loadRailNetworkStations() {
   const manifest = await loadRailNetworkManifest();
   const raw = await readAsset(manifest.graph.file, manifest.graph) as SplitGraph;
   if (raw.version !== manifest.version || !raw.stations) throw new Error("铁路车站索引不完整");
-  return Object.entries(raw.stations).flatMap(([code, station]) =>
+  return Object.entries(correctedGraphStationIndex(raw.stations,manifest.version,manifest.graph.sha256)).flatMap(([code, station]) =>
     /^[A-Z]{3}$/.test(code) && station.coordinate?.length === 2 && station.coordinate.every(Number.isFinite)
       ? [{ code, name: station.name, coordinate: station.coordinate }] : []);
 }
@@ -135,7 +136,7 @@ export async function loadClassifiedRailGeometry(
 async function loadGraph(manifest: RailwayNetworkManifest): Promise<RailwayNetworkGraph> {
   const raw = await readAsset(manifest.graph.file, manifest.graph) as RailwayNetworkGraph | SplitGraph;
   if (raw.version !== manifest.version) throw new Error("铁路图版本不一致");
-  if ("nodes" in raw && Array.isArray(raw.nodes)) return raw;
+  if ("nodes" in raw && Array.isArray(raw.nodes)) return {...raw,stations:correctedGraphStationIndex(raw.stations,manifest.version,manifest.graph.sha256)};
   const split = raw as SplitGraph;
   if (!Array.isArray(split.nodeFiles) || !Array.isArray(split.edgeFiles)) throw new Error("铁路图分片索引不完整");
   const readParts = async (parts: GraphPart[], key: "nodes" | "edges", limit: number) => {
@@ -154,7 +155,7 @@ async function loadGraph(manifest: RailwayNetworkManifest): Promise<RailwayNetwo
     return rows;
   };
   const [nodes, edges] = await Promise.all([readParts(split.nodeFiles, "nodes", 1500000), readParts(split.edgeFiles, "edges", 2000000)]);
-  return { schema: 1, version: raw.version, nodes, edges, stations: split.stations };
+  return { schema: 1, version: raw.version, nodes, edges, stations: correctedGraphStationIndex(split.stations,manifest.version,manifest.graph.sha256) };
 }
 export function indexRailwayGraph(graph: RailwayNetworkGraph): IndexedGraph {
   if (!Array.isArray(graph.nodes) || !Array.isArray(graph.edges) || !graph.stations || graph.nodes.length > 1500000 || graph.edges.length > 2000000) throw new Error("铁路连接索引不完整");
