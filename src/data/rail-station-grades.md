@@ -129,3 +129,11 @@ COW 长寿北2 and AJM 元江4 are source-indexed government/public station-prof
 ## 2026-12-24: checks 94, 100 and 101
 
 MJM 墨江 class 4 from railway-related contemporary report; HKH 黄山 class 2 from government environmental supervision site inspection (Tunxi existing station, not 黄山北); NDG 南城 class 4 from a 2024 railway station report, exact actual passenger station identity. MHM 磨憨 class 2 from the 2021 source retained as historical reference only. WTO 乌图美仁 passenger-use status corroborated with the current fare-mile table and actual station entity; numerical technical rating remains unassigned. Advisory-only records excluded.
+
+## 2026-12-24: check 104
+
+ZQH 庄桥 class 3 remains reference only: the 2013 Ningbo railway construction authority published reply corroborated by 2024 same-station renovation reports, with the resumed railway station identity verified in current timetable. The conflicting undetermined classification is not treated as a formal current grade, and the city metro station is not conflated.
+
+## 2026-12-24: check 105
+
+OLH 乐清东 class 4 (government yearbook records the renaming of the existing 绅坊 station, grade confirmed); SVS 三明 class 3 (2021 district media center account of the new 南龙 railway facility, distinct from SMS old 三明 station). Current exact station code and coordinates verified; unrelated station grades unchanged.
