@@ -506,6 +506,215 @@
           ]
         }
       ]
+    },
+    "SJU": {
+      "name": "盛泽",
+      "coordinate": [
+        120.56423,
+        30.90928
+      ],
+      "expectedIndex": {
+        "name": "盛泽",
+        "coordinate": [
+          120.56405925,
+          30.908966225
+        ],
+        "candidates": [
+          432904,
+          406592
+        ]
+      },
+      "sources": [
+        "https://www.suzhou.gov.cn/szsrmzf/tpxw/202412/0077755aa3d24f81b0666f5010f58746.shtml",
+        "https://mapcarta.com/N11672638199",
+        "https://mapcarta.com/W1203491262"
+      ],
+      "receipts": [
+        {
+          "way": 1002838580,
+          "lineRef": "3132",
+          "edge": 548634,
+          "edgeRecord": [
+            435341,
+            406592,
+            18823.1,
+            350,
+            1
+          ],
+          "segment": 32,
+          "segmentEndpoints": [
+            [
+              120.5318872,
+              30.8927658
+            ],
+            [
+              120.5758296,
+              30.9156786
+            ]
+          ],
+          "projected": [
+            120.5640488,
+            30.9095358
+          ]
+        },
+        {
+          "way": 1324086666,
+          "lineRef": "3132",
+          "edge": 548666,
+          "edgeRecord": [
+            435340,
+            432904,
+            18891.64,
+            350,
+            1
+          ],
+          "segment": 32,
+          "segmentEndpoints": [
+            [
+              120.5319337,
+              30.8927005
+            ],
+            [
+              120.5758751,
+              30.9156128
+            ]
+          ],
+          "projected": [
+            120.5640951,
+            30.9094704
+          ]
+        }
+      ]
+    },
+    "POG": {
+      "name": "鄱阳",
+      "coordinate": [
+        116.79431,
+        28.98197
+      ],
+      "expectedIndex": {
+        "name": "鄱阳",
+        "coordinate": [
+          116.7943091,
+          28.9819727
+        ],
+        "candidates": [
+          390075,
+          547778
+        ]
+      },
+      "sources": [
+        "https://wap.sasac.gov.cn/n2588025/n2588124/c29678689/content.html",
+        "https://mapcarta.com/N11237974727"
+      ],
+      "receipts": [
+        {
+          "way": 1212990170,
+          "lineRef": "3043",
+          "edge": 406413,
+          "edgeRecord": [
+            390075,
+            390074,
+            6201.3,
+            350,
+            1
+          ],
+          "segment": 0,
+          "segmentEndpoints": [
+            [
+              116.7882191,
+              28.9747211
+            ],
+            [
+              116.8057739,
+              28.9944182
+            ]
+          ],
+          "projected": [
+            116.7945399,
+            28.9818132
+          ]
+        },
+        {
+          "way": 1578179556,
+          "lineRef": "3043",
+          "edge": 406430,
+          "edgeRecord": [
+            547778,
+            547777,
+            6201.31,
+            350,
+            1
+          ],
+          "segment": 0,
+          "segmentEndpoints": [
+            [
+              116.7882663,
+              28.9746797
+            ],
+            [
+              116.8058211,
+              28.9943768
+            ]
+          ],
+          "projected": [
+            116.7945922,
+            28.9817776
+          ]
+        }
+      ]
+    },
+    "LXC": {
+      "name": "林西",
+      "coordinate": [
+        118.07715,
+        43.56591
+      ],
+      "expectedIndex": {
+        "name": "林西",
+        "coordinate": [
+          118.0771459,
+          43.5659076
+        ],
+        "candidates": [
+          435080,
+          351205
+        ]
+      },
+      "sources": [
+        "https://www.crecg.com/web/xwzx61/gsyw87/2025021110071839861/index.html",
+        "https://nm.people.com.cn/n2/2023/1201/c196689-40662047.html",
+        "https://mapcarta.com/N12309529672"
+      ],
+      "receipts": [
+        {
+          "way": 1109654847,
+          "lineRef": "0411",
+          "edge": 488488,
+          "edgeRecord": [
+            435080,
+            351233,
+            3192.52,
+            120,
+            0
+          ],
+          "segment": 0,
+          "segmentEndpoints": [
+            [
+              118.062721,
+              43.5688243
+            ],
+            [
+              118.0971597,
+              43.561364
+            ]
+          ],
+          "projected": [
+            118.0770699,
+            43.565716
+          ]
+        }
+      ]
     }
   }
 }

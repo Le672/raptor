@@ -42,6 +42,19 @@ on:
       - 'scripts/rail-passenger-stable-route-certificate.json'
       - 'scripts/rail-guard-regression-targets.json'
       - 'scripts/test_rail_guard_rebind.py'
+      - 'scripts/rail_station_evidence_rebind.py'
+      - 'scripts/rail-station-stable-evidence-certificate.json'
+      - 'scripts/test_rail_station_evidence_rebind.py'
+      - 'scripts/rail_hua_north.py'
+      - 'scripts/rail-hua-north-evidence.json'
+      - 'scripts/test_rail_hua_north.py'
+      - 'scripts/rail_xwq_hua.py'
+      - 'scripts/rail-xwq-hua-evidence.json'
+      - 'scripts/test_rail_xwq_hua.py'
+      - 'scripts/rail_ydu_zjh_exact_detour.py'
+      - 'scripts/rail-ydu-zjh-exact-detour.json'
+      - 'scripts/rail-ydu-gongxing-exact-north.json'
+      - 'scripts/test_rail_ydu_zjh_exact_detour.py'
       - 'scripts/rail_service_grades.py'
       - 'scripts/refresh-rail-map.sh'
       - 'scripts/rail-map-release.py'
@@ -82,6 +95,10 @@ jobs:
           python -m unittest discover -s scripts -p test_rail_passenger_anchors.py
           python -m unittest discover -s scripts -p test_rail_history_prior_guard.py
           python -m unittest discover -s scripts -p test_rail_guard_rebind.py
+          python -m unittest discover -s scripts -p test_rail_station_evidence_rebind.py
+          python -m unittest discover -s scripts -p test_rail_hua_north.py
+          python -m unittest discover -s scripts -p test_rail_xwq_hua.py
+          python -m unittest discover -s scripts -p test_rail_ydu_zjh_exact_detour.py
       # Existing pinned October corridor regression fixtures run against the
       # checkout baseline. Production must use exactly the same published graph
       # as the website deployment, never that historic test baseline.

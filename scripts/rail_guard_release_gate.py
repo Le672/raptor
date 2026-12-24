@@ -137,6 +137,14 @@ def main():
     p.add_argument("--previous",type=Path);p.add_argument("--rebuild",action="store_true");p.add_argument("--native-prior",type=Path)
     a=p.parse_args();graph=BuildGraph(a.network);version=graph.version
     print("route evidence",configure_route_guards(graph),flush=True)
+    from rail_station_evidence_rebind import verify_station_evidence_scope
+    from rail_hua_north import verified_hua_north_scope
+    from rail_xwq_hua import verify_xwq_graph_scope
+    from rail_ydu_zjh_exact_detour import verify_ydu_graph_scope
+    require(verify_station_evidence_scope(graph),"verified station rail scope unavailable")
+    require(verified_hua_north_scope(graph),"verified Huizhou North corridor unavailable")
+    require(verify_xwq_graph_scope(graph),"verified Xintang passenger field unavailable")
+    print("verified local passenger corridors",verify_ydu_graph_scope(graph),flush=True)
     del graph;gc.collect()
     snapshot=json.loads(a.snapshot.read_bytes());targets=json.loads(TARGETS_PATH.read_bytes())
     if a.rebuild:

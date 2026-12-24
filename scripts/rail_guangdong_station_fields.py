@@ -7,6 +7,7 @@ stop and physical edge receipt matches. No service/yard track is opened.
 import hashlib,json
 from pathlib import Path
 from rail_service_grades import read_asset
+from rail_station_evidence_rebind import station_table
 
 def verify_field_pair(graph,rows,pair,edge_check,project):
     index={};groups={};corrections={};all_nodes=set()
@@ -40,6 +41,7 @@ def verify_field_pair(graph,rows,pair,edge_check,project):
 
 def verified_guangdong_station_fields(graph,stations,lines,project):
     data=json.loads(Path(__file__).with_name('rail-guangdong-split-station-fields.json').read_text(encoding='utf8'))
+    data=station_table(graph,'rail-guangdong-split-station-fields.json') or data
     if graph.version!=data['graphVersion'] or hashlib.sha256((graph.root/'manifest.json').read_bytes()).hexdigest()!=data['graphManifestSHA']:return {},{},{}
     if graph.manifest['graph']['sha256']!=data['graphSHA'] or graph.manifest['lineIdentity']['sha256']!=data['lineIdentitySHA']:return {},{},{}
     identity=read_asset(graph.root,graph.manifest['lineIdentity'])

@@ -72,6 +72,13 @@ class ReleaseGateTest(unittest.TestCase):
         new["missingGeometryAudit"]["verifiedGuangdongStationFields"]=2
         new["stations"][1][2]=3.
         with self.assertRaises(GuardRecertificationError):validate_targets(new,p)
+    def test_certified_multiple_original_track_station_projections_are_counted(self):
+        _,new,p=self.setup_snapshot()
+        p["stationFieldScopes"]=[{"stations":{code:[name,x,y]},"metric":"verifiedMultiStationAnchors","count":1} for code,name,x,y in new["stations"]]
+        new["missingGeometryAudit"]={"verifiedMultiStationAnchors":2}
+        self.assertEqual(validate_targets(new,p)["verifiedStationFieldScope"],{"verifiedMultiStationAnchors":2})
+        new["missingGeometryAudit"]["verifiedMultiStationAnchors"]=1
+        with self.assertRaises(GuardRecertificationError):validate_targets(new,p)
     def test_exact_field_anchor_provenance_is_required(self):
         old,new,p=self.setup_snapshot(); p["targets"][0]["correctAnchorEvidence"]="verified-station-original-edge-projection"
         with self.assertRaises(GuardRecertificationError):validate_targets(new,p)
@@ -81,4 +88,17 @@ class ReleaseGateTest(unittest.TestCase):
         old,new,p=self.setup_snapshot()
         old["trains"][0][4]="different"
         self.assertEqual(validate_targets(old,p)["matchedVerifiedTargets"],0)
+class StationScopeEvidencePresenceTest(unittest.TestCase):
+    def test_historical_graph_without_line_identity_keeps_original_behavior_but_live_graph_fails_closed(self):
+        from types import SimpleNamespace
+        from pathlib import Path
+        from rail_hua_north import verified_hua_north_scope
+        from rail_xwq_hua import verify_xwq_graph_scope
+        from rail_station_evidence_rebind import verify_station_evidence_scope
+        for verify in (verified_hua_north_scope,verify_xwq_graph_scope,verify_station_evidence_scope):
+            historical=SimpleNamespace(root=Path('unused'),manifest={},version='20261004-v1')
+            self.assertIsNone(verify(historical))
+            live=SimpleNamespace(root=Path('unused'),manifest={},version='202612232121-v1')
+            with self.assertRaises(GuardRecertificationError):verify(live)
+
 if __name__=="__main__":unittest.main()

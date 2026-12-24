@@ -22,6 +22,9 @@ from rail_intercity_field import verified_intercity_fields, intercity_matches, e
 from rail_specific_passenger_legs import verified_specific_passenger_legs, select_specific_passenger_leg
 from rail_guangdong_station_fields import verified_guangdong_station_fields
 from rail_zhongkai_passenger_platforms import verified_zhongkai_platform_scope, prepare_zhongkai_overlay
+from rail_station_evidence_rebind import station_table
+from rail_hua_north import verified_hua_north_scope,hua_overlay,eligible_hua_member,validate_hua_member
+from rail_xwq_hua import verified_xwq_hua_scope,prepare_xwq_scope,eligible_xwq_member,validate_xwq_member
 
 # In the integrity-checked 2026-12-21 OSM snapshot, these two standard-
 # gauge electrified crossover ways were verified directly against public OSM
@@ -238,6 +241,8 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
     for ordinal in range(len(graph.manifest["geometry"])): all_lines.extend(graph.geometry(ordinal))
     if len(all_lines)!=len(graph.edges):raise ValueError("incomplete rail geometry")
     crossover_ways=verified_current_route_crossovers(graph,all_lines)
+    hua_scope=verified_hua_north_scope(graph)
+    xwq_scope=verified_xwq_hua_scope(graph,stations,all_lines,verified_interior_projection)
     zhongkai_scope=verified_zhongkai_platform_scope(graph,stations,all_lines,verified_interior_projection)
     projection_receipts={}
     field_index,field_projections,field_coordinates=verified_guangdong_station_fields(graph,stations,all_lines,verified_interior_projection)
@@ -250,10 +255,12 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
     duck_projections=verified_duck_line_projections(graph,stations,all_lines)
     multi_projections=verified_multi_station_projections(graph,stations,all_lines)
     exact_projections={**duck_projections,**multi_projections,**field_projections}
+    split_origins={}
     graph.nodes,graph.edges,all_lines,virtual_anchors=split_verified_station_vertices(
-        stations,routing_index,graph.nodes,graph.edges,all_lines,projection_edges_for_graph(graph),projection_receipts,exact_projections)
+        stations,routing_index,graph.nodes,graph.edges,all_lines,projection_edges_for_graph(graph),projection_receipts,exact_projections,split_origins)
     graph.nodes,graph.edges,all_lines,zhongkai_overlay,zhongkai_anchors=prepare_zhongkai_overlay(
         graph.nodes,graph.edges,all_lines,zhongkai_scope,split_verified_station_vertices)
+    graph.nodes,graph.edges,all_lines,xwq_anchor=prepare_xwq_scope(graph.nodes,graph.edges,all_lines,xwq_scope,split_verified_station_vertices,split_origins)
     geometry=all_lines.__getitem__
     matches,low_anchors=station_anchors(stations,routing_index,graph.nodes,graph.edges,{i:list(v.values()) for i,v in anchor_hints.items()},geometry,virtual_anchors,exact_projections)
     zhongkai_station=None
@@ -335,6 +342,29 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
             options=list(route_function(graph.nodes,zhongkai_overlay,[jobs[i] for i in positions]))
             if len(options)!=len(positions):raise ValueError("incomplete verified Zhongkai passenger platform response")
             zhongkai_candidates=dict(zip(positions,options))
+    hua_candidates={};hua_edges=None
+    if hua_scope:
+        positions=[i for i,(key,(_,members)) in enumerate(zip(route_keys,ordered))
+                   if any(eligible_hua_member(hua_scope,tr,j,stations,key) for tr,j,limit in members)]
+        if positions:
+            hua_edges=hua_overlay(original_edges,hua_scope,split_origins)
+            options=list(route_function(graph.nodes,hua_edges,[jobs[i] for i in positions]))
+            if len(options)!=len(positions):raise ValueError("incomplete Jinggang passenger corridor response")
+            hua_candidates=dict(zip(positions,options))
+    xwq_candidates={};xwq_edges=None;xwq_matches=None
+    if xwq_scope and xwq_anchor is not None:
+        xwq_station=xwq_scope["stationIndex"]
+        positions=[i for i,(key,(_,members)) in enumerate(zip(route_keys,ordered))
+                   if any(eligible_xwq_member(xwq_scope,tr,j,stations,key) for tr,j,limit in members)]
+        if positions:
+            xwq_matches=list(matches)
+            xwq_matches[xwq_station]=({"name":stations[xwq_station][1],"coordinate":stations[xwq_station][2:]},[xwq_anchor])
+            xwq_edges=hua_overlay(original_edges,xwq_scope,split_origins)
+            target_jobs=[(xwq_matches[p][1],xwq_matches[q][1],max(v[2] for v in members),profile)
+                         for (p,q,profile),members in (ordered[i] for i in positions)]
+            options=list(route_function(graph.nodes,xwq_edges,target_jobs))
+            if len(options)!=len(positions):raise ValueError("incomplete Xintang Guangshan passenger corridor response")
+            xwq_candidates=dict(zip(positions,options))
     used=0; total=0
     for ((p,q,profile),members),baseline in zip(ordered,route_function(graph.nodes,original_edges,jobs)):
         selected,edge_view=baseline,original_edges
@@ -354,6 +384,24 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
         if used_city:report["verifiedIntercityFieldJobs"]+=1
         if used_passenger:report["verifiedPassengerAnchorJobs"]+=1
         ids,alternatives=selected
+        hua_used=False
+        if not ids and total in hua_candidates:
+            candidate,possible=hua_candidates[total]
+            pts=route_points(candidate,hua_edges,graph.nodes,geometry,set(active_matches[p][1]),set(active_matches[q][1])) if candidate else None
+            ambiguous_hua=not pts or not set(candidate)<=set(possible) or distinct_alternate(pts,possible,candidate,geometry)
+            accepted=[member for member in members if validate_hua_member(hua_scope,member[0],member[1],stations,route_keys[total],member[2],candidate,pts,hua_edges,ambiguous_hua) and follows_stop_order(member[0],member[1],candidate,hua_edges,active_matches)]
+            if accepted:
+                report["disconnected_or_bounded"]+=len(members)-len(accepted)
+                members=accepted;ids,alternatives=candidate,possible;edge_view=hua_edges;hua_used=True
+        xwq_used=False
+        if not ids and total in xwq_candidates:
+            candidate,possible=xwq_candidates[total]
+            pts=route_points(candidate,xwq_edges,graph.nodes,geometry,set(xwq_matches[p][1]),set(xwq_matches[q][1])) if candidate else None
+            ambiguous_xwq=not pts or not set(candidate)<=set(possible) or distinct_alternate(pts,possible,candidate,geometry)
+            accepted=[member for member in members if validate_xwq_member(xwq_scope,member[0],member[1],stations,route_keys[total],member[2],candidate,pts,xwq_edges,ambiguous_xwq) and follows_stop_order(member[0],member[1],candidate,xwq_edges,xwq_matches)]
+            if accepted:
+                report["disconnected_or_bounded"]+=len(members)-len(accepted)
+                members=accepted;ids,alternatives=candidate,possible;edge_view=xwq_edges;active_matches=xwq_matches;xwq_used=True
         total+=1
         if not ids:report["disconnected_or_bounded"]+=len(members);continue
         points=route_points(ids,edge_view,graph.nodes,geometry,set(active_matches[p][1]),set(active_matches[q][1]))
@@ -448,7 +496,12 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
                 if len(legs)<len(tr[2])-1:legs.extend([-1]*(len(tr[2])-1-len(legs)))
                 legs[i]=pid
             report["routed"]+=len(viable)
+            if hua_used:report["verifiedHuaNorthLegs"]+=len(viable)
+            if xwq_used:report["verifiedXwqHuaLegs"]+=len(viable)
     if total!=len(jobs):raise ValueError("incomplete railway routing response")
+    from rail_ydu_zjh_exact_detour import fill_verified_ydu_zjh,fill_verified_ydu_north
+    used=fill_verified_ydu_zjh(trains,stations,paths,network,days,meta,report,max_bytes,used)
+    fill_verified_ydu_north(trains,stations,paths,network,days,meta,report,max_bytes,used)
     return meta,report
 
 
@@ -788,8 +841,12 @@ def projection_edges_for_graph(graph):
         expected,edges=PROJECTION_MANIFEST_SHA256,PROJECTION_EDGE_EVIDENCE
     elif graph.version==PROJECTION_CURRENT_VERSION:
         expected,edges=PROJECTION_CURRENT_MANIFEST_SHA256,PROJECTION_CURRENT_EDGE_EVIDENCE
-    else:return {}
-    if hashlib.sha256((graph.root/"manifest.json").read_bytes()).hexdigest()!=expected:return {}
+    else:
+        data=station_table(graph,"old17")
+        return {k:frozenset(v) for k,v in data.items()} if data else {}
+    if hashlib.sha256((graph.root/"manifest.json").read_bytes()).hexdigest()!=expected:
+        data=station_table(graph,"old17")
+        return {k:frozenset(v) for k,v in data.items()} if data else {}
     return edges
 
 def verified_interior_projection(point,a,b):
@@ -831,6 +888,7 @@ def duck_line_way_records(identity,requested):
 def verified_duck_line_projections(graph,stations,lines):
     """Five current 鸭大线 stations only; no future-graph or same-name guesses."""
     data=json.loads(Path(__file__).with_name("rail-duck-line-anchor-evidence.json").read_text(encoding="utf8"))
+    data=station_table(graph,"rail-duck-line-anchor-evidence.json") or data
     if graph.version!=data["graphVersion"] or hashlib.sha256((graph.root/"manifest.json").read_bytes()).hexdigest()!=data["graphManifestSHA"]:return {}
     desc=graph.manifest.get("lineIdentity",{})
     if desc.get("sha256")!=data["lineIdentitySHA"]:return {}
@@ -868,6 +926,7 @@ def verify_exact_multi_receipt(station,index_entry,proof,receipt,edge,line,way):
 def verified_multi_station_projections(graph,stations,lines):
     """Exact current physical station receipts; two parallel rails never share a node."""
     data=json.loads(Path(__file__).with_name("rail-verified-multi-station-projections.json").read_text(encoding="utf8"))
+    data=station_table(graph,"rail-verified-multi-station-projections.json") or data
     if graph.version!=data["graphVersion"] or hashlib.sha256((graph.root/"manifest.json").read_bytes()).hexdigest()!=data["graphManifestSHA"]:return {}
     if graph.manifest["graph"]["sha256"]!=data["graphSHA"]:return {}
     desc=graph.manifest.get("lineIdentity",{})
@@ -959,7 +1018,7 @@ def expand_verified_projections(stations,evidence_points,hits,nodes,edges,lines,
         receipts[i]=[{"edge":eid,"segment":token[0],"point":list(token[1])} for distance,eid,token in options]
     return expanded,receipts
 
-def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projection_edges=None,projection_report=None,exact_projections=None):
+def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projection_edges=None,projection_report=None,exact_projections=None,split_origins=None):
     """Subdivide only original operating edges at verified existing vertices.
 
     Keep separate nodes for different original edges, even when their
@@ -1027,7 +1086,9 @@ def split_verified_station_vertices(stations,indexed,nodes,edges,lines,projectio
             edge=(vertex_nodes[eid,left],vertex_nodes[eid,right],weight,tag,flags)
             geom=line[left:right+1]
             if piece==0:new_edges[eid]=edge;new_lines[eid]=geom
-            else:new_edges.append(edge);new_lines.append(geom)
+            else:
+                if split_origins is not None:split_origins[len(new_edges)]=eid
+                new_edges.append(edge);new_lines.append(geom)
     anchors={}
     for i,options in hits.items():
         ns=[]
