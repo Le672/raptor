@@ -1,4 +1,4 @@
-"""Eight evidence-verified passenger corrections, bound to one exact graph.
+"""Nine evidence-verified passenger corrections, bound to one exact graph.
 
 Do not change the global routing weights, train grade, or shared station fields.
 D195/196: the current full timetable and published service mileage, railway
@@ -8,6 +8,8 @@ historical sparse source had falsely supported a route using a cargo bypass.
 D76/78: Shaanxi transport yearbook documents separation of Ankang passenger and
 freight corridors; these exact current paths entered ref6477 despite using the
 passenger station anchor. Reconstruct the exact verified ordinary rail edges.
+D90: keep the exact genuine Chenzhou passenger-station departure prefix
+(38m from station), follow verified conventional route avoiding freight.
 Z1288/Z1286/Z56/V458:
 operator timetable changes and official island rail corridor notices establish
 western high-speed 3059 use. The old station field was freight and included

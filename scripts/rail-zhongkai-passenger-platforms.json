@@ -1,0 +1,160 @@
+{
+  "status": "Restored from exact actual graph audit tool results immediately before cloud reset. Before code use re-check all graph/shards/line identity against exact current release. Only platform segment and adjoining turnout, never yard globally.",
+  "graphVersion": "202612232121-v1",
+  "graphManifestSHA": "19e85ee3eb2221fab729758f893828e889414a538ee29851be77134a1eb40ce1",
+  "graphSHA": "685f0bef0a7c19bbe21f1b89257cb603723ea90d582f09cf7ba76ec3d53f2b8f",
+  "lineIdentitySHA": "943e9c35518b4ac7d9ea8b5620f4fbfde8b84cc85f5df028ae09bd556fa347d1",
+  "station": [
+    "ZKA",
+    "仲恺",
+    114.26184,
+    23.02942
+  ],
+  "expectedIndex": null,
+  "sources": [
+    "https://www.dutenews.com/n/article/8335737",
+    "https://economy.southcn.com/node_f3202550a3/3ff3cb8511.shtml",
+    "https://www.openstreetmap.org/node/8722619828",
+    "https://api.openstreetmap.org/api/0.6/map?bbox=114.258,23.026,114.265,23.034"
+  ],
+  "chains": [
+    {
+      "platform": {
+        "edge": 323597,
+        "way": 1299672928,
+        "edgeRecord": [
+          422526,
+          422524,
+          762.05,
+          0,
+          3
+        ],
+        "lineRefs": [],
+        "segment": 0,
+        "segmentEndpoints": [
+          [
+            114.2623801,
+            23.0328768
+          ],
+          [
+            114.2607193,
+            23.0274263
+          ]
+        ],
+        "projected": [
+          114.2613642,
+          23.0295428
+        ]
+      },
+      "approach": {
+        "edge": 323600,
+        "way": 1299672930,
+        "edgeRecord": [
+          422523,
+          422526,
+          85.28,
+          0,
+          3
+        ],
+        "lineRefs": []
+      },
+      "parallelOperatingMain": {
+        "edge": 321581,
+        "way": 1012699254,
+        "edgeRecord": [
+          422523,
+          422524,
+          846.97,
+          300,
+          1
+        ],
+        "lineRefs": [
+          "3003"
+        ]
+      },
+      "junctionNativeNodes": [
+        422523,
+        422524
+      ],
+      "junctionCoordinates": [
+        [
+          114.2625479,
+          23.033628
+        ],
+        [
+          114.2603153,
+          23.0262934
+        ]
+      ]
+    },
+    {
+      "platform": {
+        "edge": 323599,
+        "way": 1299672929,
+        "edgeRecord": [
+          422528,
+          422525,
+          761.57,
+          0,
+          3
+        ],
+        "lineRefs": [],
+        "segment": 1,
+        "segmentEndpoints": [
+          [
+            114.2620037,
+            23.0322155
+          ],
+          [
+            114.2605179,
+            23.0273474
+          ]
+        ],
+        "projected": [
+          114.2612009,
+          23.0295852
+        ]
+      },
+      "approach": {
+        "edge": 323601,
+        "way": 1299672931,
+        "edgeRecord": [
+          422527,
+          422528,
+          86.72,
+          0,
+          3
+        ],
+        "lineRefs": []
+      },
+      "parallelOperatingMain": {
+        "edge": 321470,
+        "way": 906029771,
+        "edgeRecord": [
+          422525,
+          422527,
+          847.97,
+          300,
+          1
+        ],
+        "lineRefs": [
+          "3003"
+        ]
+      },
+      "junctionNativeNodes": [
+        422525,
+        422527
+      ],
+      "junctionCoordinates": [
+        [
+          114.2602562,
+          23.0263015
+        ],
+        [
+          114.2624944,
+          23.033644
+        ]
+      ]
+    }
+  ]
+}

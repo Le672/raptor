@@ -153,3 +153,7 @@ WHK 威海北 class 3 as a historical reference only (2019 railway police site i
 ## 2026-12-24: check 125
 
 NAE 南彭 class 4 as a historical reference only: 2023-07-12 Upstream News on opening freight, reporting the Chongqing North Railway Train Depot information and interviewing named railway officials, preserved in the Phoenix article https://news.ifeng.com/c/8RMBTorRpSJ and its Eastmoney mirror https://wap.eastmoney.com/a/202307122778153595.html. The actual same site remains operating in the 2026 municipal record; no later formal reclassification identified. No new official 2026 class determination is claimed.
+
+## 2026-12-24: check 127
+
+YVK 阳信 recorded as passenger-halt-reference only. The fixed public encyclopedia revision https://zh.wikipedia.org/w/index.php?oldid=92710424 identifies the 2024 railway passenger tariff notice (客价电〔2024〕29号, Railway Passenger/Freight Transport Special Issue 2024 issue 5 p.34, ISBN 978-7-113-31881-9), stating that passenger service is classified as a halt from April 10, 2024. The published 2026-10-22 tariff distance transcription https://www.jprailfan.com/toolst/stat/index.php?statinfo=16239 corroborates the same YVK/TMIS16239 location on the Deda line at kilometre 126. The current 2b8a927d roster retains the exact station coordinate and V1785/V1786 actual scheduled stops (masks 63 and 16 respectively). The printed original has not been inspected, no technical class is asserted, and the passenger classification does not imply discontinuation of freight service.

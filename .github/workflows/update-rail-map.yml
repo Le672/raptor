@@ -47,6 +47,19 @@ jobs:
       - name: Rebuild and validate the weekly railway map
         id: rail-map
         run: bash scripts/refresh-rail-map.sh generate
+      - name: Re-certify passenger routes and prove coverage before any map release
+        if: steps.rail-map.outputs.generated == 'true'
+        run: |
+          mkdir -p .wrangler/rail-map/preflight
+          git fetch --depth=1 origin refs/heads/rail-national-data
+          git show FETCH_HEAD:schedule.json > .wrangler/rail-map/preflight/current.json
+          git show FETCH_HEAD:manifest.json > .wrangler/rail-map/preflight/current-manifest.json
+          python -c 'import hashlib,json,pathlib; p=pathlib.Path(".wrangler/rail-map/preflight"); b=(p/"current.json").read_bytes(); m=json.loads((p/"current-manifest.json").read_bytes())["current"]; assert len(b)==m["bytes"] and hashlib.sha256(b).hexdigest()==m["sha256"],"immutable timetable mismatch"'
+          curl --fail --silent --show-error --location --retry 1 --max-time 120 \
+            "https://raw.githubusercontent.com/Le672/raptor/ccdf8388c1e95185b985a282cea1ed053c94f16c/schedule.json" -o .wrangler/rail-map/preflight/prior.json
+          printf '%s  %s\n' '7f4906cb5aa2e8014b58fe24143464c44ee4c04624ed197d763178bf5175d182' '.wrangler/rail-map/preflight/prior.json' | sha256sum -c -
+          python -m unittest discover -s scripts -p test_rail_guard_rebind.py
+          python scripts/rail_guard_release_gate.py --network public/rail-network --snapshot .wrangler/rail-map/preflight/current.json --native-prior .wrangler/rail-map/preflight/prior.json --rebuild
       - name: Verify classified assets and Pages file limit before publishing data
         if: steps.rail-map.outputs.generated == 'true'
         run: |

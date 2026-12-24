@@ -5644,6 +5644,260 @@
       ],
       "source": "same-service-alias",
       "notOfficialDuty": true
+    },
+    {
+      "date": "2026-12-24",
+      "code": "V4335",
+      "trainNo": "49000V433400",
+      "fromCode": "DPK",
+      "from": "东营",
+      "toCode": "HIK",
+      "to": "菏泽",
+      "route": [
+        [
+          "DPK",
+          "东营",
+          76380,
+          76380
+        ],
+        [
+          "ZBK",
+          "淄博",
+          81720,
+          81960
+        ],
+        [
+          "JAK",
+          "大明湖",
+          88620,
+          89280
+        ],
+        [
+          "UCK",
+          "聊城",
+          97620,
+          97980
+        ],
+        [
+          "HIK",
+          "菏泽",
+          105900,
+          105900
+        ]
+      ],
+      "bureau": "济南局",
+      "donors": [
+        {
+          "code": "V4334",
+          "bureau": "济南局",
+          "source": "cached-reference",
+          "historical": "济南局",
+          "observedAt": 1797719695496
+        }
+      ],
+      "source": "same-service-alias",
+      "notOfficialDuty": true
+    },
+    {
+      "date": "2026-12-24",
+      "code": "V3387",
+      "trainNo": "55000V338600",
+      "fromCode": "SHH",
+      "from": "上海",
+      "toCode": "FYH",
+      "to": "阜阳",
+      "route": [
+        [
+          "SHH",
+          "上海",
+          79800,
+          79800
+        ],
+        [
+          "SZH",
+          "苏州",
+          83040,
+          83220
+        ],
+        [
+          "WXH",
+          "无锡",
+          84900,
+          85080
+        ],
+        [
+          "NJH",
+          "南京",
+          91380,
+          91860
+        ],
+        [
+          "BBH",
+          "蚌埠",
+          99180,
+          99420
+        ],
+        [
+          "OXH",
+          "宿州",
+          102780,
+          103020
+        ],
+        [
+          "GYH",
+          "涡阳",
+          108780,
+          109080
+        ],
+        [
+          "FYH",
+          "阜阳",
+          112980,
+          112980
+        ]
+      ],
+      "bureau": "上海局",
+      "donors": [
+        {
+          "code": "V3386",
+          "bureau": "上海局",
+          "source": "cached-reference",
+          "historical": "上海局",
+          "observedAt": 1797719761833
+        }
+      ],
+      "source": "same-service-alias",
+      "notOfficialDuty": true
+    },
+    {
+      "date": "2026-12-24",
+      "code": "V4275",
+      "trainNo": "47000V427810",
+      "fromCode": "HIK",
+      "from": "菏泽",
+      "toCode": "HQK",
+      "to": "红岛",
+      "route": [
+        [
+          "HIK",
+          "菏泽",
+          78300,
+          78300
+        ],
+        [
+          "UCK",
+          "聊城",
+          85680,
+          86760
+        ],
+        [
+          "JAK",
+          "大明湖",
+          93180,
+          93660
+        ],
+        [
+          "ZBK",
+          "淄博",
+          97680,
+          97920
+        ],
+        [
+          "WFK",
+          "潍坊",
+          101220,
+          101400
+        ],
+        [
+          "HQK",
+          "红岛",
+          106800,
+          106800
+        ]
+      ],
+      "bureau": "济南局",
+      "donors": [
+        {
+          "code": "V4278",
+          "bureau": "济南局",
+          "source": "cached-reference",
+          "historical": "济南局",
+          "observedAt": 1797714601938
+        }
+      ],
+      "source": "same-service-alias",
+      "notOfficialDuty": true
+    },
+    {
+      "date": "2026-12-24",
+      "code": "V4277",
+      "trainNo": "49000V427610",
+      "fromCode": "HQK",
+      "from": "红岛",
+      "toCode": "HIK",
+      "to": "菏泽",
+      "route": [
+        [
+          "HQK",
+          "红岛",
+          71880,
+          71880
+        ],
+        [
+          "JZK",
+          "胶州北",
+          73260,
+          73440
+        ],
+        [
+          "GMK",
+          "高密",
+          74520,
+          74640
+        ],
+        [
+          "WFK",
+          "潍坊",
+          77940,
+          78120
+        ],
+        [
+          "ZBK",
+          "淄博",
+          81540,
+          81720
+        ],
+        [
+          "JAK",
+          "大明湖",
+          85440,
+          86520
+        ],
+        [
+          "UCK",
+          "聊城",
+          94440,
+          95460
+        ],
+        [
+          "HIK",
+          "菏泽",
+          109800,
+          109800
+        ]
+      ],
+      "bureau": "济南局",
+      "donors": [
+        {
+          "code": "V4276",
+          "bureau": "济南局",
+          "source": "cached-reference",
+          "historical": "济南局",
+          "observedAt": 1797714625649
+        }
+      ],
+      "source": "same-service-alias",
+      "notOfficialDuty": true
     }
   ],
   "verifiedSchedules": [
@@ -5670,6 +5924,11 @@
     {
       "scheduleSHA": "7f6ab01dc78ad5b9cd77566e291c7fb83902eb38075cf7c00ded26c8ee730009",
       "bureauBlob": "e6de4ea2e1162391b0555c796816328b6d795f18",
+      "bureauSHA": "58d999e5eedace7cae6bd1f3830d031fa487388dcfa436f3f84d73a945e87895"
+    },
+    {
+      "scheduleSHA": "6d6aaa8b1fbd11505173972e490db1e4b7cd41149875ccd98034a88a2a41ad47",
+      "bureauBlob": "d7e6bad5ec6dbc2d258a0574a7087b9e6ac99dea",
       "bureauSHA": "58d999e5eedace7cae6bd1f3830d031fa487388dcfa436f3f84d73a945e87895"
     }
   ]

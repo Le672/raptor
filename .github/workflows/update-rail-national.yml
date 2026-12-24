@@ -19,6 +19,12 @@ on:
       - 'scripts/test_rail_duck_anchors.py'
       - 'scripts/rail-verified-multi-station-projections.json'
       - 'scripts/test_rail_multi_station_projections.py'
+      - 'scripts/rail_guangdong_station_fields.py'
+      - 'scripts/rail-guangdong-split-station-fields.json'
+      - 'scripts/test_rail_guangdong_split_station_fields.py'
+      - 'scripts/rail_zhongkai_passenger_platforms.py'
+      - 'scripts/rail-zhongkai-passenger-platforms.json'
+      - 'scripts/test_rail_zhongkai_passenger_platforms.py'
       - 'scripts/test_rail_sxz_catalogue.py'
       - 'scripts/rail_intercity_field.py'
       - 'scripts/test_rail_intercity_field.py'
@@ -31,6 +37,11 @@ on:
       - 'scripts/test_rail_passenger_anchors.py'
       - 'scripts/rail_history_prior_guard.py'
       - 'scripts/test_rail_history_prior_guard.py'
+      - 'scripts/rail_guard_rebind.py'
+      - 'scripts/rail_guard_release_gate.py'
+      - 'scripts/rail-passenger-stable-route-certificate.json'
+      - 'scripts/rail-guard-regression-targets.json'
+      - 'scripts/test_rail_guard_rebind.py'
       - 'scripts/rail_service_grades.py'
       - 'scripts/refresh-rail-map.sh'
       - 'scripts/rail-map-release.py'
@@ -62,12 +73,15 @@ jobs:
           python -m unittest discover -s scripts -p test_rail_station_identity.py
           python -m unittest discover -s scripts -p test_rail_duck_anchors.py
           python -m unittest discover -s scripts -p test_rail_multi_station_projections.py
+          python -m unittest discover -s scripts -p test_rail_guangdong_split_station_fields.py
+          python -m unittest discover -s scripts -p test_rail_zhongkai_passenger_platforms.py
           python -m unittest discover -s scripts -p test_rail_sxz_catalogue.py
           python -m unittest discover -s scripts -p test_rail_intercity_field.py
           python -m unittest discover -s scripts -p test_rail_specific_passenger_legs.py
           python -m unittest discover -s scripts -p test_rail_route_crossovers.py
           python -m unittest discover -s scripts -p test_rail_passenger_anchors.py
           python -m unittest discover -s scripts -p test_rail_history_prior_guard.py
+          python -m unittest discover -s scripts -p test_rail_guard_rebind.py
       # Existing pinned October corridor regression fixtures run against the
       # checkout baseline. Production must use exactly the same published graph
       # as the website deployment, never that historic test baseline.
@@ -114,6 +128,9 @@ jobs:
             echo "::warning::Independent native-geometry corridor evidence unavailable; use current graph only."
           fi
           python scripts/build-rail-national.py --feed .rail-national/feed.zip --feed-url "$feed_url" --rosters .rail-national/rosters --today "$today" --official-limit 60 --previous .rail-national/previous.json --geometry-prior .rail-national/geometry-prior.json --out .rail-national/schedule.json
+      - name: Reject route and coverage regressions before publication
+        run: |
+          python scripts/rail_guard_release_gate.py --network public/rail-network --snapshot .rail-national/schedule.json --previous .rail-national/previous.json
       - name: Publish the validated snapshot and immutable manifest
         env:
           TZ: Asia/Shanghai

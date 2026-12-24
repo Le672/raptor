@@ -1,0 +1,647 @@
+{
+  "graphVersion": "202612232121-v1",
+  "graphManifestSHA": "19e85ee3eb2221fab729758f893828e889414a538ee29851be77134a1eb40ce1",
+  "graphSHA": "685f0bef0a7c19bbe21f1b89257cb603723ea90d582f09cf7ba76ec3d53f2b8f",
+  "lineIdentitySHA": "943e9c35518b4ac7d9ea8b5620f4fbfde8b84cc85f5df028ae09bd556fa347d1",
+  "pairs": [
+    {
+      "GBA": {
+        "name": "广州白云",
+        "previousCoordinate": [
+          113.24051,
+          23.19404
+        ],
+        "coordinate": [
+          113.24051,
+          23.19404
+        ],
+        "expectedIndex": {
+          "name": "广州白云",
+          "coordinate": [
+            113.2405097,
+            23.194037
+          ],
+          "candidates": [
+            517482,
+            517481,
+            507094,
+            507093,
+            400325,
+            467317
+          ]
+        },
+        "sources": [
+          "https://appmsg.gzmtr.cn/DNSFile/newshtml/e0065c20-3820-4353-b659-58b11838df92.html",
+          "https://newspaper.gzdaily.cn/pc/html/2026-01/29/content_875_903304.htm",
+          "https://api.openstreetmap.org/api/0.6/map?bbox=113.238,23.191,113.244,23.197",
+          "https://zh.wikipedia.org/wiki/广州白云站"
+        ],
+        "nativeNodes": [
+          {
+            "node": 517482,
+            "coordinate": [
+              113.240637,
+              23.1940701
+            ],
+            "edges": [
+              {
+                "edge": 276827,
+                "way": 327413693,
+                "edgeRecord": [
+                  517482,
+                  400347,
+                  401.6,
+                  80,
+                  0
+                ],
+                "lineRefs": [
+                  "0001"
+                ]
+              },
+              {
+                "edge": 281187,
+                "way": 1580165681,
+                "edgeRecord": [
+                  400346,
+                  517482,
+                  406.55,
+                  80,
+                  0
+                ],
+                "lineRefs": [
+                  "0001"
+                ]
+              }
+            ]
+          },
+          {
+            "node": 517481,
+            "coordinate": [
+              113.2415553,
+              23.194024
+            ],
+            "edges": [
+              {
+                "edge": 279030,
+                "way": 894942739,
+                "edgeRecord": [
+                  467425,
+                  517481,
+                  513.49,
+                  100,
+                  0
+                ],
+                "lineRefs": [
+                  "0001"
+                ]
+              },
+              {
+                "edge": 281188,
+                "way": 1580165682,
+                "edgeRecord": [
+                  517481,
+                  467460,
+                  524.74,
+                  100,
+                  0
+                ],
+                "lineRefs": [
+                  "0001"
+                ]
+              }
+            ]
+          },
+          {
+            "node": 400325,
+            "coordinate": [
+              113.2400375,
+              23.1956193
+            ],
+            "edges": [
+              {
+                "edge": 279964,
+                "way": 1244050403,
+                "edgeRecord": [
+                  467362,
+                  400325,
+                  282.37,
+                  80,
+                  1
+                ],
+                "lineRefs": [
+                  "2714"
+                ]
+              },
+              {
+                "edge": 279965,
+                "way": 1244050403,
+                "edgeRecord": [
+                  400325,
+                  467324,
+                  698.49,
+                  80,
+                  1
+                ],
+                "lineRefs": [
+                  "2714"
+                ]
+              }
+            ]
+          },
+          {
+            "node": 467317,
+            "coordinate": [
+              113.2399734,
+              23.1956127
+            ],
+            "edges": [
+              {
+                "edge": 279949,
+                "way": 1244050402,
+                "edgeRecord": [
+                  467320,
+                  467317,
+                  643.84,
+                  80,
+                  1
+                ],
+                "lineRefs": [
+                  "2714"
+                ]
+              },
+              {
+                "edge": 279950,
+                "way": 1244050402,
+                "edgeRecord": [
+                  467317,
+                  467327,
+                  368.74,
+                  80,
+                  1
+                ],
+                "lineRefs": [
+                  "2714"
+                ]
+              }
+            ]
+          }
+        ],
+        "projections": []
+      },
+      "GZA": {
+        "name": "广州白云",
+        "previousCoordinate": [
+          113.24051,
+          23.19404
+        ],
+        "coordinate": [
+          113.2420357,
+          23.1940321
+        ],
+        "expectedIndex": null,
+        "sources": [
+          "https://www.openstreetmap.org/node/13519088239",
+          "https://www.openstreetmap.org/node/13519088240",
+          "https://appmsg.gzmtr.cn/DNSFile/newshtml/e0065c20-3820-4353-b659-58b11838df92.html",
+          "https://newspaper.gzdaily.cn/pc/html/2026-01/29/content_875_903304.htm",
+          "https://api.openstreetmap.org/api/0.6/map?bbox=113.238,23.191,113.244,23.197",
+          "https://zh.wikipedia.org/wiki/广州白云站"
+        ],
+        "nativeNodes": [
+          {
+            "node": 507093,
+            "coordinate": [
+              113.2421337,
+              23.1940313
+            ],
+            "edges": [
+              {
+                "edge": 280430,
+                "way": 1473567372,
+                "edgeRecord": [
+                  507093,
+                  516953,
+                  367.69,
+                  160,
+                  0
+                ],
+                "lineRefs": [
+                  "广清城际线"
+                ]
+              },
+              {
+                "edge": 280442,
+                "way": 1496145190,
+                "edgeRecord": [
+                  516957,
+                  507093,
+                  409.28,
+                  160,
+                  0
+                ],
+                "lineRefs": [
+                  "广清城际线"
+                ]
+              }
+            ]
+          },
+          {
+            "node": 507094,
+            "coordinate": [
+              113.2419376,
+              23.1940328
+            ],
+            "edges": [
+              {
+                "edge": 280435,
+                "way": 1473567373,
+                "edgeRecord": [
+                  516952,
+                  507094,
+                  480.35,
+                  160,
+                  0
+                ],
+                "lineRefs": [
+                  "广清城际线"
+                ]
+              },
+              {
+                "edge": 280444,
+                "way": 1496145192,
+                "edgeRecord": [
+                  507094,
+                  516956,
+                  232.15,
+                  160,
+                  0
+                ],
+                "lineRefs": [
+                  "广清城际线"
+                ]
+              }
+            ]
+          }
+        ],
+        "projections": []
+      }
+    },
+    {
+      "HUA": {
+        "name": "惠州北",
+        "previousCoordinate": [
+          114.37526,
+          23.18287
+        ],
+        "coordinate": [
+          114.3747349,
+          23.1832784
+        ],
+        "expectedIndex": {
+          "name": "惠州北",
+          "coordinate": [
+            114.3756307,
+            23.1824891
+          ],
+          "candidates": [
+            518173,
+            518174,
+            519938,
+            518168,
+            518166,
+            519947
+          ]
+        },
+        "sources": [
+          "https://www.openstreetmap.org/way/1504509810",
+          "https://www.openstreetmap.org/way/1504509811",
+          "https://www.openstreetmap.org/way/1504509812",
+          "https://www.openstreetmap.org/way/1504509813",
+          "https://www.openstreetmap.org/way/1504509814",
+          "https://m.cctat.cn/index/shows?catid=52&id=22982",
+          "https://m.thepaper.cn/newsDetail_forward_25596438",
+          "https://www.gdhmo.gov.cn/ygadwqcs/hz/content/post_100519.html",
+          "https://www.crecg.com/web/xwzx61/zfgsdt39/2025101614263351351/index.html",
+          "https://api.openstreetmap.org/api/0.6/map?bbox=114.371,23.179,114.380,23.187",
+          "https://zh.wikipedia.org/wiki/惠州北站",
+          "https://m.cctat.cn/index/shows?catid=52&id=22982",
+          "https://m.thepaper.cn/newsDetail_forward_25596438"
+        ],
+        "nativeNodes": [
+          {
+            "node": 519938,
+            "coordinate": [
+              114.3772296,
+              23.1852196
+            ],
+            "edges": [
+              {
+                "edge": 323519,
+                "way": 1209632215,
+                "edgeRecord": [
+                  519939,
+                  519938,
+                  115.54,
+                  0,
+                  1
+                ],
+                "lineRefs": [
+                  "6745"
+                ]
+              },
+              {
+                "edge": 323520,
+                "way": 1209632215,
+                "edgeRecord": [
+                  519938,
+                  519957,
+                  774.42,
+                  0,
+                  1
+                ],
+                "lineRefs": [
+                  "6745"
+                ]
+              }
+            ]
+          },
+          {
+            "node": 519947,
+            "coordinate": [
+              114.3779291,
+              23.1860531
+            ],
+            "edges": [
+              {
+                "edge": 323480,
+                "way": 1209632184,
+                "edgeRecord": [
+                  519946,
+                  519947,
+                  187.91,
+                  0,
+                  1
+                ],
+                "lineRefs": [
+                  "6745"
+                ]
+              },
+              {
+                "edge": 323481,
+                "way": 1209632184,
+                "edgeRecord": [
+                  519947,
+                  519956,
+                  889.55,
+                  0,
+                  1
+                ],
+                "lineRefs": [
+                  "6745"
+                ]
+              }
+            ]
+          }
+        ],
+        "projections": [
+          {
+            "edge": 323520,
+            "way": 1209632215,
+            "edgeRecord": [
+              519938,
+              519957,
+              774.42,
+              0,
+              1
+            ],
+            "lineRefs": [
+              "6745"
+            ],
+            "segment": 0,
+            "segmentEndpoints": [
+              [
+                114.3772296,
+                23.1852196
+              ],
+              [
+                114.3717385,
+                23.1804212
+              ]
+            ],
+            "projected": [
+              114.3748646,
+              23.183153
+            ]
+          },
+          {
+            "edge": 323481,
+            "way": 1209632184,
+            "edgeRecord": [
+              519947,
+              519956,
+              889.55,
+              0,
+              1
+            ],
+            "lineRefs": [
+              "6745"
+            ],
+            "segment": 0,
+            "segmentEndpoints": [
+              [
+                114.3779291,
+                23.1860531
+              ],
+              [
+                114.3716241,
+                23.1805389
+              ]
+            ],
+            "projected": [
+              114.3747452,
+              23.1832685
+            ]
+          }
+        ],
+        "platformGeometryEvidence": {
+          "osmWays": [
+            1504509810,
+            1504509811,
+            1504509812,
+            1504509813,
+            1504509814
+          ],
+          "fieldCenterMethod": "Mean of endpoints of independently tagged five national passenger platforms; not the shared station-building label.",
+          "platformCenterlines": {
+            "1504509810": [
+              [
+                114.3728429,
+                23.1821884
+              ],
+              [
+                114.3733632,
+                23.1826963
+              ],
+              [
+                114.3752354,
+                23.1843236
+              ],
+              [
+                114.3760374,
+                23.1849449
+              ]
+            ],
+            "1504509811": [
+              [
+                114.372977,
+                23.1820528
+              ],
+              [
+                114.3735537,
+                23.1825853
+              ],
+              [
+                114.3755546,
+                23.184331
+              ],
+              [
+                114.3761608,
+                23.1848315
+              ]
+            ],
+            "1504509812": [
+              [
+                114.3731031,
+                23.1819245
+              ],
+              [
+                114.3762911,
+                23.1847081
+              ]
+            ],
+            "1504509813": [
+              [
+                114.3765111,
+                23.1844961
+              ],
+              [
+                114.3733246,
+                23.1817074
+              ]
+            ],
+            "1504509814": [
+              [
+                114.376631,
+                23.1843754
+              ],
+              [
+                114.3760892,
+                23.1838388
+              ],
+              [
+                114.3734699,
+                23.1815548
+              ]
+            ]
+          }
+        }
+      },
+      "KBA": {
+        "name": "惠州北",
+        "previousCoordinate": [
+          114.37526,
+          23.18287
+        ],
+        "coordinate": [
+          114.3752061,
+          23.1826708
+        ],
+        "expectedIndex": null,
+        "sources": [
+          "https://www.openstreetmap.org/node/14162436280",
+          "https://www.gdhmo.gov.cn/ygadwqcs/hz/content/post_100519.html",
+          "https://www.crecg.com/web/xwzx61/zfgsdt39/2025101614263351351/index.html",
+          "https://api.openstreetmap.org/api/0.6/map?bbox=114.371,23.179,114.380,23.187",
+          "https://zh.wikipedia.org/wiki/惠州北站"
+        ],
+        "nativeNodes": [
+          {
+            "node": 518173,
+            "coordinate": [
+              114.3752183,
+              23.1826507
+            ],
+            "edges": [
+              {
+                "edge": 323641,
+                "way": 1434663250,
+                "edgeRecord": [
+                  483716,
+                  518173,
+                  285.13,
+                  80,
+                  0
+                ],
+                "lineRefs": [
+                  "3052"
+                ]
+              },
+              {
+                "edge": 323659,
+                "way": 1499626267,
+                "edgeRecord": [
+                  518173,
+                  483713,
+                  182.54,
+                  80,
+                  0
+                ],
+                "lineRefs": [
+                  "3052"
+                ]
+              }
+            ]
+          },
+          {
+            "node": 518174,
+            "coordinate": [
+              114.3751827,
+              23.1826795
+            ],
+            "edges": [
+              {
+                "edge": 323608,
+                "way": 1303592269,
+                "edgeRecord": [
+                  518174,
+                  483714,
+                  285.1,
+                  80,
+                  0
+                ],
+                "lineRefs": [
+                  "3052"
+                ]
+              },
+              {
+                "edge": 323660,
+                "way": 1499626268,
+                "edgeRecord": [
+                  275516,
+                  518174,
+                  182.3,
+                  80,
+                  0
+                ],
+                "lineRefs": [
+                  "3052"
+                ]
+              }
+            ]
+          }
+        ],
+        "projections": []
+      }
+    }
+  ]
+}

@@ -20,6 +20,8 @@ from rail_passenger_anchors import passenger_station_index, restrict_routing_mat
 from rail_history_prior_guard import verified_graph_scope, reject_verified_bad_prior
 from rail_intercity_field import verified_intercity_fields, intercity_matches, eligible_intercity_group, select_intercity_route
 from rail_specific_passenger_legs import verified_specific_passenger_legs, select_specific_passenger_leg
+from rail_guangdong_station_fields import verified_guangdong_station_fields
+from rail_zhongkai_passenger_platforms import verified_zhongkai_platform_scope, prepare_zhongkai_overlay
 
 # In the integrity-checked 2026-12-21 OSM snapshot, these two standard-
 # gauge electrified crossover ways were verified directly against public OSM
@@ -192,6 +194,14 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
     report=Counter(); groups=defaultdict(list); meta={}
     if not any(len(t[3])<len(t[2])-1 or -1 in t[3] for t in trains):return meta,report
     graph=BuildGraph(network)
+    # Re-certify stable OSM way/geometry/topology before any route guard
+    # resolves graph indices. Pinned historical unit-test fixture graphs use
+    # their original conservative behavior; production is strictly validated.
+    if len(graph.version)==15 and graph.version.startswith("20") and graph.version.endswith("-v1"):
+        from rail_guard_rebind import configure_route_guards
+        stable_scope=configure_route_guards(graph)
+        report["stableRouteGuardEdges"]=stable_scope["edgeCount"]
+        report["stableRouteGuardPaths"]=stable_scope["pathCount"]
     history_guard_scope=verified_graph_scope(graph)
     specific_scope=verified_specific_passenger_legs(graph)
     changes=correct_station_coordinates(stations,graph.stations)
@@ -228,14 +238,30 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
     for ordinal in range(len(graph.manifest["geometry"])): all_lines.extend(graph.geometry(ordinal))
     if len(all_lines)!=len(graph.edges):raise ValueError("incomplete rail geometry")
     crossover_ways=verified_current_route_crossovers(graph,all_lines)
+    zhongkai_scope=verified_zhongkai_platform_scope(graph,stations,all_lines,verified_interior_projection)
     projection_receipts={}
+    field_index,field_projections,field_coordinates=verified_guangdong_station_fields(graph,stations,all_lines,verified_interior_projection)
+    routing_index=graph.stations if not field_index else {**graph.stations,**field_index}
+    if field_coordinates:
+        for station in stations:
+            if station[0] in field_coordinates:station[2:]=field_coordinates[station[0]]["corrected"]
+        if station_corrections is not None:station_corrections.update(field_coordinates)
+    if field_index:report["verifiedGuangdongStationFields"]=len(field_index)
     duck_projections=verified_duck_line_projections(graph,stations,all_lines)
     multi_projections=verified_multi_station_projections(graph,stations,all_lines)
-    exact_projections={**duck_projections,**multi_projections}
+    exact_projections={**duck_projections,**multi_projections,**field_projections}
     graph.nodes,graph.edges,all_lines,virtual_anchors=split_verified_station_vertices(
-        stations,graph.stations,graph.nodes,graph.edges,all_lines,projection_edges_for_graph(graph),projection_receipts,exact_projections)
+        stations,routing_index,graph.nodes,graph.edges,all_lines,projection_edges_for_graph(graph),projection_receipts,exact_projections)
+    graph.nodes,graph.edges,all_lines,zhongkai_overlay,zhongkai_anchors=prepare_zhongkai_overlay(
+        graph.nodes,graph.edges,all_lines,zhongkai_scope,split_verified_station_vertices)
     geometry=all_lines.__getitem__
-    matches,low_anchors=station_anchors(stations,graph.stations,graph.nodes,graph.edges,{i:list(v.values()) for i,v in anchor_hints.items()},geometry,virtual_anchors,exact_projections)
+    matches,low_anchors=station_anchors(stations,routing_index,graph.nodes,graph.edges,{i:list(v.values()) for i,v in anchor_hints.items()},geometry,virtual_anchors,exact_projections)
+    zhongkai_station=None
+    if zhongkai_overlay is not None:
+        zhongkai_station=zhongkai_scope["stationIndex"]
+        station=stations[zhongkai_station]
+        matches[zhongkai_station]=({"name":station[1],"coordinate":station[2:]},zhongkai_anchors)
+        low_anchors.add(zhongkai_station);report["verifiedZhongkaiPlatformAnchors"]=len(zhongkai_anchors)
     if duck_projections:report["verifiedDuckLineAnchors"]=sum(i in virtual_anchors for i in duck_projections)
     if multi_projections:report["verifiedMultiStationAnchors"]=sum(i in virtual_anchors for i in multi_projections)
     passenger_matches,passenger_changed=restrict_routing_matches(stations,matches,passenger_index)
@@ -301,10 +327,21 @@ def backfill_missing_geometry(trains, stations, paths, network, days, max_bytes=
         options=list(route_function(graph.nodes,original_edges,targeted))
         if len(options)!=len(positions):raise ValueError("incomplete verified intercity field response")
         city_candidates=dict(zip(positions,options))
+    zhongkai_candidates={}
+    if zhongkai_station is not None:
+        # Absolutely no ordinary/through train job can traverse these platform siding edges.
+        positions=[i for i,((p,q,profile),members) in enumerate(ordered) if zhongkai_station in (p,q)]
+        if positions:
+            options=list(route_function(graph.nodes,zhongkai_overlay,[jobs[i] for i in positions]))
+            if len(options)!=len(positions):raise ValueError("incomplete verified Zhongkai passenger platform response")
+            zhongkai_candidates=dict(zip(positions,options))
     used=0; total=0
     for ((p,q,profile),members),baseline in zip(ordered,route_function(graph.nodes,original_edges,jobs)):
         selected,edge_view=baseline,original_edges
-        if total in candidates:
+        if total in zhongkai_candidates:
+            selected,edge_view=zhongkai_candidates[total],zhongkai_overlay
+            report["verifiedZhongkaiPlatformJobs"]+=1
+        elif total in candidates:
             selected,edge_view=select_verified_crossover(route_keys[total],baseline,candidates[total],original_edges,overlay_edges,graph.nodes,geometry,set(matches[p][1]),set(matches[q][1]))
             if edge_view is overlay_edges:report["verifiedCrossoverJobs"]+=1
         used_passenger=False
