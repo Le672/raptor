@@ -141,3 +141,7 @@ OLH 乐清东 class 4 (government yearbook records the renaming of the existing 
 ## 2026-12-24: checks 108–109
 
 BBN 巴东 class 2 retained as reference: the 2022 official renaming notice for the new high-speed station (previous 巴东北) and post-opening Enshi newspaper account, whose PDF text extraction has limitations. No fresh current formal rank claimed; 野三关 remains a separate historic station. LKT 牛河梁 class 3 is directly supported by a 2021 China Railway official original article and exact operating identity; contradictory unsourced claims not used.
+
+## 2026-12-24: check 119
+
+HQF 红旗渠 class 3: railway news original report on the January 2023 passenger opening, independently supported by Linzhou public records and exact existing railway station identity. No unrelated station grade inferred.
