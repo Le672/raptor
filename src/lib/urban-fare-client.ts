@@ -21,7 +21,7 @@ export async function requestUrbanFare(task: FareTask, signal: AbortSignal): Pro
   if (cached && cached.until > Date.now()) return cached.value;
   let city = task.city ? urbanFareCity(task.city) : undefined;
   if (!city) {
-    const index = await (areas ??= import("../data/urban-rail-network.json").then(({ default: network }) => {
+    const index = await (areas ??= import("./urban-rail-loader").then(({ loadUrbanRailNetwork }) => loadUrbanRailNetwork()).then(network => {
       const stops = new Map(network.stops.map(stop => [stop.id, stop.area]));
       return new Map(network.lines.map(line => [line.id, urbanFareCity(stops.get(line.stops[0]) || "")]));
     }));

@@ -46,8 +46,9 @@ export function resolveCityPoint(station: Station, anchors: RailAnchor[], coordi
 }
 
 export async function cityCoordinateSources() {
-  const [urban, railway] = await Promise.all([import("../data/urban-rail-network.json"), import("../data/rail-station-coordinates.json")]);
-  return { anchors: urban.default.anchors as RailAnchor[], coordinates: railway.default.stations as CoordinateIndex };
+  const { loadUrbanRailNetwork } = await import("./urban-rail-loader");
+  const [urban, railway] = await Promise.all([loadUrbanRailNetwork(), import("../data/rail-station-coordinates.json")]);
+  return { anchors: urban.anchors as RailAnchor[], coordinates: railway.default.stations as CoordinateIndex };
 }
 
 export function busNetwork(payload: unknown, anchors: RailAnchor[], city: string): UrbanNetwork {

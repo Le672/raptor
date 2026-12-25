@@ -199,7 +199,8 @@ export class UrbanRailPlanner {
     return candidates.slice(0, limit);
   }
 }
+import { loadUrbanRailNetwork } from "./urban-rail-loader";
 let loaded: Promise<UrbanRailPlanner> | undefined;
 export function loadUrbanRail() {
-  return loaded ??= import("../data/urban-rail-network.json").then(({ default: value }) => new UrbanRailPlanner(value as UrbanNetwork)).catch(error => { loaded = undefined; throw error; });
+  return loaded ??= loadUrbanRailNetwork().then(value => new UrbanRailPlanner(value)).catch(error => { loaded = undefined; throw error; });
 }
