@@ -10,7 +10,12 @@ export default defineConfig(({ mode }) => ({
   server: { proxy: { '/api/rail': { target: 'https://www.yukino.bond', changeOrigin: true }, '/api/f1': { target: 'http://127.0.0.1:8788', changeOrigin: true }, '/api/ip': { target: 'http://127.0.0.1:8788', changeOrigin: true } } },
   build: {
     sourcemap: 'hidden',
-    rollupOptions: { input: { web: 'index.html', desktop: 'desktop.html' } },
+    rollupOptions: {
+      input:
+        mode === 'desktop'
+          ? { web: 'index.html', desktop: 'desktop.html' }
+          : { web: 'index.html' },
+    },
   },
   test: {
     environment: "jsdom",
@@ -19,13 +24,15 @@ export default defineConfig(({ mode }) => ({
     setupFiles: "./src/test/setup.ts",
   },
   plugins: [
-    react({
-      babel: {
-        plugins: [
-          'react-dev-locator',
-        ],
-      },
-    }),
+    react(
+      mode === 'development'
+        ? {
+            babel: {
+              plugins: ['react-dev-locator'],
+            },
+          }
+        : undefined,
+    ),
     tsconfigPaths()
   ],
 }))
